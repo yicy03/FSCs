@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>《薄膜太阳能电池先进表征技术》全终端交互动图与钙钛矿应用图谱 — 清华大学团队制作</title>
+  <style>
+    :root {
+      --bg-0: #070c18;
+      --bg-1: #0f172a;
+      --bg-2: #162138;
+      --bg-3: #1e293b;
+      --border: rgba(148, 163, 184, 0.18);
+      --text-0: #f8fafc;
+      --text-1: #cbd5e1;
+      --text-2: #94a3b8;
+      --thu: #660874;
+      --thu-mid: #7e22ce;
+      --thu-light: #a855f7;
+      --thu-pale: #f3e8ff;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* Header (PURE TEXT ATTRIBUTION ONLY - ZERO LOGOS/SVGS) */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 12, 24, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;
+    }
+    .menu-btn {
+      display: none; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, var(--thu), #4c0557);
+      color: #fff; border: 1px solid var(--thu-light);
+      border-radius: 10px; padding: 8px 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0; min-height: 40px;
+    }
+    .brand-text { min-width: 0; flex: 1; }
+    .brand-title {
+      margin: 0; font-size: 15.5px; font-weight: 800; color: var(--text-0); line-height: 1.28;
+    }
+    .thu-pill-badge {
+      display: inline-flex; align-items: center; flex-wrap: wrap;
+      margin-top: 4px; padding: 3px 11px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(102, 8, 116, 0.78), rgba(168, 85, 247, 0.34));
+      border: 1px solid rgba(168, 85, 247, 0.65);
+      color: var(--thu-pale); font-size: 11.5px; font-weight: 600;
+      line-height: 1.35; box-shadow: 0 2px 10px rgba(102, 8, 116, 0.35);
+    }
+
+    .nav-tabs {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding-bottom: 2px;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      background: var(--bg-2); color: var(--text-1);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 13px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      min-height: 40px; transition: all 0.16s ease;
+    }
+    .nav-tab:hover { border-color: var(--thu-light); color: #fff; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--thu), var(--thu-mid));
+      border-color: var(--thu-light); color: #fff;
+      box-shadow: 0 4px 14px rgba(102, 8, 116, 0.45);
+    }
+
+    /* Shell & Sidebar */
+    .app-shell { display: flex; min-height: calc(100vh - 76px); width: 100%; position: relative; }
+    .sidebar {
+      width: 270px; flex-shrink: 0;
+      background: var(--bg-1); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: sticky; top: 76px; height: calc(100vh - 76px); z-index: 30;
+    }
+    .sidebar-top {
+      padding: 12px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .sidebar-head-row { display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-title { font-size: 13px; font-weight: 700; color: var(--thu-pale); }
+    .drawer-close {
+      display: none; background: var(--bg-3); color: #fff;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; cursor: pointer; min-height: 32px;
+    }
+    .search-input {
+      width: 100%; padding: 8px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-2);
+      color: var(--text-0); font-size: 12.5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--thu-light); }
+    .chapter-list { flex: 1; overflow-y: auto; padding: 8px 10px 14px; }
+    .part-label {
+      font-size: 11px; font-weight: 700; color: var(--thu-light);
+      text-transform: uppercase; letter-spacing: 0.4px; padding: 10px 6px 4px;
+    }
+    .ch-item {
+      width: 100%; text-align: left; background: transparent;
+      border: 1px solid transparent; border-radius: 9px;
+      padding: 8px 10px; margin-bottom: 3px; color: var(--text-1);
+      font-size: 12.5px; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;
+    }
+    .ch-item:hover { background: var(--bg-2); color: #fff; }
+    .ch-item.active {
+      background: rgba(102, 8, 116, 0.36);
+      border-color: rgba(168, 85, 247, 0.58); color: #fff; font-weight: 600;
+    }
+    .ch-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 24px; height: 20px; border-radius: 6px;
+      background: var(--bg-3); color: var(--cyan);
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .ch-item.active .ch-num { background: var(--thu); color: #fff; }
+    .thu-sidebar-foot {
+      padding: 10px 12px; border-top: 1px solid rgba(168, 85, 247, 0.24);
+      background: linear-gradient(180deg, rgba(102, 8, 116, 0.16), rgba(15, 23, 42, 0.96));
+      font-size: 11px; color: var(--thu-pale); line-height: 1.45; flex-shrink: 0;
+    }
+
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 45;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1; min-width: 0;
+      padding: 16px 20px calc(24px + env(safe-area-inset-bottom));
+      max-width: 1280px; margin: 0 auto; width: 100%;
+    }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .ch-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .ch-meta { min-width: 0; flex: 1; }
+    .ch-part-badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.32); margin-bottom: 5px;
+    }
+    .ch-title { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; }
+    .ch-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--text-2); }
+    .ch-nav-btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn {
+      background: var(--bg-2); color: var(--text-0);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; min-height: 38px; transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--thu-light); background: var(--bg-3); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--thu), var(--thu-mid));
+      border-color: var(--thu-light); color: #fff;
+    }
+
+    /* Sub-mode Pills */
+    .mode-switcher {
+      display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px;
+    }
+    .mode-switcher::-webkit-scrollbar { display: none; }
+    .mode-btn {
+      background: var(--bg-2); color: var(--text-1);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 7px 14px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; min-height: 38px; white-space: nowrap; flex-shrink: 0;
+    }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: #fff;
+    }
+
+    /* Simulation Card */
+    .sim-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden; margin-bottom: 16px;
+    }
+    .sim-card.expanded {
+      position: fixed; inset: 10px; z-index: 60;
+      display: flex; flex-direction: column; margin: 0;
+      background: #060a12; border-color: var(--thu-light);
+    }
+    .sim-topbar {
+      padding: 10px 14px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .sim-status {
+      font-size: 12.5px; font-weight: 600; color: var(--emerald);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald); box-shadow: 0 0 8px var(--emerald); flex-shrink: 0;
+    }
+    .sim-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .canvas-wrap {
+      width: 100%; background: #050911;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .sim-card.expanded .canvas-wrap { flex: 1; min-height: 0; }
+    #labCanvas {
+      width: 100%; height: auto; aspect-ratio: 860 / 440;
+      display: block; touch-action: manipulation;
+    }
+    .sim-card.expanded #labCanvas { max-height: 100%; width: auto; max-width: 100%; }
+
+    .readout-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px; padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.92); border-top: 1px solid var(--border);
+    }
+    .readout-box {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 10px; min-width: 0;
+    }
+    .ro-label { font-size: 10.5px; color: var(--text-2); display: block; }
+    .ro-val {
+      font-size: 13.5px; font-weight: 700; color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .controls-panel {
+      padding: 12px 14px; background: var(--bg-1); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    }
+    .ctrl-item {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px;
+    }
+    .ctrl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; margin-bottom: 4px; color: var(--text-1);
+    }
+    .ctrl-val { font-weight: 700; color: var(--amber); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; height: 34px; margin: 0; accent-color: var(--thu-light); cursor: pointer; }
+    .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .toggle-pill {
+      flex: 1; min-width: 68px; text-align: center;
+      background: var(--bg-3); color: var(--text-1);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; min-height: 34px;
+    }
+    .toggle-pill.active { background: var(--thu); border-color: var(--thu-light); color: #fff; }
+
+    .thu-expand-foot {
+      display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 8px 14px; border-top: 1px solid rgba(168, 85, 247, 0.25);
+      background: rgba(102, 8, 116, 0.24); color: var(--thu-pale); font-size: 11.5px;
+    }
+    .sim-card.expanded .thu-expand-foot { display: flex; }
+
+    /* Info Grid */
+    .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .info-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+    }
+    .info-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .info-card p { margin: 0; font-size: 12.5px; color: var(--text-1); line-height: 1.6; }
+    .card-phys h3 { color: var(--cyan); }
+    .card-psc { border-color: rgba(52, 211, 153, 0.32); }
+    .card-psc h3 { color: var(--emerald); }
+    .card-audit { border-color: rgba(251, 191, 36, 0.32); }
+    .card-audit h3 { color: var(--amber); }
+
+    /* Gallery, Perovskite Matrix & Audit */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pill {
+      background: var(--bg-2); color: var(--text-1);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 13px; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 34px;
+    }
+    .filter-pill.active { background: var(--thu); border-color: var(--thu-light); color: #fff; }
+    .gallery-grid, .psc-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;
+    }
+    .sample-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; cursor: pointer;
+      transition: transform 0.16s, border-color 0.16s;
+      display: flex; flex-direction: column;
+    }
+    .sample-card:hover { transform: translateY(-2px); border-color: var(--thu-light); }
+    .sample-card canvas { width: 100%; height: auto; aspect-ratio: 460 / 260; display: block; background: #050911; }
+    .sample-body { padding: 11px 13px; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .sample-tag { font-size: 10.5px; font-weight: 700; color: var(--cyan); }
+    .sample-title { margin: 0; font-size: 13.5px; font-weight: 700; }
+    .sample-desc { margin: 0; font-size: 12px; color: var(--text-2); line-height: 1.45; }
+
+    .psc-card {
+      background: var(--bg-1); border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer; transition: border-color 0.16s, transform 0.16s;
+    }
+    .psc-card:hover { border-color: var(--emerald); transform: translateY(-2px); }
+    .psc-card h3 { margin: 0; font-size: 14.5px; color: var(--emerald); }
+    .psc-card p { margin: 0; font-size: 12.5px; color: var(--text-1); line-height: 1.55; }
+    .psc-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+    .jump-chip {
+      background: rgba(102, 8, 116, 0.35); color: var(--thu-pale);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .jump-chip:hover { background: var(--thu); color: #fff; }
+
+    .workflow-box {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+    }
+    .wf-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .wf-step { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; }
+    .wf-step h4 { margin: 0 0 5px; font-size: 13px; color: var(--cyan); }
+    .wf-step p { margin: 0; font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
+    .table-wrap { width: 100%; overflow-x: auto; background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius); }
+    table.audit-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    table.audit-table th, table.audit-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    table.audit-table th { background: var(--bg-2); color: var(--thu-pale); font-weight: 700; }
+    table.audit-table tbody tr { cursor: pointer; }
+    table.audit-table tbody tr:hover { background: rgba(102, 8, 116, 0.22); }
+    .bad-txt { color: var(--rose); }
+    .good-txt { color: var(--emerald); }
+
+    .thu-global-footer {
+      margin-top: 22px; padding: 13px 16px; border-radius: var(--radius);
+      background: linear-gradient(90deg, rgba(102, 8, 116, 0.28), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(168, 85, 247, 0.36);
+      font-size: 12px; color: var(--text-1); line-height: 1.55;
+    }
+    .thu-global-footer strong { color: var(--thu-pale); }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 70;
+      background: rgba(3, 6, 14, 0.85); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 920px; max-height: 92vh;
+      background: var(--bg-1); border: 1px solid var(--thu-light);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow);
+    }
+    .modal-head {
+      padding: 11px 14px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .modal-body { padding: 12px 14px; overflow-y: auto; }
+    #modalCanvas { width: 100%; height: auto; aspect-ratio: 860 / 480; display: block; background: #050911; border-radius: 10px; }
+    .modal-desc { margin: 10px 0 0; font-size: 12.5px; color: var(--text-1); line-height: 1.55; }
+    .thu-modal-foot {
+      padding: 9px 14px; border-top: 1px solid rgba(168, 85, 247, 0.25);
+      background: rgba(102, 8, 116, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--thu-pale);
+    }
+
+    @media (max-width: 1023px) {
+      .menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0;
+        height: 100vh; width: 290px; max-width: 85vw;
+        transform: translateX(-105%); transition: transform 0.22s ease;
+        z-index: 50; box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .drawer-close { display: inline-block; }
+      .info-grid { grid-template-columns: 1fr; }
+      .wf-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .app-header { padding: 8px 10px; gap: 8px; }
+      .brand-title { font-size: 13.5px; }
+      .thu-pill-badge { font-size: 10.5px; padding: 2px 9px; }
+      .nav-tabs { width: 100%; }
+      .nav-tab { padding: 7px 11px; font-size: 12px; min-height: 36px; }
+      .main-area { padding: 12px 10px calc(20px + env(safe-area-inset-bottom)); }
+      .ch-title { font-size: 17px; }
+      .readout-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 10px; }
+      .controls-panel { grid-template-columns: 1fr; padding: 10px; }
+      .wf-steps { grid-template-columns: 1fr; }
+      .sim-card.expanded { inset: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <button id="menuBtn" class="menu-btn" type="button">☰ 目录 (20章)</button>
+      <div class="brand-text">
+        <h1 class="brand-title">《薄膜太阳能电池先进表征技术》全终端交互动图与钙钛矿应用图谱</h1>
+        <div class="thu-pill-badge">清华大学团队制作 · 基于 Abou-Ras 等著《Advanced Characterization Techniques for Thin Film Solar Cells》</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="主视图切换">
+      <button class="nav-tab active" data-view="lab" type="button">🔬 深度细分动图实验室</button>
+      <button class="nav-tab" data-view="gallery" type="button">📊 实测图谱与曲线样例</button>
+      <button class="nav-tab" data-view="perovskite" type="button">🧪 钙钛矿问题导向表征矩阵</button>
+      <button class="nav-tab" data-view="audit" type="button">🧭 跨章节联用与纠错总览</button>
+    </nav>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="全书20章目录">
+      <div class="sidebar-top">
+        <div class="sidebar-head-row">
+          <span class="sidebar-title">全书 4 大部分 · 20 章 (45模式)</span>
+          <button id="drawerClose" class="drawer-close" type="button">✕ 关闭</button>
+        </div>
+        <input id="chSearch" class="search-input" type="search" placeholder="搜索章节、方法或关键词..." />
+      </div>
+      <div id="chapterList" class="chapter-list"></div>
+      <div class="thu-sidebar-foot">
+        <strong>清华大学团队制作</strong><br />
+        基于 Abou-Ras 等著 (Wiley-VCH, 2011)
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <!-- VIEW 1: Interactive Lab -->
+      <section id="view-lab" class="view-section active">
+        <div class="ch-header">
+          <div class="ch-meta">
+            <span id="chPartBadge" class="ch-part-badge">Part II · 器件表征</span>
+            <h2 id="chTitle" class="ch-title">第 3 章 · 电致发光 (EL) 深度分析</h2>
+            <p id="chSub" class="ch-sub">Thomas Kirchartz, Anke Helbig, Bart E. Pieters, Uwe Rau</p>
+          </div>
+          <div class="ch-nav-btns">
+            <button id="btnPrev" class="btn" type="button">← 上一章</button>
+            <button id="btnNext" class="btn" type="button">下一章 →</button>
+          </div>
+        </div>
+
+        <div id="modeSwitcher" class="mode-switcher"></div>
+
+        <div id="simCard" class="sim-card">
+          <div class="sim-topbar">
+            <div class="sim-status"><span class="pulse-dot"></span><span id="simStatusText">实时物理引擎运行中</span></div>
+            <div class="sim-actions">
+              <button id="btnPlayPause" class="btn" type="button">⏸ 暂停</button>
+              <button id="btnReset" class="btn" type="button">↺ 重置</button>
+              <button id="btnExpand" class="btn btn-primary" type="button">⛶ 全屏放大</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="labCanvas"></canvas>
+          </div>
+          <div id="readoutStrip" class="readout-strip"></div>
+          <div id="controlsPanel" class="controls-panel"></div>
+          <div class="thu-expand-foot">
+            <span><strong>清华大学团队制作</strong> · 基于 Abou-Ras 等著《Advanced Characterization Techniques for Thin Film Solar Cells》(Wiley-VCH, 2011)</span>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card card-phys">
+            <h3>📐 物理原理与核心公式</h3>
+            <p id="infoPhys"></p>
+          </article>
+          <article class="info-card card-psc">
+            <h3>🧪 钙钛矿太阳能电池 (PSCs) 应用价值与实操避坑</h3>
+            <p id="infoPsc"></p>
+          </article>
+          <article class="info-card card-audit">
+            <h3>🔍 准确性校验与易误解点修正</h3>
+            <p id="infoAudit"></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Sample Gallery (18 Figures) -->
+      <section id="view-gallery" class="view-section">
+        <div class="section-head">
+          <h2>📊 典型表征实测图谱与曲线样例库 (18 组)</h2>
+          <div id="galleryFilters" class="filter-pills">
+            <button class="filter-pill active" data-cat="all" type="button">全部 (18)</button>
+            <button class="filter-pill" data-cat="elec" type="button">电学与发光 (6)</button>
+            <button class="filter-pill" data-cat="opt" type="button">光学与微区 (6)</button>
+            <button class="filter-pill" data-cat="spec" type="button">晶体与能谱 (6)</button>
+          </div>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+
+      <!-- VIEW 3: Perovskite Problem Matrix -->
+      <section id="view-perovskite" class="view-section">
+        <div class="section-head">
+          <h2>🧪 钙钛矿太阳能电池 (PSCs) 问题导向表征矩阵</h2>
+        </div>
+        <div id="pscGrid" class="psc-grid"></div>
+      </section>
+
+      <!-- VIEW 4: Cross-Chapter Workflow & Audit -->
+      <section id="view-audit" class="view-section">
+        <div class="workflow-box">
+          <h2 style="margin:0 0 4px;font-size:17px;">🧭 跨章节多尺度表征联用与物理纠错总览</h2>
+          <p style="margin:0;font-size:12.5px;color:var(--text-2);">从原子级缺陷预测 → 纳米微区与光学结构 → 完整器件电学/发光诊断 → 1D/2D/3D 数值仿真闭环验证</p>
+          <div class="wf-steps">
+            <div class="wf-step">
+              <h4>1. 原子与晶体缺陷</h4>
+              <p>Ch 10 (ESR/EDMR)、Ch 13 (GIXRD/中子)、Ch 14 (Raman)、Ch 18 (DFT HSE06+SOC) 锁定点缺陷与相结构。</p>
+            </div>
+            <div class="wf-step">
+              <h4>2. 界面化学与纳米微区</h4>
+              <p>Ch 5 (SNOM)、Ch 6 (SE)、Ch 11 (KPFM)、Ch 12 (SEM/EBIC/TEM)、Ch 15 (UPS/IPES)、Ch 16 (SIMS) 解析能带与成分。</p>
+            </div>
+            <div class="wf-step">
+              <h4>3. 器件电学与发光</h4>
+              <p>Ch 1 (SQ/能带)、Ch 2 (J-V/EQE)、Ch 3 (EL 互易/成像)、Ch 4 (DLCP/AS/DLTS)、Ch 7–9 (PL/SSPG/TOF) 量化损失。</p>
+            </div>
+            <div class="wf-step">
+              <h4>4. 多尺度仿真闭环</h4>
+              <p>Ch 17 (TDS 挥发) + Ch 19 (1D SCAPS/TMM) + Ch 20 (2D/3D SPICE 分流与晶界) 指导工艺迭代优化。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>✅ 全书 20 章物理误区排查与纠错审计总表</h2>
+          <input id="auditSearch" class="search-input" style="max-width:260px;" type="search" placeholder="筛选章节或纠错关键词..." />
+        </div>
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th style="width:76px;">章节</th>
+                <th style="width:170px;">表征技术</th>
+                <th>常见误绘 / 物理误解</th>
+                <th>本图谱严格修正方案</th>
+              </tr>
+            </thead>
+            <tbody id="auditTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="thu-global-footer">
+        <strong>清华大学团队制作</strong> ｜ 参考原著：Daniel Abou-Ras, Thomas Kirchartz, Uwe Rau (Eds.), <em>"Advanced Characterization Techniques for Thin Film Solar Cells"</em>, Wiley-VCH (2011)
+      </footer>
+    </main>
+  </div>
+
+  <!-- Sample Zoom Lightbox Modal -->
+  <div id="galleryModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">实测图谱精读</h3>
+        <button id="modalClose" class="btn" type="button">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <canvas id="modalCanvas"></canvas>
+        <p id="modalDesc" class="modal-desc"></p>
+      </div>
+      <div id="modalFoot" class="thu-modal-foot"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ========================================================================
+     * 1. CANVAS DRAWING HELPERS (PURE VECTOR GRAPHICS - NO LOGOS)
+     * ======================================================================== */
+    function setupCanvas(canvas, logW, logH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(logW * dpr);
+      const ph = Math.round(logH * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+
+    function drawBg(c, W, H, title) {
+      c.fillStyle = '#060b16';
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(148,163,184,0.06)';
+      c.lineWidth = 1;
+      for (let x = 40; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 40; y < H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      if (title) {
+        c.fillStyle = '#e2e8f0';
+        c.font = '700 13px Inter, "PingFang SC", sans-serif';
+        c.textAlign = 'left'; c.textBaseline = 'top';
+        c.fillText(title, 14, 12);
+      }
+    }
+
+    function drawAxes(c, x, y, w, h, xLbl, yLbl, title) {
+      c.save();
+      c.fillStyle = 'rgba(15,23,42,0.78)';
+      c.strokeStyle = 'rgba(148,163,184,0.22)';
+      c.lineWidth = 1;
+      c.fillRect(x, y, w, h);
+      c.strokeRect(x, y, w, h);
+
+      c.strokeStyle = 'rgba(148,163,184,0.12)';
+      for (let i = 1; i < 4; i++) {
+        c.beginPath(); c.moveTo(x + (w * i) / 4, y); c.lineTo(x + (w * i) / 4, y + h); c.stroke();
+        c.beginPath(); c.moveTo(x, y + (h * i) / 4); c.lineTo(x + w, y + (h * i) / 4); c.stroke();
+      }
+      c.strokeStyle = '#94a3b8'; c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + h); c.lineTo(x + w, y + h); c.stroke();
+
+      c.fillStyle = '#94a3b8';
+      c.font = '11px Inter, "PingFang SC", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'top';
+      if (xLbl) c.fillText(xLbl, x + w / 2, y + h + 6);
+
+      if (yLbl) {
+        c.save();
+        c.translate(x - 14, y + h / 2);
+        c.rotate(-Math.PI / 2);
+        c.textAlign = 'center'; c.textBaseline = 'bottom';
+        c.fillText(yLbl, 0, 0);
+        c.restore();
+      }
+      if (title) {
+        c.fillStyle = '#cbd5e1';
+        c.font = '700 11.5px Inter, "PingFang SC", sans-serif';
+        c.textAlign = 'left'; c.textBaseline = 'bottom';
+        c.fillText(title, x + 2, y - 5);
+      }
+      c.restore();
+    }
+
+    function drawCurve(c, pts, color, lw = 2.2, dashed = false) {
+      if (!pts.length) return;
+      c.save();
+      c.strokeStyle = color; c.lineWidth = lw;
+      if (dashed) c.setLineDash([5, 4]);
+      c.beginPath();
+      pts.forEach((p, i) => i === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1]));
+      c.stroke();
+      c.restore();
+    }
+
+    function falseColor(v) {
+      const t = Math.max(0, Math.min(1, v));
+      if (t < 0.25) return `rgb(${Math.round(t * 4 * 60)}, ${Math.round(t * 4 * 25)}, ${Math.round(30 + t * 4 * 140)})`;
+      if (t < 0.55) {
+        const u = (t - 0.25) / 0.3;
+        return `rgb(${Math.round(60 + u * 160)}, ${Math.round(25 + u * 55)}, ${Math.round(170 - u * 70)})`;
+      }
+      if (t < 0.82) {
+        const u = (t - 0.55) / 0.27;
+        return `rgb(${Math.round(220 + u * 35)}, ${Math.round(80 + u * 140)}, ${Math.round(100 - u * 80)})`;
+      }
+      const u = (t - 0.82) / 0.18;
+      return `rgb(255, ${Math.round(220 + u * 35)}, ${Math.round(20 + u * 220)})`;
+    }
+
+    /* ========================================================================
+     * 2. ALL 20 CHAPTERS & 45 INTERACTIVE SUB-MODES
+     * ======================================================================== */
+    const CHAPTERS = [
+      {
+        id: 1, part: 'Part I · 导论', title: '第 1 章 · 薄膜光伏物理基础',
+        author: 'Thomas Kirchartz, Uwe Rau',
+        modes: [
+          { id: '1_0', name: '① SQ 极限与细致平衡' },
+          { id: '1_1', name: '② p-n / p-i-n / 平带器件对比' },
+          { id: '1_2', name: '③ 4n² 陷光与三大复合机制' }
+        ],
+        phys: 'Shockley-Queisser 极限由细致平衡决定：J_sc = q∫φ_sun dE，J_rec,rad = J_0,rad·exp(qV/kT)。实际薄膜电池需比较 p-n 结、p-i-n 结与平带 (Flat-band) 结构的载流子抽取及织构陷光 (4n² 极限) 与三大复合机制（辐射/俄歇/SRH）。',
+        psc: '钙钛矿吸收系数高达 ~10⁵ cm⁻¹、激子束缚能低且带隙可调 (1.5–1.75 eV)，逼近单结及叠层最优带隙；但界面抽取势垒易导致平带/S 形 J-V 曲线。',
+        audit: '修正了常见将 p-i-n 等效为固定场强的误绘：正偏压下内建电场线性削弱，导致电压依赖的光电流收集；平带结构在正偏压下甚至产生反向电场形成 S 形曲线。',
+        bad: '将 p-i-n 与平带电池的收集效率画成与偏压无关的常数',
+        good: '动态演示正偏压下内建电场减弱及平带反向电场导致的 S 形 J-V 畸变',
+        controls: [
+          { k: 'eg', label: '吸收层带隙 Eg (eV)', min: 1.0, max: 2.2, step: 0.05, val: 1.55 },
+          { k: 'v', label: '外加正偏压 V (V)', min: 0, max: 0.9, step: 0.05, val: 0.45 },
+          { k: 'arch', label: '器件架构', type: 'toggle', opts: ['p-n 结', 'p-i-n 结', '平带 (S形)'], val: 1 }
+        ]
+      },
+      {
+        id: 2, part: 'Part II · 器件表征', title: '第 2 章 · 基础电学表征 (J-V 与 EQE)',
+        author: 'Thomas Kirchartz, Kaining Ding, Uwe Rau',
+        modes: [
+          { id: '2_0', name: '① 暗/光 J-V 与 Jsc-Voc 剥离 Rs' },
+          { id: '2_1', name: '② 变温 Voc(T) 外推体相 vs 界面复合' },
+          { id: '2_2', name: '③ 叠层偏置光 EQE 与反偏 DSR' }
+        ],
+        phys: '串联电阻 R_s 使暗态 J-V 向高电压偏移而光照 J-V 向低电压偏移；J_sc-V_oc 曲线无电流流过从而彻底消除 R_s 干扰。V_oc(T) 外推至 0 K 可得复合激活能 E_a（体复合 E_a=E_g，界面复合 E_a=Φ_b < E_g）。',
+        psc: '钙钛矿测试必须配合 J_sc-V_oc 剥离离子迁移与 R_s 假象；钙钛矿/硅叠层 EQE 必须用红/蓝偏置光分别饱和非测子电池，确保被测子电池成为电流限制结。',
+        audit: '修正了“直接把暗态 J-V 平移 J_sc 即可得到光照 J-V”的误区，严格区分了 R_s 造成的暗/光反向偏移，并展示叠层 EQE 中偏置光的作用。',
+        bad: '忽略 R_s 对暗/光 J-V 的反向偏移，或叠层 EQE 不加偏置光直接扫描',
+        good: '同屏对比暗/光 J-V 与无 R_s 的 J_sc-V_oc，并演示红/蓝偏置光锁定限制结',
+        controls: [
+          { k: 'rs', label: '串联电阻 Rs (Ω·cm²)', min: 0, max: 12, step: 0.5, val: 3.5 },
+          { k: 'ea', label: '复合激活能 Ea (eV)', min: 1.0, max: 1.6, step: 0.05, val: 1.50 },
+          { k: 'vbias', label: '反偏压 V_bias (V)', min: -3.0, max: 0, step: 0.5, val: -1.5 }
+        ]
+      },
+      {
+        id: 3, part: 'Part II · 器件表征', title: '第 3 章 · 电致发光 (EL) 深度分析',
+        author: 'Thomas Kirchartz, Anke Helbig, Bart E. Pieters, Uwe Rau',
+        modes: [
+          { id: '3_0', name: '① 光谱分辨 EL 与互易定理 (含叠层双峰)' },
+          { id: '3_1', name: '② 空间分辨 EL 成像与双滤光片剥离法 Cs' },
+          { id: '3_2', name: '③ 薄膜组件 EL 成像与交互式 SPICE 分流映射' }
+        ],
+        phys: 'Rau 光电互易定理：φ_em(E,r) = EQE(E,r)·φ_bb(E)·exp(qV(r)/kT)。非辐射压降 ΔV_oc,nr = -(kT/q)ln(EQE_EL)。双滤光片比值 C_s = S_1/S_2 可消去 exp(qV/kT) 项，从而剥离串联电阻梯度与纯复合/扩散差异。',
+        psc: '钙钛矿具备极高 EQE_EL (1%–20%)，光谱 EL 可无损分离钙钛矿/硅叠层顶底电池内部电压 (1.68 eV vs 1.12 eV)；组件 EL 可秒级定位涂布针孔分流与 TCO 方阻双曲电压梯度。',
+        audit: '严格遵循互易定理：EL 峰受黑体辐射玻尔兹曼因子 exp(-E/kT) 加权仅出现在带边附近；组件低电流下分流拖暗整条子电池，高电流下横向压降 ΔV(x) 凸显。',
+        bad: '将 EL 强度简单等同于缺陷分布，未区分电阻压降与非辐射复合',
+        good: '完整呈现互易定理加权、双滤光片消压降比值 C_s 及可点击移动的 SPICE 分流组件',
+        controls: [
+          { k: 'jinj', label: '注入电流密度 J_D (mA/cm²)', min: 5, max: 50, step: 1, val: 25 },
+          { k: 'eqeel', label: 'log10(EQE_EL)', min: -6, max: -1, step: 0.2, val: -2.2 },
+          { k: 'elopt', label: '模式选项', type: 'toggle', opts: ['单结/原图', '叠层/滤片1', '滤片2/高方阻', '比值 Cs'], val: 0 }
+        ]
+      },
+      {
+        id: 4, part: 'Part II · 器件表征', title: '第 4 章 · 电容谱与深能级缺陷表征',
+        author: 'Jennifer Heath, Pawel Zabierowski',
+        modes: [
+          { id: '4_0', name: '① 导纳谱 AS 与特征能级扫描' },
+          { id: '4_1', name: '② C-V 与 DLCP 缺陷剖面对比' },
+          { id: '4_2', name: '③ DLTS 瞬态与光电容 DLOS-TPC' }
+        ],
+        phys: '导纳谱 (AS) 通过扫描交流频率 ω 与温度 T 移动特征能级 E_ω = kT·ln(ω_0/ω)，由 -f·dC/df 峰位提取缺陷能级与态密度；DLCP 仅测动态响应载流子，可与 C-V 联合剥离界面态与体缺陷。',
+        psc: '钙钛矿中移动离子在低频 (<100 Hz) 产生巨大表观电容，极易被误判为深能级缺陷！需结合高频 DLCP 与变温导纳谱分离离子响应与电子陷阱。',
+        audit: '修正了“C-V 测得即自由载流子浓度”的误解：深能级跟随直流偏压会导致 N_CV > N_DLCP，二者差值即深能级/界面态贡献。',
+        bad: '在钙钛矿低频 C-V/AS 中将离子迁移电容直接拟合为电子缺陷态密度',
+        good: '同屏联动 E_ω 扫描、-f·dC/df 峰移及 C-V 与 DLCP 的界面态剥离对比',
+        controls: [
+          { k: 'freq', label: '交流频率 log10(f/Hz)', min: 1, max: 6, step: 0.1, val: 3.5 },
+          { k: 'temp', label: '样品温度 T (K)', min: 140, max: 320, step: 10, val: 240 }
+        ]
+      },
+      {
+        id: 5, part: 'Part III · 材料表征', title: '第 5 章 · 近场光学 SNOM 与陷光',
+        author: 'Karsten Bittkau',
+        modes: [
+          { id: '5_0', name: '① 孔径 SNOM 剪切力与近场光喷流' },
+          { id: '5_1', name: '② 二维 FFT 滤波倏逝导波 vs 远场 ARS' }
+        ],
+        phys: '带孔径光纤探针在距离表面 <λ/10 的近场区收集倏逝波与传播波，突破衍射极限。对近场光强图进行 2D FFT 滤波 (k_∥ > k_0)，可分离被全内反射束缚在吸收层内的导模光。',
+        psc: '用于钙钛矿/织构硅叠层中纳米金字塔界面的局域光场热点（光喷流）观测，优化陷光与减少寄生吸收。',
+        audit: '强调了近场倏逝波随距离指数衰减的特性，明确区分远场散射角与近场高波矢导模。',
+        bad: '仅用几何光学光线追踪解释亚波长纳米织构的陷光效应',
+        good: '动态演示近场光喷流局域化与 2D FFT 倒空间波矢圆外倏逝导模分离',
+        controls: [
+          { k: 'zdist', label: '探针高度 z (nm)', min: 20, max: 400, step: 20, val: 40 },
+          { k: 'rough', label: '表面织构起伏', min: 0.2, max: 1.5, step: 0.1, val: 1.0 }
+        ]
+      },
+      {
+        id: 6, part: 'Part III · 材料表征', title: '第 6 章 · 光谱椭偏 SE 与实时 RTSE',
+        author: 'Sylvain Marsillac, Michelle N. Sestak, Jian Li, Robert W. Collins',
+        modes: [
+          { id: '6_0', name: '① PCSA 偏振椭圆反射与旋转补偿器' },
+          { id: '6_1', name: '② RTSE 虚拟界面与生长相图' }
+        ],
+        phys: '测量偏振光反射后 p/s 分量振幅比与相位差：tan(Ψ)·exp(iΔ) = r_p/r_s。旋转补偿器多通道实时椭偏 (RTSE) 可毫秒级追踪成膜厚度、表面粗糙度及 (n, k) 复折射率演化。',
+        psc: '精准获取钙钛矿及各传输层 (SnO₂, Spiro, C₆₀) 的 (n, k) 色散曲线，是叠层光学仿真 (TMM) 与原位监测钙钛矿退火结晶动力学的关键。',
+        audit: '修正了单层直接反演忽略表面粗糙度层的误差，展示虚界面/有效介质近似 (EMA) 对准确拟合 (n, k) 的必要性。',
+        bad: '忽略表面粗糙度直接反演 (n, k)，导致带边下方出现虚假吸收尾',
+        good: '同步展示 PCSA 偏振椭圆变化与 RTSE 岛状成核→合并→致密生长曲线',
+        controls: [
+          { k: 'thick', label: '薄膜生长厚度 d (nm)', min: 10, max: 300, step: 10, val: 120 },
+          { k: 'angle', label: '入射角 θ (°)', min: 50, max: 80, step: 2, val: 70 }
+        ]
+      },
+      {
+        id: 7, part: 'Part III · 材料表征', title: '第 7 章 · 光致发光 PL 分析',
+        author: 'Thomas Unold, Levent Gütay',
+        modes: [
+          { id: '7_0', name: '① 室温绝对 PL 与准费米能级分裂 QFLS 成像' },
+          { id: '7_1', name: '② 低温 PL 激子 · DAP · 电势涨落' }
+        ],
+        phys: '广义普朗克定律：Y_PL(E) ∝ a(E)E²·exp(-(E-Δμ)/kT)。绝对定标 PL 可无接触直接测出准费米能级分裂 QFLS (Δμ)，对比器件 V_oc 即可定量区分体复合与传输层界面复合损失。',
+        psc: '钙钛矿最核心的无损诊断手段：通过半器件 (Glass/PVK vs Glass/ETL/PVK/HTL) 的 PLQY 与 QFLS 对比，精准定位界面的非辐射复合元凶。',
+        audit: '明确区分低温激子/施受主对 (DAP) 跃迁与室温带间跃迁，并指出高能尾斜率反映的是载流子有效温度而非晶格温度。',
+        bad: '仅凭相对 PL 强度高低直接等同于 V_oc 高低，忽略自吸收与外耦合效率',
+        good: '通过广义普朗克高能尾拟合提取绝对 QFLS (Δμ) 并与 2D 微区均匀性映射联动',
+        controls: [
+          { k: 'plqy', label: 'log10(PLQY)', min: -5, max: 0, step: 0.2, val: -1.6 },
+          { k: 't_pl', label: '测试温度 T (K)', min: 20, max: 300, step: 20, val: 300 }
+        ]
+      },
+      {
+        id: 8, part: 'Part III · 材料表征', title: '第 8 章 · 稳态光生载流子光栅 SSPG',
+        author: 'Rudolf Brüggemann',
+        modes: [
+          { id: '8_0', name: '① 相干干涉光栅与双极扩散长度' },
+          { id: '8_1', name: '② 陷阱与暗电导对比度影响' }
+        ],
+        phys: '两束相干激光干涉在样品中形成周期 Λ = λ/[2sin(θ/2)] 的光生载流子光栅。当载流子双极扩散长度 L_amb 接近或大于 Λ/2π 时，光栅被扩散“抹平”，由相干/非相干光电流比 β(Λ) 提取 L_amb。',
+        psc: '无需制备完整 pn 结即可直接测量钙钛矿薄膜的稳态少数载流子双极扩散长度（可达微米级），验证钝化策略对体相输运的真实提升。',
+        audit: '强调了必须满足小调制深度 (G₂≪G₁) 与低外加电场条件，防止空间电荷效应破坏双极扩散假设。',
+        bad: '将 SSPG 测得结果误认为多数载流子迁移率或忽略干涉条纹可见度 γ_0',
+        good: '动态演示干涉周期 Λ 缩放时载流子浓度波峰被扩散抹平及 β(Λ) 拟合曲线',
+        controls: [
+          { k: 'lamb', label: '双极扩散长度 L_amb (nm)', min: 50, max: 800, step: 25, val: 320 },
+          { k: 'period', label: '光栅周期 Λ (nm)', min: 300, max: 2500, step: 50, val: 900 }
+        ]
+      },
+      {
+        id: 9, part: 'Part III · 材料表征', title: '第 9 章 · 飞行时间法 TOF',
+        author: 'Torsten Bronger',
+        modes: [
+          { id: '9_0', name: '① 色散 vs 非色散瞬态电流 I(t)' },
+          { id: '9_1', name: '② 多重俘获与指数带尾态' }
+        ],
+        phys: '短脉冲激光在电极附近产生薄层载流子片，在外加电场 F = (V+V_bi)/d 下漂移穿过样品。无序半导体受多重俘获 (Multiple Trapping) 影响呈现反常色散，在双对数 I(t)-t 曲线上呈两段幂律并在渡越时间 t_T 处出现拐点。',
+        psc: '适用于厚钙钛矿单晶或厚膜 (如 X 射线探测器) 的电子/空穴漂移迁移率 μ_d = d²/(t_T·V) 分别测定，需控制光强避免空间电荷限制电流 (SCLC)。',
+        audit: '严格区分正常高斯色散与反常幂律色散 (t^-(1-α) → t^-(1+α))，并提醒扣除介电弛豫时间限制。',
+        bad: '在反常色散曲线中用线性坐标寻找电流平台来估算渡越时间',
+        good: '采用双对数坐标精确标注 pre-transit / post-transit 幂律拐点 t_T',
+        controls: [
+          { k: 'alpha', label: '色散参数 α (1=无色散)', min: 0.35, max: 1.0, step: 0.05, val: 0.65 },
+          { k: 'vtof', label: '外加反偏压 V (V)', min: 1, max: 10, step: 1, val: 4 }
+        ]
+      },
+      {
+        id: 10, part: 'Part III · 材料表征', title: '第 10 章 · 电子自旋共振 ESR 与 EDMR',
+        author: 'Klaus Lips, Matthias Fehr, Jan Behrends',
+        modes: [
+          { id: '10_0', name: '① 连续波 ESR 与锁相一阶微分谱' },
+          { id: '10_1', name: '② 电探测磁共振 EDMR 自旋相关复合' }
+        ],
+        phys: '顺磁缺陷在静磁场 B_0 中发生塞曼分裂 ΔE = gμ_B B_0，吸收微波共振。采用磁场调制锁相检测输出一阶微分吸收谱 dχ"/dB；EDMR 利用泡利阻塞检测自旋相关复合电流，灵敏度提升数个量级。',
+        psc: '用于探测钙钛矿光降解产生的顺磁自由基、Pb⁰ 金属团簇及界面未配对悬挂键，配合 EDMR 可直接表征工作态器件内的电活性复合中心。',
+        audit: '严格绘制连续波 cw-ESR 的一阶微分线型（零交叉点对应共振场 B_0），而非直接画成吸收峰。',
+        bad: '将 cw-ESR 谱误画为普通高斯吸收峰，忽略磁场调制锁相微分原理',
+        good: '同步展示塞曼能级分裂、cw-ESR 一阶微分谱与 EDMR 泡利阻塞电流变化',
+        controls: [
+          { k: 'gval', label: '缺陷 g 因子偏移', min: 2.001, max: 2.012, step: 0.001, val: 2.005 },
+          { k: 'hfi', label: '超精细分裂耦合', min: 0, max: 1, step: 0.1, val: 0.4 }
+        ]
+      },
+      {
+        id: 11, part: 'Part III · 材料表征', title: '第 11 章 · 扫描探针显微 SPM',
+        author: 'Sascha Sadewasser, Iris Visoly-Fisher',
+        modes: [
+          { id: '11_0', name: '① KPFM 表面电势与晶界能带弯曲' },
+          { id: '11_1', name: '② c-AFM 导电原子力与 SCM 扫描电容' }
+        ],
+        phys: 'KPFM 施加 V_dc + V_ac sin(ωt) 使静电力基频分量 F_ω 归零，从而实时测得探针与样品的接触电势差 e·V_CPD = Φ_sample - Φ_tip，纳米级解析晶界能带弯曲与器件截面内建电场。',
+        psc: '揭示钙钛矿晶界处是向下弯曲（助电子收集）还是向上弯曲（助空穴收集），以及光照下离子迁移引起的表面电势实时演变。',
+        audit: '明确区分环境空气下吸附层对绝对功函数的干扰，强调截面 KPFM 必须结合形貌排除串扰假象。',
+        bad: '在粗糙表面未剥离形貌串扰便将微弱 CPD 波动直接归因于晶界掺杂',
+        good: '同步绘制形貌轮廓、静电力锁相归零反馈与暗态/光照下晶界电势剖面对比',
+        controls: [
+          { k: 'gbpot', label: '晶界势垒 ΔΦ_GB (mV)', min: -150, max: 150, step: 15, val: 90 },
+          { k: 'light', label: '光照状态', type: 'toggle', opts: ['暗态 (Dark)', '光照 (Illum.)'], val: 0 }
+        ]
+      },
+      {
+        id: 12, part: 'Part III · 材料表征', title: '第 12 章 · 电子显微技术 SEM 与 TEM',
+        author: 'Daniel Abou-Ras, Melanie Nichterwitz, Manuel J. Romero, Sebastian S. Schmidt',
+        modes: [
+          { id: '12_0', name: '① SEM 梨形作用体积与 SE·BSE·EDX·EBIC·CL 联用' },
+          { id: '12_1', name: '② TEM·HAADF-STEM·EELS 与电子全息' }
+        ],
+        phys: '高能电子束在样品内形成“梨形”作用体积 (深度 R ∝ E_b^1.75/ρ)。二次电子 (SE) 仅从表层几纳米逃逸反映形貌；背散射电子 (BSE) 反映 Z 衬度与 EBSD 取向；EBIC 与 CL 分别收集电荷与发光；TEM/EELS 实现原子级成像与化学键分析。',
+        psc: '钙钛矿极易受高能电子束辐照分解为 PbI₂！必须采用低加速电压 (2–5 kV)、低束流 (pA 级) 或冷冻电镜 (Cryo-TEM) 获取真实晶格与截面 EBIC。',
+        audit: '严格按物理逃逸深度分层绘制梨形作用体积（SE 极浅 → BSE 中等 → EDX/EBIC/CL 较深），随加速电压实时缩放。',
+        bad: '未区分 SE/BSE/EDX 的逃逸深度差异，或忽视高束压对钙钛矿的辐照损伤',
+        good: '动态缩放梨形作用体积并分层标注各信号逃逸区，附钙钛矿低剂量预警',
+        controls: [
+          { k: 'eb', label: '加速电压 E_b (kV)', min: 3, max: 25, step: 1, val: 10 }
+        ]
+      },
+      {
+        id: 13, part: 'Part III · 材料表征', title: '第 13 章 · X 射线与中子衍射',
+        author: 'Susan Schorr, Christiane Stephan, Tobias Törndahl, Roland Mainz',
+        modes: [
+          { id: '13_0', name: '① 掠入射 GIXRD 深度剖析与残余应力' },
+          { id: '13_1', name: '② 原位能量色散 EDXRD 与中子衍射' }
+        ],
+        phys: '掠入射 XRD (GIXRD) 固定极小入射角 α 扫描 2θ，当 α 接近全外反射临界角 α_c (~0.2°–0.4°) 时穿透深度仅数纳米；增大 α 则逐层深入体相。中子衍射与原子核作用，可灵敏定位 H/N/C 有机阳离子。',
+        psc: 'GIXRD 是剖析钙钛矿残余应力深度梯度（表面拉应力 vs 体相压应力）及表层 2D 钝化相 / PbI₂ 分布的黄金手段；原位 EDXRD 可秒级追踪旋涂退火相变。',
+        audit: '加入了临界角 α_c 附近的折射峰位偏移校正提醒，并准确展示穿透深度随入射角 α 的非线性跃升。',
+        bad: '用常规 θ-2θ 扫描替代 GIXRD 判断超薄表层 2D 钙钛矿或忽略临界角折射偏移',
+        good: '实时联动入射角 α、X 射线穿透深度 d_p 及表层 PbI₂ / 体相钙钛矿衍射峰强比',
+        controls: [
+          { k: 'alpha_gi', label: '掠入射角 α (°)', min: 0.1, max: 3.0, step: 0.1, val: 0.4 },
+          { k: 'stress', label: '表层残余拉应力 (MPa)', min: -100, max: 150, step: 10, val: 60 }
+        ]
+      },
+      {
+        id: 14, part: 'Part III · 材料表征', title: '第 14 章 · 拉曼光谱',
+        author: 'Jacobo Álvarez-García, Víctor Izquierdo-Roca, Alejandro Pérez-Rodríguez',
+        modes: [
+          { id: '14_0', name: '① 斯托克斯·反斯托克斯与虚能级跃迁' },
+          { id: '14_1', name: '② 结晶度·组分与残余应力评估' }
+        ],
+        phys: '光子与晶格声子发生非弹性散射（经由虚能级）：产生声子为 Stokes 散射 (ω_I - Ω)，吸收声子为 Anti-Stokes (ω_I + Ω)。晶格应力与无序会导致拉曼峰位频移与非对称展宽。',
+        psc: '钙钛矿在 532 nm 可见光下具有极强 PL 背景且易光致分解，必须选用 785 nm 近红外激光与极低功率 (<0.5 mW) 检测 Pb-I 八面体低波数振动模式 (50–250 cm⁻¹) 及有机阳离子旋转。',
+        audit: '严格将拉曼散射的中间态绘制为虚线“虚能级”以区别于荧光实能级，并按玻尔兹曼分布准确体现 Stokes 强于 Anti-Stokes。',
+        bad: '将拉曼跃迁画成吸收至导带实能级，或把 Stokes 与 Anti-Stokes 画成等高',
+        good: '清晰区分虚能级跃迁、温度相关的 Stokes/Anti-Stokes 强度比及应力频移',
+        controls: [
+          { k: 't_ram', label: '样品温度 T (K)', min: 100, max: 450, step: 25, val: 300 },
+          { k: 'str_r', label: '晶格应力 (+压/-拉)', min: -1, max: 1, step: 0.1, val: 0 }
+        ]
+      },
+      {
+        id: 15, part: 'Part III · 材料表征', title: '第 15 章 · 软 X 射线与电子能谱',
+        author: 'Marcus Bär, Lothar Weinhardt, Clemens Heske',
+        modes: [
+          { id: '15_0', name: '① UPS+IPES 界面能带对齐 Cliff·Flat·Spike' },
+          { id: '15_1', name: '② XES·XAS·RIXS 光进光出埋底界面探测' }
+        ],
+        phys: 'UPS 测占据态价带顶 (VBM)，IPES 测未占据态导带底 (CBM)，结合 XPS 芯能级位移校正界面诱导能带弯曲 (IBB)，精准确定异质结导带偏移 CBO（悬崖 Cliff <0、平坦 Flat =0、尖峰 Spike >0）。',
+        psc: '直接测定钙钛矿/C₆₀ 或钙钛矿/SnO₂ 界面的真实 CBO 与表面偶极层；CBO<0 的悬崖结构会加剧界面复合限制 V_oc，而适度小尖峰 (0–0.2 eV) 可抑制界面复合。',
+        audit: '纠正了仅用真空能级直接相减（Anderson 规则）估算能带对齐的错误，显式计入界面偶极与 IBB 芯能级校正。',
+        bad: '忽略界面偶极与能带弯曲，直接用体相电子亲和势相减画异质结能带图',
+        good: '动态切换 Cliff / Flat / Spike 三种 CBO 对齐并量化其对界面复合势垒的影响',
+        controls: [
+          { k: 'cbo', label: '导带偏移 CBO (eV)', min: -0.45, max: 0.45, step: 0.05, val: 0.0 },
+          { k: 'ibb', label: '界面能带弯曲 IBB (eV)', min: 0, max: 0.35, step: 0.05, val: 0.15 }
+        ]
+      },
+      {
+        id: 16, part: 'Part III · 材料表征', title: '第 16 章 · 元素深度剖析',
+        author: 'Volker Hoffmann, Denis Klemm, Angus A. Rockett 等',
+        modes: [
+          { id: '16_0', name: '① 溅射深度剖析 SIMS·GD-OES·XPS' },
+          { id: '16_1', name: '② 截面 SEM-EDX 线扫描与作用体积展宽' }
+        ],
+        phys: '利用离子束 (SIMS) 或辉光放电等离子体 (GD-OES) 逐层溅射刻蚀，同步检测二次离子质谱或特征发射光谱，实现从表面到背电极的 ppm–ppb 级元素纵向分布剖析。',
+        psc: 'ToF-SIMS 是追踪钙钛矿中 I⁻ 离子向电极迁移、Au/Ag 金属向钙钛矿反扩散以及埋底界面自组装单分子层 (SAM) 分布的终极利器。',
+        audit: '特别标注了 SIMS 的“基体效应”——界面处二次离子产额突变不代表元素真实浓度激增，必须用标准样品或相对灵敏度因子校准。',
+        bad: '将 SIMS 原始计数 (cps) 界面处的陡峰直接解读为元素界面富集',
+        good: '动态演示逐层溅射刻蚀坑与全栈元素深度剖面，并高亮基体效应校正提示',
+        controls: [
+          { k: 'depth', label: '溅射刻蚀进度 (%)', min: 0, max: 100, step: 2, val: 65 },
+          { k: 'ionmig', label: '老化离子扩散程度', min: 0, max: 1, step: 0.1, val: 0.3 }
+        ]
+      },
+      {
+        id: 17, part: 'Part III · 材料表征', title: '第 17 章 · 氢/挥发物逸出实验',
+        author: 'Wolfhard Beyer, Florian Einsele',
+        modes: [
+          { id: '17_0', name: '① 程序升温逸出 TPE·TDS 动力学' },
+          { id: '17_1', name: '② 钙钛矿挥发降解与封装阻隔评估' }
+        ],
+        phys: '在超高真空中以恒定升温速率 β 线性加热样品，四极质谱 (QMA) 实时监测脱附气体流率 dN/dt。通过改变膜厚或升温速率，可区分表面脱附限制（低温峰）与体相扩散限制（高温峰）。',
+        psc: '直接迁移为钙钛矿热/光稳定性评估的质谱逸出测试 (TDS/TPD)，定量监测 MA⁺ 分解逸出的 CH₃NH₂、CH₃I、HI 及残余溶剂 DMF/DMSO，指导无甲胺高稳定配方设计。',
+        audit: '明确区分低温峰（连通微孔/表面快速脱附，与膜厚无关）与高温峰（致密网络扩散限制，随膜厚右移）。',
+        bad: '将所有逸出峰都归结为单一化学键断裂，忽略薄膜致密度与扩散限制效应',
+        good: '联动膜厚 d 变化演示低温脱附峰不动、高温扩散峰向高温移动的判据',
+        controls: [
+          { k: 'thick_h', label: '薄膜厚度 d (μm)', min: 0.3, max: 2.0, step: 0.1, val: 1.0 },
+          { k: 'voids', label: '微孔/缺陷比例', min: 0.1, max: 1.0, step: 0.1, val: 0.4 }
+        ]
+      },
+      {
+        id: 18, part: 'Part IV · 材料与器件仿真', title: '第 18 章 · 第一性原理 DFT 缺陷建模',
+        author: 'Karsten Albe, Péter Ágoston, Johan Pohl',
+        modes: [
+          { id: '18_0', name: '① 缺陷形成能 ΔHf(q,EF) 与电荷转变能级' },
+          { id: '18_1', name: '② 杂化泛函 HSE06 + 自旋轨道耦合 SOC' }
+        ],
+        phys: '基于密度泛函理论计算点缺陷形成能 ΔH_f(q, E_F) = E_def - E_bulk - Σn_i μ_i + q·E_F。折线斜率代表电荷态 q，转折点即热力学转变能级 ε(q/q\')，由电中性条件锁定费米能级。',
+        psc: '揭示钙钛矿“缺陷容忍性”根源：低形成能本征缺陷 (V_I, V_MA, V_Pb) 多为浅能级，而深能级反位缺陷形成能极高。计算含 Pb 钙钛矿必须采用杂化泛函 (HSE06) + 自旋轨道耦合 (SOC) 修正带隙。',
+        audit: '对比了标准 PBE/LDA 严重低估带隙与 HSE06+SOC 准确还原带边与深/浅能级位置的关键差异。',
+        bad: '直接用 PBE 泛函计算含铅钙钛矿带隙与深能级位置（忽略自旋轨道耦合 SOC）',
+        good: '可切换 I-rich / I-poor 化学势动态观察形成能升降、电荷态斜率与电中性费米能级',
+        controls: [
+          { k: 'mu_i', label: '卤素化学势 Δμ_I (富碘→贫碘)', min: -1.0, max: 0.0, step: 0.1, val: -0.3 },
+          { k: 'func', label: '泛函精度', type: 'toggle', opts: ['HSE06+SOC (准确)', 'PBE (低估带隙)'], val: 0 }
+        ]
+      },
+      {
+        id: 19, part: 'Part IV · 材料与器件仿真', title: '第 19 章 · 一维光电协同模拟',
+        author: 'Bart E. Pieters, Koen Decock, Marc Burgelman, Rolf Stangl, Thomas Kirchartz',
+        modes: [
+          { id: '19_0', name: '① SCAPS/ASA 泊松与漂移-扩散方程求解' },
+          { id: '19_1', name: '② 相干薄膜干涉 TMM vs 粗糙界面散射' }
+        ],
+        phys: '联立泊松方程与电子/空穴连续性方程，耦合传输矩阵法 (TMM) 计算多层相干光学干涉产生率 G(x)，输出能带图、SRH 复合分布、J-V、EQE 与 C-f 曲线。',
+        psc: 'SCAPS-1D 是钙钛矿器件仿真最广泛使用的工具，结合移动离子模块可定量复现 J-V 正反扫迟滞、界面复合速度 S_int 限制及叠层电流匹配。',
+        audit: '展示薄膜厚度与光波长可比拟时的相干干涉驻波产生率 G(x)，纠正简单朗伯-比尔指数衰减的误差。',
+        bad: '在百纳米级钙钛矿电池中仅用朗伯-比尔定律忽略薄膜光学相干干涉',
+        good: '同步展示相干光学驻波产生率 G(x) 与界面复合速度 S_int 对 V_oc/FF 的影响',
+        controls: [
+          { k: 'sint', label: '界面复合速度 log10(S_int)', min: 1, max: 6, step: 0.5, val: 3.0 },
+          { k: 'd_abs', label: '钙钛矿厚度 d (nm)', min: 200, max: 800, step: 50, val: 500 }
+        ]
+      },
+      {
+        id: 20, part: 'Part IV · 材料与器件仿真', title: '第 20 章 · 二维与三维器件模拟',
+        author: 'Ana Kanevce, Wyatt K. Metzger',
+        modes: [
+          { id: '20_0', name: '① 交互式二维 SPICE 网络与分流电流拥挤' },
+          { id: '20_1', name: '② 二维多晶晶界半导体仿真' }
+        ],
+        phys: '一维模型无法描述横向输运、晶界柱状网络与局域分流针孔。采用 2D/3D 有限元或分布式 SPICE 二极管-电阻网格，可量化弱二极管区域与针孔分流导致的横向电流拥挤及效率衰减。',
+        psc: '大面积钙钛矿组件放大（小面积 → 组件）效率骤降的核心诊断工具：指导最优子电池划线宽度、TCO 方阻匹配及绝缘层阻断局域分流。',
+        audit: '支持直接点击/轻触画布任意位置放置分流针孔，实时计算横向电流拥挤矢量场与组件效率损失。',
+        bad: '用 1D 均匀串联/并联电阻等效大面积组件中的局域针孔分流',
+        good: '交互式 2D SPICE 网格：点击画布移动分流针孔，实时观察横向电流拥挤与功率损耗',
+        controls: [
+          { k: 'rsh', label: '针孔分流电阻 R_sh (Ω)', min: 10, max: 500, step: 10, val: 60 },
+          { k: 'rtco', label: 'TCO 方阻 ρ_sq (Ω/sq)', min: 5, max: 40, step: 1, val: 15 }
+        ]
+      }
+    ];
+
+    /* ========================================================================
+     * 3. GLOBAL STATE
+     * ======================================================================== */
+    const state = {
+      view: 'lab',
+      chId: 3,
+      modeId: '3_0',
+      playing: true,
+      t: 0,
+      params: {},
+      shuntPos: { x: 0.62, y: 0.42 },
+      galleryCat: 'all'
+    };
+
+    function initDefaultParams() {
+      CHAPTERS.forEach(ch => ch.controls.forEach(c => { state.params[c.k] = c.val; }));
+    }
+    initDefaultParams();
+    function getChapter(id) { return CHAPTERS.find(c => c.id === id) || CHAPTERS[2]; }
+
+    /* ========================================================================
+     * 4. MAIN 20-CHAPTER CANVAS RENDERERS (LOGICAL 860 x 440)
+     * ======================================================================== */
+    let currentReadouts = [];
+
+    function renderChapter(ctx, W, H, t) {
+      const ch = getChapter(state.chId);
+      const p = state.params;
+
+      // ---------- CHAPTER 3: 3 FLAGSHIP EL MODES ----------
+      if (ch.id === 3) {
+        if (state.modeId === '3_0') {
+          drawBg(ctx, W, H, 'Ch.3 ① 光谱分辨电致发光 (EL) 与 Rau 光电互易定理');
+          const isTandem = p.elopt === 1 || p.elopt === 3;
+          const jInj = p.jinj;
+          const eqeEl = Math.pow(10, p.eqeel);
+          const dVocNr = -0.02585 * Math.log(eqeEl);
+          const vocRad = isTandem ? 2.18 : 1.32;
+          const vocReal = Math.max(0.4, vocRad - dVocNr);
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+          ctx.fillRect(20, 44, 290, 370); ctx.strokeRect(20, 44, 290, 370);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '700 12px Inter,sans-serif';
+          ctx.fillText('光谱 EL 测试光路 (暗箱)', 34, 64);
+
+          ctx.fillStyle = isTandem ? '#7c3aed' : '#0ea5e9';
+          ctx.fillRect(50, 120, 120, 26);
+          if (isTandem) {
+            ctx.fillStyle = '#334155'; ctx.fillRect(50, 146, 120, 22);
+            ctx.fillStyle = '#f3e8ff'; ctx.font = '10px Inter,sans-serif';
+            ctx.fillText('宽带隙钙钛矿 1.68 eV', 58, 137);
+            ctx.fillText('底电池 c-Si 1.12 eV', 64, 161);
+          } else {
+            ctx.fillStyle = '#fff'; ctx.font = '10.5px Inter,sans-serif';
+            ctx.fillText('钙钛矿单结 1.55 eV', 60, 137);
+          }
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+          ctx.strokeRect(200, 120, 86, 44);
+          ctx.fillStyle = '#fbbf24'; ctx.font = '700 11px Inter,sans-serif';
+          ctx.fillText('恒流源', 224, 137);
+          ctx.fillText(`${jInj} mA/cm²`, 210, 154);
+          ctx.beginPath(); ctx.moveTo(170, 132); ctx.lineTo(200, 132); ctx.stroke();
+
+          for (let i = 0; i < 7; i++) {
+            const prog = (t * 0.9 + i / 7) % 1;
+            const py = 175 + prog * 115;
+            const px = 85 + (i % 3) * 25 + Math.sin(t * 4 + i) * 4;
+            ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = (isTandem && i % 2 === 0) ? '#f43f5e' : '#38bdf8';
+            ctx.fill();
+          }
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8';
+          ctx.fillRect(50, 295, 120, 44); ctx.strokeRect(50, 295, 120, 44);
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '11px Inter,sans-serif';
+          ctx.fillText('光栅单色仪', 82, 321);
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#34d399';
+          ctx.fillRect(195, 295, 92, 44); ctx.strokeRect(195, 295, 92, 44);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('Si/InGaAs', 214, 314);
+          ctx.fillText('制冷探测器', 212, 329);
+          ctx.beginPath(); ctx.moveTo(170, 317); ctx.lineTo(195, 317); ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px Inter,sans-serif';
+          ctx.fillText('φ_em(E) = EQE(E)·φ_bb(E)·exp(qV/kT)', 34, 386);
+          ctx.restore();
+
+          const gx = 355, gy = 56, gw = 480, gh = 330;
+          drawAxes(ctx, gx, gy, gw, gh, '光子能量 E (eV)', '归一化强度 / EQE', isTandem ? '钙钛矿/硅叠层双峰 EL 光谱' : '单结 EQE(E) × φ_bb(E) → EL(E)');
+
+          const eMin = 0.95, eMax = 2.05;
+          const mapX = e => gx + ((e - eMin) / (eMax - eMin)) * gw;
+          const mapY = v => gy + gh - Math.max(0, Math.min(1, v)) * (gh - 18);
+
+          const eqePts = [], elPts = [], bbPts = [];
+          for (let i = 0; i <= 140; i++) {
+            const e = eMin + (i / 140) * (eMax - eMin);
+            const bb = Math.exp(-(e - 1.0) / 0.16);
+            bbPts.push([mapX(e), mapY(bb * 0.92)]);
+            if (!isTandem) {
+              const eqe = 0.88 / (1 + Math.exp(-(e - 1.55) / 0.022));
+              eqePts.push([mapX(e), mapY(eqe)]);
+              const el = eqe * Math.exp(-(e - 1.55) / 0.045) * 2.15;
+              elPts.push([mapX(e), mapY(el * (0.4 + 0.6 * (jInj / 50)))]);
+            } else {
+              const eqeSi = 0.85 / (1 + Math.exp(-(e - 1.12) / 0.025)) * (1 / (1 + Math.exp((e - 1.66) / 0.03)));
+              const eqeP = 0.88 / (1 + Math.exp(-(e - 1.68) / 0.02));
+              eqePts.push([mapX(e), mapY(Math.max(eqeSi, eqeP))]);
+              const elSi = Math.exp(-Math.pow((e - 1.13) / 0.045, 2)) * 0.65;
+              const elP = Math.exp(-Math.pow((e - 1.68) / 0.038, 2)) * 0.95;
+              elPts.push([mapX(e), mapY((elSi + elP) * (0.45 + 0.55 * (jInj / 50)))]);
+            }
+          }
+          drawCurve(ctx, bbPts, 'rgba(251,191,36,0.55)', 1.6, true);
+          drawCurve(ctx, eqePts, '#38bdf8', 2.2);
+          drawCurve(ctx, elPts, '#f43f5e', 2.8);
+
+          ctx.font = '11px Inter,sans-serif'; ctx.textAlign = 'left';
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('— EQE(E)', gx + 14, gy + 16);
+          ctx.fillStyle = '#fbbf24'; ctx.fillText('--- φ_bb(E) 玻尔兹曼尾', gx + 96, gy + 16);
+          ctx.fillStyle = '#f43f5e'; ctx.fillText('— EL 发射谱', gx + 250, gy + 16);
+          if (isTandem) {
+            ctx.fillStyle = '#fda4af';
+            ctx.fillText('V_bot (Si 1.12 eV)', mapX(1.13) - 34, gy + 115);
+            ctx.fillText('V_top (PVK 1.68 eV)', mapX(1.68) - 42, gy + 45);
+          }
+
+          currentReadouts = [
+            { l: '辐射极限 Voc,rad', v: `${vocRad.toFixed(2)} V` },
+            { l: '非辐射损失 ΔVoc,nr', v: `${(dVocNr * 1000).toFixed(0)} mV` },
+            { l: '估算实际 Voc', v: `${vocReal.toFixed(2)} V` },
+            { l: 'EQE_EL 效率', v: `${(eqeEl * 100).toExponential(1)} %` }
+          ];
+          return;
+        }
+
+        if (state.modeId === '3_1') {
+          drawBg(ctx, W, H, 'Ch.3 ② 空间分辨 EL 成像与双滤光片比值法 (剥离串联电阻)');
+          const modeIdx = p.elopt;
+          const modeNames = ['原始 EL 成像 S_cam(r)', '滤光片 1 (短波 λ₁)', '滤光片 2 (长波 λ₂)', '双滤片比值 C_s = S₁/S₂'];
+          const jNorm = p.jinj / 50;
+
+          ctx.fillStyle = 'rgba(15,23,42,0.82)'; ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+          ctx.fillRect(20, 46, 250, 366); ctx.strokeRect(20, 46, 250, 366);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '700 12px Inter,sans-serif';
+          ctx.fillText('Si-CCD / InGaAs 暗室成像', 34, 66);
+          ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8';
+          ctx.fillRect(85, 95, 110, 46); ctx.strokeRect(85, 95, 110, 46);
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('制冷 CCD 相机', 100, 122);
+          ctx.fillStyle = modeIdx === 3 ? '#7e22ce' : '#334155';
+          ctx.fillRect(75, 175, 130, 22);
+          ctx.fillStyle = '#fff'; ctx.font = '10.5px Inter,sans-serif';
+          ctx.fillText(modeIdx === 0 ? '无滤光片 (全波段)' : modeNames[modeIdx], 84, 190);
+          for (let i = 0; i < 5; i++) {
+            const prog = (t * 0.8 + i / 5) % 1;
+            const py = 310 - prog * 165;
+            ctx.beginPath(); ctx.arc(105 + i * 18, py, 3, 0, Math.PI * 2);
+            ctx.fillStyle = modeIdx === 2 ? '#fb7185' : '#38bdf8'; ctx.fill();
+          }
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#fbbf24';
+          ctx.fillRect(55, 315, 170, 32); ctx.strokeRect(55, 315, 170, 32);
+          ctx.fillStyle = '#fbbf24'; ctx.fillText(`偏置电池 (${p.jinj} mA/cm²)`, 76, 335);
+          ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px Inter,sans-serif';
+          ctx.fillText('比值 C_s 数学消去 exp(qV(r)/kT)', 34, 384);
+
+          const mx = 310, my = 56, mw = 520, mh = 340;
+          const cols = 44, rows = 28;
+          const cw = mw / cols, chh = mh / rows;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const nx = c / cols, ny = r / rows;
+              const distBus = Math.min(Math.abs(nx - 0.25), Math.abs(nx - 0.75));
+              const rsFactor = Math.exp(-distBus * (2.6 * jNorm + 0.5));
+              const brokenFinger = (nx > 0.76 && ny > 0.22 && ny < 0.36) ? 0.12 : 1.0;
+              const crack = (Math.abs((ny - 0.65) - (nx - 0.3) * 0.6) < 0.025 && nx > 0.28 && nx < 0.58) ? 0.08 : 1.0;
+              const dClus = Math.hypot(nx - 0.48, ny - 0.35);
+              const recomb = dClus < 0.14 ? (0.35 + 0.65 * (dClus / 0.14)) : 1.0;
+
+              let val = 0;
+              if (modeIdx === 0) val = rsFactor * brokenFinger * crack * recomb * (0.55 + 0.45 * jNorm);
+              else if (modeIdx === 1) val = rsFactor * brokenFinger * crack * Math.pow(recomb, 0.65) * 0.85;
+              else if (modeIdx === 2) val = rsFactor * brokenFinger * crack * Math.pow(recomb, 1.45) * 0.85;
+              else val = 0.85 * Math.pow(recomb, 1.25);
+
+              ctx.fillStyle = falseColor(val);
+              ctx.fillRect(mx + c * cw, my + r * chh, cw + 0.6, chh + 0.6);
+            }
+          }
+          ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(mx, my, mw, mh);
+          ctx.fillStyle = '#fff'; ctx.font = '700 11px Inter,sans-serif';
+          ctx.fillText(modeNames[modeIdx], mx + 10, my + 18);
+          if (modeIdx !== 3) {
+            ctx.fillStyle = '#fbbf24'; ctx.fillText('断栅暗区 (电阻)', mx + mw * 0.77, my + mh * 0.29);
+            ctx.fillText('隐裂', mx + mw * 0.42, my + mh * 0.76);
+          } else {
+            ctx.fillStyle = '#34d399'; ctx.fillText('✓ 电阻/断栅已消去，仅剩纯复合缺陷团', mx + 12, my + mh - 14);
+          }
+          ctx.fillStyle = '#f3e8ff'; ctx.fillText('复合缺陷团', mx + mw * 0.43, my + mh * 0.35);
+
+          currentReadouts = [
+            { l: '当前成像模式', v: modeNames[modeIdx].slice(0, 10) },
+            { l: '串联电阻干扰', v: modeIdx === 3 ? '已数学剥离 (0%)' : '显著存在' },
+            { l: '纯复合缺陷识别', v: modeIdx === 3 ? '高置信度' : '与电阻混叠' },
+            { l: '注入电流密度', v: `${p.jinj} mA/cm²` }
+          ];
+          return;
+        }
+
+        // Mode 3: Thin-Film Module EL & Interactive SPICE Shunt
+        drawBg(ctx, W, H, 'Ch.3 ③ 薄膜组件 EL 成像与 SPICE 分流/方阻映射 (点击/轻触子电池移动针孔)');
+        const jD = p.jinj;
+        const rhoSq = p.elopt >= 2 ? 32 : 14;
+        const mx = 30, my = 52, mw = 460, mh = 346;
+        const stripes = 6;
+        const sh = mh / stripes;
+        const shuntStripe = Math.min(stripes - 1, Math.max(0, Math.floor(state.shuntPos.y * stripes)));
+        const shuntX = state.shuntPos.x;
+
+        for (let s = 0; s < stripes; s++) {
+          const sy = my + s * sh;
+          const cols = 40;
+          const cw = mw / cols;
+          for (let c = 0; c < cols; c++) {
+            const nx = (c + 0.5) / cols;
+            const tcoDrop = (jD / 50) * (rhoSq / 30) * 0.48 * Math.pow(nx, 1.4);
+            let intensity = 0.88 - tcoDrop;
+            if (s === shuntStripe) {
+              const dist = Math.abs(nx - shuntX);
+              const shuntQuench = Math.exp(-dist * (3.2 + jD * 0.08)) * (1.0 - jD / 75);
+              const wholeStripeDrop = Math.max(0, 0.55 - jD * 0.01);
+              intensity = Math.max(0.05, intensity - shuntQuench - wholeStripeDrop);
+            }
+            ctx.fillStyle = falseColor(intensity);
+            ctx.fillRect(mx + c * cw, sy + 2, cw + 0.6, sh - 4);
+          }
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+          ctx.strokeRect(mx, sy + 2, mw, sh - 4);
+          ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '10px Inter,sans-serif';
+          ctx.fillText(`Cell #${s + 1}`, mx + 6, sy + 16);
+        }
+        const px = mx + shuntX * mw;
+        const py = my + (shuntStripe + 0.5) * sh;
+        ctx.save();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 9 + Math.sin(t * 6) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 10.5px Inter,sans-serif';
+        ctx.fillText('分流针孔 (点击移动)', Math.min(mx + mw - 110, px + 12), py + 4);
+        ctx.restore();
+
+        const gx = 530, gy = 64, gw = 305, gh = 310;
+        drawAxes(ctx, gx, gy, gw, gh, '子电池宽度位置 x', '相对结电压 ΔV (mV)', '横向结电压双曲梯度 ΔV(x)');
+        const normPts = [], shPts = [];
+        for (let i = 0; i <= 50; i++) {
+          const nx = i / 50;
+          const vNorm = 420 - (jD / 50) * (rhoSq / 15) * 45 * Math.pow(nx, 1.4);
+          const dist = Math.abs(nx - shuntX);
+          const vSh = vNorm - Math.exp(-dist * 5) * (110 - jD * 1.1) - Math.max(0, 70 - jD * 1.2);
+          normPts.push([gx + nx * gw, gy + gh - ((vNorm - 220) / 230) * gh]);
+          shPts.push([gx + nx * gw, gy + gh - ((vSh - 220) / 230) * gh]);
+        }
+        drawCurve(ctx, normPts, '#38bdf8', 2.2);
+        drawCurve(ctx, shPts, '#fb7185', 2.6);
+        ctx.fillStyle = '#38bdf8'; ctx.font = '11px Inter,sans-serif';
+        ctx.fillText('— 正常子电池', gx + 12, gy + 18);
+        ctx.fillStyle = '#fb7185'; ctx.fillText(`— 含分流子电池 #${shuntStripe + 1}`, gx + 12, gy + 34);
+
+        currentReadouts = [
+          { l: '组件注入电流 J_D', v: `${jD} mA/cm²` },
+          { l: 'TCO 方阻 ρ_sq', v: `${rhoSq} Ω/sq` },
+          { l: '分流位置', v: `Cell #${shuntStripe + 1} (x=${(shuntX * 100).toFixed(0)}%)` },
+          { l: '主导特征', v: jD < 18 ? '整条子电池暗化' : '横向压降+局域暗斑' }
+        ];
+        return;
+      }
+
+      // ---------- CHAPTER 1 ----------
+      if (ch.id === 1) {
+        drawBg(ctx, W, H, `Ch.1 薄膜光伏物理：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const eg = p.eg, v = p.v, arch = p.arch;
+        const archNames = ['p-n 结 (扩散主导)', 'p-i-n 结 (漂移主导)', '平带 Flat-band (S形畸变)'];
+        const bx = 30, by = 56, bw = 380, bh = 330;
+        drawAxes(ctx, bx, by, bw, bh, '器件深度 x (nm)', '电子能量 E (eV)', `能带图: ${archNames[arch]} (V=${v.toFixed(2)}V)`);
+        const ecPts = [], evPts = [];
+        const tilt = arch === 0 ? 0.55 : (arch === 1 ? Math.max(0.05, 0.72 - v * 0.7) : -v * 0.65);
+        for (let i = 0; i <= 60; i++) {
+          const nx = i / 60;
+          const shift = arch === 0 ? (nx < 0.25 ? (1 - nx / 0.25) * tilt : 0) : (1 - nx) * tilt;
+          const yC = by + 95 - shift * 90;
+          const yV = yC + eg * 62;
+          ecPts.push([bx + nx * bw, yC]);
+          evPts.push([bx + nx * bw, Math.min(by + bh - 12, yV)]);
+        }
+        drawCurve(ctx, ecPts, '#38bdf8', 2.8);
+        drawCurve(ctx, evPts, '#fb7185', 2.8);
+
+        const ep = (t * 0.5) % 1;
+        const ex = bx + (arch === 2 && v > 0.4 ? (0.3 + ep * 0.4) : (0.85 - ep * 0.7)) * bw;
+        const idx = Math.min(60, Math.max(0, Math.round(((ex - bx) / bw) * 60)));
+        ctx.beginPath(); ctx.arc(ex, ecPts[idx][1] - 7, 5, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill();
+        ctx.beginPath(); ctx.arc(bx + bw - (ex - bx), evPts[60 - idx][1] + 7, 5, 0, Math.PI * 2); ctx.fillStyle = '#fb7185'; ctx.fill();
+
+        const gx = 460, gy = 56, gw = 375, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '带隙 Eg (eV)', 'SQ 极限效率 η (%)', state.modeId === '1_2' ? '4n² 陷光增益与三大复合机制' : '单结 SQ 极限效率曲线');
+        const sqPts = [];
+        for (let i = 0; i <= 80; i++) {
+          const e = 0.6 + (i / 80) * 2.2;
+          const eta = 33.7 * Math.exp(-Math.pow((e - 1.34) / 0.68, 2));
+          sqPts.push([gx + (i / 80) * gw, gy + gh - (eta / 38) * gh]);
+        }
+        drawCurve(ctx, sqPts, '#34d399', 2.6);
+        const curEta = 33.7 * Math.exp(-Math.pow((eg - 1.34) / 0.68, 2));
+        const curX = gx + ((eg - 0.6) / 2.2) * gw, curY = gy + gh - (curEta / 38) * gh;
+        ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.font = '700 11px Inter,sans-serif';
+        ctx.fillText(`Eg=${eg.toFixed(2)} eV (${curEta.toFixed(1)}%)`, Math.min(gx + gw - 125, curX + 8), curY - 12);
+
+        currentReadouts = [
+          { l: '吸收层带隙 Eg', v: `${eg.toFixed(2)} eV` },
+          { l: 'SQ 理论极限 η', v: `${curEta.toFixed(1)} %` },
+          { l: '当前结构', v: archNames[arch].slice(0, 9) },
+          { l: '内建场状态', v: arch === 2 && v > 0.35 ? '反向阻碍 (S形)' : '正向抽取' }
+        ];
+        return;
+      }
+
+      // ---------- CHAPTER 2 ----------
+      if (ch.id === 2) {
+        drawBg(ctx, W, H, `Ch.2 基础电学表征：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const rs = p.rs, ea = p.ea, vb = p.vbias;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        if (state.modeId === '2_0') {
+          drawAxes(ctx, gx, gy, gw, gh, '电压 V (V)', '电流密度 J (mA/cm²)', `暗/光 J-V 与无串联电阻 Jsc-Voc 对比 (Rs = ${rs.toFixed(1)} Ω·cm²)`);
+          const darkPts = [], lightPts = [], freePts = [];
+          for (let i = 0; i <= 100; i++) {
+            const vInt = (i / 100) * 1.18;
+            const jD = 1e-9 * (Math.exp(vInt / 0.048) - 1);
+            const jL = jD - 24;
+            const vDark = vInt + (jD * rs) / 1000, vLight = vInt + (jL * rs) / 1000;
+            const mapX = vv => gx + (vv / 1.3) * gw;
+            const mapY = jj => gy + gh * 0.55 - (jj / 40) * (gh * 0.75);
+            if (vDark <= 1.3 && jD <= 25) darkPts.push([mapX(vDark), mapY(jD)]);
+            if (vLight >= 0 && vLight <= 1.3 && jL <= 25) lightPts.push([mapX(vLight), mapY(jL)]);
+            if (vInt <= 1.3 && jL <= 25) freePts.push([mapX(vInt), mapY(jL)]);
+          }
+          drawCurve(ctx, darkPts, '#94a3b8', 2.0, true);
+          drawCurve(ctx, freePts, '#34d399', 2.2, true);
+          drawCurve(ctx, lightPts, '#38bdf8', 2.8);
+          ctx.fillStyle = '#38bdf8'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('— 光照 J-V (含 Rs)', gx + 18, gy + 20);
+          ctx.fillStyle = '#34d399'; ctx.fillText('--- Jsc-Voc 曲线 (无 Rs 理想形状)', gx + 180, gy + 20);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('--- 暗态 J-V (向高 V 偏移)', gx + 420, gy + 20);
+        } else if (state.modeId === '2_1') {
+          drawAxes(ctx, gx, gy, gw, gh, '温度 T (K)', '开路电压 Voc (V)', 'Voc(T) 线性外推至 T=0 K 提取复合激活能 Ea');
+          const pts = [];
+          for (let T = 0; T <= 340; T += 10) {
+            const voc = ea - 0.0014 * T;
+            pts.push([gx + (T / 350) * gw, gy + gh - (voc / 1.8) * gh]);
+          }
+          drawCurve(ctx, pts, '#fbbf24', 2.8);
+          ctx.beginPath(); ctx.arc(gx, gy + gh - (ea / 1.8) * gh, 7, 0, Math.PI * 2); ctx.fillStyle = '#f43f5e'; ctx.fill();
+          ctx.fillStyle = '#f43f5e'; ctx.font = '700 12px Inter,sans-serif';
+          ctx.fillText(`外推截距 Ea = ${ea.toFixed(2)} eV (${ea < 1.45 ? '界面复合主导 < Eg' : '体相复合主导 ≈ Eg'})`, gx + 14, gy + gh - (ea / 1.8) * gh - 6);
+        } else {
+          drawAxes(ctx, gx, gy, gw, gh, '波长 λ (nm)', '外量子效率 EQE (%)', `钙钛矿/硅叠层偏置光 EQE 与反偏压收集增益 (V_bias = ${vb.toFixed(1)} V)`);
+          const topPts = [], botPts = [];
+          const gain = 1 + Math.abs(vb) * 0.03;
+          for (let l = 320; l <= 1180; l += 10) {
+            const x = gx + ((l - 320) / 860) * gw;
+            const eqeT = (l > 360 && l < 760) ? Math.min(96, 86 * gain * Math.exp(-Math.pow((l - 550) / 260, 4))) : 2;
+            const eqeB = (l > 700 && l < 1120) ? 88 * Math.exp(-Math.pow((l - 910) / 220, 4)) : 2;
+            topPts.push([x, gy + gh - (eqeT / 105) * gh]);
+            botPts.push([x, gy + gh - (eqeB / 105) * gh]);
+          }
+          drawCurve(ctx, topPts, '#a855f7', 2.8);
+          drawCurve(ctx, botPts, '#38bdf8', 2.8);
+          ctx.fillStyle = '#a855f7'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('— 钙钛矿顶电池 (加红外偏置光)', gx + 20, gy + 20);
+          ctx.fillStyle = '#38bdf8'; ctx.fillText('— 晶体硅底电池 (加蓝光偏置光)', gx + 260, gy + 20);
+        }
+        currentReadouts = [
+          { l: '串联电阻 Rs', v: `${rs.toFixed(1)} Ω·cm²` },
+          { l: '复合激活能 Ea', v: `${ea.toFixed(2)} eV` },
+          { l: '主导复合判据', v: ea < 1.45 ? '界面复合 (Ea < Eg)' : '体复合 (Ea ≈ Eg)' },
+          { l: '反偏压 V_bias', v: `${vb.toFixed(1)} V` }
+        ];
+        return;
+      }
+
+      // ---------- CHAPTER 4 ----------
+      if (ch.id === 4) {
+        drawBg(ctx, W, H, `Ch.4 电容谱表征：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const fLog = p.freq, T = p.temp;
+        const ew = 0.00008617 * T * Math.log(1e12 / Math.pow(10, fLog));
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        if (state.modeId === '4_0') {
+          drawAxes(ctx, gx, gy, gw, gh, '频率 log10(f / Hz)', '电容 C & -f·dC/df', `变温导纳谱 AS (T=${T} K, 当前特征能级 E_ω=${ew.toFixed(2)} eV)`);
+          const cPts = [], dPts = [];
+          const fPeak = 3.2 + (T - 220) * 0.015;
+          for (let i = 0; i <= 100; i++) {
+            const fl = 1 + (i / 100) * 5;
+            const cVal = 0.35 + 0.52 / (1 + Math.exp((fl - fPeak) * 2.6));
+            const dVal = 0.85 * Math.exp(-Math.pow((fl - fPeak) / 0.55, 2));
+            cPts.push([gx + (i / 100) * gw, gy + gh - cVal * gh]);
+            dPts.push([gx + (i / 100) * gw, gy + gh - dVal * gh]);
+          }
+          drawCurve(ctx, cPts, '#38bdf8', 2.6); drawCurve(ctx, dPts, '#fbbf24', 2.4, true);
+          const fx = gx + ((fLog - 1) / 5) * gw;
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(fx, gy); ctx.lineTo(fx, gy + gh); ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('— C(f) 电容台阶', gx + 16, gy + 18);
+          ctx.fillStyle = '#fbbf24'; ctx.fillText('--- -f·dC/df 导纳峰', gx + 145, gy + 18);
+        } else if (state.modeId === '4_1') {
+          drawAxes(ctx, gx, gy, gw, gh, '耗尽区深度 <x> (nm)', '表观载流子/缺陷密度 (log)', 'C-V (含界面态) vs DLCP (纯体相动态响应)');
+          const cvPts = [], dlPts = [];
+          for (let i = 0; i <= 80; i++) {
+            const x = 100 + (i / 80) * 400;
+            const dl = 0.38 + 0.08 * Math.exp(-Math.pow((x - 160) / 80, 2));
+            const cv = dl + 0.38 * Math.exp(-Math.pow((x - 140) / 70, 2));
+            cvPts.push([gx + (i / 80) * gw, gy + gh - cv * gh]);
+            dlPts.push([gx + (i / 80) * gw, gy + gh - dl * gh]);
+          }
+          drawCurve(ctx, cvPts, '#fb7185', 2.8); drawCurve(ctx, dlPts, '#34d399', 2.8);
+          ctx.fillStyle = '#fb7185'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('— N_CV (自由载流子 + 体缺陷 + 界面态)', gx + 16, gy + 20);
+          ctx.fillStyle = '#34d399'; ctx.fillText('— N_DLCP (剥离界面态假象)', gx + 310, gy + 20);
+        } else {
+          drawAxes(ctx, gx, gy, gw, gh, '脉冲后弛豫时间 t (ms)', '电容瞬态 ΔC(t)', 'DLTS 电压脉冲填充与光电容 DLOS/TPC 弛豫');
+          const tau = 18 * Math.exp((240 - T) / 45);
+          const pts = [];
+          for (let i = 0; i <= 100; i++) {
+            const tm = (i / 100) * 80;
+            pts.push([gx + (i / 100) * gw, gy + gh - 0.85 * (1 - Math.exp(-tm / tau)) * gh]);
+          }
+          drawCurve(ctx, pts, '#a855f7', 2.8);
+          ctx.fillStyle = '#f3e8ff'; ctx.font = '12px Inter,sans-serif';
+          ctx.fillText(`热发射时间常数 τ = ${tau.toFixed(1)} ms (正/负号区分少子/多子陷阱)`, gx + 16, gy + 22);
+        }
+        currentReadouts = [
+          { l: '特征能级 E_ω', v: `${ew.toFixed(2)} eV` },
+          { l: '交流频率 f', v: `10^${fLog.toFixed(1)} Hz` },
+          { l: '温度 T', v: `${T} K` },
+          { l: '钙钛矿离子干扰', v: fLog < 2.2 ? '极强 (需警惕!)' : '已有效抑制' }
+        ];
+        return;
+      }
+
+      // ---------- CHAPTERS 5 TO 20 ----------
+      if (ch.id === 5) {
+        drawBg(ctx, W, H, `Ch.5 近场光学显微：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const z = p.zdist, rg = p.rough;
+        const lx = 30, ly = 56, lw = 420, lh = 330;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(lx, ly, lw, lh);
+        for (let i = 0; i < 6; i++) {
+          const jx = lx + 45 + i * 68;
+          const hJet = 120 * rg * Math.exp(-(z - 20) / 260);
+          const grad = ctx.createRadialGradient(jx, ly + 220, 4, jx, ly + 220 - hJet * 0.4, hJet);
+          grad.addColorStop(0, 'rgba(56,189,248,0.88)'); grad.addColorStop(1, 'rgba(56,189,248,0)');
+          ctx.fillStyle = grad; ctx.fillRect(jx - 35, ly + 40, 70, 210);
+        }
+        ctx.beginPath(); ctx.moveTo(lx, ly + lh);
+        for (let i = 0; i <= 80; i++) ctx.lineTo(lx + (i / 80) * lw, ly + 245 + Math.sin(i * 0.45) * 24 * rg);
+        ctx.lineTo(lx + lw, ly + lh); ctx.closePath(); ctx.fillStyle = '#334155'; ctx.fill();
+        const tipX = lx + 40 + ((t * 55) % (lw - 80)), tipY = ly + 215 - (z / 400) * 140;
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(tipX - 10, tipY - 36); ctx.lineTo(tipX + 10, tipY - 36); ctx.closePath(); ctx.fill();
+
+        const rx = 500, ry = 56, rw = 330, rh = 330, cx = rx + rw / 2, cy = ry + rh / 2;
+        ctx.fillStyle = '#090e1c'; ctx.fillRect(rx, ry, rw, rh); ctx.strokeStyle = '#334155'; ctx.strokeRect(rx, ry, rw, rh);
+        const evanAmp = Math.exp(-z / 140);
+        ctx.beginPath(); ctx.arc(cx, cy, 115, 0, Math.PI * 2); ctx.fillStyle = `rgba(168,85,247,${(0.35 * evanAmp).toFixed(2)})`; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#fff'; ctx.font = '11px Inter,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('传播波 k∥ < k0', cx, cy + 4);
+        ctx.fillStyle = '#f3e8ff'; ctx.fillText('倏逝导模 k∥ > k0 (全内反射)', cx, cy - 82);
+        currentReadouts = [
+          { l: '探针高度 z', v: `${z} nm` }, { l: '倏逝波强度比', v: `${(evanAmp * 100).toFixed(0)} %` },
+          { l: '光学分辨率', v: '~50 nm (<λ/10)' }, { l: '陷光增益', v: `${(1 + 2.6 * rg).toFixed(1)}×` }
+        ];
+        return;
+      }
+
+      if (ch.id === 6) {
+        drawBg(ctx, W, H, `Ch.6 光谱椭偏仪：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const d = p.thick, ang = p.angle;
+        const lx = 35, ly = 56, lw = 380, lh = 330;
+        drawAxes(ctx, lx, ly, lw, lh, 'PCSA 反射光路', '', `入射角 θ = ${ang}° (线偏振 → 椭圆偏振)`);
+        ctx.fillStyle = '#334155'; ctx.fillRect(lx + 40, ly + 250, 300, 34);
+        ctx.fillStyle = '#7c3aed'; ctx.fillRect(lx + 40, ly + 250 - d * 0.16, 300, d * 0.16);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(lx + 70, ly + 90); ctx.lineTo(lx + 190, ly + 250 - d * 0.16); ctx.lineTo(lx + 310, ly + 90); ctx.stroke();
+        ctx.save(); ctx.translate(lx + 295, ly + 125); ctx.rotate(0.5);
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 26, 12 + Math.sin(d * 0.04) * 5, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        const rx = 460, ry = 56, rw = 370, rh = 330;
+        drawAxes(ctx, rx, ry, rw, rh, '光子能量 E (eV)', '光学常数 n, k', '拟合反演复折射率 n(E), k(E)');
+        const nPts = [], kPts = [];
+        for (let i = 0; i <= 80; i++) {
+          const e = 1.0 + (i / 80) * 2.5;
+          nPts.push([rx + (i / 80) * rw, ry + rh - ((2.2 + 0.55 * Math.exp(-Math.pow((e - 1.65) / 0.45, 2))) / 3.2) * rh]);
+          kPts.push([rx + (i / 80) * rw, ry + rh - ((e > 1.5 ? 0.9 * (1 - Math.exp(-(e - 1.5) * 1.8)) : 0.01) / 1.4) * rh]);
+        }
+        drawCurve(ctx, nPts, '#38bdf8', 2.6); drawCurve(ctx, kPts, '#fb7185', 2.6);
+        ctx.fillStyle = '#38bdf8'; ctx.font = '11.5px Inter,sans-serif'; ctx.fillText('— 折射率 n(E)', rx + 14, ry + 18);
+        ctx.fillStyle = '#fb7185'; ctx.fillText('— 消光系数 k(E)', rx + 125, ry + 18);
+        currentReadouts = [
+          { l: '薄膜厚度 d', v: `${d} nm` }, { l: '入射角 θ', v: `${ang}°` },
+          { l: '椭偏角 Ψ', v: `${(28 + Math.sin(d * 0.03) * 12).toFixed(1)}°` }, { l: '相位差 Δ', v: `${((110 + d * 0.9) % 360).toFixed(1)}°` }
+        ];
+        return;
+      }
+
+      if (ch.id === 7) {
+        drawBg(ctx, W, H, `Ch.7 光致发光 PL 分析：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const plqy = Math.pow(10, p.plqy), T = state.modeId === '7_1' ? Math.min(80, p.t_pl) : p.t_pl;
+        const qfls = Math.max(0.7, 1.32 + 0.00008617 * T * Math.log(plqy));
+        const gx = 45, gy = 56, gw = 430, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '光子能量 E (eV)', 'PL 光子流 (a.u.)', `PL 光谱 (T=${T} K, QFLS=${qfls.toFixed(3)} eV)`);
+        const pts = [];
+        for (let i = 0; i <= 100; i++) {
+          const e = 1.35 + (i / 100) * 0.45;
+          const peak = T < 100 ? 1.52 : 1.56, w = T < 100 ? 0.018 : 0.036;
+          const val = Math.exp(-Math.pow((e - peak) / w, 2)) * (0.25 + 0.75 * ((p.plqy + 5) / 5));
+          pts.push([gx + (i / 100) * gw, gy + gh - val * (gh - 20)]);
+        }
+        drawCurve(ctx, pts, '#a855f7', 2.8);
+
+        const mx = 520, my = 56, mw = 310, mh = 330, cols = 22, rows = 22;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const v = 0.55 + 0.35 * Math.sin(c * 0.6 + r * 0.4) * Math.cos(r * 0.5 - t * 0.2);
+            ctx.fillStyle = falseColor(v * ((p.plqy + 6) / 6));
+            ctx.fillRect(mx + (c / cols) * mw, my + (r / rows) * mh, mw / cols + 1, mh / rows + 1);
+          }
+        }
+        ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(mx, my, mw, mh);
+        ctx.fillStyle = '#fff'; ctx.font = '700 11px Inter,sans-serif'; ctx.fillText('微区 QFLS (Δμ) 2D 成像', mx + 10, my + 18);
+        currentReadouts = [
+          { l: '绝对 QFLS (Δμ)', v: `${qfls.toFixed(3)} eV` }, { l: 'PLQY 量子产率', v: `${(plqy * 100).toExponential(1)} %` },
+          { l: '主导跃迁机制', v: T < 100 ? '束缚激子 / DAP' : '自由载流子带间' }, { l: '界面损耗判据', v: 'QFLS - qVoc' }
+        ];
+        return;
+      }
+
+      if (ch.id === 8) {
+        drawBg(ctx, W, H, `Ch.8 稳态光生载流子光栅 SSPG：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const L = p.lamb, Lam = p.period;
+        const damp = 1 / (1 + Math.pow((2 * Math.PI * L) / Lam, 2));
+        const gx = 45, gy = 56, gw = 380, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '空间位置 x', '产生率 G(x) vs 载流子 n(x)', `周期 Λ=${Lam} nm, 扩散长度 L=${L} nm`);
+        const gPts = [], nPts = [];
+        for (let i = 0; i <= 100; i++) {
+          const nx = i / 100, phase = nx * Math.PI * 6 * (1000 / Lam);
+          gPts.push([gx + nx * gw, gy + gh * 0.5 - Math.cos(phase) * 95]);
+          nPts.push([gx + nx * gw, gy + gh * 0.5 - Math.cos(phase) * 95 * damp]);
+        }
+        drawCurve(ctx, gPts, 'rgba(251,191,36,0.55)', 1.8, true); drawCurve(ctx, nPts, '#38bdf8', 2.8);
+
+        const rx = 470, ry = 56, rw = 360, rh = 330;
+        drawAxes(ctx, rx, ry, rw, rh, '光栅周期 Λ (nm)', '光电流比 β(Λ)', 'Ritter-Zeldov-Weiser 拟合曲线');
+        const bPts = [];
+        for (let i = 0; i <= 80; i++) {
+          const la = 300 + (i / 80) * 2200;
+          const beta = 1 - 1.6 / Math.pow(1 + Math.pow((2 * Math.PI * L) / la, 2), 2);
+          bPts.push([rx + (i / 80) * rw, ry + gh - ((beta + 0.8) / 2.0) * rh]);
+        }
+        drawCurve(ctx, bPts, '#34d399', 2.6);
+        currentReadouts = [
+          { l: '双极扩散长度 L_amb', v: `${L} nm` }, { l: '干涉周期 Λ', v: `${Lam} nm` },
+          { l: '光栅调制衰减因子', v: `${(damp * 100).toFixed(1)} %` }, { l: '当前 β(Λ) 值', v: `${(1 - 1.6 * damp * damp).toFixed(2)}` }
+        ];
+        return;
+      }
+
+      if (ch.id === 9) {
+        drawBg(ctx, W, H, `Ch.9 飞行时间法 TOF：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const a = p.alpha, V = p.vtof, tT = 4.2 / V;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, 'log10(时间 t / μs)', 'log10(瞬态光电流 I)', `双对数 I(t) 曲线 (色散参数 α=${a.toFixed(2)}, 渡越时间 t_T=${tT.toFixed(2)} μs)`);
+        const pts = [], logTt = Math.log10(tT);
+        for (let i = 0; i <= 100; i++) {
+          const lt = -1.2 + (i / 100) * 2.8;
+          const ly = -0.3 + (lt < logTt ? (lt - logTt) * -(1 - a) : (lt - logTt) * -(1 + a));
+          pts.push([gx + (i / 100) * gw, gy + gh * 0.35 - ly * 95]);
+        }
+        drawCurve(ctx, pts, '#38bdf8', 2.8);
+        const kx = gx + ((logTt + 1.2) / 2.8) * gw;
+        ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(kx, gy); ctx.lineTo(kx, gy + gh); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#fbbf24'; ctx.font = '700 12px Inter,sans-serif'; ctx.fillText(`拐点 t_T = ${tT.toFixed(2)} μs`, kx + 8, gy + 24);
+        currentReadouts = [
+          { l: '渡越时间 t_T', v: `${tT.toFixed(2)} μs` }, { l: '色散参数 α', v: `${a.toFixed(2)}` },
+          { l: '前/后斜率', v: `${(-(1 - a)).toFixed(2)} / ${(-(1 + a)).toFixed(2)}` }, { l: '估算漂移迁移率', v: `${(12 / (tT * V)).toFixed(2)} cm²/Vs` }
+        ];
+        return;
+      }
+
+      if (ch.id === 10) {
+        drawBg(ctx, W, H, `Ch.10 电子自旋共振：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const g = p.gval, hfi = p.hfi;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '静磁场 B0 (mT)', state.modeId === '10_1' ? 'EDMR 复合电流变化 ΔI/I' : '锁相微分信号 dχ"/dB', `X 波段 (9.5 GHz) 谱图 (g = ${g.toFixed(3)})`);
+        const b0 = 338.5 - (g - 2.005) * 160, pts = [];
+        for (let i = 0; i <= 140; i++) {
+          const b = 330 + (i / 140) * 18;
+          if (state.modeId === '10_1') {
+            const pk = Math.exp(-Math.pow((b - b0) / 1.1, 2));
+            pts.push([gx + (i / 140) * gw, gy + gh * 0.82 - pk * 210]);
+          } else {
+            const d1 = -((b - b0) / 0.8) * Math.exp(-Math.pow((b - b0) / 1.1, 2));
+            const satL = -((b - (b0 - 3.6)) / 0.9) * Math.exp(-Math.pow((b - (b0 - 3.6)) / 1.0, 2)) * 0.35 * hfi;
+            const satR = -((b - (b0 + 3.6)) / 0.9) * Math.exp(-Math.pow((b - (b0 + 3.6)) / 1.0, 2)) * 0.35 * hfi;
+            pts.push([gx + (i / 140) * gw, gy + gh * 0.5 - (d1 + satL + satR) * 130]);
+          }
+        }
+        drawCurve(ctx, pts, '#a855f7', 2.8);
+        currentReadouts = [
+          { l: '朗德 g 因子', v: `${g.toFixed(3)}` }, { l: '共振磁场 B0', v: `${b0.toFixed(2)} mT` },
+          { l: '检测模式', v: state.modeId === '10_1' ? 'EDMR 自旋复合电流' : 'cw-ESR 锁相微分' }, { l: '超精细卫星峰', v: hfi > 0.1 ? '可见 (核自旋耦合)' : '无' }
+        ];
+        return;
+      }
+
+      if (ch.id === 11) {
+        drawBg(ctx, W, H, `Ch.11 扫描探针显微 SPM：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const gb = p.gbpot, lit = p.light === 1;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '横向扫描位置 x (μm)', state.modeId === '11_1' ? 'c-AFM 局域电流 (pA)' : '表面电势 CPD (mV)', `跨晶界线扫 (${lit ? '光照态 SPV 抬升' : '暗态平衡'})`);
+        const pts = [], spv = lit ? 140 : 0;
+        for (let i = 0; i <= 120; i++) {
+          const nx = i / 120;
+          const dip = gb * (Math.exp(-Math.pow((nx - 0.32) / 0.05, 2)) + Math.exp(-Math.pow((nx - 0.72) / 0.05, 2)));
+          const val = 480 + spv - dip;
+          pts.push([gx + nx * gw, gy + gh - ((val - 250) / 500) * gh]);
+        }
+        drawCurve(ctx, pts, lit ? '#fbbf24' : '#38bdf8', 2.8);
+        const scanX = gx + ((t * 0.25) % 1) * gw;
+        ctx.strokeStyle = '#34d399'; ctx.beginPath(); ctx.moveTo(scanX, gy); ctx.lineTo(scanX, gy + gh); ctx.stroke();
+        currentReadouts = [
+          { l: '晶界势垒 ΔΦ_GB', v: `${gb} mV` }, { l: '表面光电压 SPV', v: lit ? '+140 mV' : '0 mV (暗态)' },
+          { l: '晶界电性', v: gb > 0 ? '向下弯曲 (助电子)' : (gb < 0 ? '向上弯曲 (助空穴)' : '中性平坦') }, { l: '空间分辨率', v: '~20 nm' }
+        ];
+        return;
+      }
+
+      if (ch.id === 12) {
+        drawBg(ctx, W, H, `Ch.12 电子显微技术：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const eb = p.eb;
+        const lx = 40, ly = 56, lw = 780, lh = 330;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(lx, ly, lw, lh);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(lx, ly + 95, lw, lh - 95);
+        const cx = lx + lw * 0.42, sy = ly + 95;
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, ly + 15); ctx.lineTo(cx, sy); ctx.stroke();
+        const depth = Math.min(210, 18 + Math.pow(eb, 1.35) * 2.4), rad = depth * 0.55;
+        ctx.beginPath(); ctx.ellipse(cx, sy + depth * 0.55, rad, depth * 0.52, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251,191,36,0.22)'; ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, sy + depth * 0.25, rad * 0.55, depth * 0.25, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56,189,248,0.38)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, sy + 6, 8, 0, Math.PI * 2); ctx.fillStyle = '#34d399'; ctx.fill();
+
+        ctx.fillStyle = '#34d399'; ctx.font = '700 12px Inter,sans-serif'; ctx.fillText('● SE 二次电子 (极表层 <10 nm, 形貌)', cx + rad + 24, sy + 20);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('● BSE 背散射电子 (中浅层, Z衬度/EBSD)', cx + rad + 24, sy + 52);
+        ctx.fillStyle = '#fbbf24'; ctx.fillText('● EDX / EBIC / CL 激发区 (深层, 决定空间分辨率)', cx + rad + 24, sy + 84);
+        if (eb > 10) {
+          ctx.fillStyle = '#fb7185'; ctx.fillText('⚠ 钙钛矿预警：束压 >10 kV 极易诱发 PbI2 辐照分解！', cx + rad + 24, sy + 125);
+        }
+        currentReadouts = [
+          { l: '加速电压 E_b', v: `${eb} kV` }, { l: '估算穿透深度 R', v: `${(0.03 * Math.pow(eb, 1.65)).toFixed(2)} μm` },
+          { l: '钙钛矿辐照风险', v: eb > 10 ? '高 (建议 ≤5 kV)' : '低 (安全窗口)' }, { l: '多模态联用', v: 'SE + EBSD + EBIC + CL' }
+        ];
+        return;
+      }
+
+      if (ch.id === 13) {
+        drawBg(ctx, W, H, `Ch.13 X射线与中子衍射：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const a = p.alpha_gi, st = p.stress;
+        const dp = a < 0.28 ? 12 : Math.min(800, Math.round(18 + (a - 0.25) * 280));
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '衍射角 2θ (°)', '衍射强度 (a.u.)', `GIXRD 谱图 (α = ${a.toFixed(1)}°, 穿透深度 ≈ ${dp} nm)`);
+        const pbi2Amp = Math.exp(-a * 0.9) * 0.85, shift = -st * 0.0012, pts = [];
+        for (let i = 0; i <= 140; i++) {
+          const th = 11 + (i / 140) * 6;
+          const pbi2 = pbi2Amp * Math.exp(-Math.pow((th - 12.65) / 0.14, 2));
+          const pvk = 0.92 * Math.exp(-Math.pow((th - (14.12 + shift)) / 0.16, 2));
+          pts.push([gx + (i / 140) * gw, gy + gh - (pbi2 + pvk) * (gh - 25)]);
+        }
+        drawCurve(ctx, pts, '#38bdf8', 2.8);
+        ctx.fillStyle = '#fbbf24'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('表层 PbI2 (001) ~12.7°', gx + gw * 0.16, gy + 28);
+        ctx.fillStyle = '#34d399'; ctx.fillText(`钙钛矿 (100) ~${(14.12 + shift).toFixed(2)}°`, gx + gw * 0.52, gy + 28);
+        currentReadouts = [
+          { l: '掠入射角 α', v: `${a.toFixed(1)}°` }, { l: 'X 射线穿透深度', v: `${dp} nm` },
+          { l: '表层 PbI2 敏感度', v: a <= 0.5 ? '极高 (表面富集)' : '体相平均' }, { l: '残余应力频移', v: `${st > 0 ? '拉应力左移' : '压应力右移'}` }
+        ];
+        return;
+      }
+
+      if (ch.id === 14) {
+        drawBg(ctx, W, H, `Ch.14 拉曼光谱：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const T = p.t_ram, st = p.str_r, ratio = Math.exp(-260 / (0.695 * T));
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '拉曼位移 (cm⁻¹)', '散射强度 (a.u.)', `虚能级拉曼散射谱 (T=${T} K, 应力=${st > 0 ? '压应力蓝移' : '拉应力红移'})`);
+        const pts = [], shift = st * 22;
+        for (let i = 0; i <= 160; i++) {
+          const w = -400 + (i / 160) * 800;
+          const ray = 0.95 * Math.exp(-Math.pow(w / 14, 2));
+          const stokes = 0.72 * Math.exp(-Math.pow((w - (180 + shift)) / 18, 2));
+          const anti = 0.72 * ratio * Math.exp(-Math.pow((w + (180 + shift)) / 18, 2));
+          pts.push([gx + (i / 160) * gw, gy + gh - (ray + stokes + anti) * (gh - 20)]);
+        }
+        drawCurve(ctx, pts, '#a855f7', 2.8);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '11.5px Inter,sans-serif'; ctx.fillText('Rayleigh 弹性峰', gx + gw * 0.45, gy + 18);
+        ctx.fillStyle = '#34d399'; ctx.fillText('Stokes (强)', gx + gw * 0.7, gy + 65);
+        ctx.fillStyle = '#fbbf24'; ctx.fillText('Anti-Stokes (弱)', gx + gw * 0.18, gy + 140);
+        currentReadouts = [
+          { l: '中间态性质', v: '虚能级 (非荧光)' }, { l: 'Anti-Stokes/Stokes', v: `${(ratio * 100).toFixed(1)} %` },
+          { l: '峰位应力频移', v: `${shift >= 0 ? '+' : ''}${shift.toFixed(0)} cm⁻¹` }, { l: '钙钛矿建议波长', v: '785 nm (抑 PL)' }
+        ];
+        return;
+      }
+
+      if (ch.id === 15) {
+        drawBg(ctx, W, H, `Ch.15 软X射线与电子能谱：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const cbo = p.cbo, ibb = p.ibb;
+        const type = cbo < -0.05 ? '悬崖 Cliff (加剧界面复合)' : (cbo > 0.05 ? '尖峰 Spike (阻挡/抑复合)' : '平坦 Flat (理想对齐)');
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '异质结空间位置 (钙钛矿 | 电子传输层)', '能量 E (eV)', `UPS+IPES 实测能带对齐: ${type}`);
+        const mid = gx + gw * 0.5;
+        drawCurve(ctx, [[gx + 30, gy + 130], [mid, gy + 130 + ibb * 120]], '#38bdf8', 3);
+        drawCurve(ctx, [[gx + 30, gy + 265], [mid, gy + 265 + ibb * 120]], '#fb7185', 3);
+        const etlC = gy + 130 + ibb * 120 - cbo * 130;
+        drawCurve(ctx, [[mid, etlC], [gx + gw - 30, etlC]], '#34d399', 3);
+        drawCurve(ctx, [[mid, etlC + 165], [gx + gw - 30, etlC + 165]], '#fbbf24', 3);
+        ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(mid, gy); ctx.lineTo(mid, gy + gh); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#fff'; ctx.font = '700 12px Inter,sans-serif'; ctx.fillText(`CBO = ${cbo >= 0 ? '+' : ''}${cbo.toFixed(2)} eV`, mid + 14, etlC - 12);
+        currentReadouts = [
+          { l: '导带偏移 CBO', v: `${cbo >= 0 ? '+' : ''}${cbo.toFixed(2)} eV` }, { l: '界面能带弯曲 IBB', v: `${ibb.toFixed(2)} eV` },
+          { l: '对齐类型', v: cbo < -0.05 ? 'Cliff 悬崖' : (cbo > 0.05 ? 'Spike 尖峰' : 'Flat 平坦') }, { l: '探测模式', v: state.modeId === '15_1' ? 'XES/XAS/RIXS 埋底' : 'UPS+IPES 表面' }
+        ];
+        return;
+      }
+
+      if (ch.id === 16) {
+        drawBg(ctx, W, H, `Ch.16 元素深度剖析：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const dep = p.depth, mig = p.ionmig;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '溅射深度 (Au → HTL → 钙钛矿 → SnO2/ITO)', '二次离子强度 (log)', 'ToF-SIMS 钙钛矿全栈元素深度剖面');
+        const auPts = [], iPts = [], pbPts = [], snPts = [];
+        for (let i = 0; i <= 100; i++) {
+          const x = gx + (i / 100) * gw;
+          auPts.push([x, gy + gh - (i < 16 ? 0.92 : 0.06 + mig * 0.45 * Math.exp(-(i - 16) / 18)) * (gh - 20)]);
+          iPts.push([x, gy + gh - ((i > 22 && i < 74) ? 0.85 : (i <= 22 ? 0.08 + mig * 0.55 * Math.exp(-(22 - i) / 10) : 0.08)) * (gh - 20)]);
+          pbPts.push([x, gy + gh - ((i > 22 && i < 74) ? 0.78 : 0.04) * (gh - 20)]);
+          snPts.push([x, gy + gh - (i >= 74 ? 0.9 : 0.04) * (gh - 20)]);
+        }
+        drawCurve(ctx, auPts, '#fbbf24', 2.4); drawCurve(ctx, iPts, '#a855f7', 2.6); drawCurve(ctx, pbPts, '#38bdf8', 2.2); drawCurve(ctx, snPts, '#34d399', 2.4);
+        const sx = gx + (dep / 100) * gw;
+        ctx.strokeStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(sx, gy); ctx.lineTo(sx, gy + gh); ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.font = '11.5px Inter,sans-serif'; ctx.fillText('— Au', gx + 14, gy + 18);
+        ctx.fillStyle = '#a855f7'; ctx.fillText('— I⁻ (迁移)', gx + 70, gy + 18);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('— Pb²⁺', gx + 165, gy + 18);
+        ctx.fillStyle = '#34d399'; ctx.fillText('— SnO2', gx + 230, gy + 18);
+        currentReadouts = [
+          { l: '当前刻蚀进度', v: `${dep} %` }, { l: 'I⁻ 向电极扩散', v: mig > 0.4 ? '严重迁移' : '轻微' },
+          { l: '灵敏度', v: 'ppm – ppb 级' }, { l: '数据校正提醒', v: '注意界面基体效应' }
+        ];
+        return;
+      }
+
+      if (ch.id === 17) {
+        drawBg(ctx, W, H, `Ch.17 氢/挥发物逸出实验：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const d = p.thick_h, vd = p.voids, htPeak = 540 + d * 65;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, '退火温度 T (°C)', '气体逸出流率 dN/dt', `线性升温逸出谱 (膜厚 d=${d.toFixed(1)} μm, 区分表面脱附 vs 体相扩散)`);
+        const pts = [];
+        for (let i = 0; i <= 120; i++) {
+          const temp = 100 + (i / 120) * 700;
+          const lt = vd * 0.85 * Math.exp(-Math.pow((temp - 380) / 55, 2));
+          const ht = 0.88 * Math.exp(-Math.pow((temp - htPeak) / 68, 2));
+          pts.push([gx + (i / 120) * gw, gy + gh - (lt + ht) * (gh - 30) * 0.8]);
+        }
+        drawCurve(ctx, pts, '#fb7185', 2.8);
+        ctx.fillStyle = '#fbbf24'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('低温峰 ~380°C (微孔/表面脱附，不随膜厚移动)', gx + gw * 0.14, gy + 24);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(`高温峰 ~${htPeak.toFixed(0)}°C (体相扩散限制，随膜厚右移)`, gx + gw * 0.5, gy + 48);
+        currentReadouts = [
+          { l: '薄膜厚度 d', v: `${d.toFixed(1)} μm` }, { l: '高温扩散峰位', v: `${htPeak.toFixed(0)} °C` },
+          { l: '低温脱附占比', v: `${(vd * 100).toFixed(0)} %` }, { l: '钙钛矿监测气体', v: 'CH3NH2 / CH3I / HI' }
+        ];
+        return;
+      }
+
+      if (ch.id === 18) {
+        drawBg(ctx, W, H, `Ch.18 第一性原理 DFT 缺陷建模：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const muI = p.mu_i, isHSE = state.modeId === '18_1' ? true : p.func === 0;
+        const eg = isHSE ? 1.56 : 0.72;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, `费米能级 E_F (eV, 带隙 Eg=${eg.toFixed(2)} eV)`, '缺陷形成能 ΔHf (eV)', `钙钛矿点缺陷形成能相图 (${isHSE ? 'HSE06+SOC 准确带隙' : 'PBE 严重低估带隙'})`);
+        const vi0 = 0.25 + muI * 0.4, vpb0 = 1.65 - muI * 0.5;
+        drawCurve(ctx, [[gx, gy + gh - ((vi0 + 0.5) / 2.8) * gh], [gx + gw, gy + gh - ((vi0 + eg + 0.5) / 2.8) * gh]], '#38bdf8', 2.8);
+        drawCurve(ctx, [[gx, gy + gh - ((vpb0 + 0.5) / 2.8) * gh], [gx + gw, gy + gh - ((vpb0 - 1.5 * eg + 0.5) / 2.8) * gh]], '#fb7185', 2.8);
+        drawCurve(ctx, [[gx, gy + gh - (2.2 / 2.8) * gh], [gx + gw, gy + gh - (2.1 / 2.8) * gh]], '#fbbf24', 2.2, true);
+        ctx.fillStyle = '#38bdf8'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('— V_I (+1 浅施主，低形成能)', gx + 18, gy + 20);
+        ctx.fillStyle = '#fb7185'; ctx.fillText('— V_Pb (-2 浅受主)', gx + 230, gy + 20);
+        ctx.fillStyle = '#fbbf24'; ctx.fillText('--- 深能级反位缺陷 (高形成能→缺陷容忍)', gx + 390, gy + 20);
+        currentReadouts = [
+          { l: '计算泛函', v: isHSE ? 'HSE06 + SOC' : 'PBE (偏小)' }, { l: '计算带隙 Eg', v: `${eg.toFixed(2)} eV` },
+          { l: '卤素化学势 Δμ_I', v: `${muI.toFixed(1)} eV` }, { l: '缺陷容忍性', v: '浅能级主导，深缺陷难形成' }
+        ];
+        return;
+      }
+
+      if (ch.id === 19) {
+        drawBg(ctx, W, H, `Ch.19 一维光电协同模拟：${ch.modes.find(m => m.id === state.modeId)?.name || ''}`);
+        const sLog = p.sint, dAbs = p.d_abs;
+        const gx = 55, gy = 56, gw = 760, gh = 330;
+        drawAxes(ctx, gx, gy, gw, gh, `钙钛矿吸收层深度 x (0 → ${dAbs} nm)`, '光生载流子产生率 G(x)', 'TMM 相干干涉驻波 G(x) vs 朗伯-比尔近似');
+        const tmmPts = [], lbPts = [];
+        for (let i = 0; i <= 120; i++) {
+          const nx = i / 120, lb = 0.85 * Math.exp(-nx * 2.2);
+          const tmm = lb * (1 + 0.28 * Math.cos(nx * (dAbs / 55) * Math.PI + t * 0.5));
+          lbPts.push([gx + nx * gw, gy + gh - lb * (gh - 20)]);
+          tmmPts.push([gx + nx * gw, gy + gh - Math.min(1, tmm) * (gh - 20)]);
+        }
+        drawCurve(ctx, lbPts, 'rgba(148,163,184,0.6)', 2.0, true); drawCurve(ctx, tmmPts, '#38bdf8', 2.8);
+        const vocSim = Math.max(0.85, 1.24 - sLog * 0.048);
+        ctx.fillStyle = '#38bdf8'; ctx.font = '12px Inter,sans-serif'; ctx.fillText('— TMM 相干干涉产生率 G(x)', gx + 18, gy + 20);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText('--- 简单朗伯-比尔指数衰减', gx + 235, gy + 20);
+        currentReadouts = [
+          { l: '界面复合 S_int', v: `10^${sLog.toFixed(1)} cm/s` }, { l: '吸收层厚度 d', v: `${dAbs} nm` },
+          { l: '仿真开路电压 Voc', v: `${vocSim.toFixed(3)} V` }, { l: '主流仿真工具', v: 'SCAPS-1D / ASA' }
+        ];
+        return;
+      }
+
+      // ---------- CHAPTER 20 ----------
+      drawBg(ctx, W, H, `Ch.20 二维与三维器件模拟：${ch.modes.find(m => m.id === state.modeId)?.name || ''} (点击移动分流针孔)`);
+      const rsh = p.rsh, rtco = p.rtco;
+      const mx = 40, my = 54, mw = 500, mh = 340, cols = 25, rows = 17;
+      const cw = mw / cols, chh = mh / rows, sx = state.shuntPos.x, sy = state.shuntPos.y;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const nx = (c + 0.5) / cols, ny = (r + 0.5) / rows;
+          const dist = Math.hypot(nx - sx, ny - sy);
+          const vDrop = Math.exp(-dist * (2.5 + rtco * 0.08)) * (120 / (rsh + 40));
+          ctx.fillStyle = falseColor(Math.max(0.08, 0.92 - vDrop));
+          ctx.fillRect(mx + c * cw, my + r * chh, cw - 1, chh - 1);
+        }
+      }
+      ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(mx, my, mw, mh);
+      const px = mx + sx * mw, py = my + sy * mh;
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.6;
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2, r1 = 55 - ((t * 28) % 35), r2 = Math.max(12, r1 - 14);
+        ctx.beginPath(); ctx.moveTo(px + Math.cos(ang) * r1, py + Math.sin(ang) * r1); ctx.lineTo(px + Math.cos(ang) * r2, py + Math.sin(ang) * r2); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.stroke();
+
+      const rx = 580, ry = 76, rw = 245, rh = 290;
+      const effLoss = Math.min(45, (140 / (rsh + 20)) * (25 / (rtco + 10)) * 8.5);
+      const effNow = Math.max(8, 22.5 - effLoss);
+      drawAxes(ctx, rx, ry, rw, rh, '器件状态', '组件效率 η (%)', '局域分流对组件效率的影响');
+      ctx.fillStyle = '#34d399'; ctx.fillRect(rx + 42, ry + rh - (22.5 / 26) * rh, 55, (22.5 / 26) * rh);
+      ctx.fillStyle = '#fb7185'; ctx.fillRect(rx + 142, ry + rh - (effNow / 26) * rh, 55, (effNow / 26) * rh);
+      ctx.fillStyle = '#fff'; ctx.font = '700 11px Inter,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('无分流', rx + 70, ry + rh - (22.5 / 26) * rh - 8);
+      ctx.fillText(`${effNow.toFixed(1)}%`, rx + 170, ry + rh - (effNow / 26) * rh - 8);
+      currentReadouts = [
+        { l: '针孔分流电阻 R_sh', v: `${rsh} Ω` }, { l: 'TCO 方阻 ρ_sq', v: `${rtco} Ω/sq` },
+        { l: '组件效率损耗 Δη', v: `-${effLoss.toFixed(1)} %` }, { l: '交互提示', v: '点击画布移动针孔' }
+      ];
+    }
+
+    /* ========================================================================
+     * 5. 18 PUBLICATION-GRADE GALLERY SAMPLES
+     * ======================================================================== */
+    const SAMPLES = [
+      { id: 's1', cat: 'elec', ch: 2, tag: 'Ch.2 · 电学', title: '暗/光 J-V 与 Jsc-Voc 串联电阻剥离', desc: '对比含 Rs 的实测光照 J-V 与无电流流过的 Jsc-Voc 曲线，精准剥离串联电阻与界面非理想复合。' },
+      { id: 's2', cat: 'elec', ch: 2, mode: '2_2', tag: 'Ch.2 · 叠层', title: '钙钛矿/硅叠层偏置光 EQE 谱', desc: '分别施加红外与蓝光偏置光，精确测得 1.68 eV 钙钛矿顶电池与 1.12 eV 硅底电池的电流匹配。' },
+      { id: 's3', cat: 'elec', ch: 3, mode: '3_1', tag: 'Ch.3 · EL成像', title: '空间分辨 EL 伪彩成像 (断栅/隐裂/缺陷)', desc: '制冷 CCD 暗室秒级成像，直观暴露断栅、微裂纹与局域非辐射复合暗区。' },
+      { id: 's4', cat: 'elec', ch: 3, mode: '3_0', tag: 'Ch.3 · 光谱EL', title: '钙钛矿/硅叠层双峰光谱 EL', desc: '单次正向注入即可同步解析 1.68 eV 与 1.12 eV 双峰，反推两结各自内部电压。' },
+      { id: 's5', cat: 'elec', ch: 4, mode: '4_0', tag: 'Ch.4 · 电容谱', title: '变温导纳谱 C(f) 与 -f·dC/df 峰', desc: '通过电容台阶与微分峰位随温度移动，构建阿伦尼乌斯图提取深能级激活能。' },
+      { id: 's6', cat: 'elec', ch: 4, mode: '4_1', tag: 'Ch.4 · 缺陷剖面', title: 'C-V vs DLCP 缺陷深度剖面对比', desc: '高频 DLCP 剥离静态界面态响应，二者差值直接量化钙钛矿界面陷阱密度。' },
+      { id: 's7', cat: 'opt', ch: 5, tag: 'Ch.5 · 近场光学', title: 'SNOM 近场光喷流与 2D FFT 倒空间', desc: '突破衍射极限观测纳米织构局域光场热点，FFT 高通滤波提取全内反射导模。' },
+      { id: 's8', cat: 'opt', ch: 6, tag: 'Ch.6 · 椭偏光学', title: '光谱椭偏 (Ψ, Δ) 拟合与 (n, k) 色散曲线', desc: '考虑表面粗糙度层后精确反演钙钛矿带边折射率 n 与消光系数 k 的色散规律。' },
+      { id: 's9', cat: 'opt', ch: 7, tag: 'Ch.7 · 微区PL', title: '多晶钙钛矿微区 QFLS (Δμ) 2D 成像', desc: '绝对定标共聚焦 PL 映射晶粒内部与晶界处的准费米能级分裂空间涨落。' },
+      { id: 's10', cat: 'opt', ch: 11, tag: 'Ch.11 · 探针', title: 'KPFM 表面电势 2D 图与跨晶界线扫', desc: '纳米级分辨暗态与光照下钙钛矿晶界接触电势差，揭示晶界能带弯曲方向。' },
+      { id: 's11', cat: 'opt', ch: 12, mode: '12_0', tag: 'Ch.12 · 电镜', title: '截面 SEM + EBIC + CL 多模态叠加', desc: '同一截面区域同步关联晶粒形貌、少子收集效率 (EBIC) 与局域发光 (CL)。' },
+      { id: 's12', cat: 'opt', ch: 12, mode: '12_1', tag: 'Ch.12 · 原子像', title: 'STEM-HAADF 原子柱成像与 EELS 芯能级谱', desc: '低剂量球差校正电镜直接解析钙钛矿晶格原子柱及界面局域电子态结构。' },
+      { id: 's13', cat: 'spec', ch: 13, tag: 'Ch.13 · 衍射', title: '多角度掠入射 GIXRD (表层 PbI2 与应力)', desc: '调节掠入射角 α 从 0.2° 至 2.0°，无损剖析表层降解相与残余应力纵向梯度。' },
+      { id: 's14', cat: 'spec', ch: 14, tag: 'Ch.14 · 拉曼', title: '785 nm 近红外拉曼八面体低波数振动谱', desc: '近红外激发抑制强荧光背景，清晰分辨 Pb-I 伸缩/弯曲模与有机阳离子旋转。' },
+      { id: 's15', cat: 'spec', ch: 10, tag: 'Ch.10 · 磁共振', title: 'cw-ESR 一阶微分谱与超精细卫星峰', desc: '锁相检测顺磁缺陷塞曼共振一阶微分信号，识别光致 Pb⁰ 团簇与自由基。' },
+      { id: 's16', cat: 'spec', ch: 15, tag: 'Ch.15 · 能谱', title: 'UPS + IPES 联合界面能带对齐谱', desc: '直接测定钙钛矿价带顶与传输层导带底，结合芯能级位移获得真实 CBO。' },
+      { id: 's17', cat: 'spec', ch: 16, tag: 'Ch.16 · 深度剖析', title: 'ToF-SIMS 钙钛矿全栈元素深度剖面', desc: 'ppm–ppb 级追踪老化后 I⁻ 离子迁移至电极与金属反扩散的真实界面分布。' },
+      { id: 's18', cat: 'spec', ch: 18, tag: 'Ch.18 · 第一性原理', title: 'HSE06+SOC 点缺陷形成能相图', desc: '量化本征浅能级缺陷 (V_I, V_Pb) 与高形成能深能级缺陷，阐明缺陷容忍机理。' }
+    ];
+
+    function drawSample(canvas, sampleId, W, H) {
+      const c = setupCanvas(canvas, W, H);
+      drawBg(c, W, H);
+      const x = 42, y = 26, w = W - 62, h = H - 54;
+
+      if (sampleId === 's1') {
+        drawAxes(c, x, y, w, h, '电压 V (V)', 'J (mA/cm²)', 'J-V vs Jsc-Voc');
+        const p1 = [], p2 = [];
+        for (let i = 0; i <= 60; i++) {
+          const v = (i / 60) * 1.15, j = 1e-8 * Math.exp(v / 0.05) - 24;
+          p1.push([x + (v / 1.2) * w, y + h * 0.5 - (j / 35) * h * 0.65]);
+          p2.push([x + ((v + j * 0.004) / 1.2) * w, y + h * 0.5 - (j / 35) * h * 0.65]);
+        }
+        drawCurve(c, p1, '#34d399', 2, true); drawCurve(c, p2, '#38bdf8', 2.4);
+      } else if (sampleId === 's2') {
+        drawAxes(c, x, y, w, h, '波长 λ (nm)', 'EQE (%)', '叠层偏置光 EQE');
+        const t1 = [], b1 = [];
+        for (let i = 0; i <= 60; i++) {
+          const l = 350 + (i / 60) * 800;
+          t1.push([x + (i / 60) * w, y + h - ((l < 760 ? 88 * Math.exp(-Math.pow((l - 550) / 240, 4)) : 2) / 100) * h]);
+          b1.push([x + (i / 60) * w, y + h - ((l > 700 && l < 1120 ? 85 * Math.exp(-Math.pow((l - 910) / 200, 4)) : 2) / 100) * h]);
+        }
+        drawCurve(c, t1, '#a855f7', 2.4); drawCurve(c, b1, '#38bdf8', 2.4);
+      } else if (sampleId === 's3' || sampleId === 's9' || sampleId === 's10') {
+        const cols = 28, rows = 16;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const nx = col / cols, ny = r / rows;
+            let v = 0.75;
+            if (sampleId === 's3') v = (nx > 0.72 && ny > 0.25 && ny < 0.42) ? 0.12 : (Math.hypot(nx - 0.42, ny - 0.5) < 0.16 ? 0.28 : 0.85 - nx * 0.2);
+            else if (sampleId === 's9') v = 0.58 + 0.32 * Math.sin(col * 0.7) * Math.cos(r * 0.6);
+            else v = 0.72 - 0.45 * Math.exp(-Math.pow((nx - 0.5) / 0.08, 2));
+            c.fillStyle = falseColor(v);
+            c.fillRect(x + (col / cols) * w, y + (r / rows) * h, w / cols + 1, h / rows + 1);
+          }
+        }
+        c.strokeStyle = '#94a3b8'; c.strokeRect(x, y, w, h);
+      } else if (sampleId === 's4') {
+        drawAxes(c, x, y, w, h, '能量 E (eV)', 'EL 强度', '叠层双峰 EL');
+        const pts = [];
+        for (let i = 0; i <= 80; i++) {
+          const e = 0.95 + (i / 80) * 1.05;
+          const v = 0.65 * Math.exp(-Math.pow((e - 1.13) / 0.05, 2)) + 0.95 * Math.exp(-Math.pow((e - 1.68) / 0.04, 2));
+          pts.push([x + (i / 80) * w, y + h - v * (h - 10)]);
+        }
+        drawCurve(c, pts, '#fb7185', 2.6);
+      } else if (sampleId === 's5') {
+        drawAxes(c, x, y, w, h, 'log10(f / Hz)', 'C & -f·dC/df', '导纳谱 AS');
+        const c1 = [], d1 = [];
+        for (let i = 0; i <= 60; i++) {
+          const fl = 1 + (i / 60) * 5;
+          c1.push([x + (i / 60) * w, y + h - (0.35 + 0.5 / (1 + Math.exp((fl - 3.4) * 2.5))) * h]);
+          d1.push([x + (i / 60) * w, y + h - 0.8 * Math.exp(-Math.pow((fl - 3.4) / 0.55, 2)) * h]);
+        }
+        drawCurve(c, c1, '#38bdf8', 2.4); drawCurve(c, d1, '#fbbf24', 2.2, true);
+      } else if (sampleId === 's6') {
+        drawAxes(c, x, y, w, h, '深度 <x> (nm)', '密度 (log)', 'C-V vs DLCP');
+        const cv = [], dl = [];
+        for (let i = 0; i <= 60; i++) {
+          const u = i / 60, d = 0.35 + 0.08 * Math.exp(-Math.pow((u - 0.2) / 0.2, 2));
+          cv.push([x + u * w, y + h - (d + 0.4 * Math.exp(-Math.pow((u - 0.15) / 0.18, 2))) * h]);
+          dl.push([x + u * w, y + h - d * h]);
+        }
+        drawCurve(c, cv, '#fb7185', 2.4); drawCurve(c, dl, '#34d399', 2.4);
+      } else if (sampleId === 's7') {
+        c.fillStyle = '#090e1c'; c.fillRect(x, y, w, h);
+        const cx = x + w * 0.5, cy = y + h * 0.5;
+        c.beginPath(); c.arc(cx, cy, h * 0.42, 0, Math.PI * 2); c.fillStyle = 'rgba(168,85,247,0.35)'; c.fill();
+        c.beginPath(); c.arc(cx, cy, h * 0.22, 0, Math.PI * 2); c.fillStyle = 'rgba(56,189,248,0.5)'; c.fill();
+        c.strokeStyle = '#fbbf24'; c.stroke();
+      } else if (sampleId === 's8') {
+        drawAxes(c, x, y, w, h, '能量 E (eV)', 'n, k', '光谱椭偏 (n, k)');
+        const np = [], kp = [];
+        for (let i = 0; i <= 60; i++) {
+          const u = i / 60;
+          np.push([x + u * w, y + h - (0.62 + 0.22 * Math.exp(-Math.pow((u - 0.35) / 0.2, 2))) * h]);
+          kp.push([x + u * w, y + h - (u > 0.25 ? 0.65 * (1 - Math.exp(-(u - 0.25) * 4)) : 0.02) * h]);
+        }
+        drawCurve(c, np, '#38bdf8', 2.4); drawCurve(c, kp, '#fb7185', 2.4);
+      } else if (sampleId === 's11') {
+        c.fillStyle = '#1e293b'; c.fillRect(x, y, w, h);
+        c.fillStyle = 'rgba(56,189,248,0.45)'; c.fillRect(x, y + h * 0.2, w, h * 0.35);
+        c.fillStyle = 'rgba(251,191,36,0.35)'; c.fillRect(x, y + h * 0.55, w, h * 0.25);
+        c.fillStyle = '#fff'; c.font = '11px Inter,sans-serif';
+        c.fillText('EBIC 高收集结区', x + 12, y + h * 0.4);
+        c.fillText('CL 发光与晶界分布', x + 12, y + h * 0.72);
+      } else if (sampleId === 's12') {
+        c.fillStyle = '#090e1c'; c.fillRect(x, y, w, h);
+        for (let r = 0; r < 6; r++) {
+          for (let col = 0; col < 10; col++) {
+            c.beginPath();
+            c.arc(x + 24 + col * (w - 48) / 9, y + 22 + r * (h - 44) / 5, (r + col) % 2 === 0 ? 5.5 : 3.2, 0, Math.PI * 2);
+            c.fillStyle = (r + col) % 2 === 0 ? '#fbbf24' : '#38bdf8';
+            c.fill();
+          }
+        }
+      } else if (sampleId === 's13') {
+        drawAxes(c, x, y, w, h, '2θ (°)', '强度', '多角度 GIXRD');
+        [0.3, 1.5].forEach((a, idx) => {
+          const pts = [];
+          for (let i = 0; i <= 80; i++) {
+            const th = 11.5 + (i / 80) * 4.5;
+            const v = (idx === 0 ? 0.75 : 0.15) * Math.exp(-Math.pow((th - 12.65) / 0.14, 2)) + 0.85 * Math.exp(-Math.pow((th - 14.12) / 0.16, 2));
+            pts.push([x + (i / 80) * w, y + h - v * (h - 14)]);
+          }
+          drawCurve(c, pts, idx === 0 ? '#fbbf24' : '#38bdf8', 2.2);
+        });
+      } else if (sampleId === 's14') {
+        drawAxes(c, x, y, w, h, '波数 (cm⁻¹)', '拉曼强度', '785 nm 拉曼谱');
+        const pts = [];
+        for (let i = 0; i <= 80; i++) {
+          const wn = 50 + (i / 80) * 250;
+          const v = 0.78 * Math.exp(-Math.pow((wn - 110) / 14, 2)) + 0.55 * Math.exp(-Math.pow((wn - 175) / 18, 2));
+          pts.push([x + (i / 80) * w, y + h - v * (h - 16)]);
+        }
+        drawCurve(c, pts, '#a855f7', 2.4);
+      } else if (sampleId === 's15') {
+        drawAxes(c, x, y, w, h, '磁场 B0 (mT)', 'dχ"/dB', 'cw-ESR 微分谱');
+        const pts = [];
+        for (let i = 0; i <= 80; i++) {
+          const u = (i - 40) / 8;
+          pts.push([x + (i / 80) * w, y + h * 0.5 - (-u * Math.exp(-u * u * 0.5)) * h * 0.6]);
+        }
+        drawCurve(c, pts, '#38bdf8', 2.4);
+      } else if (sampleId === 's16') {
+        drawAxes(c, x, y, w, h, '位置 (PVK | ETL)', '能量 (eV)', 'UPS+IPES 能带对齐');
+        const mid = x + w * 0.5;
+        drawCurve(c, [[x + 16, y + h * 0.35], [mid, y + h * 0.42]], '#38bdf8', 2.4);
+        drawCurve(c, [[mid, y + h * 0.38], [x + w - 16, y + h * 0.38]], '#34d399', 2.4);
+        drawCurve(c, [[x + 16, y + h * 0.75], [mid, y + h * 0.82]], '#fb7185', 2.4);
+        drawCurve(c, [[mid, y + h * 0.88], [x + w - 16, y + h * 0.88]], '#fbbf24', 2.4);
+      } else if (sampleId === 's17') {
+        drawAxes(c, x, y, w, h, '溅射深度', '离子计数 (log)', 'ToF-SIMS 全栈剖面');
+        const a = [], b = [];
+        for (let i = 0; i <= 60; i++) {
+          const u = i / 60;
+          a.push([x + u * w, y + h - (u < 0.2 ? 0.9 : 0.1 + 0.35 * Math.exp(-(u - 0.2) * 5)) * h]);
+          b.push([x + u * w, y + h - (u > 0.22 && u < 0.75 ? 0.85 : 0.12) * h]);
+        }
+        drawCurve(c, a, '#fbbf24', 2.2); drawCurve(c, b, '#a855f7', 2.4);
+      } else {
+        drawAxes(c, x, y, w, h, '费米能级 E_F', '形成能 ΔHf', 'HSE06+SOC 缺陷相图');
+        drawCurve(c, [[x, y + h * 0.75], [x + w, y + h * 0.22]], '#38bdf8', 2.4);
+        drawCurve(c, [[x, y + h * 0.25], [x + w, y + h * 0.82]], '#fb7185', 2.4);
+      }
+    }
+
+    /* ========================================================================
+     * 6. PEROVSKITE PROBLEM MATRIX DATA (8 CARDS)
+     * ======================================================================== */
+    const PSC_MATRIX = [
+      { title: '1. 非辐射复合与 QFLS 电压损失', desc: '定量分离体相与传输层界面的非辐射压降 ΔVoc,nr，定位开路电压损失元凶。', ch: 3, m: '3_0', jumps: [{ l: 'Ch.3 光谱 EL', ch: 3, m: '3_0' }, { l: 'Ch.7 绝对 PL', ch: 7, m: '7_0' }] },
+      { title: '2. 钙钛矿/硅叠层子电池诊断', desc: '无损拆分 1.68 eV 顶电池与 1.12 eV 底电池的内部电压及电流匹配状态。', ch: 2, m: '2_2', jumps: [{ l: 'Ch.2 叠层 EQE', ch: 2, m: '2_2' }, { l: 'Ch.3 叠层 EL', ch: 3, m: '3_0' }] },
+      { title: '3. 离子迁移与 J-V 迟滞剥离', desc: '区分低频移动离子响应与真实电子深能级陷阱，消除串联电阻与扫描速率假象。', ch: 4, m: '4_1', jumps: [{ l: 'Ch.2 Jsc-Voc', ch: 2, m: '2_0' }, { l: 'Ch.4 导纳/DLCP', ch: 4, m: '4_1' }] },
+      { title: '4. 大面积组件分流针孔与死区', desc: '秒级定位涂布针孔导致的局域分流，优化 TCO 方阻与子电池划线宽度。', ch: 3, m: '3_2', jumps: [{ l: 'Ch.3 组件 EL', ch: 3, m: '3_2' }, { l: 'Ch.20 SPICE 网格', ch: 20, m: '20_0' }] },
+      { title: '5. 晶界电势弯曲与异质结能带对齐', desc: '纳米级解析晶界势垒方向，精确测定钙钛矿/ETL 的真实 CBO 悬崖/尖峰。', ch: 15, m: '15_0', jumps: [{ l: 'Ch.11 KPFM', ch: 11, m: '11_0' }, { l: 'Ch.15 UPS/IPES', ch: 15, m: '15_0' }] },
+      { title: '6. 埋底界面化学与残余应力梯度', desc: '无损剖析表层 PbI2、2D 钝化相、残余拉应力梯度及金属/卤素界面互扩散。', ch: 13, m: '13_0', jumps: [{ l: 'Ch.13 GIXRD', ch: 13, m: '13_0' }, { l: 'Ch.16 ToF-SIMS', ch: 16, m: '16_0' }] },
+      { title: '7. 热/光挥发降解与相稳定性', desc: '监测甲胺/卤素有机组分热脱附动力学与低波数八面体振动演化。', ch: 17, m: '17_1', jumps: [{ l: 'Ch.14 785nm 拉曼', ch: 14, m: '14_0' }, { l: 'Ch.17 TDS 逸出', ch: 17, m: '17_1' }] },
+      { title: '8. 深/浅缺陷预测与 1D 光电闭环', desc: '用 HSE06+SOC 解释缺陷容忍性，结合 TMM+SCAPS-1D 指导器件结构迭代。', ch: 18, m: '18_1', jumps: [{ l: 'Ch.18 DFT 建模', ch: 18, m: '18_1' }, { l: 'Ch.19 SCAPS-1D', ch: 19, m: '19_0' }] }
+    ];
+
+    /* ========================================================================
+     * 7. UI RENDERING & EVENT BINDING
+     * ======================================================================== */
+    function renderSidebar(filter = '') {
+      const list = document.getElementById('chapterList');
+      if (!list) return;
+      const q = filter.trim().toLowerCase();
+      let html = '', lastPart = '';
+      CHAPTERS.forEach(ch => {
+        if (q && !(ch.title + ch.part + ch.phys + ch.psc).toLowerCase().includes(q)) return;
+        if (ch.part !== lastPart) {
+          html += `<div class="part-label">${ch.part}</div>`;
+          lastPart = ch.part;
+        }
+        html += `<button class="ch-item ${ch.id === state.chId ? 'active' : ''}" data-ch="${ch.id}" type="button">
+          <span class="ch-num">${ch.id}</span><span>${ch.title.replace(/^第 \d+ 章 · /, '')}</span>
+        </button>`;
+      });
+      list.innerHTML = html || '<div style="padding:12px;font-size:12px;color:var(--text-2);">未找到匹配章节</div>';
+    }
+
+    function renderChapterUI() {
+      const ch = getChapter(state.chId);
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt('chPartBadge', ch.part);
+      setTxt('chTitle', ch.title);
+      setTxt('chSub', `原著作者：${ch.author}`);
+      setTxt('infoPhys', ch.phys);
+      setTxt('infoPsc', ch.psc);
+      setTxt('infoAudit', ch.audit);
+
+      const ms = document.getElementById('modeSwitcher');
+      if (ms) {
+        if (ch.modes && ch.modes.length) {
+          ms.style.display = 'flex';
+          ms.innerHTML = ch.modes.map(m => `<button class="mode-btn ${state.modeId === m.id ? 'active' : ''}" data-mode="${m.id}" type="button">${m.name}</button>`).join('');
+        } else {
+          ms.style.display = 'none';
+          ms.innerHTML = '';
+        }
+      }
+
+      const cp = document.getElementById('controlsPanel');
+      if (cp) {
+        cp.innerHTML = ch.controls.map(c => {
+          const val = state.params[c.k];
+          if (c.type === 'toggle') {
+            return `<div class="ctrl-item"><div class="ctrl-head"><span>${c.label}</span></div>
+              <div class="toggle-group">${c.opts.map((o, idx) => `<button class="toggle-pill ${val === idx ? 'active' : ''}" data-k="${c.k}" data-v="${idx}" type="button">${o}</button>`).join('')}</div></div>`;
+          }
+          return `<div class="ctrl-item"><div class="ctrl-head"><span>${c.label}</span><span class="ctrl-val" id="val_${c.k}">${val}</span></div>
+            <input type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${val}" /></div>`;
+        }).join('');
+      }
+      renderSidebar(document.getElementById('chSearch')?.value || '');
+    }
+
+    function updateReadoutDOM() {
+      const strip = document.getElementById('readoutStrip');
+      if (!strip || !currentReadouts.length) return;
+      if (strip.children.length !== currentReadouts.length) {
+        strip.innerHTML = currentReadouts.map(r => `<div class="readout-box"><span class="ro-label">${r.l}</span><span class="ro-val">${r.v}</span></div>`).join('');
+      } else {
+        currentReadouts.forEach((r, i) => {
+          const box = strip.children[i];
+          if (box) { box.children[0].textContent = r.l; box.children[1].textContent = r.v; }
+        });
+      }
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      if (!grid) return;
+      const items = state.galleryCat === 'all' ? SAMPLES : SAMPLES.filter(s => s.cat === state.galleryCat);
+      grid.innerHTML = items.map(s => `
+        <article class="sample-card" data-sid="${s.id}">
+          <canvas id="sc_${s.id}"></canvas>
+          <div class="sample-body">
+            <span class="sample-tag">${s.tag}</span>
+            <h3 class="sample-title">${s.title}</h3>
+            <p class="sample-desc">${s.desc}</p>
+          </div>
+        </article>`).join('');
+      items.forEach(s => {
+        const cv = document.getElementById(`sc_${s.id}`);
+        if (cv) drawSample(cv, s.id, 460, 260);
+      });
+    }
+
+    function renderPerovskiteMatrix() {
+      const grid = document.getElementById('pscGrid');
+      if (!grid) return;
+      grid.innerHTML = PSC_MATRIX.map((m, idx) => `
+        <article class="psc-card" data-pidx="${idx}">
+          <h3>${m.title}</h3>
+          <p>${m.desc}</p>
+          <div class="psc-tags">
+            ${m.jumps.map(j => `<button class="jump-chip" data-jch="${j.ch}" data-jm="${j.m || ''}" type="button">前往 ${j.l} →</button>`).join('')}
+          </div>
+        </article>`).join('');
+    }
+
+    function renderAuditTable(filter = '') {
+      const tb = document.getElementById('auditTbody');
+      if (!tb) return;
+      const q = filter.trim().toLowerCase();
+      tb.innerHTML = CHAPTERS.filter(ch => !q || (ch.title + ch.bad + ch.good).toLowerCase().includes(q)).map(ch => `
+        <tr data-ach="${ch.id}">
+          <td><strong>Ch. ${ch.id}</strong></td>
+          <td>${ch.title.replace(/^第 \d+ 章 · /, '')}</td>
+          <td class="bad-txt">✕ ${ch.bad}</td>
+          <td class="good-txt">✓ ${ch.good}</td>
+        </tr>`).join('');
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.toggle('active', el.id === `view-${viewName}`));
+      document.querySelectorAll('.nav-tab').forEach(el => el.classList.toggle('active', el.dataset.view === viewName));
+      if (viewName === 'gallery') renderGallery();
+    }
+
+    function selectChapter(id, modeId) {
+      state.chId = Math.max(1, Math.min(20, id));
+      const ch = getChapter(state.chId);
+      state.modeId = modeId || (ch.modes ? ch.modes[0].id : `${ch.id}_0`);
+      renderChapterUI();
+      closeDrawer();
+      switchView('lab');
+    }
+
+    function openDrawer() {
+      document.getElementById('sidebar')?.classList.add('open');
+      document.getElementById('drawerBackdrop')?.classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('sidebar')?.classList.remove('open');
+      document.getElementById('drawerBackdrop')?.classList.remove('open');
+    }
+
+    function openSampleModal(sid) {
+      const s = SAMPLES.find(x => x.id === sid);
+      if (!s) return;
+      document.getElementById('modalTitle').textContent = `${s.tag} · ${s.title}`;
+      document.getElementById('modalDesc').textContent = s.desc;
+      document.getElementById('modalFoot').innerHTML = `
+        <span><strong>清华大学团队制作</strong> · 基于 Abou-Ras 等著 (Wiley-VCH, 2011)</span>
+        <button id="modalJumpBtn" class="btn btn-primary" type="button">前往第 ${s.ch} 章原理动图 →</button>`;
+      document.getElementById('galleryModal')?.classList.add('open');
+      const mc = document.getElementById('modalCanvas');
+      if (mc) drawSample(mc, s.id, 860, 480);
+      document.getElementById('modalJumpBtn')?.addEventListener('click', () => {
+        document.getElementById('galleryModal')?.classList.remove('open');
+        selectChapter(s.ch, s.mode || '');
+      });
+    }
+
+    /* ========================================================================
+     * 8. ANIMATION LOOP & BOOTSTRAP
+     * ======================================================================== */
+    function animate() {
+      if (state.playing) state.t += 0.02;
+      if (state.view === 'lab') {
+        const canvas = document.getElementById('labCanvas');
+        if (canvas) {
+          try {
+            const ctx = setupCanvas(canvas, 860, 440);
+            renderChapter(ctx, 860, 440, state.t);
+            updateReadoutDOM();
+          } catch (err) {
+            console.error('Render error:', err);
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function init() {
+      renderChapterUI();
+      renderPerovskiteMatrix();
+      renderAuditTable();
+
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      document.getElementById('menuBtn')?.addEventListener('click', openDrawer);
+      document.getElementById('drawerClose')?.addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop')?.addEventListener('click', closeDrawer);
+
+      document.getElementById('chSearch')?.addEventListener('input', e => renderSidebar(e.target.value));
+      document.getElementById('chapterList')?.addEventListener('click', e => {
+        const btn = e.target.closest('.ch-item');
+        if (btn) selectChapter(Number(btn.dataset.ch));
+      });
+
+      document.getElementById('btnPrev')?.addEventListener('click', () => selectChapter(state.chId > 1 ? state.chId - 1 : 20));
+      document.getElementById('btnNext')?.addEventListener('click', () => selectChapter(state.chId < 20 ? state.chId + 1 : 1));
+
+      document.getElementById('modeSwitcher')?.addEventListener('click', e => {
+        const btn = e.target.closest('.mode-btn');
+        if (btn) { state.modeId = btn.dataset.mode; renderChapterUI(); }
+      });
+
+      const cp = document.getElementById('controlsPanel');
+      cp?.addEventListener('input', e => {
+        if (e.target.type === 'range') {
+          const k = e.target.dataset.k;
+          state.params[k] = Number(e.target.value);
+          const vEl = document.getElementById(`val_${k}`);
+          if (vEl) vEl.textContent = e.target.value;
+        }
+      });
+      cp?.addEventListener('click', e => {
+        const pill = e.target.closest('.toggle-pill');
+        if (pill) { state.params[pill.dataset.k] = Number(pill.dataset.v); renderChapterUI(); }
+      });
+
+      document.getElementById('btnPlayPause')?.addEventListener('click', e => {
+        state.playing = !state.playing;
+        e.target.textContent = state.playing ? '⏸ 暂停' : '▶ 播放';
+        const st = document.getElementById('simStatusText');
+        if (st) st.textContent = state.playing ? '实时物理引擎运行中' : '已暂停';
+      });
+      document.getElementById('btnReset')?.addEventListener('click', () => {
+        initDefaultParams();
+        state.shuntPos = { x: 0.62, y: 0.42 };
+        renderChapterUI();
+      });
+      document.getElementById('btnExpand')?.addEventListener('click', e => {
+        const card = document.getElementById('simCard');
+        const exp = card?.classList.toggle('expanded');
+        e.target.textContent = exp ? '✕ 退出全屏' : '⛶ 全屏放大';
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          document.getElementById('simCard')?.classList.remove('expanded');
+          const b = document.getElementById('btnExpand'); if (b) b.textContent = '⛶ 全屏放大';
+          document.getElementById('galleryModal')?.classList.remove('open');
+          closeDrawer();
+        }
+      });
+
+      document.getElementById('labCanvas')?.addEventListener('pointerdown', e => {
+        const isInteractive = (state.chId === 3 && state.modeId === '3_2') || (state.chId === 20 && state.modeId === '20_0');
+        if (!isInteractive) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const lx = ((e.clientX - rect.left) / rect.width) * 860;
+        const ly = ((e.clientY - rect.top) / rect.height) * 440;
+        const box = state.chId === 3 ? { x: 30, y: 52, w: 460, h: 346 } : { x: 40, y: 54, w: 500, h: 340 };
+        if (lx >= box.x && lx <= box.x + box.w && ly >= box.y && ly <= box.y + box.h) {
+          state.shuntPos = { x: (lx - box.x) / box.w, y: (ly - box.y) / box.h };
+        }
+      });
+
+      document.getElementById('galleryFilters')?.addEventListener('click', e => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        state.galleryCat = pill.dataset.cat;
+        document.querySelectorAll('#galleryFilters .filter-pill').forEach(b => b.classList.toggle('active', b === pill));
+        renderGallery();
+      });
+      document.getElementById('galleryGrid')?.addEventListener('click', e => {
+        const card = e.target.closest('.sample-card');
+        if (card) openSampleModal(card.dataset.sid);
+      });
+      document.getElementById('modalClose')?.addEventListener('click', () => document.getElementById('galleryModal')?.classList.remove('open'));
+      document.getElementById('galleryModal')?.addEventListener('click', e => {
+        if (e.target.id === 'galleryModal') e.currentTarget.classList.remove('open');
+      });
+
+      document.getElementById('pscGrid')?.addEventListener('click', e => {
+        const btn = e.target.closest('.jump-chip');
+        if (btn) { selectChapter(Number(btn.dataset.jch), btn.dataset.jm || ''); return; }
+        const card = e.target.closest('.psc-card');
+        if (card) {
+          const item = PSC_MATRIX[Number(card.dataset.pidx)];
+          if (item) selectChapter(item.ch, item.m);
+        }
+      });
+      document.getElementById('auditSearch')?.addEventListener('input', e => renderAuditTable(e.target.value));
+      document.getElementById('auditTbody')?.addEventListener('click', e => {
+        const tr = e.target.closest('tr');
+        if (tr) selectChapter(Number(tr.dataset.ach));
+      });
+
+      animate();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>
