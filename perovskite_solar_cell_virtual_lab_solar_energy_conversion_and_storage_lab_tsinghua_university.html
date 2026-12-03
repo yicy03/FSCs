@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perovskite Solar Cell Virtual Lab | Solar Energy Conversion and Storage Lab, Tsinghua University</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+    :root {
+      --tsinghua-purple: #660874;
+      --tsinghua-purple-dark: #3f0548;
+      --tsinghua-purple-light: #8b219c;
+    }
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f7f4f9;
+      color: #0f172a;
+    }
+    button, label, select, input {
+      touch-action: manipulation;
+    }
+    input[type="range"] {
+      height: 1.5rem;
+      cursor: pointer;
+    }
+    @media (pointer: coarse) {
+      input[type="range"]::-webkit-slider-thumb {
+        width: 22px;
+        height: 22px;
+      }
+    }
+    .tsinghua-header {
+      background: linear-gradient(95deg, #3b0644 0%, #660874 52%, #4a0e5c 100%);
+    }
+    .tsinghua-stepper {
+      background-color: rgba(46, 5, 54, 0.94);
+    }
+    .font-mono-led {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .led-screen {
+      background: linear-gradient(180deg, #091318 0%, #0f1f27 100%);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.75), 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .step-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .step-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(192, 132, 252, 0); }
+    }
+    .active-step-glow {
+      animation: pulse-glow 2s infinite;
+    }
+    @keyframes uv-glow {
+      0%, 100% { box-shadow: inset 0 0 25px rgba(139, 92, 246, 0.65), 0 0 20px rgba(139, 92, 246, 0.45); }
+      50% { box-shadow: inset 0 0 40px rgba(167, 139, 250, 0.9), 0 0 30px rgba(139, 92, 246, 0.7); }
+    }
+    .uv-active {
+      animation: uv-glow 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Persistence Bar -->
+  <header class="sticky top-0 z-30 tsinghua-header text-white border-b border-purple-900/80 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center shadow-inner shrink-0">
+          <i data-lucide="sun" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-snug">Perovskite Solar Cell Virtual Lab</h1>
+            <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-purple-500/25 text-purple-200 border border-purple-400/40">
+              Solar Energy Conversion and Storage Lab, Tsinghua Univ.
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-purple-200/80">
+            <span id="save-status-badge" class="inline-flex items-center gap-1 text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="save-status-text">Auto-save ready</span>
+            </span>
+            <span>·</span>
+            <span id="header-progress-text">Completed 0/9</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Quick Toggle (Hidden on md+) -->
+      <div class="flex md:hidden items-center gap-1.5 shrink-0">
+        <button id="btn-mobile-notebook" type="button" class="p-2 rounded-lg bg-purple-600 hover:bg-purple-500 border border-purple-400/50 text-white" title="Lab Notebook">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-mobile-menu" type="button" class="px-2.5 py-2 rounded-lg bg-purple-950/70 border border-purple-400/40 text-purple-100 text-xs font-medium flex items-center gap-1">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+          <span>Tools</span>
+        </button>
+      </div>
+
+      <!-- Desktop Full Toolbar & Mobile Collapsible Drawer -->
+      <div id="header-toolbar" class="hidden md:flex w-full md:w-auto items-center gap-1.5 sm:gap-2 flex-wrap pt-2 md:pt-0 border-t border-purple-800/60 md:border-t-0">
+        <button id="btn-free-mode" type="button" class="px-2.5 py-2 md:py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 transition" title="Toggle free navigation across all stages">
+          <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+          <span id="free-mode-label">Guided Mode</span>
+        </button>
+        <button id="btn-open-notebook" type="button" class="px-2.5 py-2 md:py-1.5 rounded-lg text-xs font-medium bg-purple-600 hover:bg-purple-500 border border-purple-400/50 text-white flex items-center gap-1.5 transition shadow-sm">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Lab Notebook</span>
+        </button>
+        <button id="btn-export-save" type="button" class="px-2.5 py-2 md:py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 flex items-center gap-1.5 transition" title="Export JSON checkpoint to resume later">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export Save</span>
+        </button>
+        <label class="px-2.5 py-2 md:py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 flex items-center gap-1.5 transition cursor-pointer" title="Import JSON checkpoint">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Import Save</span>
+          <input id="input-import-save" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="btn-reset-lab" type="button" class="px-2.5 py-2 md:py-1.5 rounded-lg text-xs font-medium bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-200 flex items-center gap-1.5 transition" title="Clear progress and restart">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 9-Stage Progress Stepper -->
+    <div class="tsinghua-stepper border-t border-purple-800/70">
+      <div id="stepper-container" class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto step-scroll">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
+    <!-- Resume Banner -->
+    <div id="resume-banner" class="hidden mb-4 p-3 rounded-xl bg-purple-50 border border-purple-200 flex flex-wrap items-center justify-between gap-2 text-sm text-purple-950">
+      <div class="flex items-center gap-2">
+        <i data-lucide="history" class="w-4 h-4 text-[#660874] shrink-0"></i>
+        <span id="resume-banner-text">Your previous session was automatically restored. You may resume right where you left off.</span>
+      </div>
+      <button id="btn-dismiss-resume" type="button" class="text-xs font-medium text-[#660874] hover:underline">Dismiss</button>
+    </div>
+
+    <!-- Stage Header Card -->
+    <div id="stage-header-card" class="mb-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span id="stage-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-900 border border-purple-200">Stage 1 / 9</span>
+          <span id="stage-env-tag" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Design Bench</span>
+          <span id="stage-score-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Stage Score: --</span>
+        </div>
+        <h2 id="stage-title" class="text-lg sm:text-xl font-bold text-slate-900">Stage 1: Formulation Design</h2>
+        <p id="stage-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5">Select device architecture and perovskite composition, compute stoichiometric masses, and complete pre-lab safety checks.</p>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 shrink-0">
+        <button id="btn-prev-stage" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1.5 transition disabled:opacity-40">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+        </button>
+        <button id="btn-next-stage" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#660874] hover:bg-[#7d128e] text-white flex items-center gap-1.5 transition shadow-sm disabled:opacity-40">
+          Next Stage <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dynamic Stage Content Container -->
+    <div id="stage-content" class="space-y-5">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </main>
+
+  <!-- Academic Attribution Footer -->
+  <footer class="mt-6 mb-16 sm:mb-0 border-t border-purple-200/80 bg-purple-50/60 py-3.5 px-4 text-center text-xs text-slate-600">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3">
+      <span class="font-bold text-[#660874]">Created by the Solar Energy Conversion and Storage Lab, Tsinghua University</span>
+      <span class="hidden sm:inline text-purple-300">|</span>
+      <span>Perovskite Solar Cell Pre-Lab Virtual Simulation Platform</span>
+    </div>
+  </footer>
+
+  <!-- Mobile Sticky Bottom Navigation Bar -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-purple-200 px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
+    <button id="btn-mobile-prev" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 active:bg-slate-200 text-slate-700 flex items-center justify-center gap-1 disabled:opacity-40">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+    </button>
+    <div id="mobile-step-indicator" class="px-2.5 text-xs font-mono-led font-bold text-[#660874] shrink-0">1 / 9</div>
+    <button id="btn-mobile-next" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#660874] active:bg-[#7d128e] text-white flex items-center justify-center gap-1 disabled:opacity-40">
+      Next Stage <i data-lucide="chevron-right" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-16 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Lab Notebook Slide-Over Drawer -->
+  <div id="notebook-modal" class="fixed inset-0 z-50 hidden">
+    <div id="notebook-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-2xl flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="notebook-pen" class="w-5 h-5 text-[#660874]"></i>
+          <h3 class="font-bold text-slate-900">Electronic Lab Notebook</h3>
+        </div>
+        <button id="btn-close-notebook" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="notebook-body" class="flex-1 overflow-y-auto p-5 space-y-4 text-sm">
+        <!-- Populated by JS -->
+      </div>
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btn-download-report" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Export Lab Report (.md)
+        </button>
+        <button id="btn-close-notebook-2" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-200 hover:bg-slate-300 text-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="reset-backdrop" class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Reset Entire Experiment?</h3>
+      </div>
+      <p class="text-sm text-slate-600 mb-5">This will clear all saved parameters, weighing records, spin-coating data, and J-V test results in this browser. To keep your progress for later, click "Export Save" first.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Confirm Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    // =========================================================================
+    // 1. SCIENTIFIC CONSTANTS & PEROVSKITE FORMULATION DATABASE
+    // =========================================================================
+    const STORAGE_KEY = 'perovskite_virtual_lab_en_state_v1';
+
+    const STAGES = [
+      { id: 0, short: 'Formulation', title: 'Stage 1: Formulation Design', env: 'Design Room · Safety Check', subtitle: 'Choose device architecture and perovskite composition, compute stoichiometric precursor masses, and verify lab safety.' },
+      { id: 1, short: 'Process Flow', title: 'Stage 2: Process Flow Design', env: 'Process Planning Bench', subtitle: 'Sequence the core fabrication steps according to the physical device stack and understand step-to-step dependencies.' },
+      { id: 2, short: 'Weighing', title: 'Stage 3: Precision Sample Weighing', env: 'Balance Room · 0.1 mg Analytical Balance', subtitle: 'Tare the amber glass vial and dose each precursor powder accurately to keep stoichiometric error within ±2%.' },
+      { id: 3, short: 'Precursor', title: 'Stage 4: Precursor Solution Preparation', env: 'N₂ Glovebox (H₂O / O₂ < 0.1 ppm)', subtitle: 'Pipette anhydrous DMF/DMSO solvents onto the weighed solids inside the glovebox, heat-stir until clear, and filter with PTFE.' },
+      { id: 4, short: 'Cleaning', title: 'Stage 5: Substrate Cleaning', env: 'Wet Bench · Ultrasonic Bath & UV-Ozone', subtitle: 'Perform sequential ultrasonic cleaning (DI water, acetone, IPA), N₂ blow-dry, and UV-Ozone treatment for super-hydrophilicity.' },
+      { id: 5, short: 'Spin Coating', title: 'Stage 6: Spin Coating & Anti-Solvent', env: 'Glovebox Spin Coater', subtitle: 'Enable vacuum chuck, run two-step spin coating, and drip anti-solvent within the critical high-speed nucleation window.' },
+      { id: 6, short: 'Annealing', title: 'Stage 7: Thermal Annealing', env: 'Glovebox Precision Hotplate', subtitle: 'Control annealing temperature and time to convert the wet intermediate into crystalline α-phase perovskite without decomposition.' },
+      { id: 7, short: 'Evaporation', title: 'Stage 8: Thermal Evaporation of Electrodes', env: 'High-Vacuum Evaporator (< 5×10⁻⁴ Pa)', subtitle: 'Mount shadow mask, pump down via roughing and turbo pumps, and evaporate 80–100 nm metal electrodes monitored by QCM.' },
+      { id: 8, short: 'J-V Testing', title: 'Stage 9: AM 1.5G Efficiency Testing', env: 'Solar Simulator & Keithley 2400 SMU', subtitle: 'Run Reverse and Forward J-V scans under 1 Sun (100 mW/cm²) to analyze PCE, Voc, Jsc, FF, hysteresis, and end-to-end process losses.' }
+    ];
+
+    const SYSTEMS = {
+      MAPbI3: {
+        id: 'MAPbI3',
+        name: 'MAPbI₃ (Classic Single-Cation)',
+        formula: 'CH₃NH₃PbI₃',
+        bandgap: 1.55,
+        optMolarity: [1.15, 1.40],
+        optAnnealTemp: 100,
+        optAnnealTime: 10,
+        decompTemp: 138,
+        baseVoc: 1.12,
+        baseJsc: 23.6,
+        baseFF: 0.80,
+        desc: 'Classic benchmark system (Eg = 1.55 eV). Rapidly crystallizes into black α-phase at 100°C; ideal for foundational lab training.',
+        reagents: [
+          { key: 'PbI2', name: 'Lead(II) Iodide (PbI₂)', mw: 461.01, eq: 1.00, color: '#facc15', hazard: 'Toxic heavy metal; wear double nitrile gloves' },
+          { key: 'MAI', name: 'Methylammonium Iodide (MAI)', mw: 158.97, eq: 1.00, color: '#f8fafc', hazard: 'Hygroscopic; weigh promptly' }
+        ]
+      },
+      FAPbI3: {
+        id: 'FAPbI3',
+        name: 'FAPbI₃ + MACl (Narrow-Bandgap High-PCE)',
+        formula: 'HC(NH₂)₂PbI₃',
+        bandgap: 1.48,
+        optMolarity: [1.30, 1.55],
+        optAnnealTemp: 150,
+        optAnnealTime: 15,
+        decompTemp: 178,
+        baseVoc: 1.15,
+        baseJsc: 25.5,
+        baseFF: 0.82,
+        desc: 'High-efficiency narrow-bandgap system closer to the Shockley–Queisser optimum. Requires 150°C annealing and MACl additive to stabilize α-phase.',
+        reagents: [
+          { key: 'PbI2', name: 'Lead(II) Iodide (PbI₂)', mw: 461.01, eq: 1.00, color: '#facc15', hazard: 'Toxic heavy metal; avoid inhalation' },
+          { key: 'FAI', name: 'Formamidinium Iodide (FAI)', mw: 171.97, eq: 1.00, color: '#f1f5f9', hazard: 'Hygroscopic; keep dry' },
+          { key: 'MACl', name: 'Methylammonium Chloride (MACl)', mw: 67.52, eq: 0.30, color: '#ffffff', hazard: 'Volatilizes during annealing to enlarge grains' }
+        ]
+      },
+      CsFAMA: {
+        id: 'CsFAMA',
+        name: 'Cs₀.₀₅(FA₀.₈₅MA₀.₁₅)₀.₉₅Pb(I₀.₈₅Br₀.₁₅)₃ (Triple-Cation)',
+        formula: 'CsFAMA',
+        bandgap: 1.60,
+        optMolarity: [1.20, 1.40],
+        optAnnealTemp: 105,
+        optAnnealTime: 20,
+        decompTemp: 160,
+        baseVoc: 1.18,
+        baseJsc: 23.9,
+        baseFF: 0.81,
+        desc: 'Highly reproducible triple-cation mixed-halide formulation with superior thermal stability and wider processing tolerance.',
+        reagents: [
+          { key: 'PbI2', name: 'Lead(II) Iodide (PbI₂)', mw: 461.01, eq: 0.85, color: '#facc15', hazard: 'Toxic heavy metal' },
+          { key: 'PbBr2', name: 'Lead(II) Bromide (PbBr₂)', mw: 367.01, eq: 0.15, color: '#fef9c3', hazard: 'Toxic heavy metal' },
+          { key: 'FAI', name: 'Formamidinium Iodide (FAI)', mw: 171.97, eq: 0.81, color: '#f8fafc', hazard: 'Hygroscopic' },
+          { key: 'MABr', name: 'Methylammonium Bromide (MABr)', mw: 111.97, eq: 0.14, color: '#f1f5f9', hazard: 'Hygroscopic' },
+          { key: 'CsI', name: 'Cesium Iodide (CsI)', mw: 259.81, eq: 0.05, color: '#e2e8f0', hazard: 'Trace component; high weighing precision needed' }
+        ]
+      }
+    };
+
+    const ARCHITECTURES = {
+      nip: {
+        id: 'nip',
+        name: 'n-i-p Regular Structure',
+        stack: 'FTO / SnO₂ (ETL) / Perovskite / Spiro-OMeTAD (HTL) / Au',
+        substrate: 'FTO Glass',
+        bottomLayer: 'SnO₂ Electron Transport Layer (ETL)',
+        topLayer: 'Spiro-OMeTAD Hole Transport Layer (HTL)',
+        electrode: 'Gold (Au)',
+        electrodeColor: '#f59e0b'
+      },
+      pin: {
+        id: 'pin',
+        name: 'p-i-n Inverted Structure',
+        stack: 'ITO / NiOₓ (HTL) / Perovskite / C₆₀-BCP (ETL) / Ag',
+        substrate: 'ITO Glass',
+        bottomLayer: 'NiOₓ Hole Transport Layer (HTL)',
+        topLayer: 'C₆₀ / BCP Electron Transport Layer (ETL)',
+        electrode: 'Silver (Ag)',
+        electrodeColor: '#cbd5e1'
+      }
+    };
+
+    const CORRECT_FLOW_STEPS = [
+      { id: 'clean', label: 'Ultrasonic Substrate Cleaning (Water / Acetone / IPA) + N₂ Dry', desc: 'Removes oils, dust, and surface particulates' },
+      { id: 'uvo', label: 'UV-Ozone Surface Treatment (15 min)', desc: 'Removes organic residues and lowers contact angle to <10°' },
+      { id: 'bottom_tl', label: 'Deposit Bottom Charge Transport Layer (ETL or HTL)', desc: 'Forms selective carrier extraction interface' },
+      { id: 'spin', label: 'Glovebox Perovskite Spin Coating + Anti-Solvent Dripping', desc: 'Induces supersaturation and rapid uniform nucleation' },
+      { id: 'anneal', label: 'Hotplate Thermal Annealing (100–150°C)', desc: 'Drives off coordinated solvent to form black α-phase crystals' },
+      { id: 'top_tl', label: 'Deposit Top Charge Transport Layer (HTL or ETL)', desc: 'Blocks opposite carriers and protects the absorber layer' },
+      { id: 'evap', label: 'High-Vacuum Thermal Evaporation of Metal Electrode (Au / Ag)', desc: 'Deposits 80–100 nm ohmic contact through a shadow mask' },
+      { id: 'test', label: 'AM 1.5G Solar Simulator J-V Efficiency Testing', desc: 'Measures Voc, Jsc, FF, PCE, and forward/reverse hysteresis' }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & PERSISTENCE (RESUMABLE CHECKPOINT SYSTEM)
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        version: 1,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        currentStage: 0,
+        freeMode: false,
+        completedStages: [],
+        stageScores: {},
+        notebook: [
+          { time: formatNow(), stage: 'System', text: 'Initialized Perovskite Solar Cell Virtual Lab session.' }
+        ],
+        s1: {
+          arch: 'nip',
+          system: 'MAPbI3',
+          molarity: 1.3,
+          volume: 2.0,
+          dmfRatio: 4,
+          antiSolvent: 'CB',
+          ppe: { gloves: false, labcoat: false, hood: false }
+        },
+        s2: {
+          pool: shuffleDeterministic(['clean', 'uvo', 'bottom_tl', 'spin', 'anneal', 'top_tl', 'evap', 'test']),
+          ordered: [],
+          verified: false,
+          attempts: 0
+        },
+        s3: {
+          activeReagentIdx: 0,
+          tared: false,
+          vialOnPan: false,
+          currentMass: 0,
+          weighed: {}
+        },
+        s4: {
+          dmfAdded: false,
+          dmsoAdded: false,
+          stirTemp: 65,
+          stirRpm: 500,
+          stirProgress: 0,
+          stirDone: false,
+          filtered: false,
+          filterType: '0.22'
+        },
+        s5: {
+          waterDone: false,
+          acetoneDone: false,
+          ipaDone: false,
+          n2Done: false,
+          uvDone: false,
+          uvProgress: 0,
+          contactAngle: 68
+        },
+        s6: {
+          substratePlaced: false,
+          vacuumOn: false,
+          solutionDropped: false,
+          lidClosed: false,
+          rpm1: 1000,
+          rpm2: 4000,
+          antiSolventDropped: false,
+          antiSolventTime: null,
+          spinFinished: false,
+          spunWithoutVacuum: false,
+          filmQualityNote: ''
+        },
+        s7: {
+          temp: 100,
+          duration: 10,
+          progress: 0,
+          annealed: false,
+          finalPhase: 'unannealed'
+        },
+        s8: {
+          maskLoaded: false,
+          chamberClosed: false,
+          roughPumpOn: false,
+          turboPumpOn: false,
+          pressure: 101325,
+          currentAmp: 0,
+          shutterOpen: false,
+          rate: 0,
+          thickness: 0,
+          depositionDone: false,
+          vented: false,
+          maxRateSeen: 0,
+          vacuumAtStart: 101325
+        },
+        s9: {
+          lightOn: false,
+          testedReverse: false,
+          testedForward: false,
+          results: null
+        }
+      };
+    }
+
+    function shuffleDeterministic(arr) {
+      const order = ['spin', 'clean', 'evap', 'bottom_tl', 'anneal', 'uvo', 'test', 'top_tl'];
+      return order.filter(id => arr.includes(id));
+    }
+
+    function formatNow() {
+      return new Date().toTimeString().slice(0, 8);
+    }
+
+    let state = createDefaultState();
+    let restoredFromStorage = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.version === 1) {
+            state = deepMerge(createDefaultState(), parsed);
+            restoredFromStorage = (state.completedStages.length > 0 || state.currentStage > 0 || Object.keys(state.s3.weighed || {}).length > 0);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function deepMerge(base, patch) {
+      const out = Array.isArray(base) ? [...base] : { ...base };
+      if (!patch || typeof patch !== 'object') return out;
+      for (const k of Object.keys(patch)) {
+        if (patch[k] !== null && typeof patch[k] === 'object' && !Array.isArray(patch[k]) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+          out[k] = deepMerge(base[k], patch[k]);
+        } else {
+          out[k] = patch[k];
+        }
+      }
+      return out;
+    }
+
+    function saveState() {
+      state.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const el = document.getElementById('save-status-text');
+        if (el) el.textContent = 'Saved ' + formatNow();
+      } catch (e) {
+        const el = document.getElementById('save-status-text');
+        if (el) el.textContent = 'Memory mode (use Export Save)';
+      }
+    }
+
+    function addLog(stageName, text) {
+      state.notebook.push({ time: formatNow(), stage: stageName, text });
+      if (state.notebook.length > 120) state.notebook.shift();
+      saveState();
+    }
+
+    function markStageComplete(stageIdx, score) {
+      if (!state.completedStages.includes(stageIdx)) {
+        state.completedStages.push(stageIdx);
+      }
+      state.stageScores[stageIdx] = Math.max(0, Math.min(100, Math.round(score)));
+      saveState();
+      renderHeaderAndStepper();
+    }
+
+    let activeIntervals = [];
+    let activeRAFs = [];
+    let jvChartInstance = null;
+
+    function clearAllTimers() {
+      activeIntervals.forEach(id => clearInterval(id));
+      activeIntervals = [];
+      activeRAFs.forEach(id => cancelAnimationFrame(id));
+      activeRAFs = [];
+      if (jvChartInstance) {
+        jvChartInstance.destroy();
+        jvChartInstance = null;
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPER CALCULATIONS, LINEAGE & MORPHOLOGY RENDERERS
+    // =========================================================================
+    function getTargetReagents() {
+      const sys = SYSTEMS[state.s1.system];
+      return sys.reagents.map(r => {
+        const targetMg = Number((state.s1.molarity * state.s1.volume * r.eq * r.mw).toFixed(1));
+        return { ...r, targetMg };
+      });
+    }
+
+    function getSolventVolumes() {
+      const totalUl = Math.round(state.s1.volume * 1000);
+      const r = state.s1.dmfRatio;
+      const dmfUl = Math.round(totalUl * (r / (r + 1)));
+      const dmsoUl = totalUl - dmfUl;
+      return { totalUl, dmfUl, dmsoUl };
+    }
+
+    function computeLineage() {
+      const sys = SYSTEMS[state.s1.system];
+      const arch = ARCHITECTURES[state.s1.arch];
+      const sols = getSolventVolumes();
+      const targetReagents = getTargetReagents();
+
+      const reagents = targetReagents.map(r => {
+        const rec = state.s3.weighed[r.key];
+        const isWeighed = Boolean(rec && typeof rec.actual === 'number' && rec.actual > 0);
+        const actualMg = isWeighed ? rec.actual : 0;
+        const errorPct = isWeighed ? rec.errorPct : null;
+        return {
+          ...r,
+          isWeighed,
+          actualMg,
+          errorPct,
+          targetMmol: r.targetMg / r.mw,
+          actualMmol: actualMg / r.mw
+        };
+      });
+
+      const weighedCount = reagents.filter(r => r.isWeighed).length;
+      const allWeighed = weighedCount === reagents.length;
+      const anyWeighed = weighedCount > 0;
+      const totalTargetMg = Number(reagents.reduce((s, r) => s + r.targetMg, 0).toFixed(1));
+      const totalActualMg = Number(reagents.reduce((s, r) => s + r.actualMg, 0).toFixed(1));
+
+      const byKey = Object.fromEntries(reagents.map(r => [r.key, r]));
+      const pbKeys = ['PbI2', 'PbBr2'];
+      const aKeys = ['MAI', 'FAI', 'MABr', 'CsI'];
+
+      const actualPbMmol = pbKeys.reduce((s, k) => s + (byKey[k]?.actualMmol || 0), 0);
+      const actualAMmol = aKeys.reduce((s, k) => s + (byKey[k]?.actualMmol || 0), 0);
+      const stoichAPb = actualPbMmol > 0 ? (actualAMmol / actualPbMmol) : 0;
+
+      const addedSolventUl = (state.s4.dmfAdded ? sols.dmfUl : 0) + (state.s4.dmsoAdded ? sols.dmsoUl : 0);
+      const addedSolventMl = addedSolventUl / 1000;
+
+      let actualMolarity = state.s1.molarity;
+      let molaritySource = 'Nominal design value';
+      if (actualPbMmol > 0) {
+        if (addedSolventMl > 0) {
+          actualMolarity = actualPbMmol / addedSolventMl;
+          molaritySource = 'From actual weighed mass & added solvents';
+        } else {
+          actualMolarity = actualPbMmol / Math.max(0.1, state.s1.volume);
+          molaritySource = 'Projected from actual mass & target volume';
+        }
+      }
+
+      let actualFormula = sys.formula;
+      let stoichStatus = 'Not weighed yet (nominal preview)';
+      let stoichBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+
+      if (allWeighed && actualPbMmol > 0) {
+        const dev = Math.abs(stoichAPb - 1.0);
+        if (dev <= 0.025) {
+          stoichStatus = `Stoichiometric (A/Pb = ${stoichAPb.toFixed(2)})`;
+          stoichBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        } else if (stoichAPb > 1.025) {
+          stoichStatus = `A-site Excess (A/Pb = ${stoichAPb.toFixed(2)})`;
+          stoichBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+        } else {
+          stoichStatus = `PbX₂ Excess (A/Pb = ${stoichAPb.toFixed(2)})`;
+          stoichBadgeClass = 'bg-amber-100 text-amber-800 border-amber-200';
+        }
+
+        if (state.s1.system === 'MAPbI3') {
+          actualFormula = dev <= 0.02
+            ? 'MAPbI₃'
+            : `MA(${stoichAPb.toFixed(2)})PbI(${(2 + stoichAPb).toFixed(2)})`;
+        } else if (state.s1.system === 'FAPbI3') {
+          const maclRatio = (byKey.MACl?.actualMmol || 0) / actualPbMmol;
+          actualFormula = dev <= 0.02
+            ? `FAPbI₃ · ${maclRatio.toFixed(2)}MACl`
+            : `FA(${stoichAPb.toFixed(2)})PbI(${(2 + stoichAPb).toFixed(2)}) · ${maclRatio.toFixed(2)}MACl`;
+        } else if (state.s1.system === 'CsFAMA') {
+          const totA = Math.max(1e-6, actualAMmol);
+          const csF = (byKey.CsI?.actualMmol || 0) / totA;
+          const faF = (byKey.FAI?.actualMmol || 0) / totA;
+          const maF = (byKey.MABr?.actualMmol || 0) / totA;
+          const brF = ((byKey.PbBr2?.actualMmol || 0) * 2 + (byKey.MABr?.actualMmol || 0)) / Math.max(1e-6, actualPbMmol * 2 + actualAMmol);
+          const iF = Math.max(0, 1 - brF);
+          actualFormula = `Cs(${csF.toFixed(2)})FA(${faF.toFixed(2)})MA(${maF.toFixed(2)})PbI(${(iF * 3).toFixed(2)})Br(${(brF * 3).toFixed(2)})`;
+        }
+      } else if (anyWeighed) {
+        stoichStatus = `Weighed ${weighedCount}/${reagents.length} reagents`;
+        stoichBadgeClass = 'bg-rose-100 text-rose-800 border-rose-200';
+      }
+
+      const effectiveMolarity = Math.max(0.4, Math.min(2.2, actualMolarity));
+      const filmThicknessNm = Math.round(450 * (effectiveMolarity / 1.3) * Math.sqrt(4000 / Math.max(1000, state.s6.rpm2)));
+
+      let filmPhaseText = 'Unannealed Wet Film';
+      let filmColorHex = state.s6.antiSolventDropped ? '#78350f' : '#b45309';
+      if (state.s7.annealed) {
+        if (state.s7.finalPhase === 'alpha_good') {
+          filmPhaseText = 'Black α-Phase';
+          filmColorHex = '#18181b';
+        } else if (state.s7.finalPhase === 'decomposed') {
+          filmPhaseText = 'Decomposed (PbI₂)';
+          filmColorHex = '#eab308';
+        } else {
+          filmPhaseText = 'Residual δ-Phase';
+          filmColorHex = '#7c2d12';
+        }
+      }
+
+      // Coupled Film Morphology & Irreversible Uniformity Metrics
+      let grainSizeNm = 160;
+      let coveragePct = 98.5;
+      let rmsRoughnessNm = 14;
+      let pinholeLevel = 0;
+      let pbi2Fraction = 0;
+      let particleCount = state.s4.filtered ? 0 : 10;
+      let dewettingLevel = state.s5.uvDone ? 0 : Math.min(1, Math.max(0.25, (state.s5.contactAngle - 10) / 60));
+
+      if (allWeighed && actualPbMmol > 0) {
+        if (stoichAPb < 0.97) {
+          pbi2Fraction += Math.min(0.45, (0.97 - stoichAPb) * 3.0);
+        }
+        if (Math.abs(stoichAPb - 1.0) > 0.04) {
+          rmsRoughnessNm += Math.round(Math.abs(stoichAPb - 1.0) * 120);
+        }
+      }
+
+      if (!state.s6.spinFinished) {
+        grainSizeNm = 120;
+        coveragePct -= 12;
+        pinholeLevel += 0.35;
+      } else if (!state.s6.antiSolventDropped) {
+        grainSizeNm = 220;
+        coveragePct -= 26;
+        pinholeLevel += 0.75;
+        rmsRoughnessNm += 42;
+      } else {
+        const dt = Math.abs((state.s6.antiSolventTime || 16) - 16);
+        if (dt <= 4) {
+          grainSizeNm = 340;
+        } else {
+          grainSizeNm = 260;
+          coveragePct -= Math.min(12, dt * 1.1);
+          pinholeLevel += Math.min(0.4, dt * 0.035);
+          rmsRoughnessNm += Math.round(dt * 2.2);
+        }
+      }
+
+      if (!state.s5.uvDone) {
+        coveragePct -= Math.round(dewettingLevel * 18);
+        pinholeLevel += dewettingLevel * 0.45;
+        rmsRoughnessNm += 16;
+      }
+      if (!state.s4.filtered) {
+        coveragePct -= 5;
+        rmsRoughnessNm += 18;
+      }
+
+      let uniformityPct = 98;
+      let hazeLevel = 0;
+      let cometTailCount = state.s4.filtered ? 0 : 7;
+      let radialRippleLevel = 0;
+      const inheritedDefects = [];
+
+      if (!state.s4.filtered) {
+        uniformityPct -= 14;
+        hazeLevel += 0.22;
+        inheritedDefects.push('comet-tail streaks from unfiltered particulates');
+      }
+      if (!state.s5.uvDone) {
+        uniformityPct -= Math.round(dewettingLevel * 24);
+        hazeLevel += 0.18;
+        inheritedDefects.push('edge dewetting from poor substrate wetting');
+      }
+      if (!state.s6.spinFinished) {
+        uniformityPct -= 30;
+        hazeLevel += 0.45;
+        inheritedDefects.push('spin coating not yet completed');
+      } else if (!state.s6.antiSolventDropped) {
+        uniformityPct -= 32;
+        hazeLevel += 0.72;
+        radialRippleLevel += 0.65;
+        inheritedDefects.push('severe cloudy haze & pinholes (no anti-solvent)');
+      } else {
+        const dt = Math.abs((state.s6.antiSolventTime || 16) - 16);
+        if (dt > 4) {
+          uniformityPct -= Math.min(22, Math.round(dt * 2.2));
+          hazeLevel += Math.min(0.45, dt * 0.045);
+          radialRippleLevel += Math.min(0.55, dt * 0.055);
+          inheritedDefects.push(state.s6.antiSolventTime < 12 ? 'radial thickness rings (early anti-solvent)' : 'hazy rim & pinholes (late anti-solvent)');
+        }
+      }
+      if (state.s6.rpm2 < 3000 || state.s6.rpm2 > 5200) {
+        uniformityPct -= 8;
+        radialRippleLevel += 0.25;
+        inheritedDefects.push('radial thickness gradient (off-optimal spin speed)');
+      }
+
+      uniformityPct = Math.max(25, Math.min(99, uniformityPct));
+      hazeLevel = Math.max(0, Math.min(1, hazeLevel));
+      radialRippleLevel = Math.max(0, Math.min(1, radialRippleLevel));
+
+      if (state.s7.annealed) {
+        const tempDiff = Math.abs(state.s7.temp - sys.optAnnealTemp);
+        const upstreamPenaltyFactor = uniformityPct / 100;
+        if (state.s7.finalPhase === 'alpha_good') {
+          const growthBoost = Math.max(0.55, 1 - tempDiff / 35) * Math.min(1.15, state.s7.duration / Math.max(6, sys.optAnnealTime)) * upstreamPenaltyFactor;
+          grainSizeNm = Math.round(grainSizeNm + 460 * growthBoost + (state.s1.system === 'FAPbI3' ? 120 * upstreamPenaltyFactor : 0));
+          if (uniformityPct >= 88) {
+            rmsRoughnessNm = Math.max(10, rmsRoughnessNm - 3);
+          }
+        } else if (state.s7.finalPhase === 'decomposed') {
+          grainSizeNm = Math.round(grainSizeNm * 0.85);
+          pbi2Fraction = Math.min(0.75, pbi2Fraction + 0.50);
+          pinholeLevel = Math.min(1, pinholeLevel + 0.35);
+          coveragePct -= 16;
+          rmsRoughnessNm += 35;
+        } else {
+          grainSizeNm = Math.round(grainSizeNm * 0.95);
+          coveragePct -= 8;
+          rmsRoughnessNm += 18;
+        }
+      }
+
+      coveragePct = Math.max(42, Math.min(99.5, Number(coveragePct.toFixed(1))));
+      pinholeLevel = Math.max(0, Math.min(1, pinholeLevel));
+
+      let morphologySummary = 'Compact large grains with mirror-like pinhole-free coverage';
+      if (!state.s6.spinFinished) morphologySummary = 'Spin coating not completed yet';
+      else if (state.s7.finalPhase === 'decomposed') morphologySummary = 'Thermal decomposition: bright yellow/white PbI₂ platelets & voids at grain boundaries';
+      else if (!state.s7.annealed) morphologySummary = 'Unannealed wet intermediate: fine grains with residual coordinated solvent';
+      else if (!state.s6.antiSolventDropped) morphologySummary = 'No anti-solvent: porous, hazy film with dense pinholes and poor coverage';
+      else if (!state.s5.uvDone) morphologySummary = 'Poor substrate wetting: localized dewetting voids and pinholes';
+      else if (!state.s4.filtered) morphologySummary = 'Unfiltered precursor: particulate agglomerates and comet-tail streaks';
+      else if (pbi2Fraction > 0.12) morphologySummary = 'Excess PbI₂: bright plate-like PbI₂ crystallites along grain boundaries';
+      else if (state.s7.finalPhase === 'delta') morphologySummary = 'Under-annealed: incomplete grain growth with residual non-active phase';
+
+      return {
+        sys, arch, sols, reagents, weighedCount, allWeighed, anyWeighed,
+        totalTargetMg, totalActualMg, actualPbMmol, actualAMmol, stoichAPb,
+        stoichStatus, stoichBadgeClass, actualFormula, addedSolventUl,
+        addedSolventMl, actualMolarity, molaritySource, filmThicknessNm,
+        filmPhaseText, filmColorHex, grainSizeNm, coveragePct, rmsRoughnessNm,
+        pinholeLevel, pbi2Fraction, particleCount, dewettingLevel,
+        uniformityPct, hazeLevel, cometTailCount, radialRippleLevel,
+        inheritedDefects, morphologySummary
+      };
+    }
+
+    function drawMacroFilm(canvas, lin, opts = {}) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      let seed = 4201 + Math.round(lin.uniformityPct * 13) + lin.cometTailCount * 31;
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, 0, w, h);
+
+      const baseColor = opts.overrideColor || lin.filmColorHex;
+      ctx.fillStyle = baseColor;
+      ctx.fillRect(0, 0, w, h);
+
+      if (lin.radialRippleLevel > 0.05) {
+        const cx = w / 2, cy = h / 2;
+        for (let r = 14; r < Math.max(w, h) * 0.72; r += 13) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(226, 232, 240, ${lin.radialRippleLevel * (0.14 + (r % 26 === 0 ? 0.14 : 0.04))})`;
+          ctx.lineWidth = 3 + lin.radialRippleLevel * 4;
+          ctx.stroke();
+        }
+      }
+
+      if (lin.hazeLevel > 0.08) {
+        const patchCount = Math.round(8 + lin.hazeLevel * 18);
+        for (let i = 0; i < patchCount; i++) {
+          const px = rand() * w;
+          const py = rand() * h;
+          const pr = 12 + rand() * (w * 0.24);
+          const grad = ctx.createRadialGradient(px, py, 2, px, py, pr);
+          grad.addColorStop(0, `rgba(203, 213, 225, ${Math.min(0.65, lin.hazeLevel * 0.55)})`);
+          grad.addColorStop(1, 'rgba(203, 213, 225, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        const sheen = ctx.createLinearGradient(0, 0, w, h);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.02)');
+        sheen.addColorStop(0.45, 'rgba(255,255,255,0.22)');
+        sheen.addColorStop(0.55, 'rgba(255,255,255,0.04)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0.12)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (lin.cometTailCount > 0) {
+        const cx = w / 2, cy = h / 2;
+        for (let i = 0; i < lin.cometTailCount; i++) {
+          const a = rand() * Math.PI * 2;
+          const dist = 14 + rand() * (Math.min(w, h) * 0.32);
+          const x1 = cx + Math.cos(a) * dist;
+          const y1 = cy + Math.sin(a) * dist;
+          const x2 = cx + Math.cos(a) * (dist + 18 + rand() * 16);
+          const y2 = cy + Math.sin(a) * (dist + 18 + rand() * 16);
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(x1, y1, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const macroHoles = Math.round(lin.pinholeLevel * 18);
+      for (let i = 0; i < macroHoles; i++) {
+        const hx = 10 + rand() * (w - 20);
+        const hy = 10 + rand() * (h - 20);
+        const hr = 1.6 + rand() * 2.6;
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (lin.dewettingLevel > 0.2) {
+        const rCorner = 12 + lin.dewettingLevel * 18;
+        ctx.fillStyle = '#334155';
+        [[0, 0], [w, 0], [w, h], [0, h]].forEach(([cx, cy], idx) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, rCorner * (idx % 2 === 0 ? 1 : 0.78), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      if (state.s7.annealed && state.s7.finalPhase === 'decomposed') {
+        for (let i = 0; i < 16; i++) {
+          const px = rand() * w;
+          const py = rand() * h;
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+          ctx.beginPath();
+          ctx.arc(px, py, 4 + rand() * 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+      ctx.fillRect(0, h - 20, w, 20);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '10px monospace';
+      ctx.fillText(`Unif ${lin.uniformityPct}% · ${lin.filmThicknessNm}nm`, 5, h - 6);
+    }
+
+    function drawFilmMorphology(canvas, lin) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      let seed = 1337 + lin.grainSizeNm * 7 + Math.round(lin.coveragePct * 10);
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, w, h);
+
+      const cellPx = Math.max(14, Math.min(48, Math.round(10 + (lin.grainSizeNm / 900) * 38)));
+      const cols = Math.ceil(w / cellPx) + 1;
+      const rows = Math.ceil(h / cellPx) + 1;
+
+      const pts = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          pts.push({
+            x: (c + 0.18 + rand() * 0.64) * cellPx,
+            y: (r + 0.18 + rand() * 0.64) * cellPx,
+            rad: cellPx * (0.46 + rand() * 0.16),
+            sides: 5 + Math.floor(rand() * 3),
+            rot: rand() * Math.PI * 2,
+            shade: rand()
+          });
+        }
+      }
+
+      pts.forEach(p => {
+        if (rand() < lin.pinholeLevel * 0.28) return;
+        ctx.beginPath();
+        for (let i = 0; i < p.sides; i++) {
+          const a = p.rot + (i / p.sides) * Math.PI * 2;
+          const rr = p.rad * (0.86 + rand() * 0.24);
+          const vx = p.x + Math.cos(a) * rr;
+          const vy = p.y + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+
+        const isPbI2 = rand() < lin.pbi2Fraction;
+        if (isPbI2) {
+          ctx.fillStyle = state.s7.finalPhase === 'decomposed'
+            ? `rgba(250, 224, 120, ${0.75 + p.shade * 0.22})`
+            : `rgba(226, 232, 240, ${0.78 + p.shade * 0.2})`;
+        } else if (!state.s7.annealed) {
+          const g = Math.round(90 + p.shade * 45);
+          ctx.fillStyle = `rgb(${g + 35}, ${g}, ${Math.round(g * 0.55)})`;
+        } else if (state.s7.finalPhase === 'alpha_good') {
+          const g = Math.round(72 + p.shade * 58);
+          ctx.fillStyle = `rgb(${g}, ${g + 2}, ${g + 6})`;
+        } else {
+          const g = Math.round(95 + p.shade * 45);
+          ctx.fillStyle = `rgb(${g + 12}, ${g + 4}, ${g - 8})`;
+        }
+        ctx.fill();
+        ctx.lineWidth = state.s7.annealed ? 1.2 : 1.8;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.stroke();
+      });
+
+      const holeCount = Math.round(lin.pinholeLevel * 22);
+      for (let i = 0; i < holeCount; i++) {
+        const hx = rand() * w;
+        const hy = rand() * h;
+        const hr = 3 + rand() * (lin.dewettingLevel > 0.3 ? 10 : 6);
+        ctx.beginPath();
+        ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+        ctx.fillStyle = '#020617';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < lin.particleCount; i++) {
+        const px = 12 + rand() * (w - 24);
+        const py = 12 + rand() * (h - 24);
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2 + rand() * 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#475569';
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      ctx.fillRect(6, h - 26, w - 12, 20);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '10px monospace';
+      ctx.fillText(`SEM 20k× · ~${lin.grainSizeNm} nm · Cov ${lin.coveragePct}%`, 11, h - 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(w - 58, h - 16, 42, 3);
+      ctx.fillText('1 μm', w - 48, h - 19);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = message;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(8px)';
+        setTimeout(() => div.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. HEADER, STEPPER & NAVIGATION RENDERING
+    // =========================================================================
+    function canAccessStage(idx) {
+      if (state.freeMode) return true;
+      if (idx === 0) return true;
+      if (state.completedStages.includes(idx)) return true;
+      if (state.completedStages.includes(idx - 1)) return true;
+      return idx <= state.currentStage;
+    }
+
+    function renderHeaderAndStepper() {
+      const completedCount = state.completedStages.length;
+      document.getElementById('header-progress-text').textContent = `Completed ${completedCount}/9 stages`;
+      document.getElementById('free-mode-label').textContent = state.freeMode ? 'Free Jump Mode' : 'Guided Mode';
+      const freeBtn = document.getElementById('btn-free-mode');
+      if (state.freeMode) {
+        freeBtn.classList.add('bg-amber-500/20', 'border-amber-400', 'text-amber-300');
+        freeBtn.classList.remove('bg-slate-800', 'border-slate-600', 'text-slate-200');
+      } else {
+        freeBtn.classList.remove('bg-amber-500/20', 'border-amber-400', 'text-amber-300');
+        freeBtn.classList.add('bg-slate-800', 'border-slate-600', 'text-slate-200');
+      }
+
+      const stepper = document.getElementById('stepper-container');
+      stepper.innerHTML = STAGES.map((st, idx) => {
+        const isCurrent = idx === state.currentStage;
+        const isDone = state.completedStages.includes(idx);
+        const accessible = canAccessStage(idx);
+        let cls = 'bg-slate-700/60 text-slate-400 border-slate-700';
+        let iconHtml = `<span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center bg-slate-600 text-slate-300">${idx + 1}</span>`;
+        if (isCurrent) {
+          cls = 'bg-[#86198f] text-white border-purple-300 active-step-glow shadow-sm';
+          iconHtml = `<span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center bg-white text-[#660874]">${idx + 1}</span>`;
+        } else if (isDone) {
+          cls = 'bg-emerald-900/60 text-emerald-200 border-emerald-700/80 hover:bg-emerald-800/70';
+          iconHtml = `<span class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center bg-emerald-500 text-white">✓</span>`;
+        } else if (accessible) {
+          cls = 'bg-slate-700 text-slate-200 border-slate-600 hover:bg-slate-600';
+        }
+        return `
+          <button type="button" data-stage-nav="${idx}" ${accessible ? '' : 'disabled'}
+            class="shrink-0 px-2.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition ${cls} ${accessible ? 'cursor-pointer' : 'opacity-45 cursor-not-allowed'}">
+            ${iconHtml}
+            <span>${st.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      stepper.querySelectorAll('[data-stage-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          goToStage(Number(btn.getAttribute('data-stage-nav')));
+        });
+      });
+
+      const cur = STAGES[state.currentStage];
+      document.getElementById('stage-badge').textContent = `Stage ${state.currentStage + 1} / 9`;
+      document.getElementById('stage-env-tag').textContent = cur.env;
+      document.getElementById('stage-title').textContent = cur.title;
+      document.getElementById('stage-subtitle').textContent = cur.subtitle;
+
+      const scorePill = document.getElementById('stage-score-pill');
+      if (state.stageScores[state.currentStage] !== undefined) {
+        scorePill.classList.remove('hidden');
+        scorePill.textContent = `Stage Score: ${state.stageScores[state.currentStage]} / 100`;
+      } else {
+        scorePill.classList.add('hidden');
+      }
+
+      const prevBtn = document.getElementById('btn-prev-stage');
+      const nextBtn = document.getElementById('btn-next-stage');
+      const mPrevBtn = document.getElementById('btn-mobile-prev');
+      const mNextBtn = document.getElementById('btn-mobile-next');
+      const mStepInd = document.getElementById('mobile-step-indicator');
+
+      prevBtn.disabled = state.currentStage === 0;
+      const nextAccessible = state.currentStage < STAGES.length - 1 && (state.freeMode || state.completedStages.includes(state.currentStage));
+      nextBtn.disabled = !nextAccessible;
+      nextBtn.innerHTML = state.currentStage === STAGES.length - 1
+        ? 'Final Stage'
+        : `Next Stage <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+
+      if (mPrevBtn) mPrevBtn.disabled = state.currentStage === 0;
+      if (mNextBtn) {
+        mNextBtn.disabled = !nextAccessible;
+        mNextBtn.innerHTML = state.currentStage === STAGES.length - 1
+          ? 'Final Stage'
+          : `Next <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+      }
+      if (mStepInd) mStepInd.textContent = `${state.currentStage + 1} / ${STAGES.length}`;
+
+      const activePill = stepper.querySelector(`[data-stage-nav="${state.currentStage}"]`);
+      if (activePill && typeof activePill.scrollIntoView === 'function') {
+        activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function goToStage(idx) {
+      if (idx < 0 || idx >= STAGES.length) return;
+      if (!canAccessStage(idx)) {
+        showToast('Please complete the current stage first, or switch to Free Jump Mode in the top bar.', 'warning');
+        return;
+      }
+      clearAllTimers();
+      state.currentStage = idx;
+      saveState();
+      renderHeaderAndStepper();
+      renderCurrentStage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. STAGE RENDERERS (ALL 9 STAGES)
+    // =========================================================================
+    function renderCurrentStage() {
+      const container = document.getElementById('stage-content');
+      switch (state.currentStage) {
+        case 0: renderStage1(container); break;
+        case 1: renderStage2(container); break;
+        case 2: renderStage3(container); break;
+        case 3: renderStage4(container); break;
+        case 4: renderStage5(container); break;
+        case 5: renderStage6(container); break;
+        case 6: renderStage7(container); break;
+        case 7: renderStage8(container); break;
+        case 8: renderStage9(container); break;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 1: FORMULATION DESIGN
+    // -------------------------------------------------------------------------
+    function renderStage1(container) {
+      const sys = SYSTEMS[state.s1.system];
+      const arch = ARCHITECTURES[state.s1.arch];
+      const reagents = getTargetReagents();
+      const sols = getSolventVolumes();
+      const allPpe = state.s1.ppe.gloves && state.s1.ppe.labcoat && state.s1.ppe.hood;
+      const isDone = state.completedStages.includes(0);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-[#660874]"></i> 1. Device Architecture &amp; Perovskite Composition
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${Object.values(ARCHITECTURES).map(a => `
+                  <button type="button" data-arch="${a.id}" class="text-left p-3.5 rounded-xl border-2 transition ${state.s1.arch === a.id ? 'border-[#660874] bg-purple-50/70' : 'border-slate-200 hover:border-purple-300'}">
+                    <div class="font-semibold text-sm text-slate-900">${a.name}</div>
+                    <div class="text-xs text-slate-600 mt-1 font-mono-led">${a.stack}</div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="space-y-2.5 pt-2">
+                <label class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Perovskite Absorber System</label>
+                <div class="grid grid-cols-1 gap-2.5">
+                  ${Object.values(SYSTEMS).map(s => `
+                    <button type="button" data-sys="${s.id}" class="text-left p-3.5 rounded-xl border-2 transition ${state.s1.system === s.id ? 'border-amber-500 bg-amber-50/70' : 'border-slate-200 hover:border-slate-300'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-sm text-slate-900">${s.name}</span>
+                        <span class="px-2 py-0.5 rounded text-xs font-mono-led bg-slate-900 text-amber-300 shrink-0">Eg = ${s.bandgap} eV</span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-1">${s.desc}</p>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-[#660874]"></i> 2. Precursor Molarity, Volume &amp; Solvents
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700">Precursor Molarity (M)</span>
+                    <span class="font-mono-led font-bold text-[#660874]">${state.s1.molarity.toFixed(2)} mol/L</span>
+                  </div>
+                  <input id="s1-molarity" type="range" min="0.8" max="1.6" step="0.05" value="${state.s1.molarity}" class="w-full accent-[#660874]" />
+                  <div class="text-[11px] text-slate-500 mt-0.5">Recommended: ${sys.optMolarity[0]}–${sys.optMolarity[1]} M</div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-slate-700">Batch Volume (mL)</span>
+                    <span class="font-mono-led font-bold text-[#660874]">${state.s1.volume.toFixed(1)} mL</span>
+                  </div>
+                  <input id="s1-volume" type="range" min="1.0" max="5.0" step="0.5" value="${state.s1.volume}" class="w-full accent-[#660874]" />
+                  <div class="text-[11px] text-slate-500 mt-0.5">~60 μL per 1.5×1.5 cm substrate; 2 mL covers one lab batch</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1.5">Solvent Ratio (DMF : DMSO v/v)</label>
+                  <select id="s1-dmf-ratio" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="4" ${state.s1.dmfRatio === 4 ? 'selected' : ''}>4 : 1 (Standard coordination ratio, recommended)</option>
+                    <option value="9" ${state.s1.dmfRatio === 9 ? 'selected' : ''}>9 : 1 (DMF-rich, fast evaporation)</option>
+                    <option value="2" ${state.s1.dmfRatio === 2 ? 'selected' : ''}>2 : 1 (DMSO-rich, high intermediate viscosity)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1.5">Anti-Solvent (for Spin-Coating Nucleation)</label>
+                  <select id="s1-antisolvent" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="CB" ${state.s1.antiSolvent === 'CB' ? 'selected' : ''}>Chlorobenzene (CB · Classic reproducible)</option>
+                    <option value="EA" ${state.s1.antiSolvent === 'EA' ? 'selected' : ''}>Ethyl Acetate (EA · Greener, lower toxicity)</option>
+                    <option value="DE" ${state.s1.antiSolvent === 'DE' ? 'selected' : ''}>Diethyl Ether (DE · Very low boiling point)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-3">
+                <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i> Live Stoichiometric Weighing Sheet
+              </h3>
+              <p class="text-xs text-slate-500 mb-3">Formula: <span class="font-mono-led bg-slate-100 px-1.5 py-0.5 rounded">m (mg) = C (mol/L) × V (mL) × eq × MW (g/mol)</span></p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-slate-500">
+                      <th class="py-2">Reagent</th>
+                      <th class="py-2">MW</th>
+                      <th class="py-2">Eq.</th>
+                      <th class="py-2 text-right">Target Mass</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${reagents.map(r => `
+                      <tr>
+                        <td class="py-2 font-medium text-slate-800">${r.name}</td>
+                        <td class="py-2 font-mono-led text-slate-600">${r.mw}</td>
+                        <td class="py-2 font-mono-led text-slate-600">${r.eq}</td>
+                        <td class="py-2 text-right font-mono-led font-bold text-[#660874]">${r.targetMg.toFixed(1)} mg</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between text-xs bg-slate-50 p-2.5 rounded-xl">
+                <span class="text-slate-600">Solvents (${sols.totalUl} μL):</span>
+                <span class="font-mono-led font-semibold text-slate-800">DMF ${sols.dmfUl} μL + DMSO ${sols.dmsoUl} μL</span>
+              </div>
+            </div>
+
+            <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-amber-950 flex items-center gap-2 text-sm">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i> 3. Pre-Lab Safety &amp; PPE Checklist (Required)
+              </h3>
+              <p class="text-xs text-amber-900/80">PbI₂/PbBr₂ contain toxic heavy metal lead; DMF and chlorobenzene are volatile organic toxins. Verify safety procedures before starting:</p>
+              <div class="space-y-2 text-xs">
+                ${[
+                  ['gloves', 'Wear solvent-resistant nitrile gloves (double-gloving recommended for lead salts)'],
+                  ['labcoat', 'Wear a full-length cotton lab coat, tie back long hair, and wear closed-toe shoes'],
+                  ['hood', 'Turn on fume hood exhaust and lower the glass sash to safe operating height during hood work; perform perovskite spin coating inside the N₂ glovebox']
+                ].map(([k, txt]) => `
+                  <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-white/85 border border-amber-200/80 cursor-pointer hover:bg-white">
+                    <input type="checkbox" data-ppe="${k}" ${state.s1.ppe[k] ? 'checked' : ''} class="mt-0.5 accent-[#660874] w-4 h-4 shrink-0" />
+                    <span class="text-slate-800">${txt}</span>
+                  </label>
+                `).join('')}
+              </div>
+
+              <button id="btn-s1-confirm" type="button" ${allPpe ? '' : 'disabled'}
+                class="w-full py-2.5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 ${allPpe ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                ${isDone ? 'Update & Save Formulation' : 'Lock Formulation & Proceed to Process Flow'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-arch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.s1.arch = btn.getAttribute('data-arch');
+          saveState();
+          renderStage1(container);
+        });
+      });
+
+      container.querySelectorAll('[data-sys]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextSys = btn.getAttribute('data-sys');
+          if (state.s1.system !== nextSys) {
+            state.s1.system = nextSys;
+            state.s3.weighed = {};
+            state.s3.activeReagentIdx = 0;
+            state.s3.currentMass = 0;
+            state.s4.dmfAdded = false;
+            state.s4.dmsoAdded = false;
+            state.s4.stirDone = false;
+            state.s4.stirProgress = 0;
+            state.s4.filtered = false;
+            state.s7.temp = SYSTEMS[nextSys].optAnnealTemp;
+            state.s7.duration = SYSTEMS[nextSys].optAnnealTime;
+            saveState();
+            renderStage1(container);
+          }
+        });
+      });
+
+      document.getElementById('s1-molarity').addEventListener('input', e => {
+        state.s1.molarity = parseFloat(e.target.value);
+        state.s3.weighed = {};
+        saveState();
+        renderStage1(container);
+      });
+      document.getElementById('s1-volume').addEventListener('input', e => {
+        state.s1.volume = parseFloat(e.target.value);
+        state.s3.weighed = {};
+        saveState();
+        renderStage1(container);
+      });
+      document.getElementById('s1-dmf-ratio').addEventListener('change', e => {
+        state.s1.dmfRatio = parseInt(e.target.value, 10);
+        saveState();
+        renderStage1(container);
+      });
+      document.getElementById('s1-antisolvent').addEventListener('change', e => {
+        state.s1.antiSolvent = e.target.value;
+        saveState();
+        renderStage1(container);
+      });
+
+      container.querySelectorAll('[data-ppe]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.s1.ppe[cb.getAttribute('data-ppe')] = cb.checked;
+          saveState();
+          renderStage1(container);
+        });
+      });
+
+      document.getElementById('btn-s1-confirm').addEventListener('click', () => {
+        let score = 100;
+        const [minM, maxM] = sys.optMolarity;
+        if (state.s1.molarity < minM || state.s1.molarity > maxM) score -= 12;
+        if (state.s1.dmfRatio !== 4) score -= 6;
+        markStageComplete(0, score);
+        addLog('Formulation', `Locked ${arch.name}, ${sys.name}, ${state.s1.molarity} M (${state.s1.volume} mL), DMF:DMSO=${state.s1.dmfRatio}:1, Anti-solvent ${state.s1.antiSolvent}.`);
+        showToast('Formulation locked and auto-saved!', 'success');
+        renderStage1(container);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 2: PROCESS FLOW DESIGN
+    // -------------------------------------------------------------------------
+    function renderStage2(container) {
+      const arch = ARCHITECTURES[state.s1.arch];
+      const stepMap = Object.fromEntries(CORRECT_FLOW_STEPS.map(s => [s.id, s]));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                <i data-lucide="list-plus" class="w-4 h-4 text-[#660874]"></i> Unordered Process Modules
+              </h3>
+              <span class="text-xs text-slate-500">Tap to add to pipeline</span>
+            </div>
+            <div class="space-y-2">
+              ${state.s2.pool.length === 0
+                ? `<div class="p-6 text-center text-xs text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">All modules placed. Click "Verify Process Flow" below.</div>`
+                : state.s2.pool.map(id => {
+                    const item = stepMap[id];
+                    return `
+                      <button type="button" data-add-flow="${id}" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-[#660874] hover:bg-purple-50/40 transition group">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-[#660874]">${item.label}</span>
+                          <i data-lucide="plus-circle" class="w-4 h-4 text-slate-400 group-hover:text-[#660874] shrink-0"></i>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${item.desc}</div>
+                      </button>
+                    `;
+                  }).join('')
+              }
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                  <i data-lucide="git-branch" class="w-4 h-4 text-emerald-600"></i> Fabrication Pipeline (${arch.name})
+                </h3>
+                <p class="text-xs text-slate-500">Target Stack: <span class="font-mono-led">${arch.stack}</span></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-s2-hint" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">Hint</button>
+                <button id="btn-s2-clear" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Clear</button>
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-2 min-h-[280px] p-3 rounded-xl bg-slate-50 border border-slate-200">
+              ${state.s2.ordered.length === 0
+                ? `<div class="h-full min-h-[240px] flex flex-col items-center justify-center text-slate-400 text-xs text-center px-4">
+                    <i data-lucide="workflow" class="w-8 h-8 mb-2 opacity-50"></i>
+                    Select process steps from the left in chronological order from Substrate Cleaning to J-V Testing
+                  </div>`
+                : state.s2.ordered.map((id, idx) => {
+                    const item = stepMap[id];
+                    const isRightSpot = state.s2.verified && CORRECT_FLOW_STEPS[idx].id === id;
+                    return `
+                      <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border ${isRightSpot ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200'} shadow-2xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${isRightSpot ? 'bg-emerald-600 text-white' : 'bg-purple-100 text-[#660874]'}">${idx + 1}</span>
+                          <div class="text-xs sm:text-sm font-semibold text-slate-800">${item.label}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 disabled:opacity-30" title="Move Up">↑</button>
+                          <button type="button" data-move-down="${idx}" ${idx === state.s2.ordered.length - 1 ? 'disabled' : ''} class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 disabled:opacity-30" title="Move Down">↓</button>
+                          <button type="button" data-remove-flow="${idx}" class="w-8 h-8 flex items-center justify-center rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Remove">✕</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')
+              }
+            </div>
+
+            <div id="s2-feedback" class="mt-3 text-xs"></div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-slate-500">Placed ${state.s2.ordered.length} / ${CORRECT_FLOW_STEPS.length} steps (Attempts: ${state.s2.attempts})</span>
+              <button id="btn-s2-verify" type="button" ${state.s2.ordered.length === CORRECT_FLOW_STEPS.length ? '' : 'disabled'}
+                class="px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 ${state.s2.ordered.length === CORRECT_FLOW_STEPS.length ? 'bg-[#660874] hover:bg-[#7d128e] text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                <i data-lucide="check-check" class="w-4 h-4"></i> Verify Process Flow
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-add-flow]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-add-flow');
+          state.s2.pool = state.s2.pool.filter(x => x !== id);
+          state.s2.ordered.push(id);
+          state.s2.verified = false;
+          saveState();
+          renderStage2(container);
+        });
+      });
+      container.querySelectorAll('[data-remove-flow]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-remove-flow'));
+          const [removed] = state.s2.ordered.splice(idx, 1);
+          state.s2.pool.push(removed);
+          state.s2.verified = false;
+          saveState();
+          renderStage2(container);
+        });
+      });
+      container.querySelectorAll('[data-move-up]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-move-up'));
+          if (idx > 0) {
+            [state.s2.ordered[idx - 1], state.s2.ordered[idx]] = [state.s2.ordered[idx], state.s2.ordered[idx - 1]];
+            state.s2.verified = false;
+            saveState();
+            renderStage2(container);
+          }
+        });
+      });
+      container.querySelectorAll('[data-move-down]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-move-down'));
+          if (idx < state.s2.ordered.length - 1) {
+            [state.s2.ordered[idx + 1], state.s2.ordered[idx]] = [state.s2.ordered[idx], state.s2.ordered[idx + 1]];
+            state.s2.verified = false;
+            saveState();
+            renderStage2(container);
+          }
+        });
+      });
+      document.getElementById('btn-s2-clear').addEventListener('click', () => {
+        state.s2.pool = shuffleDeterministic(CORRECT_FLOW_STEPS.map(s => s.id));
+        state.s2.ordered = [];
+        state.s2.verified = false;
+        saveState();
+        renderStage2(container);
+      });
+      document.getElementById('btn-s2-hint').addEventListener('click', () => {
+        document.getElementById('s2-feedback').innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+          <strong>Tip:</strong> Build the solar cell from bottom to top: Ultrasonic Cleaning → UV-Ozone → Bottom Transport Layer → Perovskite Spin Coating → Thermal Annealing → Top Transport Layer → Metal Electrode Evaporation → AM 1.5G J-V Testing.
+        </div>`;
+      });
+      document.getElementById('btn-s2-verify').addEventListener('click', () => {
+        state.s2.attempts += 1;
+        const errors = [];
+        state.s2.ordered.forEach((id, idx) => {
+          if (CORRECT_FLOW_STEPS[idx].id !== id) {
+            errors.push(`Step ${idx + 1} should be "${CORRECT_FLOW_STEPS[idx].label}"`);
+          }
+        });
+        const fb = document.getElementById('s2-feedback');
+        if (errors.length === 0) {
+          state.s2.verified = true;
+          const score = Math.max(75, 100 - (state.s2.attempts - 1) * 8);
+          markStageComplete(1, score);
+          addLog('Process Flow', `Process sequence verified (attempts: ${state.s2.attempts}, score: ${score}).`);
+          showToast('Process sequence verified! Proceeding to Precision Weighing.', 'success');
+          renderStage2(container);
+        } else {
+          saveState();
+          fb.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1">
+            <div class="font-semibold">Found ${errors.length} sequence error(s):</div>
+            <div>${errors.slice(0, 3).join('; ')}. Adjust the order and verify again.</div>
+          </div>`;
+          showToast('Sequence error detected. Check feedback and adjust.', 'error');
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 3: SAMPLE WEIGHING (STREAMLINED ANALYTICAL BALANCE)
+    // -------------------------------------------------------------------------
+    function renderStage3(container) {
+      const reagents = getTargetReagents();
+      if (state.s3.activeReagentIdx >= reagents.length) state.s3.activeReagentIdx = 0;
+      const curR = reagents[state.s3.activeReagentIdx];
+      const allWeighed = reagents.every(r => state.s3.weighed[r.key]);
+
+      const displayMg = state.s3.vialOnPan
+        ? (state.s3.tared ? state.s3.currentMass : (12450.0 + state.s3.currentMass))
+        : 0.0;
+      const errPct = curR.targetMg > 0 ? ((state.s3.currentMass - curR.targetMg) / curR.targetMg) * 100 : 0;
+      const absErr = Math.abs(errPct);
+
+      let errBadge = 'bg-slate-700 text-slate-300';
+      if (state.s3.tared && state.s3.currentMass > 0) {
+        if (absErr <= 1.5) errBadge = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        else if (absErr <= 4.0) errBadge = 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        else errBadge = 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      }
+
+      const powderHeightPct = Math.min(85, curR.targetMg > 0 ? (state.s3.currentMass / curR.targetMg) * 58 : 0);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-3">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-[#660874]"></i> Precursor Weighing Queue
+              </h3>
+              <div class="space-y-2.5">
+                ${reagents.map((r, idx) => {
+                  const rec = state.s3.weighed[r.key];
+                  const active = idx === state.s3.activeReagentIdx;
+                  return `
+                    <button type="button" data-select-reagent="${idx}" class="w-full text-left p-3 rounded-xl border-2 transition ${active ? 'border-[#660874] bg-purple-50/70' : (rec ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300')}">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5">
+                          <span class="w-2.5 h-2.5 rounded-full border border-slate-400 shrink-0" style="background:${r.color}"></span>
+                          ${r.name}
+                        </span>
+                        ${rec ? `<span class="text-[11px] font-bold text-emerald-700 shrink-0">✓ ${rec.actual.toFixed(1)} mg</span>` : `<span class="text-[11px] text-slate-400 shrink-0">Pending</span>`}
+                      </div>
+                      <div class="flex justify-between text-[11px] text-slate-500 mt-1 gap-2">
+                        <span>Target: <strong class="font-mono-led text-slate-700">${r.targetMg.toFixed(1)} mg</strong></span>
+                        ${rec ? `<span class="${Math.abs(rec.errorPct) <= 2 ? 'text-emerald-600' : 'text-amber-600'}">${rec.errorPct >= 0 ? '+' : ''}${rec.errorPct.toFixed(2)}%</span>` : `<span class="truncate">${r.hazard}</span>`}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${allWeighed ? `
+                <div class="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  All reagents weighed! Exact masses are synced to the amber vial in Stage 4 (Glovebox).
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="bg-slate-900 text-slate-200 rounded-2xl p-4 text-xs space-y-1.5">
+              <div class="font-semibold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-4 h-4"></i> Analytical Balance Guidelines
+              </div>
+              <p>1. Place a clean amber glass vial on the pan and press <strong>TARE</strong> to zero.</p>
+              <p>2. Dose powder from coarse to fine spatulas as you approach the target mass.</p>
+              <p>3. Actual weighed masses directly determine precursor molarity, A/Pb stoichiometry, and final device PCE.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">0.1 mg Analytical Balance</h3>
+                <p class="text-xs text-slate-500">Current: <strong class="text-[#660874]">${curR.name}</strong> · Target <strong class="font-mono-led text-slate-900">${curR.targetMg.toFixed(1)} mg</strong></p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800">Balance Ready · Stable</span>
+            </div>
+
+            <div class="relative rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200 border-2 border-slate-300 p-4 mb-4 overflow-hidden">
+              <div class="max-w-sm mx-auto">
+                <div class="relative h-44 rounded-t-xl border-2 border-slate-300 bg-sky-50/40 flex flex-col items-center justify-end pb-3">
+                  <div class="absolute top-2 left-3 text-[10px] font-mono-led text-slate-500">MAX 220g · d=0.1mg</div>
+                  ${state.s3.vialOnPan ? `
+                    <div class="relative w-16 h-24 rounded-b-lg border-2 border-amber-800/70 bg-amber-600/20 overflow-hidden flex items-end justify-center shadow-sm">
+                      <div class="w-full transition-all duration-300" style="height:${powderHeightPct}%; background:${curR.color}; opacity:0.92;"></div>
+                      <div class="absolute top-1 text-[9px] font-bold text-amber-950/70">Vial</div>
+                    </div>
+                  ` : `<div class="text-xs text-slate-400 mb-6">Pan empty (place vial first)</div>`}
+                  <div class="w-36 h-2.5 rounded-full bg-gradient-to-r from-slate-400 via-slate-200 to-slate-400 border border-slate-500 shadow"></div>
+                  <div class="w-4 h-3 bg-slate-500"></div>
+                </div>
+
+                <div class="bg-slate-800 rounded-b-2xl p-4 border-t-4 border-slate-600 shadow-inner">
+                  <div class="led-screen rounded-xl px-4 py-3 flex items-center justify-between">
+                    <div>
+                      <div class="text-[10px] text-cyan-400/70 font-mono-led uppercase">${state.s3.tared ? 'NET (TARED)' : 'GROSS'} · STABLE</div>
+                      <div id="balance-led-value" class="text-2xl sm:text-3xl font-bold font-mono-led text-cyan-300 tracking-wider">
+                        ${displayMg.toFixed(1)} <span class="text-sm font-normal text-cyan-400/80">mg</span>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-[10px] text-slate-400 mb-1">Rel. Error</div>
+                      <span class="px-2 py-0.5 rounded text-xs font-mono-led font-semibold ${errBadge}">
+                        ${state.s3.tared ? ((errPct >= 0 ? '+' : '') + errPct.toFixed(2) + '%') : '--'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+              <button id="btn-s3-vial" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition ${state.s3.vialOnPan ? 'bg-slate-100 border-slate-300 text-slate-700' : 'bg-[#660874] border-[#660874] text-white hover:bg-[#7d128e]'}">
+                ${state.s3.vialOnPan ? 'Remove Vial' : '1. Place Amber Vial'}
+              </button>
+              <button id="btn-s3-tare" type="button" ${state.s3.vialOnPan ? '' : 'disabled'} class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition ${state.s3.tared ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40'}">
+                2. Zero / TARE
+              </button>
+              <button id="btn-s3-clear-powder" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700">
+                Empty &amp; Re-weigh
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 mb-4">
+              <div class="text-xs font-semibold text-slate-700 mb-2 flex flex-wrap items-center justify-between gap-1">
+                <span>3. Spatula Dosing (place vial &amp; TARE first)</span>
+                <span class="text-[11px] text-slate-500">Remaining: ${(curR.targetMg - state.s3.currentMass).toFixed(1)} mg</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                ${[
+                  [100, '+100 mg', 'bg-amber-600 hover:bg-amber-700 text-white'],
+                  [20, '+20 mg', 'bg-amber-500 hover:bg-amber-600 text-white'],
+                  [5, '+5 mg', 'bg-purple-700 hover:bg-purple-800 text-white'],
+                  [1, '+1 mg', 'bg-purple-600 hover:bg-purple-700 text-white'],
+                  [0.2, '+0.2 mg', 'bg-sky-500 hover:bg-sky-600 text-white'],
+                  [-1, '-1 mg Scoop', 'bg-slate-600 hover:bg-slate-700 text-white']
+                ].map(([delta, label, cls]) => `
+                  <button type="button" data-dose="${delta}" class="py-2.5 px-2 rounded-lg text-xs font-mono-led font-semibold transition shadow-2xs ${cls}">
+                    ${label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-500">Tip: Keep relative error within ±1.5% for full score. All weighed masses transfer directly to Stage 4.</div>
+              <button id="btn-s3-record" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-2 transition">
+                <i data-lucide="save" class="w-4 h-4"></i> Record ${curR.key} Mass
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-select-reagent]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.s3.activeReagentIdx = Number(btn.getAttribute('data-select-reagent'));
+          const nextKey = reagents[state.s3.activeReagentIdx].key;
+          state.s3.currentMass = state.s3.weighed[nextKey] ? state.s3.weighed[nextKey].actual : 0;
+          saveState();
+          renderStage3(container);
+        });
+      });
+      document.getElementById('btn-s3-vial').addEventListener('click', () => {
+        state.s3.vialOnPan = !state.s3.vialOnPan;
+        if (!state.s3.vialOnPan) { state.s3.tared = false; state.s3.currentMass = 0; }
+        saveState();
+        renderStage3(container);
+      });
+      document.getElementById('btn-s3-tare').addEventListener('click', () => {
+        if (!state.s3.vialOnPan) return;
+        state.s3.tared = true;
+        state.s3.currentMass = 0;
+        saveState();
+        showToast('Balance tared to 0.0 mg.', 'info');
+        renderStage3(container);
+      });
+      document.getElementById('btn-s3-clear-powder').addEventListener('click', () => {
+        state.s3.currentMass = 0;
+        saveState();
+        renderStage3(container);
+      });
+      container.querySelectorAll('[data-dose]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.s3.vialOnPan || !state.s3.tared) {
+            showToast('Place the amber vial and press TARE first!', 'warning');
+            return;
+          }
+          const delta = parseFloat(btn.getAttribute('data-dose'));
+          const jitter = delta > 0 ? ((Math.random() - 0.5) * Math.min(0.4, delta * 0.02)) : 0;
+          state.s3.currentMass = Math.max(0, Number((state.s3.currentMass + delta + jitter).toFixed(1)));
+          saveState();
+          renderStage3(container);
+        });
+      });
+      document.getElementById('btn-s3-record').addEventListener('click', () => {
+        if (!state.s3.vialOnPan || !state.s3.tared || state.s3.currentMass <= 0) {
+          showToast('No sample mass weighed yet!', 'error');
+          return;
+        }
+        const actual = state.s3.currentMass;
+        const ePct = ((actual - curR.targetMg) / curR.targetMg) * 100;
+        state.s3.weighed[curR.key] = { target: curR.targetMg, actual, errorPct: ePct };
+        addLog('Weighing', `Weighed ${curR.name}: ${actual.toFixed(1)} mg (target ${curR.targetMg.toFixed(1)} mg, error ${ePct.toFixed(2)}%).`);
+
+        const doneNow = reagents.every(r => state.s3.weighed[r.key]);
+        if (doneNow) {
+          const avgErr = reagents.reduce((acc, r) => acc + Math.abs(state.s3.weighed[r.key].errorPct), 0) / reagents.length;
+          let score = 100;
+          if (avgErr > 1.5) score -= Math.min(35, (avgErr - 1.5) * 5);
+          markStageComplete(2, score);
+          showToast(`All precursors weighed! Avg error ${avgErr.toFixed(2)}%, score ${Math.round(score)}.`, 'success');
+        } else {
+          const nextIdx = reagents.findIndex(r => !state.s3.weighed[r.key]);
+          if (nextIdx >= 0) { state.s3.activeReagentIdx = nextIdx; state.s3.currentMass = 0; }
+          showToast(`${curR.key} recorded. Proceed to the next reagent.`, 'info');
+        }
+        saveState();
+        renderStage3(container);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 4: PRECURSOR PREPARATION (GLOVEBOX)
+    // -------------------------------------------------------------------------
+    function renderStage4(container) {
+      const lin = computeLineage();
+      const sols = lin.sols;
+      const s4 = state.s4;
+      const bothSolvents = s4.dmfAdded && s4.dmsoAdded;
+      const solidFillPct = lin.totalTargetMg > 0 ? Math.min(35, Math.max(lin.anyWeighed ? 8 : 0, (lin.totalActualMg / lin.totalTargetMg) * 24)) : 0;
+      const liquidHeightPct = bothSolvents ? 74 : ((s4.dmfAdded || s4.dmsoAdded) ? 44 : solidFillPct);
+      const liquidColor = !lin.anyWeighed && !bothSolvents
+        ? 'rgba(148, 163, 184, 0.18)'
+        : (!bothSolvents ? 'rgba(250, 204, 21, 0.45)' : (s4.stirDone ? 'rgba(250, 204, 21, 0.92)' : 'rgba(234, 179, 8, 0.68)'));
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border ${lin.allWeighed ? 'border-emerald-200' : 'border-amber-300'} p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-900">Synced from Stage 3 Weighing</span>
+              <h3 class="font-bold text-slate-900 text-sm">Actual Solids Inside Amber Vial</h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${lin.stoichBadgeClass}">${lin.stoichStatus}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span>Total Solid Mass: <strong class="font-mono-led text-[#660874]">${lin.totalActualMg.toFixed(1)} mg</strong> <span class="text-slate-400">(target ${lin.totalTargetMg.toFixed(1)} mg)</span></span>
+              ${!lin.allWeighed ? `<button id="btn-s4-back-s3" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Return to Stage 3</button>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            ${lin.reagents.map(r => `
+              <div class="p-2 rounded-xl border text-xs ${r.isWeighed ? 'bg-slate-50 border-slate-200' : 'bg-rose-50/70 border-rose-200'}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-semibold text-slate-800 truncate">${r.key}</span>
+                  <span class="font-mono-led font-bold ${r.isWeighed ? 'text-emerald-700' : 'text-rose-600'}">${r.isWeighed ? r.actualMg.toFixed(1) + ' mg' : '0.0 mg'}</span>
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Target ${r.targetMg.toFixed(1)} mg ${r.isWeighed ? `(${r.errorPct >= 0 ? '+' : ''}${r.errorPct.toFixed(1)}%)` : '· Missing'}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span>Actual Precursor Formula: <strong class="font-mono-led text-slate-900">${lin.actualFormula}</strong></span>
+            <span>Live Molarity: <strong class="font-mono-led text-[#660874]">${lin.actualMolarity.toFixed(3)} mol/L</strong> <span class="text-[11px] text-slate-400">(${lin.molaritySource})</span></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                  <i data-lucide="box" class="w-4 h-4"></i> Inert N₂ Glovebox Atmosphere
+                </span>
+                <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+2.4 mbar</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 mb-5">
+                <div class="led-screen rounded-xl p-3">
+                  <div class="text-[10px] text-slate-400">H₂O Level</div>
+                  <div class="font-mono-led text-lg font-bold text-emerald-400">&lt; 0.1 <span class="text-xs font-normal">ppm</span></div>
+                </div>
+                <div class="led-screen rounded-xl p-3">
+                  <div class="text-[10px] text-slate-400">O₂ Level</div>
+                  <div class="font-mono-led text-lg font-bold text-emerald-400">&lt; 0.1 <span class="text-xs font-normal">ppm</span></div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-5 flex flex-col items-center">
+                <div class="relative w-28 h-32 rounded-b-2xl border-2 border-slate-400/70 bg-slate-700/30 overflow-hidden flex items-end justify-center">
+                  <div class="w-full transition-all duration-500 relative" style="height:${liquidHeightPct}%; background:${liquidColor};">
+                    ${s4.stirProgress > 0 && !s4.stirDone ? `<div class="absolute inset-0 bg-white/20 animate-pulse"></div>` : ''}
+                  </div>
+                  <div class="absolute bottom-2 w-10 h-2 rounded-full bg-white shadow ${s4.stirProgress > 0 && !s4.stirDone ? 'animate-spin' : ''}"></div>
+                  <div class="absolute top-2 text-[10px] font-mono-led text-slate-200 text-center px-1">
+                    ${s4.filtered ? `Clear ${lin.actualMolarity.toFixed(2)}M` : (s4.stirDone ? `Dissolved ${lin.actualMolarity.toFixed(2)}M` : (bothSolvents ? 'Turbid' : `Solid ${lin.totalActualMg.toFixed(1)}mg`))}
+                  </div>
+                </div>
+                <div class="w-40 h-7 mt-1 rounded-lg bg-gradient-to-b from-slate-600 to-slate-700 border border-slate-500 flex items-center justify-around px-3 text-[10px] font-mono-led">
+                  <span class="${s4.stirProgress > 0 ? 'text-orange-400' : 'text-slate-300'}">${s4.stirTemp}°C</span>
+                  <span class="text-cyan-300">${s4.stirRpm} rpm</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 text-xs text-slate-400 leading-relaxed">
+              DMSO coordinates with PbI₂ to form an intermediate adduct that slows crystallization for larger grains; PTFE filtration removes undissolved colloids to prevent spin-coating comet tails.
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-purple-100 text-[#660874] text-xs flex items-center justify-center">1</span>
+                Pipette Mixed Solvents (DMF : DMSO = ${state.s1.dmfRatio} : 1)
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="btn-s4-dmf" type="button" ${s4.dmfAdded ? 'disabled' : ''} class="p-3.5 rounded-xl border-2 text-left transition ${s4.dmfAdded ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-purple-200 hover:border-[#660874] hover:bg-purple-50/40'}">
+                  <div class="flex items-center justify-between font-semibold text-sm">
+                    <span>Add Anhydrous DMF</span>
+                    <span class="font-mono-led">${sols.dmfUl} μL</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-1">${s4.dmfAdded ? '✓ Dispensed into vial' : 'Click to pipette into vial'}</div>
+                </button>
+                <button id="btn-s4-dmso" type="button" ${s4.dmsoAdded ? 'disabled' : ''} class="p-3.5 rounded-xl border-2 text-left transition ${s4.dmsoAdded ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-purple-200 hover:border-[#660874] hover:bg-purple-50/40'}">
+                  <div class="flex items-center justify-between font-semibold text-sm">
+                    <span>Add Anhydrous DMSO</span>
+                    <span class="font-mono-led">${sols.dmsoUl} μL</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-1">${s4.dmsoAdded ? '✓ Dispensed into vial' : 'Click to pipette into vial'}</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-purple-100 text-[#660874] text-xs flex items-center justify-center">2</span>
+                Heated Magnetic Stirring
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span>Stirring Temp (Rec. 60–70°C)</span>
+                    <span class="font-mono-led font-bold text-orange-600">${s4.stirTemp} °C</span>
+                  </div>
+                  <input id="s4-temp" type="range" min="25" max="100" step="5" value="${s4.stirTemp}" class="w-full accent-orange-500" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span>Stir Speed (Rec. 400–600 rpm)</span>
+                    <span class="font-mono-led font-bold text-[#660874]">${s4.stirRpm} rpm</span>
+                  </div>
+                  <input id="s4-rpm" type="range" min="100" max="1000" step="50" value="${s4.stirRpm}" class="w-full accent-[#660874]" />
+                </div>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                <div id="s4-stir-bar" class="bg-amber-500 h-2.5 transition-all duration-200" style="width:${s4.stirProgress}%"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs text-slate-500">Dissolution: ${s4.stirProgress}% ${s4.stirDone ? '(Clear yellow solution)' : ''}</span>
+                <button id="btn-s4-stir" type="button" ${(!bothSolvents || s4.stirDone) ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-40 transition">
+                  ${s4.stirDone ? '✓ Stirring Complete' : 'Start Heated Stirring (Sim 2h)'}
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-purple-100 text-[#660874] text-xs flex items-center justify-center">3</span>
+                    PTFE Syringe Filtration
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Cool to room temperature and filter through a 0.22 μm hydrophobic PTFE filter.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="s4-filter-type" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                    <option value="0.22" ${s4.filterType === '0.22' ? 'selected' : ''}>0.22 μm PTFE (Rec.)</option>
+                    <option value="0.45" ${s4.filterType === '0.45' ? 'selected' : ''}>0.45 μm PTFE</option>
+                  </select>
+                  <button id="btn-s4-filter" type="button" ${!s4.stirDone ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-semibold ${s4.filtered ? 'bg-emerald-600 text-white' : 'bg-[#660874] hover:bg-[#7d128e] text-white'} disabled:opacity-40 transition">
+                    ${s4.filtered ? '✓ Filtered' : 'Filter Solution'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const backS3Btn = document.getElementById('btn-s4-back-s3');
+      if (backS3Btn) backS3Btn.addEventListener('click', () => goToStage(2));
+
+      document.getElementById('btn-s4-dmf').addEventListener('click', () => {
+        state.s4.dmfAdded = true;
+        addLog('Precursor', `Pipetted anhydrous DMF (${sols.dmfUl} μL).`);
+        saveState();
+        renderStage4(container);
+      });
+      document.getElementById('btn-s4-dmso').addEventListener('click', () => {
+        state.s4.dmsoAdded = true;
+        addLog('Precursor', `Pipetted anhydrous DMSO (${sols.dmsoUl} μL).`);
+        saveState();
+        renderStage4(container);
+      });
+      document.getElementById('s4-temp').addEventListener('input', e => {
+        state.s4.stirTemp = Number(e.target.value);
+        saveState();
+        renderStage4(container);
+      });
+      document.getElementById('s4-rpm').addEventListener('input', e => {
+        state.s4.stirRpm = Number(e.target.value);
+        saveState();
+        renderStage4(container);
+      });
+      document.getElementById('s4-filter-type').addEventListener('change', e => {
+        state.s4.filterType = e.target.value;
+        saveState();
+      });
+      document.getElementById('btn-s4-stir').addEventListener('click', () => {
+        if (!bothSolvents || state.s4.stirDone) return;
+        clearAllTimers();
+        const tid = setInterval(() => {
+          state.s4.stirProgress = Math.min(100, state.s4.stirProgress + 10);
+          const bar = document.getElementById('s4-stir-bar');
+          if (bar) bar.style.width = state.s4.stirProgress + '%';
+          if (state.s4.stirProgress >= 100) {
+            clearAllTimers();
+            state.s4.stirDone = true;
+            addLog('Precursor', `Stirred at ${state.s4.stirTemp}°C, ${state.s4.stirRpm} rpm until clear.`);
+            saveState();
+            showToast('Precursor fully dissolved! Please filter with PTFE.', 'success');
+            renderStage4(container);
+          }
+        }, 180);
+        activeIntervals.push(tid);
+      });
+      document.getElementById('btn-s4-filter').addEventListener('click', () => {
+        if (!state.s4.stirDone) return;
+        state.s4.filtered = true;
+        let score = 100;
+        if (state.s4.stirTemp < 50 || state.s4.stirTemp > 80) score -= 10;
+        if (state.s4.filterType !== '0.22') score -= 4;
+        markStageComplete(3, score);
+        addLog('Precursor', `Filtered precursor through ${state.s4.filterType} μm PTFE syringe filter.`);
+        showToast('Precursor preparation & filtration complete!', 'success');
+        renderStage4(container);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 5: SUBSTRATE CLEANING
+    // -------------------------------------------------------------------------
+    function renderStage5(container) {
+      const arch = ARCHITECTURES[state.s1.arch];
+      const s5 = state.s5;
+      const wetStepsDone = s5.waterDone && s5.acetoneDone && s5.ipaDone && s5.n2Done;
+
+      const angle = s5.contactAngle;
+      const dropH = Math.max(6, (angle / 68) * 34);
+      const dropW = 48 + ((68 - angle) / 60) * 32;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
+                <i data-lucide="waves" class="w-4 h-4 text-[#660874]"></i> 1. Sequential Ultrasonic Cleaning (${arch.substrate})
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${[
+                  { k: 'waterDone', prev: true, title: '① Detergent & DI Water Bath', sub: '15 min · Removes inorganic salts & dust' },
+                  { k: 'acetoneDone', prev: s5.waterDone, title: '② Acetone Ultrasonic Bath', sub: '15 min · Dissolves oils & organics' },
+                  { k: 'ipaDone', prev: s5.acetoneDone, title: '③ Isopropanol (IPA) Bath', sub: '15 min · Displaces acetone residue' },
+                  { k: 'n2Done', prev: s5.ipaDone, title: '④ N₂ Gun Blow-Dry', sub: 'Removes residual droplets cleanly' }
+                ].map(item => `
+                  <button type="button" data-clean-step="${item.k}" ${(!item.prev || s5[item.k]) ? 'disabled' : ''}
+                    class="p-3.5 rounded-xl border-2 text-left transition ${s5[item.k] ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : (item.prev ? 'border-purple-200 hover:border-[#660874] hover:bg-purple-50/40' : 'border-slate-200 bg-slate-50 opacity-50 cursor-not-allowed')}">
+                    <div class="font-semibold text-xs sm:text-sm flex items-center justify-between">
+                      <span>${item.title}</span>
+                      ${s5[item.k] ? '<span class="text-emerald-600 font-bold">✓</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-1">${item.sub}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-violet-600"></i> 2. UV-Ozone Surface Treatment (15 min)
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">185/254 nm UV generates ozone to oxidize trace organics and drop water contact angle below 10°.</p>
+                </div>
+                <button id="btn-s5-uv" type="button" ${(!wetStepsDone || s5.uvDone) ? 'disabled' : ''}
+                  class="px-4 py-2 rounded-xl text-xs font-semibold transition ${s5.uvDone ? 'bg-emerald-600 text-white' : 'bg-[#660874] hover:bg-[#7d128e] text-white disabled:opacity-40'}">
+                  ${s5.uvDone ? '✓ UV-Ozone Done' : 'Start UV-Ozone'}
+                </button>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                <div id="s5-uv-bar" class="bg-[#660874] h-2.5 transition-all duration-200" style="width:${s5.uvProgress}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+                <i data-lucide="droplets" class="w-4 h-4 text-sky-600"></i> Live Water Contact Angle Monitor
+              </h3>
+              <div id="uv-chamber-box" class="rounded-2xl border-2 border-slate-200 bg-slate-900 p-5 flex flex-col items-center justify-center min-h-[210px] transition-all">
+                <svg viewBox="0 0 220 120" class="w-full max-w-[240px]">
+                  <rect x="20" y="88" width="180" height="16" rx="3" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="1.5" />
+                  <text x="110" y="100" text-anchor="middle" fill="#e0f2fe" font-size="9">${arch.substrate}</text>
+                  <path d="M ${110 - dropW / 2} 88 Q 110 ${88 - dropH * 2} ${110 + dropW / 2} 88 Z" fill="#38bdf8" fill-opacity="0.85" stroke="#bae6fd" stroke-width="1.5" />
+                  <text x="110" y="30" text-anchor="middle" fill="${angle <= 15 ? '#4ade80' : '#fbbf24'}" font-size="14" font-weight="bold" font-family="monospace">
+                    θ = ${angle.toFixed(1)}°
+                  </text>
+                  <text x="110" y="46" text-anchor="middle" fill="#94a3b8" font-size="9.5">
+                    ${angle <= 15 ? 'Super-hydrophilic · Optimal wetting' : (angle <= 40 ? 'Moderately clean · Run UV-Ozone' : 'Hydrophobic · High dewetting risk')}
+                  </text>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              <strong>Bottom Layer Ready:</strong> After UV-Ozone, <span class="font-semibold text-slate-800">${arch.bottomLayer}</span> is prepared automatically before entering the glovebox.
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-clean-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-clean-step');
+          state.s5[k] = true;
+          if (k === 'waterDone') state.s5.contactAngle = 54;
+          if (k === 'acetoneDone') state.s5.contactAngle = 42;
+          if (k === 'ipaDone') state.s5.contactAngle = 32;
+          if (k === 'n2Done') state.s5.contactAngle = 28;
+          addLog('Cleaning', `Completed ${k}, contact angle now ${state.s5.contactAngle}°.`);
+          saveState();
+          renderStage5(container);
+        });
+      });
+
+      document.getElementById('btn-s5-uv').addEventListener('click', () => {
+        if (!wetStepsDone || state.s5.uvDone) return;
+        clearAllTimers();
+        const box = document.getElementById('uv-chamber-box');
+        if (box) box.classList.add('uv-active');
+        const tid = setInterval(() => {
+          state.s5.uvProgress = Math.min(100, state.s5.uvProgress + 10);
+          state.s5.contactAngle = Number((28 - (state.s5.uvProgress / 100) * 20).toFixed(1));
+          const bar = document.getElementById('s5-uv-bar');
+          if (bar) bar.style.width = state.s5.uvProgress + '%';
+          if (state.s5.uvProgress >= 100) {
+            clearAllTimers();
+            state.s5.uvDone = true;
+            state.s5.contactAngle = 8.0;
+            markStageComplete(4, 100);
+            addLog('Cleaning', 'Completed 15 min UV-Ozone treatment; contact angle dropped to 8.0°.');
+            showToast('Substrate cleaning & UV-Ozone treatment complete!', 'success');
+            renderStage5(container);
+          }
+        }, 180);
+        activeIntervals.push(tid);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 6: SPIN COATING & ANTI-SOLVENT DRIPPING
+    // -------------------------------------------------------------------------
+    function renderStage6(container) {
+      const lin = computeLineage();
+      const s6 = state.s6;
+      const antiLabel = { CB: 'Chlorobenzene (CB)', EA: 'Ethyl Acetate (EA)', DE: 'Diethyl Ether (DE)' }[state.s1.antiSolvent] || 'Chlorobenzene (CB)';
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md font-bold bg-purple-100 text-purple-900">Upstream Materials</span>
+            <span>Precursor: <strong class="font-mono-led text-slate-900">${lin.actualFormula}</strong></span>
+            <span class="text-slate-300">|</span>
+            <span>Actual Conc.: <strong class="font-mono-led text-[#660874]">${lin.actualMolarity.toFixed(2)} M</strong></span>
+            <span class="text-slate-300">|</span>
+            <span class="${state.s4.filtered ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}">${state.s4.filtered ? `✓ ${state.s4.filterType} μm Filtered` : '⚠ Unfiltered (Particulates)'}</span>
+            <span class="text-slate-300">|</span>
+            <span class="${state.s5.uvDone ? 'text-emerald-700 font-semibold' : 'text-amber-600 font-semibold'}">${lin.arch.substrate} θ = ${state.s5.contactAngle.toFixed(1)}°</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-slate-100 font-mono-led text-slate-800">
+            Est. Film Thickness: <strong>${lin.filmThicknessNm} nm</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-slate-900 text-white rounded-2xl p-5 shadow-md flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                <i data-lucide="disc" class="w-4 h-4"></i> Spin Coater Chamber (Glovebox)
+              </span>
+              <span id="s6-live-status" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-led bg-slate-800 text-slate-300 border border-slate-700">
+                ${s6.spinFinished ? 'Spin Complete' : 'Idle 0 rpm'}
+              </span>
+            </div>
+
+            <div class="relative rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center overflow-hidden" style="height: 280px;">
+              <canvas id="spin-canvas" width="360" height="270" class="max-w-full h-auto"></canvas>
+              <div id="s6-countdown-overlay" class="hidden absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-cyan-500/40 font-mono-led text-xs text-cyan-300">
+                Step 2 · <span id="s6-timer-text">0.0</span>s / 30.0s
+              </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+              <div class="flex flex-wrap justify-between gap-1 text-[11px] text-slate-300 mb-1.5">
+                <span>Step 2 High-Speed Spin (30s)</span>
+                <span class="text-emerald-400 font-semibold">Optimal Anti-Solvent Window: 12s – 20s</span>
+              </div>
+              <div class="relative h-4 bg-slate-700 rounded-full overflow-hidden">
+                <div class="absolute top-0 bottom-0 bg-emerald-500/40 border-x border-emerald-400" style="left:40%; width:26.7%;"></div>
+                <div id="s6-step2-progress" class="h-full bg-cyan-400 transition-all duration-100" style="width:${s6.spinFinished ? 100 : 0}%"></div>
+              </div>
+              <div id="s6-drip-result" class="mt-2 text-xs text-slate-300">
+                ${s6.antiSolventDropped
+                  ? `Dripped ${antiLabel} at <strong class="text-amber-300 font-mono-led">${s6.antiSolventTime.toFixed(1)} s</strong> (${s6.filmQualityNote})`
+                  : `Tip: Once Step 2 begins, click "Drip Anti-Solvent" while the bar is inside the green window!`}
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm">1. Loading &amp; Dispensing</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-s6-place" type="button" class="p-3 rounded-xl border-2 text-xs font-semibold transition ${s6.substratePlaced ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:border-[#660874]'}">
+                  ${s6.substratePlaced ? '✓ Substrate Mounted' : '① Mount Substrate'}
+                </button>
+                <button id="btn-s6-vac" type="button" ${!s6.substratePlaced ? 'disabled' : ''} class="p-3 rounded-xl border-2 text-xs font-semibold transition ${s6.vacuumOn ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:border-[#660874] disabled:opacity-40'}">
+                  ${s6.vacuumOn ? '✓ Vacuum Chuck ON' : '② Vacuum Chuck ON'}
+                </button>
+                <button id="btn-s6-drop" type="button" ${!s6.substratePlaced ? 'disabled' : ''} class="p-3 rounded-xl border-2 text-xs font-semibold transition ${s6.solutionDropped ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:border-[#660874] disabled:opacity-40'}">
+                  ${s6.solutionDropped ? '✓ 60 μL Dispensed' : '③ Dispense 60 μL'}
+                </button>
+                <button id="btn-s6-lid" type="button" class="p-3 rounded-xl border-2 text-xs font-semibold transition ${s6.lidClosed ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:border-[#660874]'}">
+                  ${s6.lidClosed ? '✓ Safety Lid Closed' : '④ Close Safety Lid'}
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm">2. Two-Step Spin Program</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span>Step 1 Spreading (10s)</span>
+                    <span class="font-mono-led font-bold text-[#660874]">${s6.rpm1} rpm</span>
+                  </div>
+                  <input id="s6-rpm1" type="range" min="500" max="2000" step="100" value="${s6.rpm1}" class="w-full accent-[#660874]" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span>Step 2 Film Thinning (30s)</span>
+                    <span class="font-mono-led font-bold text-[#660874]">${s6.rpm2} rpm</span>
+                  </div>
+                  <input id="s6-rpm2" type="range" min="2000" max="6000" step="200" value="${s6.rpm2}" class="w-full accent-[#660874]" />
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm">3. Spin Execution &amp; Anti-Solvent Timing</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="btn-s6-start" type="button" class="py-3 px-4 rounded-xl font-semibold text-sm bg-[#660874] hover:bg-[#7d128e] text-white shadow-sm flex items-center justify-center gap-2 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i> ${s6.spinFinished ? 'Re-run Spin Coating' : 'Start Spin Coater'}
+                </button>
+                <button id="btn-s6-antisolvent" type="button" disabled class="py-3 px-4 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 text-white shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-40">
+                  <i data-lucide="droplet" class="w-4 h-4"></i> Drip 150 μL ${state.s1.antiSolvent}
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500">Time-lapse: 40 s real spin time is compressed into ~9 s animation. Click the orange button during the green window!</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('spin-canvas');
+      const ctx = canvas.getContext('2d');
+      let angleRad = 0;
+      let currentRpm = 0;
+      let isSpinning = false;
+      let splashParticles = [];
+      let filmColor = s6.spinFinished
+        ? (s6.antiSolventDropped ? '#92400e' : '#ca8a04')
+        : (s6.solutionDropped ? '#eab308' : '#1e293b');
+
+      function drawSpinCoater() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 114, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#334155';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 36, 0, Math.PI * 2);
+        ctx.fillStyle = state.s6.vacuumOn ? '#0ea5e9' : '#475569';
+        ctx.fill();
+
+        if (state.s6.substratePlaced) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angleRad);
+          ctx.fillStyle = filmColor;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.fillRect(-45, -45, 90, 90);
+          ctx.strokeRect(-45, -45, 90, 90);
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.fillRect(-41, -41, 82, 15);
+          if (!state.s4.filtered && state.s6.solutionDropped) {
+            [[-22,-14],[18,12],[-10,24],[25,-20],[4,-4]].forEach(([px, py]) => {
+              ctx.strokeStyle = 'rgba(248, 250, 252, 0.5)';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px * 1.45, py * 1.45); ctx.stroke();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+              ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+          if (state.s6.spinFinished && (!state.s6.antiSolventDropped || Math.abs((state.s6.antiSolventTime || 16) - 16) > 4)) {
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.stroke();
+          }
+          if (!state.s5.uvDone && state.s6.solutionDropped) {
+            ctx.fillStyle = '#334155';
+            [[-45,-45],[45,-45],[45,45],[-45,45]].forEach(([cx0, cy0]) => {
+              ctx.beginPath(); ctx.arc(cx0, cy0, 12, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+          ctx.restore();
+        }
+
+        splashParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.03;
+          ctx.fillStyle = `rgba(${p.rgb}, ${Math.max(0, p.alpha)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        splashParticles = splashParticles.filter(p => p.alpha > 0);
+
+        if (isSpinning) {
+          angleRad += (currentRpm / 4000) * 0.45;
+          const rafId = requestAnimationFrame(drawSpinCoater);
+          activeRAFs = [rafId];
+        }
+      }
+      drawSpinCoater();
+
+      document.getElementById('btn-s6-place').addEventListener('click', () => { state.s6.substratePlaced = true; saveState(); renderStage6(container); });
+      document.getElementById('btn-s6-vac').addEventListener('click', () => { state.s6.vacuumOn = !state.s6.vacuumOn; saveState(); renderStage6(container); });
+      document.getElementById('btn-s6-drop').addEventListener('click', () => { state.s6.solutionDropped = true; saveState(); renderStage6(container); });
+      document.getElementById('btn-s6-lid').addEventListener('click', () => { state.s6.lidClosed = !state.s6.lidClosed; saveState(); renderStage6(container); });
+      document.getElementById('s6-rpm1').addEventListener('input', e => { state.s6.rpm1 = Number(e.target.value); saveState(); renderStage6(container); });
+      document.getElementById('s6-rpm2').addEventListener('input', e => { state.s6.rpm2 = Number(e.target.value); saveState(); renderStage6(container); });
+
+      let simStep2Sec = 0;
+      let inStep2 = false;
+
+      document.getElementById('btn-s6-antisolvent').addEventListener('click', () => {
+        if (!inStep2 || state.s6.antiSolventDropped) return;
+        state.s6.antiSolventDropped = true;
+        state.s6.antiSolventTime = simStep2Sec;
+        if (simStep2Sec >= 12 && simStep2Sec <= 20) {
+          state.s6.filmQualityNote = 'Optimal window! Uniform mirror-like intermediate';
+          filmColor = '#78350f';
+          showToast(`Spot on! Dripped anti-solvent at ${simStep2Sec.toFixed(1)}s.`, 'success');
+        } else if (simStep2Sec < 12) {
+          state.s6.filmQualityNote = 'Too early — thick radial ripples & slight haze';
+          filmColor = '#a16207';
+          showToast(`Dripped early (${simStep2Sec.toFixed(1)}s); uniformity slightly reduced.`, 'warning');
+        } else {
+          state.s6.filmQualityNote = 'Too late — premature crystallization & pinholes';
+          filmColor = '#b45309';
+          showToast(`Dripped late (${simStep2Sec.toFixed(1)}s); pinhole risk increased.`, 'warning');
+        }
+        for (let i = 0; i < 24; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 2 + Math.random() * 4;
+          splashParticles.push({ x: 180, y: 135, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2.5, alpha: 1, rgb: '56, 189, 248' });
+        }
+        document.getElementById('btn-s6-antisolvent').disabled = true;
+        document.getElementById('s6-drip-result').innerHTML = `Dripped ${antiLabel} at <strong class="text-amber-300 font-mono-led">${simStep2Sec.toFixed(1)} s</strong> (${state.s6.filmQualityNote})`;
+        saveState();
+      });
+
+      document.getElementById('btn-s6-start').addEventListener('click', () => {
+        if (!state.s6.substratePlaced || !state.s6.solutionDropped) {
+          showToast('Mount the substrate and dispense precursor solution first!', 'error');
+          return;
+        }
+        if (!state.s6.vacuumOn) {
+          state.s6.spunWithoutVacuum = true;
+          showToast('Safety interlock: Vacuum chuck is OFF! Substrate would fly off. Turn on Vacuum first.', 'error');
+          addLog('Spin Coating', 'Warning: Attempted spin without vacuum chuck.');
+          saveState();
+          return;
+        }
+        if (!state.s6.lidClosed) {
+          showToast('Close the safety lid before spinning!', 'warning');
+          return;
+        }
+
+        clearAllTimers();
+        state.s6.antiSolventDropped = false;
+        state.s6.antiSolventTime = null;
+        state.s6.spinFinished = false;
+        state.s6.filmQualityNote = '';
+        filmColor = '#eab308';
+        isSpinning = true;
+        inStep2 = false;
+        simStep2Sec = 0;
+        let simTotal = 0;
+
+        const statusEl = document.getElementById('s6-live-status');
+        const overlayEl = document.getElementById('s6-countdown-overlay');
+        const timerEl = document.getElementById('s6-timer-text');
+        const progEl = document.getElementById('s6-step2-progress');
+        const antiBtn = document.getElementById('btn-s6-antisolvent');
+        const startBtn = document.getElementById('btn-s6-start');
+        startBtn.disabled = true;
+        overlayEl.classList.remove('hidden');
+        drawSpinCoater();
+
+        const tid = setInterval(() => {
+          simTotal += 0.5;
+          if (simTotal <= 10) {
+            currentRpm = state.s6.rpm1;
+            statusEl.textContent = `Step 1 · ${currentRpm} rpm`;
+            timerEl.textContent = `Spread ${simTotal.toFixed(1)}s`;
+          } else {
+            inStep2 = true;
+            simStep2Sec = simTotal - 10;
+            currentRpm = state.s6.rpm2;
+            statusEl.textContent = `Step 2 · ${currentRpm} rpm`;
+            timerEl.textContent = simStep2Sec.toFixed(1);
+            progEl.style.width = `${Math.min(100, (simStep2Sec / 30) * 100)}%`;
+            if (!state.s6.antiSolventDropped) antiBtn.disabled = false;
+          }
+
+          if (simTotal >= 40) {
+            clearAllTimers();
+            isSpinning = false;
+            inStep2 = false;
+            currentRpm = 0;
+            state.s6.spinFinished = true;
+            antiBtn.disabled = true;
+            startBtn.disabled = false;
+            statusEl.textContent = 'Spin Complete · 0 rpm';
+
+            let score = 100;
+            if (!state.s6.antiSolventDropped) {
+              score -= 35;
+              state.s6.filmQualityNote = 'No anti-solvent dripped — cloudy hazy film with pinholes';
+              filmColor = '#d97706';
+            } else if (state.s6.antiSolventTime < 12 || state.s6.antiSolventTime > 20) {
+              score -= 15;
+            }
+            if (state.s6.rpm2 < 3000 || state.s6.rpm2 > 5200) score -= 10;
+            if (state.s6.spunWithoutVacuum) score -= 5;
+
+            markStageComplete(5, score);
+            addLog('Spin Coating', `Spun at ${state.s6.rpm1}/${state.s6.rpm2} rpm; ${state.s6.antiSolventDropped ? `anti-solvent at ${state.s6.antiSolventTime.toFixed(1)}s` : 'no anti-solvent'} (score ${Math.round(score)}).`);
+            drawSpinCoater();
+            renderStage6(container);
+          }
+        }, 110);
+        activeIntervals.push(tid);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 7: THERMAL ANNEALING (SYNCHRONIZED MACRO + MICRO MORPHOLOGY)
+    // -------------------------------------------------------------------------
+    function renderStage7(container) {
+      const lin = computeLineage();
+      const sys = lin.sys;
+      const s7 = state.s7;
+
+      let filmBg = '#92400e';
+      let phaseLabel = 'Unannealed Intermediate (Pending)';
+      if (s7.progress > 0 || s7.annealed) {
+        const p = s7.progress / 100;
+        if (s7.temp >= sys.decompTemp) {
+          filmBg = p > 0.5 ? '#eab308' : '#78350f';
+          phaseLabel = 'Warning: Overheated! Decomposed into yellow PbI₂';
+        } else if (s7.temp < sys.optAnnealTemp - 25) {
+          filmBg = '#7c2d12';
+          phaseLabel = 'Under-annealed: Residual δ-phase & solvent';
+        } else {
+          filmBg = p > 0.4 ? '#18181b' : '#451a03';
+          phaseLabel = lin.uniformityPct >= 86
+            ? 'Mirror-Black α-Phase (Compact & Uniform)'
+            : `α-Phase Formed, but Non-Uniform (Unif ${lin.uniformityPct}% — annealing cannot heal macro spin defects)`;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md font-bold bg-orange-100 text-orange-800">Inherited from Stage 6</span>
+            <span>Film Formula: <strong class="font-mono-led text-slate-900">${lin.actualFormula}</strong></span>
+            <span class="text-slate-300">|</span>
+            <span>Thickness: <strong class="font-mono-led text-[#660874]">${lin.filmThicknessNm} nm</strong></span>
+            <span class="text-slate-300">|</span>
+            <span>Anti-Solvent: <strong>${state.s6.antiSolventDropped ? `at ${state.s6.antiSolventTime.toFixed(1)}s (${state.s1.antiSolvent})` : '⚠ Not dripped'}</strong></span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full border ${lin.stoichBadgeClass}">${lin.stoichStatus}</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-slate-900 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-orange-300 flex items-center gap-1.5">
+                <i data-lucide="flame" class="w-4 h-4"></i> Glovebox Precision Hotplate
+              </span>
+              <span class="font-mono-led text-xs px-2.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30">
+                ${s7.temp}°C · ${s7.duration} min
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-slate-800 border border-slate-700 p-4 flex flex-col items-center justify-center">
+                <div class="text-[11px] text-slate-400 mb-2">Macro Film Appearance (Persistent Defects)</div>
+                <div class="w-44 h-36 rounded-2xl border-4 flex items-center justify-center transition-all duration-500 shadow-inner"
+                  style="background: radial-gradient(circle, rgba(249,115,22,${0.12 + (s7.temp / 200) * 0.35}) 0%, #334155 85%); border-color: ${s7.temp > 130 ? '#ea580c' : '#64748b'};">
+                  <canvas id="s7-macro-canvas" width="112" height="112" class="rounded-lg border-2 border-slate-300/80 shadow-xl"></canvas>
+                </div>
+                <div class="mt-2.5 text-center text-[11px] font-semibold ${s7.finalPhase === 'decomposed' ? 'text-amber-400' : (s7.finalPhase === 'alpha_good' && lin.uniformityPct >= 86 ? 'text-emerald-400' : 'text-amber-300')}">${phaseLabel}</div>
+                ${lin.inheritedDefects.length > 0 ? `<div class="mt-1 text-[10px] text-rose-300 text-center">Inherited: ${lin.inheritedDefects.join('; ')}</div>` : ''}
+              </div>
+
+              <div class="rounded-2xl bg-slate-800 border border-slate-700 p-3 flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between text-[11px] text-cyan-300 mb-1.5 px-1">
+                  <span>Live Top-View SEM</span>
+                  <span class="font-mono-led text-slate-400">RMS ${lin.rmsRoughnessNm} nm</span>
+                </div>
+                <canvas id="s7-sem-canvas" width="240" height="165" class="w-full h-auto rounded-xl border border-slate-600 bg-slate-950"></canvas>
+                <div class="mt-2 text-[11px] text-slate-300 text-center leading-snug">${lin.morphologySummary}</div>
+              </div>
+            </div>
+            <div class="mt-2 text-[11px] text-slate-400 text-center">Recommended for ${sys.id}: ${sys.optAnnealTemp}°C for ${sys.optAnnealTime} min (decomposition &gt; ${sys.decompTemp}°C)</div>
+
+            <div class="mt-4">
+              <div class="flex justify-between text-xs text-slate-400 mb-1">
+                <span>Annealing Progress</span>
+                <span class="font-mono-led">${s7.progress}%</span>
+              </div>
+              <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+                <div id="s7-prog-bar" class="bg-orange-500 h-2.5 transition-all duration-150" style="width:${s7.progress}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+            <h3 class="font-bold text-slate-900 text-sm">Hotplate Temperature &amp; Duration Controls</h3>
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700">Target Temperature (°C)</span>
+                  <span class="font-mono-led font-bold text-orange-600">${s7.temp} °C</span>
+                </div>
+                <input id="s7-temp" type="range" min="60" max="185" step="5" value="${s7.temp}" class="w-full accent-orange-500" />
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                  <span>60°C (Under-annealed)</span>
+                  <span>100–150°C (Crystallization)</span>
+                  <span>185°C (Decomposition)</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-medium text-slate-700">Annealing Time (min)</span>
+                  <span class="font-mono-led font-bold text-[#660874]">${s7.duration} min</span>
+                </div>
+                <input id="s7-duration" type="range" min="2" max="30" step="1" value="${s7.duration}" class="w-full accent-[#660874]" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+              <div class="font-semibold text-slate-800">Crystallization Mechanism:</div>
+              <p>• Thermal annealing expels coordinated DMSO and converts the brown adduct into a black α-phase perovskite lattice.</p>
+              <p>• Excessive temperature volatilizes organic cations (MA⁺/FA⁺), leaving insulating yellow PbI₂ at grain boundaries.</p>
+            </div>
+
+            <button id="btn-s7-anneal" type="button" class="w-full py-3 rounded-xl font-semibold text-sm bg-orange-600 hover:bg-orange-700 text-white shadow-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="thermometer" class="w-4 h-4"></i>
+              ${s7.annealed ? 'Re-anneal with Current Settings' : 'Place Sample on Hotplate'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      drawMacroFilm(document.getElementById('s7-macro-canvas'), lin, { overrideColor: filmBg });
+      drawFilmMorphology(document.getElementById('s7-sem-canvas'), lin);
+
+      document.getElementById('s7-temp').addEventListener('input', e => { state.s7.temp = Number(e.target.value); saveState(); renderStage7(container); });
+      document.getElementById('s7-duration').addEventListener('input', e => { state.s7.duration = Number(e.target.value); saveState(); renderStage7(container); });
+
+      document.getElementById('btn-s7-anneal').addEventListener('click', () => {
+        clearAllTimers();
+        state.s7.progress = 0;
+        state.s7.annealed = false;
+        const tid = setInterval(() => {
+          state.s7.progress = Math.min(100, state.s7.progress + 10);
+          const bar = document.getElementById('s7-prog-bar');
+          if (bar) bar.style.width = state.s7.progress + '%';
+          if (state.s7.progress >= 100) {
+            clearAllTimers();
+            state.s7.annealed = true;
+            let score = 100;
+            if (state.s7.temp >= sys.decompTemp) {
+              state.s7.finalPhase = 'decomposed';
+              score = 52;
+              showToast('Warning: Overheated! Film partially decomposed into yellow PbI₂.', 'error');
+            } else if (Math.abs(state.s7.temp - sys.optAnnealTemp) > 20) {
+              state.s7.finalPhase = 'delta';
+              score = 70;
+              showToast('Temperature off optimal window; incomplete crystallization.', 'warning');
+            } else {
+              state.s7.finalPhase = 'alpha_good';
+              if (state.s7.duration < Math.max(5, sys.optAnnealTime - 4)) score -= 12;
+              if (Math.abs(state.s7.temp - sys.optAnnealTemp) > 10) score -= 8;
+              showToast('Annealing complete! Crystalline α-phase formed.', 'success');
+            }
+            markStageComplete(6, score);
+            addLog('Annealing', `Annealed at ${state.s7.temp}°C for ${state.s7.duration} min (${state.s7.finalPhase}, score ${Math.round(score)}).`);
+            renderStage7(container);
+          }
+        }, 160);
+        activeIntervals.push(tid);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 8: ELECTRODE THERMAL EVAPORATION
+    // -------------------------------------------------------------------------
+    function renderStage8(container) {
+      const lin = computeLineage();
+      const arch = lin.arch;
+      const s8 = state.s8;
+      const highVacReady = s8.pressure <= 5e-4;
+      const pressureStr = s8.pressure >= 1 ? `${s8.pressure.toFixed(1)} Pa` : `${s8.pressure.toExponential(1)} Pa`;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800">Upstream Device Stack</span>
+            <span class="font-mono-led text-slate-800">${arch.substrate} / ${arch.bottomLayer} / <strong class="text-[#660874]">${lin.actualFormula} (${lin.filmThicknessNm} nm)</strong> / ${arch.topLayer}</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">Phase: ${lin.filmPhaseText}</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="cpu" class="w-4 h-4"></i> Thermal Evaporator (${arch.electrode})
+              </span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono-led ${highVacReady ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                ${highVacReady ? 'High Vacuum OK' : 'Pump Down Needed'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="led-screen rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">Pressure</div>
+                <div id="s8-pressure-val" class="font-mono-led text-xs sm:text-sm font-bold ${highVacReady ? 'text-emerald-400' : 'text-amber-300'}">${pressureStr}</div>
+              </div>
+              <div class="led-screen rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">Dep. Rate</div>
+                <div id="s8-rate-val" class="font-mono-led text-xs sm:text-sm font-bold text-cyan-300">${s8.rate.toFixed(2)} Å/s</div>
+              </div>
+              <div class="led-screen rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">QCM Thickness</div>
+                <div id="s8-thick-val" class="font-mono-led text-xs sm:text-sm font-bold text-amber-300">${s8.thickness.toFixed(1)} nm</div>
+              </div>
+            </div>
+
+            <div class="relative rounded-2xl bg-slate-950 border-2 border-slate-700 h-52 flex flex-col items-center justify-between p-4 overflow-hidden">
+              <div class="flex flex-col items-center z-10">
+                <div class="text-[10px] text-slate-400 mb-1">Sample Holder &amp; Shadow Mask (0.09 cm²)</div>
+                <div class="w-28 h-8 rounded bg-slate-800 border border-slate-500 flex items-center justify-around px-2">
+                  ${[1,2,3,4].map(() => `
+                    <div class="w-4 h-5 rounded-xs border border-slate-600 transition-all" style="background:${s8.thickness > 10 ? arch.electrodeColor : lin.filmColorHex}; opacity:${s8.thickness > 10 ? Math.min(1, 0.35 + s8.thickness / 90) : 0.95};"></div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="w-full flex items-center justify-center z-10">
+                <div class="h-1.5 rounded-full transition-all duration-300 ${s8.shutterOpen ? 'w-6 bg-emerald-400 -translate-x-24' : 'w-32 bg-rose-500'}"></div>
+              </div>
+
+              ${s8.shutterOpen && s8.rate > 0 ? `<div class="absolute inset-x-16 bottom-8 top-14 bg-gradient-to-t from-amber-400/30 via-amber-200/10 to-transparent animate-pulse pointer-events-none"></div>` : ''}
+
+              <div class="flex flex-col items-center z-10">
+                <div class="w-16 h-3 rounded-b-lg border-2 ${s8.currentAmp > 40 ? 'bg-orange-400 border-amber-200 shadow-lg shadow-orange-500/50' : 'bg-slate-600 border-slate-400'}"></div>
+                <div class="text-[10px] text-slate-400 mt-1">Mo Boat Source (${arch.electrode}) · ${s8.currentAmp} A</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm">1. Loading &amp; Two-Stage Pump Down</h3>
+              <p class="text-xs text-slate-500">Top transport layer (${arch.topLayer}) is ready. Load shadow mask and pump down below 5×10⁻⁴ Pa:</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-s8-mask" type="button" class="p-2.5 rounded-xl border-2 text-xs font-semibold transition ${s8.maskLoaded ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:border-[#660874]'}">
+                  ${s8.maskLoaded ? '✓ Mask & Source Loaded' : '① Load Mask & Metal'}
+                </button>
+                <button id="btn-s8-close" type="button" ${!s8.maskLoaded ? 'disabled' : ''} class="p-2.5 rounded-xl border-2 text-xs font-semibold transition ${s8.chamberClosed ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:border-[#660874] disabled:opacity-40'}">
+                  ${s8.chamberClosed ? '✓ Chamber Sealed' : '② Close Chamber'}
+                </button>
+                <button id="btn-s8-rough" type="button" ${(!s8.chamberClosed || s8.roughPumpOn) ? 'disabled' : ''} class="p-2.5 rounded-xl border-2 text-xs font-semibold transition ${s8.roughPumpOn ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-purple-200 hover:border-[#660874] disabled:opacity-40'}">
+                  ${s8.roughPumpOn ? '✓ Roughing (<10 Pa)' : '③ Roughing Pump'}
+                </button>
+                <button id="btn-s8-turbo" type="button" ${(!s8.roughPumpOn || s8.pressure > 15 || s8.turboPumpOn) ? 'disabled' : ''} class="p-2.5 rounded-xl border-2 text-xs font-semibold transition ${s8.turboPumpOn && highVacReady ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-indigo-200 hover:border-indigo-500 disabled:opacity-40'}">
+                  ${s8.turboPumpOn && highVacReady ? '✓ Turbo High-Vac OK' : '④ Turbo Pump'}
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm">2. Heating Current &amp; Shutter (Target 80–100 nm)</h3>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span>Source Current (Rec. 65–80 A for 0.3–0.8 Å/s)</span>
+                  <span class="font-mono-led font-bold text-orange-600">${s8.currentAmp} A</span>
+                </div>
+                <input id="s8-current" type="range" min="0" max="100" step="5" value="${s8.currentAmp}" ${!s8.chamberClosed ? 'disabled' : ''} class="w-full accent-orange-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button id="btn-s8-shutter" type="button" ${!s8.chamberClosed ? 'disabled' : ''} class="py-2.5 px-4 rounded-xl text-xs font-semibold transition ${s8.shutterOpen ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-[#660874] hover:bg-[#7d128e] text-white'} disabled:opacity-40">
+                  ${s8.shutterOpen ? 'Close Shutter (Stop)' : 'Open Shutter (Deposit)'}
+                </button>
+                <button id="btn-s8-finish" type="button" ${s8.thickness < 30 ? 'disabled' : ''} class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40 transition">
+                  Vent &amp; Unload (${s8.thickness.toFixed(0)} nm)
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500">Tip: Once high vacuum is reached, raise current to 70–75 A, open shutter, and close when QCM reaches 85–95 nm.</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      function calcRate(amp) {
+        if (amp < 50) return 0;
+        return Number(((amp - 48) * 0.025).toFixed(2));
+      }
+
+      if (s8.shutterOpen && s8.currentAmp >= 50) {
+        const tid = setInterval(() => {
+          const r = calcRate(state.s8.currentAmp);
+          state.s8.rate = r;
+          if (r > state.s8.maxRateSeen) state.s8.maxRateSeen = r;
+          state.s8.thickness = Math.min(140, Number((state.s8.thickness + r * 4.5).toFixed(1)));
+          const tEl = document.getElementById('s8-thick-val');
+          const rEl = document.getElementById('s8-rate-val');
+          const fBtn = document.getElementById('btn-s8-finish');
+          if (tEl) tEl.textContent = `${state.s8.thickness.toFixed(1)} nm`;
+          if (rEl) rEl.textContent = `${r.toFixed(2)} Å/s`;
+          if (fBtn) {
+            fBtn.disabled = state.s8.thickness < 30;
+            fBtn.textContent = `Vent & Unload (${state.s8.thickness.toFixed(0)} nm)`;
+          }
+          if (state.s8.thickness >= 135) {
+            state.s8.shutterOpen = false;
+            clearAllTimers();
+            saveState();
+            showToast('Thickness exceeded 135 nm; shutter auto-closed!', 'warning');
+            renderStage8(container);
+          }
+        }, 220);
+        activeIntervals.push(tid);
+      }
+
+      document.getElementById('btn-s8-mask').addEventListener('click', () => { state.s8.maskLoaded = true; saveState(); renderStage8(container); });
+      document.getElementById('btn-s8-close').addEventListener('click', () => { state.s8.chamberClosed = true; saveState(); renderStage8(container); });
+      document.getElementById('btn-s8-rough').addEventListener('click', () => {
+        clearAllTimers();
+        state.s8.roughPumpOn = true;
+        const tid = setInterval(() => {
+          state.s8.pressure = Math.max(5.0, state.s8.pressure * 0.25);
+          const pEl = document.getElementById('s8-pressure-val');
+          if (pEl) pEl.textContent = `${state.s8.pressure.toFixed(1)} Pa`;
+          if (state.s8.pressure <= 6.0) {
+            clearAllTimers();
+            state.s8.pressure = 5.0;
+            saveState();
+            showToast('Rough vacuum reached (5.0 Pa). Start Turbo Pump!', 'info');
+            renderStage8(container);
+          }
+        }, 200);
+        activeIntervals.push(tid);
+      });
+      document.getElementById('btn-s8-turbo').addEventListener('click', () => {
+        clearAllTimers();
+        state.s8.turboPumpOn = true;
+        const tid = setInterval(() => {
+          state.s8.pressure = Math.max(2.5e-4, state.s8.pressure * 0.18);
+          const pEl = document.getElementById('s8-pressure-val');
+          if (pEl) pEl.textContent = state.s8.pressure >= 1 ? `${state.s8.pressure.toFixed(1)} Pa` : `${state.s8.pressure.toExponential(1)} Pa`;
+          if (state.s8.pressure <= 3.0e-4) {
+            clearAllTimers();
+            state.s8.pressure = 2.8e-4;
+            saveState();
+            showToast('High vacuum ready (2.8×10⁻⁴ Pa)! Adjust current and open shutter.', 'success');
+            renderStage8(container);
+          }
+        }, 220);
+        activeIntervals.push(tid);
+      });
+      document.getElementById('s8-current').addEventListener('input', e => {
+        clearAllTimers();
+        state.s8.currentAmp = Number(e.target.value);
+        state.s8.rate = calcRate(state.s8.currentAmp);
+        saveState();
+        renderStage8(container);
+      });
+      document.getElementById('btn-s8-shutter').addEventListener('click', () => {
+        clearAllTimers();
+        if (!state.s8.shutterOpen) {
+          if (state.s8.pressure > 5e-4) showToast('Warning: High vacuum not reached (<5×10⁻⁴ Pa). Interface oxidation risk!', 'warning');
+          if (state.s8.currentAmp < 55) { showToast('Raise heating current above 60 A first!', 'warning'); return; }
+          state.s8.vacuumAtStart = state.s8.pressure;
+        }
+        state.s8.shutterOpen = !state.s8.shutterOpen;
+        saveState();
+        renderStage8(container);
+      });
+      document.getElementById('btn-s8-finish').addEventListener('click', () => {
+        clearAllTimers();
+        state.s8.shutterOpen = false;
+        state.s8.currentAmp = 0;
+        state.s8.rate = 0;
+        state.s8.depositionDone = true;
+        state.s8.vented = true;
+
+        let score = 100;
+        if (state.s8.vacuumAtStart > 5e-4) score -= 22;
+        if (state.s8.thickness < 75 || state.s8.thickness > 110) score -= 12;
+        if (state.s8.maxRateSeen > 1.1) score -= 8;
+
+        markStageComplete(7, score);
+        addLog('Evaporation', `Evaporated ${arch.electrode} (${state.s8.thickness.toFixed(1)} nm) at ${state.s8.vacuumAtStart.toExponential(1)} Pa (score ${Math.round(score)}).`);
+        showToast('Metal electrodes deposited! Complete device ready for J-V testing.', 'success');
+        renderStage8(container);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // STAGE 9: EFFICIENCY TESTING (FULLY COUPLED PHYSICS ENGINE & MORPHOLOGY)
+    // -------------------------------------------------------------------------
+    function computeDevicePhysics() {
+      const lin = computeLineage();
+      const sys = lin.sys;
+      const reagents = lin.reagents;
+      const diagnostics = [];
+      const lossItems = [];
+
+      const basePce = Number((sys.baseVoc * sys.baseJsc * sys.baseFF).toFixed(2));
+      let voc = sys.baseVoc;
+      let jsc = sys.baseJsc;
+      let ff = sys.baseFF;
+      let rs = 3.0;
+      let rsh = 2400;
+      let hysteresis = 0.02;
+
+      function recordLoss(stage, label, deltaVoc, deltaJsc, deltaFF, level, msg) {
+        const beforePce = Math.max(0, voc) * Math.max(0, jsc) * Math.max(0, ff);
+        voc = Math.max(0.15, voc - deltaVoc);
+        jsc = Math.max(0.5, jsc - deltaJsc);
+        ff = Math.max(0.22, ff - deltaFF);
+        const afterPce = Math.max(0, voc) * Math.max(0, jsc) * Math.max(0, ff);
+        const lossPce = Math.max(0, Number((beforePce - afterPce).toFixed(2)));
+        lossItems.push({ stage, label, lossPce, level });
+        diagnostics.push({ stage, level, msg });
+      }
+
+      const [minM, maxM] = sys.optMolarity;
+      const effM = lin.actualMolarity;
+      if (effM < minM) {
+        const gap = minM - effM;
+        const dj = Math.min(6.0, 1.4 + gap * 6.5);
+        const df = Math.min(0.06, gap * 0.08);
+        rsh -= 450;
+        recordLoss('Formulation', 'Low molarity / thin absorber', 0, dj, df, 'warn',
+          `Actual molarity (${effM.toFixed(2)} M, ~${lin.filmThicknessNm} nm) is below optimal; incomplete light absorption lowers Jsc.`);
+      } else if (effM > maxM) {
+        const gap = effM - maxM;
+        const df = Math.min(0.08, 0.02 + gap * 0.12);
+        const dv = Math.min(0.05, gap * 0.06);
+        rs += 1.6;
+        recordLoss('Formulation', 'High molarity / thick film', dv, 0, df, 'warn',
+          `Actual molarity (${effM.toFixed(2)} M, ~${lin.filmThicknessNm} nm) is too high, increasing bulk recombination.`);
+      } else if (state.s1.dmfRatio !== 4) {
+        recordLoss('Formulation', 'Off-optimal DMF:DMSO ratio', 0, 0.4, 0.015, 'warn',
+          `DMF:DMSO (${state.s1.dmfRatio}:1) deviates from standard 4:1 coordination ratio.`);
+      } else {
+        diagnostics.push({ stage: 'Formulation', level: 'ok', msg: `Actual composition ${lin.actualFormula} (${effM.toFixed(2)} M, ~${lin.filmThicknessNm} nm) sits in the optimal optical thickness window.` });
+      }
+
+      if (!lin.allWeighed) {
+        rsh -= 900; hysteresis += 0.08;
+        recordLoss('Weighing', 'Incomplete reagent weighing', 0.16, 4.5, 0.12, 'bad',
+          `Only ${lin.weighedCount}/${reagents.length} reagents were weighed in Stage 3, causing severe stoichiometric imbalance.`);
+      } else {
+        const avgErr = reagents.reduce((a, r) => a + Math.abs(r.errorPct || 0), 0) / reagents.length;
+        const stoichDev = Math.abs(lin.stoichAPb - 1.0);
+        if (stoichDev > 0.02 || avgErr > 1.5) {
+          const dv = Math.min(0.18, stoichDev * 0.85 + Math.max(0, avgErr - 1.5) * 0.008);
+          const dj = Math.min(4.0, stoichDev * 16 + Math.max(0, avgErr - 1.5) * 0.15);
+          const df = Math.min(0.12, stoichDev * 0.45 + Math.max(0, avgErr - 1.5) * 0.006);
+          hysteresis += Math.min(0.08, stoichDev * 0.4);
+          recordLoss('Weighing', `Stoichiometry deviation (A/Pb=${lin.stoichAPb.toFixed(2)})`, dv, dj, df, (stoichDev > 0.06 || avgErr > 4.0) ? 'bad' : 'warn',
+            `Mean weighing error ${avgErr.toFixed(2)}% (A/Pb=${lin.stoichAPb.toFixed(2)}) introduces bulk traps, reducing Voc and FF.`);
+        } else {
+          diagnostics.push({ stage: 'Weighing', level: 'ok', msg: `Accurate weighing (avg error ${avgErr.toFixed(2)}%, A/Pb=${lin.stoichAPb.toFixed(2)}).` });
+        }
+      }
+
+      if (!state.s4.dmfAdded || !state.s4.dmsoAdded || !state.s4.stirDone) {
+        rsh -= 900; rs += 4;
+        recordLoss('Precursor', 'Dissolution incomplete', 0.12, 3.8, 0.10, 'bad',
+          'Solvent addition or heated stirring was not completed in Stage 4.');
+      } else if (!state.s4.filtered) {
+        rsh -= 850; hysteresis += 0.03;
+        recordLoss('Precursor', 'Skipped PTFE filtration', 0.03, 0.9, 0.06, 'bad',
+          'Unfiltered precursor left particulates and comet tails, lowering shunt resistance Rsh.');
+      } else if (state.s4.stirTemp < 50 || state.s4.stirTemp > 80) {
+        recordLoss('Precursor', 'Off-optimal stirring temp', 0.02, 0.5, 0.02, 'warn',
+          `Stirring temperature (${state.s4.stirTemp}°C) outside recommended 60–70°C window.`);
+      } else {
+        diagnostics.push({ stage: 'Precursor', level: 'ok', msg: `Dissolved at ${state.s4.stirTemp}°C and filtered via ${state.s4.filterType} μm PTFE.` });
+      }
+
+      const wetCleanCount = [state.s5.waterDone, state.s5.acetoneDone, state.s5.ipaDone, state.s5.n2Done].filter(Boolean).length;
+      if (wetCleanCount < 4) {
+        rsh -= 700; rs += 2.5;
+        recordLoss('Cleaning', 'Incomplete ultrasonic wash', 0.06, 1.8, 0.07, 'bad',
+          `Only ${wetCleanCount}/4 cleaning steps finished; surface residues degrade interface contact.`);
+      } else if (!state.s5.uvDone) {
+        rsh -= 650;
+        recordLoss('Cleaning', 'Skipped UV-Ozone treatment', 0.04, 1.5, 0.06, 'bad',
+          `High contact angle (${state.s5.contactAngle.toFixed(1)}°) caused edge dewetting and shunting.`);
+      } else {
+        diagnostics.push({ stage: 'Cleaning', level: 'ok', msg: 'Full ultrasonic wash + UV-Ozone achieved 8.0° super-hydrophilic surface.' });
+      }
+
+      if (!state.s6.spinFinished) {
+        rsh -= 1200; hysteresis += 0.12;
+        recordLoss('Spin Coating', 'Spin coating not run', 0.25, 8.5, 0.18, 'bad',
+          'Perovskite layer was never spin-coated in Stage 6.');
+      } else if (!state.s6.antiSolventDropped) {
+        rsh -= 1200; hysteresis += 0.10;
+        recordLoss('Spin Coating', 'No anti-solvent dripped', 0.14, 4.4, 0.14, 'bad',
+          'Missing anti-solvent left a hazy, pinhole-rich film with severe hysteresis and PCE drop.');
+      } else {
+        const dt = Math.abs((state.s6.antiSolventTime || 16) - 16);
+        const rpmPenalty = (state.s6.rpm2 < 3000 || state.s6.rpm2 > 5200) ? 1 : 0;
+        if (dt > 4 || rpmPenalty) {
+          const dv = Math.min(0.08, Math.max(0, dt - 4) * 0.012 + rpmPenalty * 0.02);
+          const dj = Math.min(2.6, Math.max(0, dt - 4) * 0.28 + rpmPenalty * 0.8);
+          const df = Math.min(0.07, Math.max(0, dt - 4) * 0.01 + rpmPenalty * 0.02);
+          hysteresis += Math.min(0.05, Math.max(0, dt - 4) * 0.008);
+          recordLoss('Spin Coating', 'Anti-solvent timing / RPM off', dv, dj, df, 'warn',
+            `Anti-solvent dripped at ${state.s6.antiSolventTime.toFixed(1)}s (optimal 12–20s) at ${state.s6.rpm2} rpm.`);
+        } else {
+          diagnostics.push({ stage: 'Spin Coating', level: 'ok', msg: `Anti-solvent dripped accurately at ${state.s6.antiSolventTime.toFixed(1)}s for uniform nucleation.` });
+        }
+      }
+
+      if (!state.s7.annealed) {
+        rs += 9; rsh -= 1000; hysteresis += 0.14;
+        recordLoss('Annealing', 'Not annealed (wet film)', 0.34, 11.5, 0.22, 'bad',
+          'Film was never annealed; non-photoactive intermediate phase cannot generate photocurrent.');
+      } else if (state.s7.finalPhase === 'decomposed') {
+        rs += 6.5; hysteresis += 0.09;
+        recordLoss('Annealing', `Thermal decomposition (${state.s7.temp}°C)`, 0.18, 5.8, 0.14, 'bad',
+          `Overheating at ${state.s7.temp}°C decomposed perovskite into insulating PbI₂.`);
+      } else if (state.s7.finalPhase === 'delta') {
+        rs += 3.5; hysteresis += 0.06;
+        recordLoss('Annealing', `Under-annealed (${state.s7.temp}°C)`, 0.09, 3.2, 0.08, 'warn',
+          `Annealing at ${state.s7.temp}°C left residual non-active δ-phase.`);
+      } else {
+        const tempDev = Math.abs(state.s7.temp - sys.optAnnealTemp);
+        const timeShort = Math.max(0, (sys.optAnnealTime - 3) - state.s7.duration);
+        if (tempDev > 8 || timeShort > 0) {
+          recordLoss('Annealing', 'Slight temp/time deviation', 0.02, 0.7, 0.02, 'warn',
+            `Annealing (${state.s7.temp}°C, ${state.s7.duration} min) slightly deviated from optimal (${sys.optAnnealTemp}°C, ${sys.optAnnealTime} min).`);
+        } else {
+          diagnostics.push({ stage: 'Annealing', level: 'ok', msg: `Crystallized at ${state.s7.temp}°C for ${state.s7.duration} min (~${lin.grainSizeNm} nm grains).` });
+        }
+      }
+
+      if (!state.s8.depositionDone || state.s8.thickness < 15) {
+        rs += 45;
+        recordLoss('Evaporation', 'No metal electrode (open)', 0.45, 16.0, 0.25, 'bad',
+          `Electrode thickness is only ${state.s8.thickness.toFixed(1)} nm; missing continuous contact.`);
+      } else {
+        let dv8 = 0, dj8 = 0, df8 = 0;
+        const notes8 = [];
+        if (state.s8.vacuumAtStart > 5e-4) { rs += 4.5; dv8 += 0.05; df8 += 0.06; notes8.push(`poor starting vacuum (${state.s8.vacuumAtStart.toExponential(1)} Pa)`); }
+        if (state.s8.thickness < 75) { rs += 3.2; df8 += 0.05; dj8 += 0.8; notes8.push(`thin electrode (${state.s8.thickness.toFixed(0)} nm) increases Rs`); }
+        else if (state.s8.thickness > 115) { df8 += 0.02; notes8.push(`over-thick electrode (${state.s8.thickness.toFixed(0)} nm)`); }
+        if (state.s8.maxRateSeen > 1.1) { dv8 += 0.03; df8 += 0.03; notes8.push(`high dep. rate (${state.s8.maxRateSeen.toFixed(2)} Å/s)`); }
+        if (notes8.length > 0) {
+          recordLoss('Evaporation', 'Evaporation deviation', dv8, dj8, df8, state.s8.vacuumAtStart > 5e-4 ? 'bad' : 'warn', 'Electrode issues: ' + notes8.join('; ') + '.');
+        } else {
+          diagnostics.push({ stage: 'Evaporation', level: 'ok', msg: `High-vacuum ${lin.arch.electrode} electrode (${state.s8.thickness.toFixed(1)} nm) provides good ohmic contact.` });
+        }
+      }
+
+      voc = Math.max(0.15, Math.min(1.22, voc));
+      jsc = Math.max(0.4, Math.min(26.5, jsc));
+      ff = Math.max(0.24, Math.min(0.84, ff));
+      rsh = Math.max(120, rsh);
+      hysteresis = Math.min(0.35, hysteresis);
+
+      const pceRev = Number((voc * jsc * ff).toFixed(2));
+      const vocFwd = Math.max(0.12, voc * (1 - hysteresis * 0.35));
+      const ffFwd = Math.max(0.22, ff * (1 - hysteresis * 0.65));
+      const pceFwd = Number((vocFwd * jsc * ffFwd).toFixed(2));
+      const hiPct = pceRev > 0.1 ? Number((((pceRev - pceFwd) / pceRev) * 100).toFixed(1)) : 0;
+
+      function buildCurve(vOc, jSc, fillF) {
+        const pts = [];
+        const m = Math.max(2.5, Math.min(28, (fillF - 0.25) * 40));
+        const steps = 40;
+        for (let i = 0; i <= steps; i++) {
+          const v = Number(((vOc * 1.03) * (i / steps)).toFixed(3));
+          const ratio = v / Math.max(0.05, vOc);
+          let j = jSc * (1 - Math.pow(Math.max(0, ratio), m)) - (v / (rsh / 1000));
+          if (i === 0) j = jSc;
+          pts.push({ x: v, y: Number(j.toFixed(2)) });
+        }
+        return { pts };
+      }
+
+      const revCurve = buildCurve(voc, jsc, ff);
+      const fwdCurve = buildCurve(vocFwd, jsc * 0.995, ffFwd);
+
+      const stageScoreVals = Object.values(state.stageScores);
+      const avgStageScore = stageScoreVals.length > 0 ? stageScoreVals.reduce((a, b) => a + b, 0) / stageScoreVals.length : 60;
+      const finalGrade = Math.round(Math.min(100, avgStageScore * 0.45 + (pceRev / Math.max(1, basePce)) * 55));
+
+      return {
+        basePce, voc: Number(voc.toFixed(3)), jsc: Number(jsc.toFixed(2)), ff: Number((ff * 100).toFixed(1)),
+        pceRev, pceFwd, hiPct, rs: Number(rs.toFixed(1)), rsh: Math.round(rsh),
+        revCurve, fwdCurve, diagnostics, lossItems, finalGrade
+      };
+    }
+
+    function renderStage9(container) {
+      const lin = computeLineage();
+      const s9 = state.s9;
+      if (s9.testedReverse || s9.testedForward) {
+        s9.results = computeDevicePhysics();
+      }
+      const res = s9.results;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-[#660874]"></i> End-to-End Sample Traceability Passport (Live Coupled)
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${lin.stoichBadgeClass}">${lin.stoichStatus}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Actual Formula</div>
+              <div class="font-mono-led font-bold text-slate-900 truncate" title="${lin.actualFormula}">${lin.actualFormula}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Weighed Solids</div>
+              <div class="font-mono-led font-bold text-[#660874]">${lin.totalActualMg.toFixed(1)} mg</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Actual Molarity</div>
+              <div class="font-mono-led font-bold text-indigo-700">${lin.actualMolarity.toFixed(2)} mol/L</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Thickness / Grain</div>
+              <div class="font-mono-led font-bold text-slate-900">${lin.filmThicknessNm} / ${lin.grainSizeNm} nm</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Crystalline Phase</div>
+              <div class="font-semibold text-slate-800 truncate">${lin.filmPhaseText}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">${lin.arch.electrode}</div>
+              <div class="font-mono-led font-bold text-amber-700">${state.s8.thickness.toFixed(1)} nm</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                  <i data-lucide="sun" class="w-4 h-4"></i> AM 1.5G Solar Simulator
+                </span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono-led ${s9.lightOn ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-slate-800 text-slate-400'}">
+                  ${s9.lightOn ? '100 mW/cm² (1 Sun)' : 'Shutter Closed (Dark)'}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-2.5">
+                <button id="btn-s9-light" type="button" class="py-2.5 px-4 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 ${s9.lightOn ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-600'}">
+                  <i data-lucide="zap" class="w-4 h-4"></i>
+                  ${s9.lightOn ? 'AM 1.5G Lamp Shutter OPEN' : '1. Open AM 1.5G Lamp Shutter'}
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button id="btn-s9-rev" type="button" ${!s9.lightOn ? 'disabled' : ''} class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#660874] hover:bg-[#7d128e] text-white disabled:opacity-40 transition">
+                    2. Reverse (Voc → 0)
+                  </button>
+                  <button id="btn-s9-fwd" type="button" ${!s9.lightOn ? 'disabled' : ''} class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 transition">
+                    3. Forward (0 → Voc)
+                  </button>
+                </div>
+              </div>
+
+              ${res ? `
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <div class="led-screen rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400">PCE (Reverse)</div>
+                    <div class="font-mono-led text-2xl font-bold ${res.pceRev >= 18 ? 'text-emerald-400' : (res.pceRev >= 12 ? 'text-amber-300' : 'text-rose-400')}">${res.pceRev}%</div>
+                    <div class="text-[10px] text-slate-400">Baseline ${res.basePce}%</div>
+                  </div>
+                  <div class="led-screen rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400">Open-Circuit Voltage (Voc)</div>
+                    <div class="font-mono-led text-2xl font-bold text-cyan-300">${res.voc} V</div>
+                  </div>
+                  <div class="led-screen rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400">Short-Circuit Current (Jsc)</div>
+                    <div class="font-mono-led text-xl font-bold text-amber-300">${res.jsc} mA/cm²</div>
+                  </div>
+                  <div class="led-screen rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400">Fill Factor (FF) / HI</div>
+                    <div class="font-mono-led text-lg font-bold text-violet-300">${res.ff}% <span class="text-xs text-slate-400">/ ${res.hiPct}%</span></div>
+                  </div>
+                </div>
+              ` : `
+                <div class="p-4 rounded-xl bg-slate-800/70 text-xs text-slate-400 text-center">
+                  Open the AM 1.5G lamp shutter, then run Reverse and Forward J-V scans to characterize your solar cell.
+                </div>
+              `}
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                  <i data-lucide="microscope" class="w-4 h-4 text-[#660874]"></i> Final Perovskite Film (Macro + SEM)
+                </h3>
+                <span class="text-[11px] font-mono-led text-slate-500">Unif ${lin.uniformityPct}% · Cov ${lin.coveragePct}%</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div class="sm:col-span-4 flex flex-col items-center">
+                  <canvas id="s9-macro-canvas" width="116" height="116" class="w-28 h-28 sm:w-full sm:max-w-[116px] sm:h-auto rounded-xl border border-slate-300 shadow-xs"></canvas>
+                  <span class="text-[10px] text-slate-500 mt-1">Macro Surface</span>
+                </div>
+                <div class="sm:col-span-8 flex flex-col">
+                  <canvas id="s9-sem-canvas" width="260" height="126" class="w-full h-auto rounded-xl border border-slate-300 bg-slate-950"></canvas>
+                  <span class="text-[10px] text-slate-500 mt-1 text-center">Top-View SEM (RMS ${lin.rmsRoughnessNm} nm)</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600">${lin.morphologySummary}${lin.inheritedDefects.length > 0 ? ` (Persistent defects: ${lin.inheritedDefects.join(', ')})` : ''}</p>
+            </div>
+
+            ${res ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-slate-900 text-sm">Overall Training Evaluation</h3>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Grade ${res.finalGrade} / 100</span>
+                </div>
+                <div class="text-xs text-slate-600 mb-3">
+                  Series Resistance <strong class="font-mono-led text-slate-800">Rs ≈ ${res.rs} Ω·cm²</strong> · Shunt Resistance <strong class="font-mono-led text-slate-800">Rsh ≈ ${res.rsh} Ω·cm²</strong>
+                </div>
+                <button id="btn-s9-export-md" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2 transition">
+                  <i data-lucide="file-down" class="w-4 h-4"></i> Export Complete Lab Report (.md)
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-[#660874]"></i> Current Density–Voltage (J–V) Characteristics
+                </h3>
+                <span class="text-[11px] text-slate-500">Active Area 0.09 cm² · 100 mV/s</span>
+              </div>
+              <div class="relative h-60 sm:h-72 w-full">
+                <canvas id="jv-chart"></canvas>
+              </div>
+            </div>
+
+            ${res ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-600"></i> End-to-End PCE Loss Attribution
+                  </h3>
+                  <span class="text-xs font-mono-led text-slate-600">Baseline ${res.basePce}% → <strong class="text-[#660874]">${res.pceRev}%</strong></span>
+                </div>
+                ${res.lossItems.length === 0
+                  ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">All fabrication stages hit optimal windows — zero process efficiency loss!</div>`
+                  : `<div class="space-y-2">
+                      ${res.lossItems.map(item => {
+                        const pct = Math.min(100, Math.round((item.lossPce / Math.max(1, res.basePce)) * 100));
+                        return `
+                          <div class="text-xs">
+                            <div class="flex justify-between mb-0.5">
+                              <span class="font-medium text-slate-800">[${item.stage}] ${item.label}</span>
+                              <span class="font-mono-led font-bold ${item.level === 'bad' ? 'text-rose-600' : 'text-amber-600'}">-${item.lossPce.toFixed(2)}% PCE</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                              <div class="h-full rounded-full ${item.level === 'bad' ? 'bg-rose-500' : 'bg-amber-400'}" style="width:${Math.max(4, pct)}%"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>`
+                }
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
+                  <i data-lucide="stethoscope" class="w-4 h-4 text-[#660874]"></i> Process Diagnostics &amp; Optimization Feedback
+                </h3>
+                <div class="space-y-2">
+                  ${res.diagnostics.map(d => {
+                    const st = d.level === 'ok'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : (d.level === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-rose-50 border-rose-200 text-rose-900');
+                    const icon = d.level === 'ok' ? '✓' : (d.level === 'warn' ? '!' : '✕');
+                    return `
+                      <div class="p-2.5 rounded-xl border text-xs flex items-start gap-2 ${st}">
+                        <span class="font-bold shrink-0">[${icon} ${d.stage}]</span>
+                        <span>${d.msg}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      drawMacroFilm(document.getElementById('s9-macro-canvas'), lin);
+      drawFilmMorphology(document.getElementById('s9-sem-canvas'), lin);
+
+      const ctx = document.getElementById('jv-chart').getContext('2d');
+      const datasets = [];
+      if (res && s9.testedReverse) {
+        datasets.push({
+          label: `Reverse Scan (PCE ${res.pceRev}%)`,
+          data: res.revCurve.pts,
+          borderColor: '#660874',
+          backgroundColor: 'rgba(102, 8, 116, 0.1)',
+          borderWidth: 2.5,
+          pointRadius: 0,
+          tension: 0.25
+        });
+      }
+      if (res && s9.testedForward) {
+        datasets.push({
+          label: `Forward Scan (PCE ${res.pceFwd}%)`,
+          data: res.fwdCurve.pts,
+          borderColor: '#f59e0b',
+          borderDash: [6, 4],
+          borderWidth: 2.2,
+          pointRadius: 0,
+          tension: 0.25
+        });
+      }
+      if (datasets.length === 0) {
+        datasets.push({
+          label: 'Awaiting J-V scan...',
+          data: [{ x: 0, y: 0 }, { x: 1.2, y: 0 }],
+          borderColor: '#cbd5e1',
+          borderWidth: 1.5,
+          pointRadius: 0
+        });
+      }
+
+      if (window.Chart) {
+        jvChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: { datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'nearest', intersect: false },
+            scales: {
+              x: { type: 'linear', min: 0, max: 1.25, title: { display: true, text: 'Bias Voltage (V)', font: { size: 11 } } },
+              y: { min: -1, max: 28, title: { display: true, text: 'Current Density (mA/cm²)', font: { size: 11 } } }
+            },
+            plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } }
+          }
+        });
+      }
+
+      document.getElementById('btn-s9-light').addEventListener('click', () => {
+        state.s9.lightOn = !state.s9.lightOn;
+        saveState();
+        clearAllTimers();
+        renderStage9(container);
+      });
+      document.getElementById('btn-s9-rev').addEventListener('click', () => {
+        state.s9.testedReverse = true;
+        state.s9.results = computeDevicePhysics();
+        if (state.s9.testedForward) markStageComplete(8, state.s9.results.finalGrade);
+        addLog('J-V Testing', `Reverse scan: PCE=${state.s9.results.pceRev}%, Voc=${state.s9.results.voc} V, Jsc=${state.s9.results.jsc} mA/cm², FF=${state.s9.results.ff}%.`);
+        saveState();
+        clearAllTimers();
+        showToast(`Reverse scan complete! PCE = ${state.s9.results.pceRev}%`, 'success');
+        renderStage9(container);
+      });
+      document.getElementById('btn-s9-fwd').addEventListener('click', () => {
+        state.s9.testedForward = true;
+        state.s9.results = computeDevicePhysics();
+        markStageComplete(8, state.s9.results.finalGrade);
+        addLog('J-V Testing', `Forward scan: PCE=${state.s9.results.pceFwd}%, Hysteresis Index=${state.s9.results.hiPct}%.`);
+        saveState();
+        clearAllTimers();
+        showToast(`Forward scan complete! HI = ${state.s9.results.hiPct}%`, 'success');
+        renderStage9(container);
+      });
+      const expBtn = document.getElementById('btn-s9-export-md');
+      if (expBtn) expBtn.addEventListener('click', downloadMarkdownReport);
+    }
+
+    // =========================================================================
+    // 6. NOTEBOOK DRAWER, JSON SAVE/LOAD & MARKDOWN REPORT EXPORT
+    // =========================================================================
+    function openNotebook() {
+      const body = document.getElementById('notebook-body');
+      const lin = computeLineage();
+      const sys = lin.sys;
+      const arch = lin.arch;
+
+      body.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
+          <div class="font-bold text-slate-800">Experiment Summary</div>
+          <div>Architecture: ${arch.name} (${arch.stack})</div>
+          <div>Design System: ${sys.name} · Target ${state.s1.molarity} M · ${state.s1.volume} mL</div>
+          <div>Actual Coupled Film: <strong class="font-mono-led">${lin.actualFormula}</strong> · Weighed ${lin.totalActualMg.toFixed(1)} mg · Actual ${lin.actualMolarity.toFixed(2)} M · ~${lin.filmThicknessNm} nm</div>
+          <div>Completed Stages: ${state.completedStages.length} / 9</div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Weighing Records</h4>
+          <div class="space-y-1 text-xs">
+            ${lin.reagents.map(r => `
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span>${r.name}</span>
+                <span class="font-mono-led">${r.isWeighed ? `${r.actualMg.toFixed(1)} / ${r.targetMg.toFixed(1)} mg (${r.errorPct.toFixed(2)}%)` : `Target ${r.targetMg.toFixed(1)} mg (pending)`}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2">Activity Log (${state.notebook.length})</h4>
+          <div class="space-y-2">
+            ${[...state.notebook].reverse().map(n => `
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-0.5">
+                  <span class="font-semibold text-[#660874]">${n.stage}</span>
+                  <span class="font-mono-led">${n.time}</span>
+                </div>
+                <div class="text-slate-800">${n.text}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('notebook-modal').classList.remove('hidden');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSaveJson() {
+      const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      downloadFile(`perovskite_lab_save_en_${stamp}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('Checkpoint (.json) exported! Import it anytime to resume.', 'success');
+    }
+
+    function downloadMarkdownReport() {
+      const lin = computeLineage();
+      const res = state.s9.results || computeDevicePhysics();
+      const lines = [
+        `# Perovskite Solar Cell Virtual Lab Report`,
+        `> Created by the Solar Energy Conversion and Storage Lab, Tsinghua University`,
+        ``,
+        `- **Generated**: ${new Date().toLocaleString()}`,
+        `- **Device Architecture**: ${lin.arch.name} (${lin.arch.stack})`,
+        `- **Design Formulation**: ${lin.sys.name} (Target ${state.s1.molarity} M, ${state.s1.volume} mL, DMF:DMSO=${state.s1.dmfRatio}:1)`,
+        `- **Actual Coupled Film**: ${lin.actualFormula} (Weighed ${lin.totalActualMg.toFixed(1)} mg, Actual ${lin.actualMolarity.toFixed(2)} M, ~${lin.filmThicknessNm} nm, Uniformity ${lin.uniformityPct}%)`,
+        `- **Completed Stages**: ${state.completedStages.length} / 9`,
+        ``,
+        `## 1. Precision Weighing Sheet`,
+        `| Reagent | Target (mg) | Actual (mg) | Rel. Error |`,
+        `| :--- | :---: | :---: | :---: |`,
+        ...lin.reagents.map(r => `| ${r.name} | ${r.targetMg.toFixed(1)} | ${r.isWeighed ? r.actualMg.toFixed(1) : '--'} | ${r.isWeighed ? r.errorPct.toFixed(2) + '%' : 'Pending'} |`),
+        ``,
+        `## 2. Key Process Parameters`,
+        `- **Precursor**: ${state.s4.stirTemp}°C, ${state.s4.stirRpm} rpm, PTFE ${state.s4.filtered ? state.s4.filterType + ' μm Filtered' : 'Unfiltered'}`,
+        `- **Substrate**: UV-Ozone ${state.s5.uvDone ? 'Completed' : 'Skipped'}, Contact Angle ${state.s5.contactAngle}°`,
+        `- **Spin Coating**: ${state.s6.rpm1}/${state.s6.rpm2} rpm, Anti-solvent ${state.s6.antiSolventDropped ? `at ${state.s6.antiSolventTime.toFixed(1)}s` : 'Not dripped'}`,
+        `- **Annealing**: ${state.s7.temp}°C, ${state.s7.duration} min (${lin.filmPhaseText}, ~${lin.grainSizeNm} nm grains)`,
+        `- **Electrode**: ${lin.arch.electrode} ${state.s8.thickness.toFixed(1)} nm, Vacuum ${state.s8.vacuumAtStart.toExponential(1)} Pa`,
+        ``,
+        `## 3. AM 1.5G Photovoltaic Performance`,
+        `- **PCE (Reverse / Forward)**: ${res.pceRev}% / ${res.pceFwd}% (Hysteresis Index HI = ${res.hiPct}%)`,
+        `- **Voc**: ${res.voc} V | **Jsc**: ${res.jsc} mA/cm² | **FF**: ${res.ff}%`,
+        `- **Overall Training Grade**: **${res.finalGrade} / 100**`,
+        ``,
+        `## 4. Process Diagnostics`,
+        ...res.diagnostics.map(d => `- **[${d.stage}]** ${d.msg}`),
+        ``,
+        `## 5. Activity Log`,
+        ...state.notebook.map(n => `- \`${n.time}\` [${n.stage}] ${n.text}`)
+      ];
+      downloadFile(`Perovskite_Virtual_Lab_Report.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+      showToast('Lab report (.md) exported!', 'success');
+    }
+
+    // =========================================================================
+    // 7. GLOBAL EVENT BINDINGS & INIT
+    // =========================================================================
+    function bindGlobalEvents() {
+      document.getElementById('btn-prev-stage').addEventListener('click', () => goToStage(state.currentStage - 1));
+      document.getElementById('btn-next-stage').addEventListener('click', () => goToStage(state.currentStage + 1));
+      document.getElementById('btn-mobile-prev').addEventListener('click', () => goToStage(state.currentStage - 1));
+      document.getElementById('btn-mobile-next').addEventListener('click', () => goToStage(state.currentStage + 1));
+      document.getElementById('btn-mobile-notebook').addEventListener('click', openNotebook);
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        const tb = document.getElementById('header-toolbar');
+        tb.classList.toggle('hidden');
+        tb.classList.toggle('flex');
+      });
+
+      document.getElementById('btn-free-mode').addEventListener('click', () => {
+        state.freeMode = !state.freeMode;
+        saveState();
+        renderHeaderAndStepper();
+        showToast(state.freeMode ? 'Free Jump Mode enabled — click any stage in the top stepper.' : 'Switched back to Guided Mode.', 'info');
+      });
+
+      document.getElementById('btn-open-notebook').addEventListener('click', openNotebook);
+      document.getElementById('btn-close-notebook').addEventListener('click', () => document.getElementById('notebook-modal').classList.add('hidden'));
+      document.getElementById('btn-close-notebook-2').addEventListener('click', () => document.getElementById('notebook-modal').classList.add('hidden'));
+      document.getElementById('notebook-backdrop').addEventListener('click', () => document.getElementById('notebook-modal').classList.add('hidden'));
+      document.getElementById('btn-download-report').addEventListener('click', downloadMarkdownReport);
+
+      document.getElementById('btn-export-save').addEventListener('click', exportSaveJson);
+      document.getElementById('input-import-save').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || parsed.version !== 1) throw new Error('Invalid save format');
+            clearAllTimers();
+            state = deepMerge(createDefaultState(), parsed);
+            saveState();
+            renderHeaderAndStepper();
+            renderCurrentStage();
+            showToast(`Checkpoint restored! Resumed at "${STAGES[state.currentStage].short}".`, 'success');
+          } catch (err) {
+            showToast('Failed to parse save file. Please select a valid JSON export.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-lab').addEventListener('click', () => document.getElementById('reset-modal').classList.remove('hidden'));
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => document.getElementById('reset-modal').classList.add('hidden'));
+      document.getElementById('reset-backdrop').addEventListener('click', () => document.getElementById('reset-modal').classList.add('hidden'));
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        clearAllTimers();
+        state = createDefaultState();
+        saveState();
+        document.getElementById('reset-modal').classList.add('hidden');
+        document.getElementById('resume-banner').classList.add('hidden');
+        renderHeaderAndStepper();
+        renderCurrentStage();
+        showToast('Experiment progress reset.', 'info');
+      });
+
+      document.getElementById('btn-dismiss-resume').addEventListener('click', () => {
+        document.getElementById('resume-banner').classList.add('hidden');
+      });
+    }
+
+    function init() {
+      loadState();
+      bindGlobalEvents();
+      renderHeaderAndStepper();
+      renderCurrentStage();
+      if (restoredFromStorage) {
+        const banner = document.getElementById('resume-banner');
+        const txt = document.getElementById('resume-banner-text');
+        txt.textContent = `Automatically restored your session at "${STAGES[state.currentStage].short}" (${state.completedStages.length}/9 stages completed).`;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>
