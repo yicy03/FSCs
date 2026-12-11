@@ -815,7 +815,7 @@ const KB = {
      "hi": 939,
      "tolerance": 11,
      "intensity": "m",
-     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer: 939 cm^-1 in stearic acid (Thompson Fig. 2.26), and Mayo Ch. 6 IV.B calls it the 'dimer band', ~950 cm^-1, w, broad, and notes 'The band occurs only for the dimer'. Thompson Sec. 2.12 gives the carboxylic-acid O-H bend as 950-910 cm^-1. The band needs its carbonyl partner to be a reliable reading.",
+     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer: 939 cm^-1 in stearic acid (Thompson Fig. 2.26). Mayo Ch. 6 IV.B prints: 'The dimer band, 950 cm^-1, w, broad.' and 'The band occurs only for the dimer.' Thompson Sec. 2.12 gives the carboxylic-acid O-H bend as 950-910 cm^-1. The band needs its carbonyl partner to be a reliable reading.",
      "requires": [
       [
        1680,
@@ -1640,7 +1640,7 @@ const KB = {
      "lo": 1350,
      "hi": 1250,
      "intensity": "s",
-     "note": "free P=O phosphoryl double-bond stretch, 1350-1250 cm^-1 (s) (Mayo Ch. 9 IV.B: 'Free P-O stretch (as in dilute solution of P acids), 1350-1250 cm^-1 (s)'). Mayo contrasts this phosphoryl band with the carbonyl: it is unaffected by conjugation because the bonds around P are not planar."
+     "note": "free P=O phosphoryl double-bond stretch, 1350-1250 cm^-1 (s). Mayo Ch. 9 IV.B prints it as the 'Free P-O stretch (as in dilute solution of P acids), 1350-1250 cm^-1 (s)'. Mayo contrasts this phosphoryl band with the carbonyl: it is unaffected by conjugation because the bonds around P are not planar."
     }
    ],
    "source": "Ch. 9 IV.B",
@@ -2702,14 +2702,14 @@ const KB = {
      "lo": 400,
      "hi": 750,
      "intensity": "m-s",
-     "note": "M-CH3 stretching vibration. Nakamoto Part B Sec. 2.1 (PDF p. 2): 'The n(M-CH3) ... are at ... 750-450 cm^-1'. Table 2.2 gives, e.g., Si(CH3)4 696-598, Ge(CH3)4 595-558, Sn(CH3)4 529-508, Pb(CH3)4 476-459, Al(CH3)3 760-530 cm^-1.",
+     "note": "M-CH3 stretching vibration. Nakamoto Part B Sec. 2.3.1 prints: 'The n(M-CH3) and n(M-C6H5) are observed in the, 750-450 and 300-190 cm^-1 regions, respectively.' The n(M-C) stretch itself, the metal to the methyl carbon, is the 700-400 cm^-1 band of Sec. 2.1. Table 2.2 gives, e.g., Si(CH3)4 696-598, Ge(CH3)4 595-558, Sn(CH3)4 529-508 and Pb(CH3)4 476-459 cm^-1.",
      "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.1, Table 2.2"
     },
     {
      "lo": 190,
      "hi": 300,
      "intensity": "m",
-     "note": "M-C6H5 stretching vibration. Nakamoto Part B Sec. 2.3.1: 'The n(M-C6H5) are observed in the ... 300-190 cm^-1 region'.",
+     "note": "M-C6H5 stretching vibration. Nakamoto Part B Sec. 2.3.1 prints: 'The n(M-CH3) and n(M-C6H5) are observed in the, 750-450 and 300-190 cm^-1 regions, respectively.' The band is weak and is not useful on its own.",
      "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
     }
    ],
@@ -2731,28 +2731,28 @@ const KB = {
      "lo": 400,
      "hi": 800,
      "intensity": "s",
-     "note": "terminal M-F stretch. Nakamoto Part B Sec. 2.3.1 (PDF p. 10): 'The n(M-X) (terminal) vibrations (Sec. 1.23) appear in the following regions: n(MF) 800-400 cm^-1'. The book notes these ranges 'are rather wide because the n(MX) varies markedly depending on the structure'. Bridging M-F lies lower (e.g. Sn-F terminal 650-625 vs bridging 425-335 cm^-1).",
+     "note": "terminal M-F stretch. Nakamoto Part B Sec. 2.3.1 prints: 'The n(M-X) (terminal) vibrations (Sec. 1.23) appear in the following regions: n(MF) 800-400 cm^-1; n(MCl) 550-200 cm^-1; n(MBr) 450-140 cm^-1; n(MI) 260-100 cm^-1.' The book notes these ranges 'are rather wide because the n(MX) varies markedly depending on the structure.' Bridging M-F lies lower (e.g. Sn-F terminal 650-625 vs bridging 425-335 cm^-1).",
      "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
     },
     {
      "lo": 200,
      "hi": 550,
      "intensity": "s",
-     "note": "terminal M-Cl stretch. Nakamoto Part B Sec. 2.3.1: n(MCl) 550-200 cm^-1. The n(M-Cl) falls as the mass of the metal rises: Si(CH3)3Cl 472 > Ge(CH3)3Cl 378 > Sn(CH3)3Cl 318 cm^-1.",
+     "note": "terminal M-Cl stretch. Nakamoto Part B Sec. 2.3.1 gives n(MCl) 550-200 cm^-1. The n(M-Cl) falls as the mass of the metal rises: Si(CH3)3Cl 472 > Ge(CH3)3Cl 378 > Sn(CH3)3Cl 318 cm^-1.",
      "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
     },
     {
      "lo": 140,
      "hi": 450,
      "intensity": "s",
-     "note": "terminal M-Br stretch. Nakamoto Part B Sec. 2.3.1: n(MBr) 450-140 cm^-1.",
+     "note": "terminal M-Br stretch. Nakamoto Part B Sec. 2.3.1 gives n(MBr) 450-140 cm^-1.",
      "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
     },
     {
      "lo": 100,
      "hi": 260,
      "intensity": "s",
-     "note": "terminal M-I stretch. Nakamoto Part B Sec. 2.3.1: n(MI) 260-100 cm^-1.",
+     "note": "terminal M-I stretch. Nakamoto Part B Sec. 2.3.1 gives n(MI) 260-100 cm^-1.",
      "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
     }
    ],
