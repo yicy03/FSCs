@@ -45,6 +45,7 @@ INCLUDE = [
     ("tests/test_mineral_audit.py", "tests/test_mineral_audit.py"),
     ("tests/test_web_page.py", "tests/test_web_page.py"),
     ("tests/test_kb_endpoints.py", "tests/test_kb_endpoints.py"),
+    ("tests/test_kb_semantics.py", "tests/test_kb_semantics.py"),
     ("tests/test_web_server.py", "tests/test_web_server.py"),
     ("tests/cross_check_ning.py", "tests/cross_check_ning.py"),
     ("tests/test_minerals.py", "tests/test_minerals.py"),

@@ -233,7 +233,7 @@
      "lo": 1680,
      "hi": 1665,
      "intensity": "w",
-     "note": "trans, trisubstituted and tetrasubstituted olefins; confirmed by the all-in-phase out-of-plane C-H bend at 965 +/- 5 cm^-1 (Mayo Ch. 3 III.B.5)",
+     "note": "trans, trisubstituted and tetrasubstituted olefins, 1680-1665 cm^-1 (Mayo Ch. 3 II.A); it is confirmed by the all-in-phase out-of-plane C-H bend, which lies at 965 +/- 5 cm^-1 (Mayo Ch. 3 III.B.4) - that uncertainty belongs to the wag, not to this C=C range.",
      "requires": [
       [
        955,
@@ -266,9 +266,9 @@
     {
      "lo": 890,
      "hi": 890,
-     "tolerance": 20,
+     "tolerance": 5,
      "intensity": "vs",
-     "note": "=CH2 wag of a vinylidene R2C=CH2; Mayo gives 890 +/- 5 and Thompson's figures put it at 885-895 cm^-1"
+     "note": "=CH2 wag of a vinylidene R2C=CH2, 890 +/- 5 cm^-1 (vs) (Mayo Ch. 3 III.B.3); Thompson's own figures put it at 885-895 cm^-1"
     }
    ],
    "source": "Ch. 3 III.B.3",
@@ -282,9 +282,9 @@
     {
      "lo": 910,
      "hi": 910,
-     "tolerance": 20,
+     "tolerance": 5,
      "intensity": "vs",
-     "note": "terminal =CH2 wag of a vinyl R-CH=CH2; Mayo gives 911 +/- 5 and Thompson's own figures put it at 903-910 cm^-1"
+     "note": "terminal =CH2 wag of a vinyl R-CH=CH2, 910 +/- 5 cm^-1 (vs) (Mayo Ch. 3 III.B.5: '2) 910 +/- 5 (vs) (-CH2 wag of vinyl)'). Its overtone, 2 x 910 = 1820 cm^-1, is often seen and is a good confirmation. Thompson's own figures put it at 903-910 cm^-1."
     }
    ],
    "source": "Ch. 3 III.B.5",
@@ -642,7 +642,7 @@
      "hi": 3640,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free (unassociated) primary alcohol O-H, 3640 cm^-1 (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "note": "free (unassociated) primary alcohol O-H, 3640 cm^-1 (Ch. 6). Mayo Ch. 6 III.A.2.c prints this band without a tolerance, so the +/-20 the tool applies is its own widening. An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
      "requires": [
       [
        1000,
@@ -655,7 +655,7 @@
      "hi": 3630,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free secondary alcohol O-H (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "note": "free secondary alcohol O-H (Ch. 6). Mayo Ch. 6 III.A.2.c prints this band without a tolerance, so the +/-20 the tool applies is its own widening. An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
      "requires": [
       [
        1000,
@@ -668,7 +668,7 @@
      "hi": 3615,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free tertiary alcohol O-H (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "note": "free tertiary alcohol O-H (Ch. 6). Mayo Ch. 6 III.A.2.c prints this band without a tolerance, so the +/-20 the tool applies is its own widening. An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
      "requires": [
       [
        1000,
@@ -679,9 +679,9 @@
     {
      "lo": 3600,
      "hi": 3600,
-     "tolerance": 20,
+     "tolerance": 15,
      "intensity": "s",
-     "note": "free phenol O-H, 3600 +/- 15 cm^-1 (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "note": "free phenol O-H, 3600 +/- 15 cm^-1 (Mayo Ch. 6 III.A.2.c: 'Phenols 3600 +/- 15 cm^-1'). An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
      "requires": [
       [
        1000,
@@ -694,7 +694,7 @@
      "hi": 3520,
      "tolerance": 20,
      "intensity": "s",
-     "note": "Free carboxylic acid monomer O-H; look for the acid carbonyl (Mayo Ch. 6 IV.B).",
+     "note": "free carboxylic acid monomer O-H, 3520 +/- 20 cm^-1 (Mayo Ch. 6 III.A.2.c: '-COOH acids 3520 +/- 20 cm^-1 (monomers)'). The higher the acidity, the lower the frequency; look for the acid carbonyl (Mayo Ch. 6 IV.B).",
      "requires": [
       [
        1650,
@@ -784,9 +784,9 @@
     {
      "lo": 700,
      "hi": 700,
-     "tolerance": 45,
+     "tolerance": 50,
      "intensity": "m",
-     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, ~700 +/- 50 cm^-1 in a liquid or solid (Mayo Ch. 6 III.C.2)"
+     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, 700 +/- 50 cm^-1 (m, b) in a liquid or solid (Mayo Ch. 6 III.C.2: 'All liquid and solid alcohols have a broad band at 700 +/- 50 cm^-1 (m, b) due to this. It is not a useful group frequency.' If there is no hydrogen bonding, as in the vapour, the band is much lower, sharper and weaker."
     }
    ],
    "source": "Ch. 6 III.C, IV.B",
@@ -803,9 +803,9 @@
     {
      "lo": 939,
      "hi": 939,
-     "tolerance": 25,
+     "tolerance": 11,
      "intensity": "m",
-     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer, 939 cm^-1 in stearic acid; the carboxylic-acid O-H bend appears between 950 and 910 cm^-1 as a broad and medium absorption (Thompson Fig. 2.26 and the acid section). Mayo calls it the 'dimer band', 950 cm^-1, w, broad, and notes 'The band occurs only for the dimer' (Mayo Ch. 6 IV.B).",
+     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer: 939 cm^-1 in stearic acid (Thompson Fig. 2.26), and Mayo Ch. 6 IV.B calls it the 'dimer band', ~950 cm^-1, w, broad, and notes 'The band occurs only for the dimer'. Thompson Sec. 2.12 gives the carboxylic-acid O-H bend as 950-910 cm^-1. The band needs its carbonyl partner to be a reliable reading.",
      "requires": [
       [
        1680,
@@ -1262,6 +1262,34 @@
    ]
   },
   {
+   "id": "eo_adduct",
+   "name": "ethylene oxide / propylene oxide adduct C-O",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1110,
+     "hi": 1110,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "C-O stretch of an ethylene oxide or propylene oxide adduct (a nonionic surfactant), about 1110 cm^-1 (Ning Ch. 5.4.1.5)",
+     "source": "Ning Ch. 5.4.1.5"
+    },
+    {
+     "lo": 940,
+     "hi": 940,
+     "tolerance": 5,
+     "intensity": "m",
+     "note": "the second C-O band of an ethylene oxide or propylene oxide adduct, about 940 cm^-1; it is LESS intense than the 1110 cm^-1 band (Ning Ch. 5.4.1.5)",
+     "source": "Ning Ch. 5.4.1.5"
+    }
+   ],
+   "source": "Ning Ch. 5.4.1.5",
+   "commonness": 0.3,
+   "rules": [
+    "Ning Ch. 5.4.1.5: the products added from ethylene oxides or propylene oxides (commonly applied as nonionic surfactants) give bands at about 1110 and about 940 cm^-1, and the 940 cm^-1 band is the weaker of the two."
+   ]
+  },
+  {
    "id": "ester_co",
    "name": "ester C-O stretch (acyl-oxygen)",
    "category": "C-O single bond",
@@ -1591,34 +1619,64 @@
      "hi": 1250,
      "intensity": "s",
      "note": "free P=O phosphoryl double-bond stretch, 1350-1250 cm^-1 (s) (Mayo Ch. 9 IV.B: 'Free P-O stretch (as in dilute solution of P acids), 1350-1250 cm^-1 (s)'). Mayo contrasts this phosphoryl band with the carbonyl: it is unaffected by conjugation because the bonds around P are not planar."
-    },
+    }
+   ],
+   "source": "Ch. 9 IV.B",
+   "commonness": 0.3,
+   "unreliable": "cannot be used without other indication that P is present (Ch. 9)",
+   "rules": [
+    "Mayo Ch. 9 IV.B: 'Free P=O stretch (as in dilute solution of P acids), 1350-1250 cm^-1 (s).'",
+    "Mayo Ch. 9 IV.C: 'Because these bands occur in the fingerprint region, they cannot be used without some other indication that P is present, because C-O and O-H groups can also absorb strongly in these ranges.'",
+    "Mayo Ch. 9 IV.D: the phosphoryl band, unlike a carbonyl, is NOT lowered by conjugation, because the bonds around P are not planar."
+   ]
+  },
+  {
+   "id": "po_c",
+   "name": "P-O-C stretch (alkyl / aryl phosphinate ester)",
+   "category": "phosphorus",
+   "ranges": [
     {
      "lo": 1240,
      "hi": 1190,
      "intensity": "vs",
-     "note": "aromatic P-O-C stretch"
+     "note": "aromatic P-O-C stretch, 1240-1190 cm^-1 (vs in IR) (Mayo Ch. 9 V.A)",
+     "source": "Ch. 9 V.A"
     },
     {
      "lo": 1050,
      "hi": 990,
      "intensity": "vs",
-     "note": "aliphatic P-O-C stretch"
-    },
+     "note": "aliphatic P-O-C stretch, 1050-990 cm^-1 (vs in IR) (Mayo Ch. 9 V.A)",
+     "source": "Ch. 9 V.A"
+    }
+   ],
+   "source": "Ch. 9 V.A",
+   "commonness": 0.3,
+   "rules": [
+    "Mayo Ch. 9 V.A: the P-O-C bands 'mainly arise from stretching of the C=O section, with observed values similar to those found in ethers' - the ester-like C-O stretches, NOT the phosphoryl double bond.",
+    "Mayo Ch. 9 IV.C: these bands are in the fingerprint region and cannot be used without other evidence that P is present."
+   ],
+   "unreliable": "cannot be used without other indication that P is present (Ch. 9)"
+  },
+  {
+   "id": "po_op",
+   "name": "P-O-P out-of-phase stretch (pyrophosphate)",
+   "category": "phosphorus",
+   "ranges": [
     {
      "lo": 1025,
      "hi": 900,
      "intensity": "s",
-     "note": "P-O-P out-of-phase stretch"
+     "note": "P-O-P out-of-phase stretch, 1025-900 cm^-1 (s in IR) (Mayo Ch. 9 VI)",
+     "source": "Ch. 9 VI"
     }
    ],
-   "source": "Ch. 9 IV, V, VI",
-   "commonness": 0.3,
-   "unreliable": "cannot be used without other indication that P is present (Ch. 9)",
+   "source": "Ch. 9 VI",
+   "commonness": 0.2,
    "rules": [
-    "The 1350-1250 cm^-1 band is the free P=O phosphoryl stretch (Mayo Ch. 9 IV.B).",
-    "Mayo Ch. 9 IV.C: 'Because these bands occur in the fingerprint region, they cannot be used without some other indication that P is present, because C-O and O-H groups can also absorb strongly in these ranges.'",
-    "Mayo Ch. 9 IV.D: the phosphoryl band, unlike a carbonyl, is NOT lowered by conjugation, because the bonds around P are not planar."
-   ]
+    "Mayo Ch. 9 VI: the P-O-P out-of-phase stretch of a pyrophosphate lies at 1025-900 cm^-1 (s in IR)."
+   ],
+   "unreliable": "cannot be used without other indication that P is present (Ch. 9)"
   },
   {
    "id": "sh",
@@ -1718,73 +1776,73 @@
   },
   {
    "id": "so2_asym",
-   "name": "S=O antisymmetric stretch (sulfone)",
+   "name": "S=O antisymmetric stretch (sulfone / sulfonate / sulfonamide)",
    "category": "sulfur",
    "ranges": [
-    {
-     "lo": 1340,
-     "hi": 1310,
-     "intensity": "vs",
-     "note": "sulfone"
-    },
     {
      "lo": 1430,
      "hi": 1330,
      "intensity": "s",
-     "note": "sulfonate"
+     "note": "antisymmetric S=O stretch of a SULFONE, R-SO2-R, 1430-1330 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "source": "Ch. 9 III.D"
     },
     {
      "lo": 1450,
      "hi": 1350,
      "intensity": "s",
-     "note": "sulfate"
+     "note": "antisymmetric S=O stretch of a SULFONATE, R-O-SO2-R, 1450-1350 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "source": "Ch. 9 III.D"
     },
     {
      "lo": 1340,
-     "hi": 1340,
-     "tolerance": 30,
+     "hi": 1310,
      "intensity": "s",
-     "note": "sulfonamide"
+     "note": "antisymmetric S=O stretch of a SULFONAMIDE, R-SO2-NR, 1340-1310 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "source": "Ch. 9 III.D"
     }
    ],
    "source": "Ch. 9 III.D",
    "commonness": 0.3,
-   "unreliable": "fingerprint region; less useful as a group frequency (Ch. 9)"
+   "unreliable": "fingerprint region; less useful as a group frequency (Ch. 9). A sulfone, a sulfonate and a sulfonamide are told apart by their other bands, not by the S=O frequencies alone.",
+   "rules": [
+    "Mayo Ch. 9 III.D gives the compounds with TWO S=O bonds separately: sulfone R-SO2-R (antisymmetric 1430-1330, symmetric 1200-1140), sulfonate R-O-SO2-R (1450-1350 and 1230-1150) and sulfonamide R-SO2-NR (1340-1310 and 1150-1135 cm^-1).",
+    "Mayo Ch. 9 III.D: these bands lie in the fingerprint region and are less useful as group frequencies; the S=O stretches of a SULFOXIDE (one S=O bond) are at 1050 cm^-1 and are a different group."
+   ]
   },
   {
    "id": "so2_sym",
-   "name": "S=O symmetric stretch (sulfone)",
+   "name": "S=O symmetric stretch (sulfone / sulfonate / sulfonamide)",
    "category": "sulfur",
    "ranges": [
-    {
-     "lo": 1165,
-     "hi": 1135,
-     "intensity": "vs",
-     "note": "sulfone"
-    },
     {
      "lo": 1200,
      "hi": 1140,
      "intensity": "s",
-     "note": "sulfonate"
+     "note": "symmetric S=O stretch of a SULFONE, R-SO2-R, 1200-1140 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "source": "Ch. 9 III.D"
     },
     {
      "lo": 1230,
      "hi": 1150,
      "intensity": "s",
-     "note": "sulfate"
+     "note": "symmetric S=O stretch of a SULFONATE, R-O-SO2-R, 1230-1150 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "source": "Ch. 9 III.D"
     },
     {
      "lo": 1150,
-     "hi": 1150,
-     "tolerance": 30,
-     "intensity": "vs",
-     "note": "sulfonamide"
+     "hi": 1135,
+     "intensity": "s",
+     "note": "symmetric S=O stretch of a SULFONAMIDE, R-SO2-NR, 1150-1135 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "source": "Ch. 9 III.D"
     }
    ],
    "source": "Ch. 9 III.D",
    "commonness": 0.3,
-   "unreliable": "fingerprint region; less useful as a group frequency (Ch. 9)"
+   "unreliable": "fingerprint region; less useful as a group frequency (Ch. 9). A sulfone, a sulfonate and a sulfonamide are told apart by their other bands, not by the S=O frequencies alone.",
+   "rules": [
+    "Mayo Ch. 9 III.D gives the compounds with TWO S=O bonds separately: sulfone R-SO2-R (antisymmetric 1430-1330, symmetric 1200-1140), sulfonate R-O-SO2-R (1450-1350 and 1230-1150) and sulfonamide R-SO2-NR (1340-1310 and 1150-1135 cm^-1).",
+    "Mayo Ch. 9 III.D: these bands lie in the fingerprint region and are less useful as group frequencies; the S=O stretches of a SULFOXIDE (one S=O bond) are at 1050 cm^-1 and are a different group."
+   ]
   },
   {
    "id": "cf",
@@ -2340,9 +2398,9 @@
     {
      "lo": 820,
      "hi": 820,
-     "tolerance": 25,
+     "tolerance": 20,
      "intensity": "m-s",
-     "note": "trisubstituted olefin, 820 +/- 20 cm^-1; a single =C-H so weaker than the vinyl or trans wag (Mayo Fig. 3.1, Ch. 3 III.B.7)"
+     "note": "trisubstituted alkene R2C=CHR, 820 +/- 20 cm^-1 (m to s); it is not as intense as the vinyl or trans wag because there is only one =C-H (Mayo Ch. 3 III.B.7, Fig. 3.1)"
     }
    ],
    "source": "Mayo Fig. 3.1, Ch. 3 III.B.7"

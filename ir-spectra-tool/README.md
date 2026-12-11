@@ -123,6 +123,7 @@ $PY tests/test_rule_floors.py          # 22 checks: the strength floor, the nitr
 $PY tests/test_mineral_audit.py        # 30 checks: the mineral findings, the confidence, the gates
 $PY tests/test_web_page.py             # 57 checks: the web page parses, its handlers, its theme, its escaping
 $PY tests/test_kb_endpoints.py         # 10 checks: every frequency endpoint against the book's own printed spans
+$PY tests/test_kb_semantics.py         # 35 checks: the knowledge base says the same thing everywhere
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores
@@ -262,7 +263,7 @@ not an elemental analysis or a guarantee about mixtures.
 | X–H | O–H free and H-bonded, alcohol, carboxylic acid dimer (**dimer band 950–910**, Thompson Fig. 2.26), N–H primary/secondary/tertiary, amine salts |
 | C–O single bonds | ethers, epoxides, esters, anhydrides, peroxides, ethylene-oxide adducts (1110/940) |
 | N–O | nitro (the aliphatic and aromatic classes with their own windows, and the book's own p-nitrotoluene answer), nitroso, nitrite, nitrosoamine, nitrate |
-| Si / P / S / halogens | Si–H, Si–CH₃, siloxane, P–H, **P=O phosphoryl** (1350–1250), S–H, C–S, S–S, **S=O** (sulfoxide 1050, sulfinic ester 1130, sulfite 1210), SO₂, C–F, C–Cl, C–Br, C–I |
+| Si / P / S / halogens | Si–H, Si–CH₃, siloxane, P–H, **P=O phosphoryl** (1350–1250), **P–O–C** (aromatic 1240–1190, aliphatic 1050–990), **P–O–P** (1025–900), S–H, C–S, S–S, **S=O** (sulfoxide 1050, sulfinic ester 1130, sulfite 1210), **SO₂** (sulfone / sulfonate / sulfonamide, each with its own window), C–F, C–Cl, C–Br, C–I |
 | **Organometallic** (off by default) | terminal M–CO (1933–1998) and bridging M–(μ-CO)–M (1755–1810), M–H, π-bonded olefin C=C (1410–1540), η⁵-Cp ring modes (Table 2.12), M–C and M–X (Table 2.7) — Nakamoto Part B Ch. 2 |
 | Correlation tables | IR vs Raman complementarity (Table 12.1), methyl bending vs electronegativity (Table 2.4) |
 | **Artifacts** | CO₂ background (2365/2335), KBr moisture and isolated water (1630 + 3300) |
