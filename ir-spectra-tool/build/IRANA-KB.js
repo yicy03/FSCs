@@ -1281,22 +1281,34 @@ const KB = {
      "hi": 1110,
      "tolerance": 30,
      "intensity": "s",
-     "note": "C-O stretch of an ethylene oxide or propylene oxide adduct (a nonionic surfactant), about 1110 cm^-1 (Ning Ch. 5.4.1.5)",
-     "source": "Ning Ch. 5.4.1.5"
+     "note": "C-O stretch of an ethylene oxide or propylene oxide adduct (a nonionic surfactant), about 1110 cm^-1 (Ning Ch. 5.4.1.5). Ning gives the two adduct bands together, so this one needs its 940 cm^-1 partner.",
+     "source": "Ning Ch. 5.4.1.5",
+     "requires": [
+      [
+       930,
+       950
+      ]
+     ]
     },
     {
      "lo": 940,
      "hi": 940,
      "tolerance": 5,
      "intensity": "m",
-     "note": "the second C-O band of an ethylene oxide or propylene oxide adduct, about 940 cm^-1; it is LESS intense than the 1110 cm^-1 band (Ning Ch. 5.4.1.5)",
-     "source": "Ning Ch. 5.4.1.5"
+     "note": "the second C-O band of an ethylene oxide or propylene oxide adduct, about 940 cm^-1; it is LESS intense than the 1110 cm^-1 band, and Ning gives the two together, so this band needs its 1110 cm^-1 partner (Ning Ch. 5.4.1.5)",
+     "source": "Ning Ch. 5.4.1.5",
+     "requires": [
+      [
+       1080,
+       1140
+      ]
+     ]
     }
    ],
    "source": "Ning Ch. 5.4.1.5",
    "commonness": 0.3,
    "rules": [
-    "Ning Ch. 5.4.1.5: the products added from ethylene oxides or propylene oxides (commonly applied as nonionic surfactants) give bands at about 1110 and about 940 cm^-1, and the 940 cm^-1 band is the weaker of the two."
+    "Ning Ch. 5.4.1.5: the products added from ethylene oxides or propylene oxides (commonly applied as nonionic surfactants) give bands at about 1110 and about 940 cm^-1, and the 940 cm^-1 band is the weaker of the two. The pair is needed: a band at 940 on its own is also where the carboxylic-acid dimer band lies (Thompson Fig. 2.26), so the acid is the more likely reading without the 1110 cm^-1 partner."
    ]
   },
   {

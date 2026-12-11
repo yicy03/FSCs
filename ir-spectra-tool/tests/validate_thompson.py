@@ -274,10 +274,64 @@ def main():
             print("      Fig %-6s %4d cm-1  author: %-44s tool: %s"
                   % (num, wn, asg[:44], got))
     print()
+
+    # ---- 3. THE SAME COMPARISON WITH THE WHOLE FIGURE AS CONTEXT --------
+    # The isolated test above gives the tool ONE band at a time, so a group
+    # that legitimately requires a partner band - the carboxylic-acid dimer
+    # band and its carbonyl, the ester C-O and its C=O, the nitro pair - can
+    # never be the reliable reading, no matter how correct the tool is.
+    #
+    # The second mode asks the question the user actually asks: given the
+    # bands of this figure, does the tool reach the author's reading? The
+    # figure's bands ARE the partners.
+    print("3. AGREEMENT WITH THE AUTHOR, WITH THE WHOLE FIGURE AS CONTEXT")
+    print("   (every annotated band of a figure is given to the tool together,")
+    print("    so a group that needs a partner band can be recognised)")
+    print()
+    ctx_tested = ctx_agreed = 0
+    ctx_disagreements = []
+    for num, f in figs.items():
+        peaks = [{"wavenumber": float(b["wn"]), "intensity": 0.5,
+                  "relative": 0.5, "index": i}
+                 for i, b in enumerate(f["bands"])]
+        try:
+            res = interpret.assign_bands(peaks)
+        except Exception:
+            continue
+        for b in f["bands"]:
+            canon = classify(b["assignment"])
+            if canon is None:
+                continue
+            want = COMPATIBLE.get(canon)
+            if want is None or want == []:
+                continue
+            entry = next((r for r in res if r["wavenumber"] == float(b["wn"])), None)
+            if entry is None:
+                continue
+            prim = [c["name"] for c in entry["candidates"] if not c["broad"]]
+            hit = any(any(w.lower() in n.lower() for n in prim) for w in want)
+            ctx_tested += 1
+            if hit:
+                ctx_agreed += 1
+            else:
+                ctx_disagreements.append((num, b["wn"], b["assignment"],
+                                          ", ".join(prim[:2]) or "no reliable match"))
+    print("   bands tested: %d" % ctx_tested)
+    print("   the tool agrees with the author: %d / %d  (%.1f%%)"
+          % (ctx_agreed, ctx_tested, 100.0 * ctx_agreed / ctx_tested if ctx_tested else 0))
+    if ctx_disagreements:
+        print()
+        print("   disagreements:")
+        for num, wn, asg, got in ctx_disagreements:
+            print("      Fig %-6s %4d cm-1  author: %-44s tool: %s"
+                  % (num, wn, asg[:44], got))
+    print()
     print("=" * 74)
-    print("Summary: band recovery %.1f%%, agreement with the author %.1f%%"
+    print("Summary: band recovery %.1f%%, agreement with the author %.1f%% "
+          "(one band at a time), %.1f%% (with the figure as context)"
           % (100.0 * assigned / total if total else 0,
-             100.0 * agreed / tested if tested else 0))
+             100.0 * agreed / tested if tested else 0,
+             100.0 * ctx_agreed / ctx_tested if ctx_tested else 0))
     return 0
 
 
