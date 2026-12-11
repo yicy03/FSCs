@@ -3,8 +3,7 @@
 
 The result is a single .tar.gz that unpacks to a folder holding the tool, the
 knowledge base, the web interface and a launcher, plus a README. It runs on any
-machine with Python 3.9+ and numpy; scipy is optional (the peak finder falls
-back to a pure-numpy implementation without it).
+machine with Python 3.9+ and numpy; peak detection also needs scipy.
 
 Usage: python3 make_release.py [--outdir DIR]
 """
@@ -126,9 +125,9 @@ except ImportError:
 
 try:
     import scipy
-    print("scipy : " + scipy.__version__ + "  (optional)")
+    print("scipy : " + scipy.__version__ + "  (for peak detection)")
 except ImportError:
-    print("scipy : not installed  (optional; the peak finder falls back to numpy)")
+    print("scipy : not installed  (required for peak detection)")
 
 from irana import knowledge as kb
 print("groups: %d group frequencies loaded" % len(kb.GROUPS))
@@ -168,7 +167,7 @@ python3 irana/cli.py web
 
 * Python 3.9 or newer
 * numpy  (required)
-* scipy  (optional - the peak finder falls back to numpy without it)
+* scipy  (required for peak detection)
 
 Check your install:
 
