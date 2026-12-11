@@ -120,6 +120,7 @@ $PY tests/test_nakamoto.py             # 34 checks vs Nakamoto Part B (2009)
 $PY tests/test_preprocessing_and_shape.py  # 31 checks: preprocessing, band shape, new groups
 $PY tests/test_web_server.py           # 12 checks: the local web interface end to end
 $PY tests/test_rule_floors.py          # 22 checks: the strength floor, the nitro classes, the acid, JSON output
+$PY tests/test_mineral_audit.py        # 30 checks: the mineral findings, the confidence, the gates
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores
@@ -265,7 +266,7 @@ not an elemental analysis or a guarantee about mixtures.
 | **Artifacts** | CO₂ background (2365/2335), KBr moisture and isolated water (1630 + 3300) |
 | **Spectrum-level** | **region walkthrough** (six regions, high→low), **band shape** (FWHM, asymmetry: sharp/blunt/broad) **used in the structural reasoning** (Ning Ch. 5.5.1.1: a sharp 3300 = alkyne, a blunt one = O–H or secondary N–H, two bands = primary –NH₂), weak-1700-is-an-impurity, organic-vs-inorganic test |
 | **Preprocessing** (Wartewig Ch. 10) | **%T → absorbance** (A = –log₁₀ T, on by default), **rubberband baseline** (64 points), **ATR depth correction** (A · ν/1000) |
-| **Minerals** | 26 anion groups + 39 metal–oxygen groups from Table 1.3, **band-set family classifier** (carbonate, borate, sulphate, phosphate, nitrate, vanadate, silicate, arsenate, chromate, tungstate, fluoride, chloride, hydroxide), lattice-vibration region below 420 cm⁻¹ |
+| **Minerals** | 26 anion groups + 39 metal–oxygen groups from Table 1.3, **band-set family classifier** (carbonate, borate, sulphate, phosphate, nitrate, vanadate, silicate, arsenate, chromate, tungstate, fluoride, chloride, hydroxide), lattice-vibration region below 420 cm⁻¹. The finding lists the **observed** bands, names the runner-up family when the two are close, and grades its confidence on the gap over that runner-up |
 
 ## Design rules that come from the book
 

@@ -5050,7 +5050,9 @@ const KB = {
    "min_llr": 1.5,
    "min_bands": 2,
    "min_minerals": 40,
-   "tol": 12
+   "tol": 12,
+   "report_margin_without_pattern": 0.9,
+   "note": "report_margin applies to a family that HAS a co-occurrence pattern. A family with no pattern (fluoride, chloride, hydroxide) is reported when its combined score clears report_margin_without_pattern, and the finding says that the reading rests on the likelihood alone."
   },
   "organometallic": {
    "default_enabled": false,
@@ -7956,18 +7958,55 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
   const isOrganic = hasChPair || hasChStretch || hasSH;
 
   const fam = isOrganic ? [] : identifyMineral(peaks);
-  if (fam.length && fam[0].pattern_margin >= MINERAL_POLICY.report_margin) {
+  if (fam.length) {
     const f = fam[0];
-    const bands = f.hits.slice(0, 6).map(h => h.wn).join(", ");
-    add("mineral family",
-      "The band set at " + bands + " cm^-1 matches the " + f.name +
-      " signature (log-likelihood " + (f.llr >= 0 ? "+" : "") + decimalRound(f.llr, 2).toFixed(2) +
-      ", " + f.n_hits + " of the family's characteristic bands present). " +
-      "A mineral anion is identified by a SET of fingerprint-region bands, " +
-      "never by a single band: the carbonate nu3 near 1410 cm^-1, for instance, " +
-      "occurs in 42 % of carbonates but 60 % of all other minerals " +
-      "(Chukanov et al., 'IR Spectra of Minerals and Related Compounds').",
-      f.combined >= 0.8 ? "high" : "medium");
+    /* A family that HAS a co-occurrence pattern must clear the pattern
+       margin. A family with NO pattern (fluoride, chloride, hydroxide) can
+       still be reported when its likelihood is strong enough, and the finding
+       says so - otherwise three of the nine families, one of them 224
+       reference minerals, could never be reported at all. */
+    const hasPattern = Boolean(f.patterns && f.patterns.length);
+    const reportable = hasPattern
+      ? f.pattern_margin >= MINERAL_POLICY.report_margin
+      : f.combined >= (MINERAL_POLICY.report_margin_without_pattern ?? 0.9);
+    if (reportable) {
+      /* The OBSERVED bands, not the family's reference bins: the reader must
+         be able to see which peaks of THEIR spectrum drove the call. */
+      const observed = [...new Set(peaks.map(p => Math.round(p.wavenumber)))].sort((a,b) => a-b);
+      const bands = observed.slice(0, 8).join(", ");
+      /* How far ahead of the runner-up is this family? A call that is only
+         just ahead of the second family is NOT a confident one, however good
+         the absolute score is. */
+      let gap = null, runnerUp = null;
+      if (fam.length > 1) {
+        gap = decimalRound(fam[0].combined - fam[1].combined, 4);
+        runnerUp = fam[1].name;
+      }
+      let text;
+      if (hasPattern) {
+        text = "The observed bands at " + bands + " cm^-1 match the " + f.name +
+          " signature (log-likelihood " + (f.llr >= 0 ? "+" : "") + decimalRound(f.llr, 2).toFixed(2) +
+          ", " + f.n_hits + " of the family's characteristic bands present). " +
+          "An mineral anion is identified by a SET of fingerprint-region bands, " +
+          "never by a single band: the carbonate nu3 near 1410 cm^-1, for instance, " +
+          "occurs in 42 % of carbonates but 60 % of all other minerals " +
+          "(Chukanov et al., 'IR Spectra of Minerals and Related Compounds').";
+      } else {
+        text = "The observed bands at " + bands + " cm^-1 are most consistent with the " +
+          f.name + " (log-likelihood " + (f.llr >= 0 ? "+" : "") + decimalRound(f.llr, 2).toFixed(2) +
+          ", " + f.n_hits + " of the family's characteristic bands present). " +
+          "This family has no band-set pattern of its own, so the reading rests on the " +
+          "likelihood of the band set alone and is weaker than one backed by a " +
+          "co-occurrence pattern (Chukanov et al.).";
+      }
+      if (runnerUp && gap !== null && gap < 0.15) {
+        text += (" The next family, " + runnerUp + ", is only +" +
+                 gap.toFixed(3) + " behind, so this assignment is not settled by the bands alone.");
+      }
+      let confidence = hasPattern ? ((f.combined >= 0.8) ? "high" : "medium") : "medium";
+      if (gap !== null && gap < 0.15) confidence = "low";
+      add("mineral family", text, confidence);
+    }
   }
 
   /* the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b).

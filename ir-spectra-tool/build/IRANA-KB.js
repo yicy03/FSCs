@@ -4813,7 +4813,9 @@ const KB = {
    "min_llr": 1.5,
    "min_bands": 2,
    "min_minerals": 40,
-   "tol": 12
+   "tol": 12,
+   "report_margin_without_pattern": 0.9,
+   "note": "report_margin applies to a family that HAS a co-occurrence pattern. A family with no pattern (fluoride, chloride, hydroxide) is reported when its combined score clears report_margin_without_pattern, and the finding says that the reading rests on the likelihood alone."
   },
   "organometallic": {
    "default_enabled": false,

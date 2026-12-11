@@ -463,18 +463,53 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
     has_sh = any(2540 <= wn <= 2590 for wn in positions)
     fam_hits = [] if has_ch_pair or has_ch_stretch or has_sh else mineral_mod.identify(peaks)
     for f in fam_hits[:1]:
-        if f["pattern_margin"] < mineral_mod.POLICY["report_margin"]:
+        # A family that HAS a co-occurrence pattern must clear the pattern
+        # margin. A family with NO pattern (fluoride, chloride, hydroxide)
+        # can still be reported when its likelihood is strong enough, and the
+        # finding says so - otherwise three of the nine families, one of them
+        # 224 reference minerals, could never be reported at all.
+        has_pattern = bool(f.get("patterns"))
+        reportable = (f["pattern_margin"] >= mineral_mod.POLICY["report_margin"]
+                      if has_pattern else
+                      f["combined"] >= mineral_mod.POLICY.get("report_margin_without_pattern", 0.9))
+        if not reportable:
             continue
-        bands = ", ".join(str(int(h["wn"])) for h in f["hits"][:6])
-        add("mineral family",
-            "The band set at %s cm^-1 matches the %s signature (log-likelihood %+.2f, "
-            "%d of the family's characteristic bands present). A mineral anion is "
-            "identified by a SET of fingerprint-region bands, never by a single "
-            "band: the carbonate nu3 near 1410 cm^-1, for instance, occurs in 42 %% "
-            "of carbonates but 60 %% of all other minerals "
-            "(Chukanov et al., 'IR Spectra of Minerals and Related Compounds')."
-            % (bands, f["name"], f["llr"], f["n_hits"]),
-            "medium" if f["combined"] < 0.8 else "high")
+        # The OBSERVED bands, not the family's reference bins: the reader must
+        # be able to see which peaks of THEIR spectrum drove the call.
+        observed = sorted({round(p["wavenumber"]) for p in peaks})
+        bands = ", ".join(str(b) for b in observed[:8])
+        # How far ahead of the runner-up is this family? A call that is only
+        # just ahead of the second family is NOT a confident one, however
+        # good the absolute score is.
+        gap = None
+        runner_up = None
+        if len(fam_hits) > 1:
+            gap = round(fam_hits[0]["combined"] - fam_hits[1]["combined"], 4)
+            runner_up = fam_hits[1]["name"]
+        if has_pattern:
+            text = ("The observed bands at %s cm^-1 match the %s signature "
+                    "(log-likelihood %+.2f, %d of the family's characteristic bands "
+                    "present). An mineral anion is identified by a SET of "
+                    "fingerprint-region bands, never by a single band: the carbonate "
+                    "nu3 near 1410 cm^-1, for instance, occurs in 42 %% of carbonates "
+                    "but 60 %% of all other minerals "
+                    "(Chukanov et al., 'IR Spectra of Minerals and Related Compounds')."
+                    % (bands, f["name"], f["llr"], f["n_hits"]))
+        else:
+            text = ("The observed bands at %s cm^-1 are most consistent with the %s "
+                    "(log-likelihood %+.2f, %d of the family's characteristic bands "
+                    "present). This family has no band-set pattern of its own, so the "
+                    "reading rests on the likelihood of the band set alone and is "
+                    "weaker than one backed by a co-occurrence pattern (Chukanov et al.)."
+                    % (bands, f["name"], f["llr"], f["n_hits"]))
+        if runner_up and gap is not None and gap < 0.15:
+            text += (" The next family, %s, is only %+.3f behind, so this "
+                     "assignment is not settled by the bands alone."
+                     % (runner_up, gap))
+        confidence = ("medium" if f["combined"] < 0.8 else "high") if has_pattern else "medium"
+        if gap is not None and gap < 0.15:
+            confidence = "low"
+        add("mineral family", text, confidence)
 
     # ---- the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b) ----
     # Only worth stating when the partner band is actually near 1350-1360
