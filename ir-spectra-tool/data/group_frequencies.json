@@ -1266,7 +1266,7 @@
      "hi": 1200,
      "tolerance": 50,
      "intensity": "vs",
-     "note": "about 50 cm^-1 lower than for unsaturated ethers; near 1230 in acetates; require a distinct ester carbonyl (Mayo Table 7.7 and Ch. 8 III.C).",
+     "note": "about 50 cm^-1 lower than for unsaturated ethers; near 1230 in acetates; require a distinct ester carbonyl (Mayo Table 7.7 and Ch. 8 III.C). Mayo Ch. 8 III.C.2.b adds a SECOND, weaker band in the 1200-1000 cm^-1 range, 'more variable in position and intensity and is not useful'; for hexyl acetate the two bands are at 1242 and 1044 cm^-1.",
      "requires": [
       [
        1720,
@@ -1276,7 +1276,12 @@
     }
    ],
    "source": "Ch. 8 III.C",
-   "commonness": 1.0
+   "commonness": 1.0,
+   "rules": [
+    "Mayo Ch. 8 III.C.2.a: the acyl C-O band is 1200 +/- 50 cm^-1 (vs); in acetates it is near 1230 cm^-1.",
+    "Mayo Ch. 8 III.C.2.b: a second, weaker C-O band is often found in 1200-1000 cm^-1; it is more variable in position and intensity and is not useful.",
+    "Mayo Ch. 8 III.C.3: ketones do not have these bands, so they help distinguish an ester from a ketone."
+   ]
   },
   {
    "id": "anhydride_co",
@@ -2455,18 +2460,36 @@
    "category": "organometallic",
    "organometallic": true,
    "default_off": true,
-   "commonness": 0.3,
+   "commonness": 0.4,
    "ranges": [
     {
      "lo": 1700,
      "hi": 2250,
      "intensity": "m-s",
-     "note": "M-H stretching vibration. Nakamoto Part B Ch. 2 prints the metal-alkyl and metal-halogen stretching frequencies (Table 2.7) and the Cp ring modes (Table 2.12) but does not tabulate a generic M-H range, so this window is the conventional organometallic region for a terminal M-H stretch and is offered as a POSSIBLE assignment only.",
-     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+     "note": "M-H stretching vibration. Nakamoto Part B Sec. 2.4.3 (PDF p. 18): 'Metal hydrido (H) complexes exhibit the n(MH) and d(MH) in the 2250-1700 and 800-600 cm^-1 regions, respectively (Sec. 1.24.2).' The n(MH) decreases as the mass of the metal increases in the same family of the periodic table and as more methyl groups are bonded to the metal in the M(CH3)nH4-n series (Table 2.9: (CH3)2PH 2288, CH3SiH3 2166-2169, (CH3)3SiH 2123, (CH3)2AsH 2080, (CH3)2GaH 1869.5, CH3SnH3 1875, (CH3)3PbH 1709 cm^-1).",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.4.3, Table 2.9"
+    },
+    {
+     "lo": 1800,
+     "hi": 2100,
+     "intensity": "m-s",
+     "note": "M-H stretching vibration of a cyclopentadienyl hydride. Nakamoto Part B Sec. 2.7.4 (PDF p. 37): 'The metal-hydrogen stretching bands for Mo(Cp)2H2, Re(Cp)2H2, and W(Cp)2H2 have been observed in the 2100-1800 cm^-1 region.'",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.7.4"
+    },
+    {
+     "lo": 600,
+     "hi": 800,
+     "intensity": "m",
+     "note": "M-H bending (deformation) mode. Nakamoto Part B Sec. 2.4.3: the d(MH) lies in the 800-600 cm^-1 region.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.4.3"
     }
    ],
-   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Ch. 2 (no generic M-H table; conventional organometallic window)",
-   "unreliable": "no generic M-H range is tabulated in the cited source; treat a band here as possible only"
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.4.3, Table 2.9, Sec. 2.7.4",
+   "rules": [
+    "Nakamoto Sec. 2.4.3: the M-H stretch lies in 2250-1700 cm^-1 and the M-H bend in 800-600 cm^-1.",
+    "Nakamoto Sec. 2.4.3: the n(MH) decreases as the mass of the metal increases in the same family of the periodic table.",
+    "Nakamoto Sec. 2.7.4: the M-H stretch of a Cp hydride lies in 2100-1800 cm^-1."
+   ]
   },
   {
    "id": "m_olefin_pi",
@@ -2477,17 +2500,24 @@
    "commonness": 0.4,
    "ranges": [
     {
-     "lo": 1410,
+     "lo": 1500,
      "hi": 1540,
      "intensity": "m",
-     "note": "C=C stretch of a pi-bonded olefin. Nakamoto Part B Sec. 2.5 (p-bonded complexes of olefins, acetylenes and related ligands) describes the coordination of an olefin to a metal, which weakens the C=C and lowers its stretching frequency below the free-alkene value of 1623 cm^-1; the Rh-olefin stretching vibrations are assigned in the range 490-385 cm^-1 in the same section.",
-     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+     "note": "C=C stretch of a pi-bonded olefin, shifted down from the free-ethylene value. Nakamoto Part B Sec. 2.5.1 (PDF p. 21): 'The n(C=C) coupled with the ds(CH2) is shifted markedly from 1623 to 1526 [271] or 1243 cm^-1 [273].' Sec. 2.5.6 reports the n(C=C) at 1201 and at 1530 cm^-1 (for Cu(C2H4)3).",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.5.1, Sec. 2.5.6"
+    },
+    {
+     "lo": 1201,
+     "hi": 1243,
+     "intensity": "m",
+     "note": "C=C stretch of a pi-bonded olefin, strongly shifted. Nakamoto Part B Sec. 2.5.1: the n(C=C) coupled with the ds(CH2) 'is shifted markedly from 1623 to 1526 [271] or 1243 cm^-1 [273]'; Sec. 2.5.6 reports the n(C=C) at 1201 cm^-1. The window spans the book's own two values.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.5.1, Sec. 2.5.6"
     }
    ],
-   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.5",
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.5.1, Sec. 2.5.6",
    "rules": [
-    "Nakamoto Sec. 2.5: the metal-to-olefin pi-backbonding weakens the C=C bond, so the C=C stretch of a coordinated olefin lies below the free-alkene value near 1623 cm^-1.",
-    "A C=C band of a pi-complex is supported by the metal-olefin stretching vibrations near 490-385 cm^-1."
+    "Nakamoto Sec. 2.5: the n(C=C) and n(C#C) bands of pi-bonded complexes 'show marked shifts to lower frequencies relative to those of free ligands'.",
+    "Nakamoto Sec. 2.5.1: the free-ethylene C=C at 1623 cm^-1 is shifted markedly to 1526 or 1243 cm^-1 on coordination."
    ]
   },
   {
@@ -2539,12 +2569,35 @@
      "intensity": "m",
      "note": "Cp n(M-Cp) metal-to-ring stretching vibration (Nakamoto Part B Table 2.12)",
      "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 3000,
+     "hi": 3100,
+     "intensity": "m",
+     "note": "Cp n(CH) ring C-H stretch. Nakamoto Part B Sec. 2.6.1 (PDF p. 28): 'the ionic complexes mentioned above exhibit four IR bands: n(CH), 3100-3000 cm^-1, n(CC), 1500-1400 cm^-1, d(CH), 1010-1000 cm^-1, and p(CH), 750-650 cm^-1.'",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.6.1"
+    },
+    {
+     "lo": 1400,
+     "hi": 1500,
+     "intensity": "m-s",
+     "note": "Cp n(CC) ring C-C stretch. Nakamoto Part B Sec. 2.6.1: the ionic Cp complexes show n(CC) at 1500-1400 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.6.1"
+    },
+    {
+     "lo": 700,
+     "hi": 750,
+     "intensity": "s",
+     "note": "Cp p(CH) out-of-plane C-H bend. Nakamoto Part B Sec. 2.6.1: the ionic Cp complexes show p(CH) at 750-650 cm^-1; Sec. 2.6.2 gives two p(CH) bands in 890-700 cm^-1 for the ion-paired and centrally sigma-bonded complexes.",
+     "source": "Nakamoto Part B Sec. 2.6.1, Sec. 2.6.2"
     }
    ],
    "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.12 (centrally pi-bonded MCp2-type compounds: FeCp2, RuCp2, OsCp2, CoCp2, NiCp2, FeCp2+, CoCp2+, IrCp2+)",
    "rules": [
     "Nakamoto Table 2.12 lists the observed IR frequencies of centrally pi-bonded MCp2-type compounds.",
-    "Nakamoto Sec. 2.6: the n(M-Cp) stretching force constant decreases in the order Os > Fe > Ru > Cr > Co > V > Ni > Zn."
+    "Nakamoto Sec. 2.6: the n(M-Cp) stretching force constant decreases in the order Os > Fe > Ru > Cr > Co > V > Ni > Zn.",
+    "Nakamoto Sec. 2.6.1: the ionic Cp complexes show four IR bands - n(CH) 3100-3000, n(CC) 1500-1400, d(CH) 1010-1000, p(CH) 750-650 cm^-1.",
+    "Nakamoto Sec. 2.6.2: the ion-paired and centrally sigma-bonded Cp complexes show seven bands - n(CH) 3100-3000 and 2950-2900, n(CC) 1450-1400 and 1150-1100, d(CH) 1010-990, two p(CH) 890-700 cm^-1."
    ]
   },
   {
@@ -2556,34 +2609,69 @@
    "commonness": 0.4,
    "ranges": [
     {
-     "lo": 200,
-     "hi": 760,
+     "lo": 400,
+     "hi": 750,
      "intensity": "m-s",
-     "note": "M-C stretching vibration. Nakamoto Part B Table 2.7 lists the per-compound M-C values of organometal halogeno compounds, e.g. Si(CH3)3Cl 704, Sn(CH3)3Cl 548, Sb(CH3)3Cl2 577, Cd(CH3)Cl 476, Al(CH3)2Cl 603, Tl(C6H5)Cl2 273-382 and Bi(C6H5)3Cl2 195-253 cm^-1.",
-     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+     "note": "M-CH3 stretching vibration. Nakamoto Part B Sec. 2.1 (PDF p. 2): 'The n(M-CH3) ... are at ... 750-450 cm^-1'. Table 2.2 gives, e.g., Si(CH3)4 696-598, Ge(CH3)4 595-558, Sn(CH3)4 529-508, Pb(CH3)4 476-459, Al(CH3)3 760-530 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.1, Table 2.2"
+    },
+    {
+     "lo": 190,
+     "hi": 300,
+     "intensity": "m",
+     "note": "M-C6H5 stretching vibration. Nakamoto Part B Sec. 2.3.1: 'The n(M-C6H5) are observed in the ... 300-190 cm^-1 region'.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
     }
    ],
-   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.7",
-   "unreliable": "low-frequency skeletal region; the cited source gives per-compound values, not one group frequency, so a band here is a possibility until the metal is known independently"
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.1, Sec. 2.3.1, Tables 2.2-2.4",
+   "rules": [
+    "Nakamoto Sec. 2.1: the n(M-CH3) lies in 750-450 cm^-1 and the n(M-C6H5) in 300-190 cm^-1.",
+    "Nakamoto Sec. 2.1: the n(M-C) falls as the mass of the metal rises (Table 2.2)."
+   ]
   },
   {
    "id": "m_x_stretch",
-   "name": "metal-halogen M-X stretch (organometallic)",
+   "name": "metal-halogen M-X stretch (terminal)",
    "category": "organometallic",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.3,
    "ranges": [
     {
-     "lo": 140,
-     "hi": 898,
+     "lo": 400,
+     "hi": 800,
      "intensity": "s",
-     "note": "M-X stretching vibration. Nakamoto Part B Table 2.7 lists the per-compound M-X values of organometal halogeno compounds, e.g. Si(CH3)3F 898 and 635, Si(CH3)3Cl 472 and 635, Sn(CH3)3Cl 318 and 518, Sb(CH3)3Cl2 282, Tl(C6H5)F2 525 and 500, Tl(C6H5)Cl2 382 and 332, Bi(C6H5)3F2 445 and Tl(C6H5)Br2 270 and 258 cm^-1.",
-     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+     "note": "terminal M-F stretch. Nakamoto Part B Sec. 2.3.1 (PDF p. 10): 'The n(M-X) (terminal) vibrations (Sec. 1.23) appear in the following regions: n(MF) 800-400 cm^-1'. The book notes these ranges 'are rather wide because the n(MX) varies markedly depending on the structure'. Bridging M-F lies lower (e.g. Sn-F terminal 650-625 vs bridging 425-335 cm^-1).",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
+    },
+    {
+     "lo": 200,
+     "hi": 550,
+     "intensity": "s",
+     "note": "terminal M-Cl stretch. Nakamoto Part B Sec. 2.3.1: n(MCl) 550-200 cm^-1. The n(M-Cl) falls as the mass of the metal rises: Si(CH3)3Cl 472 > Ge(CH3)3Cl 378 > Sn(CH3)3Cl 318 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
+    },
+    {
+     "lo": 140,
+     "hi": 450,
+     "intensity": "s",
+     "note": "terminal M-Br stretch. Nakamoto Part B Sec. 2.3.1: n(MBr) 450-140 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
+    },
+    {
+     "lo": 100,
+     "hi": 260,
+     "intensity": "s",
+     "note": "terminal M-I stretch. Nakamoto Part B Sec. 2.3.1: n(MI) 260-100 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1"
     }
    ],
-   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.7",
-   "unreliable": "wide low-frequency range; the cited source gives per-compound values, so a band here is a possibility until the metal is known independently"
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.3.1",
+   "rules": [
+    "Nakamoto Sec. 2.3.1: the terminal M-X stretches are MF 800-400, MCl 550-200, MBr 450-140, MI 260-100 cm^-1.",
+    "Nakamoto Sec. 2.3.1: 'These ranges are rather wide because the n(MX) varies markedly depending on the structure.'",
+    "Nakamoto Sec. 2.3.1: the bridging M-X frequencies are much lower than the terminal ones (e.g. in [Al(CH3)Cl2]2 the n(Al-Cl-b) are at 345-380 cm^-1 against n(Al-Cl) at 425-564 cm^-1 for the monomer)."
+   ]
   }
  ],
  "tables": {
