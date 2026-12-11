@@ -7,7 +7,6 @@ Data distilled from:
 """
 import json
 import os
-import re
 
 DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "data", "group_frequencies.json")
@@ -19,27 +18,9 @@ GROUPS = KB["groups"]
 TABLES = KB["tables"]
 DIAG = KB["structural_diagnostics"]
 
-# Bands that the book says are NOT reliable group frequencies. A band here may
-# be listed as a candidate, but it must never be the TOP candidate.
-UNRELIABLE = {
-    "oop_cis": "not a good group frequency (Ch. 3); weak and broad, sensitive to substituents",
-    "peroxide": "very difficult to identify from IR or Raman (Ch. 8); of little use",
-    "cs": "not particularly useful in the IR; use the Raman spectrum (Ch. 9)",
-    "ss": "vw and not useful in IR; use the Raman spectrum (Ch. 9)",
-    "cf": "wide range; confirm by elemental analysis",
-    "ccl": "not a good group frequency; broad range, confusable with aromatic out-of-plane bands (Ch. 9)",
-    "cbr": "not a good group frequency; broad range (Ch. 9)",
-    "ci": "not a good group frequency; broad range (Ch. 9)",
-    "po": "cannot be used without other indication that P is present (Ch. 9)",
-    "so": "insensitive to conjugation; fingerprint region (Ch. 9)",
-    "so2_asym": "fingerprint region; less useful as a group frequency (Ch. 9)",
-    "so2_sym": "fingerprint region; less useful as a group frequency (Ch. 9)",
-    "arom_sumtone": "use the pattern, not the exact peak positions (Ch. 5)",
-    "si": "Si-O-Si is extremely intense; watch for silicone grease contamination",
-    "nh2_wag": "broad; useful only as supporting evidence",
-}
+MAX_GROUP_WIDTH = KB["_policy"]["max_group_width"]
 
-INTENSITY_ORDER = ["vw", "w", "m-w", "m", "m-s", "s", "vs", "vvs"]
+INTENSITY_ORDER = KB["_policy"]["intensity_order"]
 INTENSITY_RANK = {name: i for i, name in enumerate(INTENSITY_ORDER)}
 
 
@@ -50,16 +31,23 @@ def intensity_rank(name):
     name = name.strip().lower()
     if name in INTENSITY_RANK:
         return INTENSITY_RANK[name]
-    for key in INTENSITY_RANK:
-        if name.startswith(key):
-            return INTENSITY_RANK[key]
-    return None
+    return max((rank for token, rank in INTENSITY_RANK.items() if name.startswith(token)),
+               default=None)
 
 
-def _norm_text(s):
-    return (s.replace("\x01", "-").replace("\x02", "=").replace("\x03", "~")
-             .replace("\x04", "#").replace("\x05", "*")
-             .replace("\u2013", "-").replace("\u2014", "-"))
+def distinct_matches(options):
+    """Choose one different wavenumber per required window, in preference order."""
+    def choose(index, used):
+        if index == len(options):
+            return []
+        for wn in options[index]:
+            if wn not in used:
+                rest = choose(index + 1, used | {wn})
+                if rest is not None:
+                    return [wn, *rest]
+        return None
+
+    return choose(0, set())
 
 
 def search(term):
@@ -96,149 +84,95 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
     disubstituted C#C is very weak in the IR but strong in the Raman.
     """
     out = []
-    for g in GROUPS:
-        if category and g.get("category") != category:
+    others = set(() if wavenumbers is None else wavenumbers) - {wavenumber}
+    for group in GROUPS:
+        if category and group.get("category") != category:
             continue
-        for r in g["ranges"]:
-            lo, hi = r["lo"], r["hi"]
-            if lo > hi:
-                # The book writes several ranges high-to-low (e.g. "1755-1735").
-                lo, hi = hi, lo
-            tol = r.get("tolerance", 0)
-            hit = False
-            if lo <= hi:
-                if lo - tol <= wavenumber <= hi + tol:
-                    hit = True
-            else:  # wrapped range
-                if wavenumber >= lo - tol or wavenumber <= hi + tol:
-                    hit = True
-            if hit:
-                out.append({
-                    "group": g,
-                    "range": r,
-                    # distance to the NOMINAL centre of the range: the value
-                    # the book quotes IS the centre of the group frequency.
-                    # A range quoted as "2246 +/- 30" covers 2216-2276, so a
-                    # wavenumber at 2250 is 4 cm^-1 from its centre.
-                    "distance": abs(wavenumber - (lo + hi) / 2.0),
-                    # How diagnostic is this range? A 60 cm^-1 range centred
-                    # on the wavenumber is a genuine group frequency; a
-                    # 200 cm^-1 sweep is not. The book itself warns that the
-                    # broad fingerprint bands (C-F, C-Cl, P-O, S=O) are not
-                    # proof of a group.
-                    "specificity": (hi - lo) + 2 * tol,
-                })
-                break
-    # Rank by how diagnostic the range is for this particular wavenumber.
-    #
-    # Two things matter: how wide the range is, and how squarely the
-    # wavenumber falls inside it. A 60 cm^-1 band centred on the wavenumber is
-    # a genuine group frequency; a 200 cm^-1 sweep that merely contains it is
-    # not. The book itself warns that the broad fingerprint bands (C-F, C-Cl,
-    # P-O, S=O) are not proof of a group.
-    #
-    # The range is EXTENDED by its tolerance first, because a range quoted as
-    # "2246 +/- 30" really covers 2216-2276. The centrality is then measured
-    # against the NOMINAL centre, because the book's quoted value IS the
-    # centre: a range of "1100 +/- 50" is centred on 1100, so a band at 1042
-    # is inside it but is not central in it - and that is the honest reading.
-    for d in out:
-        r = d["range"]
-        lo, hi = r["lo"], r["hi"]
-        if lo > hi:
-            lo, hi = hi, lo
-        tol = r.get("tolerance", 0)
-        elo, ehi = lo - tol, hi + tol
-        width = max(1.0, (ehi - elo))
-        half = width / 2.0
-        # How central is the wavenumber? 1.0 at the centre, 0 at the edge.
-        centrality = 1.0 - min(1.0, abs(d["distance"]) / half)
-        # A band whose CENTRE is on the wavenumber is far better evidence
-        # than one that merely reaches it: at 1651 the C=C (1660-1630)
-        # beats the amide (1690-1650), and at 2250 the nitrile (2246)
-        # beats the isocyanate (2300-2250). So centrality scales the score
-        # quadratically - a band at the edge of its range is strongly
-        # penalised.
-        centrality = centrality ** 2
-        # How narrow is the range? A 60 cm^-1 band centred on the wavenumber
-        # is far better evidence than a 200 cm^-1 sweep.
-        narrow = 1.0 / (1.0 + (width / 60.0))
-        # The score is a PENALTY: lower is better. A perfect match (narrow
-        # and dead centre) scores near zero.
-        d["score"] = (1.0 - 0.55 * centrality) * (1.0 / narrow) * 100.0
+        for band in group["ranges"]:
+            low, high = sorted((band["lo"], band["hi"]))
+            tolerance = band.get("tolerance", 0)
+            if not low - tolerance <= wavenumber <= high + tolerance:
+                continue
+            distance = abs(wavenumber - (low + high) / 2)
+            span = high - low + 2 * tolerance
+            width = max(1, span)
+            centrality = max(0, 1 - 2 * distance / width)
+            score = (1 - 0.55 * centrality * centrality) * (1 + width / 60) * 100
+            caution = group.get("unreliable") or (group.get("unreliable_ir") if spectrum == "ir" else None)
+            commonness = group.get("commonness", 0.5)
+            if commonness <= 0:
+                raise ValueError("commonness must be positive for " + group["id"])
+            score *= 100 if caution else 1 / commonness
+            # "requires" may be ABSENT (no partner needed) or explicitly
+            # null. A missing key and an explicit null must both mean
+            # "this band stands alone" - otherwise a range written as
+            # "requires": null crashes the lookup on the None iteration.
+            windows = band.get("requires") or []
+            supported = distinct_matches([[wn for wn in others if min(pair) <= wn <= max(pair)]
+                                          for pair in windows]) is not None
+            out.append({"group": group, "range": band, "score": score, "distance": distance,
+                        "specificity": span, "region_only": span > MAX_GROUP_WIDTH,
+                        "supported": supported, "caution": caution, "broad": bool(caution or
+                            band.get("tentative") or span > MAX_GROUP_WIDTH or not supported)})
 
-    # A band the book calls unreliable (S-S is "vw and not useful in the IR",
-    # the cis C-H wag is "not a good group frequency", C-Cl is "not a good
-    # group frequency") must never be the TOP candidate for a band.
-    #
-    # A NUISANCE group is one that is real but rare, and that the book warns
-    # about: the siloxane, whose "extremely intense" band can "dominate the
-    # spectrum" (Ch. 9 IV). It is offered, but it must not displace the
-    # ordinary C-O band of an ether or an alcohol.
-    nuisance = set(KB.get("_nuisance_groups", []))
-    for d in out:
-        if d["group"]["id"] in UNRELIABLE:
-            d["score"] = d["score"] * 100.0
-        elif d["group"]["id"] in nuisance:
-            d["score"] = d["score"] * 10.0
-        else:
-            # how common the group is: a routine group the books list with
-            # its frequency should win a band over one they warn about
-            common = d["group"].get("commonness", 0.5)
-            d["score"] = d["score"] / common
-
-    # When a band is the harmonic of a strong olefin out-of-plane bend, the
-    # OVERTONE is the better reading and the carbonyl must not win on score
-    # alone (Ch. 3 III.B.5: 2 x 910 = 1820, 2 x 890 = 1780).
-    overtone_present = False
-    if wavenumbers:
-        for base in (910, 890):
-            if any(abs(w - base) <= 12 for w in wavenumbers):
-                if any(abs(w - 2 * base) <= 45 for w in wavenumbers):
-                    overtone_present = True
-    if overtone_present:
-        for d in out:
-            if d["group"]["id"] == "carbonyl":
-                d["score"] = d["score"] * 20.0
-
-    # A RANGE rather than a band - a 200 cm^-1 sweep or more - is a REGION of
-    # the spectrum, not a group frequency. The book lists such ranges (the
-    # P-H at 2505-2222, the Si-H at 2280-2050, the isothiocyanate at
-    # 2300-2000) to say where to LOOK, not to identify a group. So a region
-    # can be listed as a candidate but never as the top one.
-    for d in out:
-        r = d["range"]
-        lo, hi = r["lo"], r["hi"]
-        if lo > hi:
-            lo, hi = hi, lo
-        if (hi - lo) > 150:
-            d["score"] = d["score"] * 100.0
-            d["region_only"] = True
-    # The book resolves the C#C / C#N ambiguity with the Raman effect
-    # (Table 12.1): a C#N is strong in BOTH effects, while a disubstituted
-    # C#C is very weak in the IR but strong in the Raman.
-    #
-    # So in the IR the nitrile is the better reading (the acetylene's IR band
-    # is "vw"), and in the Raman the acetylene is the better reading -
-    # but only if the nitrile is not itself present, because the nitrile is
-    # strong in the Raman too.
-    nitrile_here = any(d["group"]["id"] == "nitrile" for d in out)
-    for d in out:
-        g = d["group"]
-        if g["id"] == "cc_triple" and d["range"].get("tolerance", 0) >= 30:
-            # a disubstituted acetylene: strong in the Raman, very weak in the IR
-            d["raman_preferred"] = (spectrum == "raman" and not nitrile_here)
+    overtone = any(hit["group"]["id"] == "oop_overtone" and hit["supported"] for hit in out)
+    nitrile = any(hit["group"]["id"] == "nitrile" for hit in out)
+    for hit in out:
+        group_id = hit["group"]["id"]
+        if group_id == "carbonyl" and overtone:
+            hit["score"] *= 20
+        elif group_id == "cc_triple" and hit["range"].get("ir") == "vw":
+            hit["raman_preferred"] = spectrum == "raman" and not nitrile
             if spectrum != "raman":
-                d["score"] = d["score"] * 4.0
-        elif g["id"] == "nitrile":
-            # strong in BOTH effects, so it is the better reading whenever it
-            # is present
-            d["raman_preferred"] = True
-            d["score"] = d["score"] * 0.4
+                hit["score"] *= 4
+        elif group_id == "nitrile":
+            hit["raman_preferred"] = True
+            hit["score"] *= 0.4
 
-    out.sort(key=lambda d: (d["score"], d["distance"],
-                             -(intensity_rank(d["range"].get("intensity")) or 0)))
-    return out
+    # A C=O in the amide window with NO olefin out-of-plane bend is an amide
+    # carbonyl, not a conjugated ketone (Mayo Ch. 8 I.C; Ning Ch. 5.2.2.1:
+    # "All amides have an IR absorption frequency lower than 1690 cm^-1").
+    # The olefin out-of-plane bend is what decides the two, exactly as it
+    # decides a C=C against a carbonyl (Mayo Ch. 3 III.B.5): with no such
+    # bend present, the 1660-1690 band cannot be an alkene, and a ketone
+    # carbonyl that low is the less likely reading.
+    #
+    # The carbonyl is demoted only when an amide reading is on the table, so
+    # a band that is simply a ketone carbonyl keeps its own reading.
+    if wavenumbers and 1650 <= wavenumber < 1700:
+        has_olefin_oop = any(
+            min(low, high) - 12 <= w <= max(low, high) + 12
+            for w in wavenumbers
+            for low, high in ((885, 895), (905, 915), (960, 970), (985, 995)))
+        # A group can match through SEVERAL ranges (the amide has one per
+        # substitution class), so take the best amide hit, not the first:
+        # the first may be the primary range, which a tertiary amide does
+        # not satisfy, while the tertiary range does.
+        amides = [h for h in out if h["group"]["id"] == "amide_I"]
+        amide = next((h for h in amides if not h["broad"]),
+                     amides[0] if amides else None)
+        carbonyl = next((h for h in out if h["group"]["id"] == "carbonyl"), None)
+        if (amide is not None and carbonyl is not None
+                and not has_olefin_oop
+                and not amide["broad"] and not carbonyl["broad"]):
+            carbonyl["score"] *= 20
+            # The imine C=N window (1690-1630) sits on top of the amide
+            # region, but an imine is a C=N with an N-substituent and no
+            # partner band to confirm it; where the amide reading is the
+            # supported one, the amide is the better reading of the band.
+            for hit in out:
+                if hit["group"]["id"] == "imine" and not hit["broad"]:
+                    hit["score"] *= 20
+
+    def rank(hit):
+        strength = intensity_rank(hit["range"].get(spectrum, hit["range"].get("intensity")))
+        paired = hit["supported"] and bool(hit["range"].get("requires"))
+        return hit["broad"], not paired, hit["score"], hit["distance"], -(strength if strength is not None else -1)
+
+    best = {}
+    for hit in sorted(out, key=rank):
+        best.setdefault(hit["group"]["id"], hit)
+    return list(best.values())
 
 
 def diagnostic_hits(wavenumber):
