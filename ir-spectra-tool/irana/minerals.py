@@ -26,9 +26,10 @@ A family needs several contributing bands before it is proposed, so one
 coincidental band can never identify a mineral.
 """
 import json
-import math
 import os
 import re
+
+from .knowledge import KB, distinct_matches
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSIFIER_FILE = os.path.join(HERE, "data", "mineral_classifier.json")
@@ -45,21 +46,8 @@ try:
 except FileNotFoundError:                                    # pragma: no cover
     PATTERNS = {}
 
-# A family must contribute at least this much total log-likelihood and this
-# many bands before it is proposed at all.
-MIN_LLR_SUM = 1.5
-MIN_BANDS = 2
-# A family whose band-set pattern matches must clear this margin.
-MIN_PATTERN_MARGIN = 0.20
-# A band-set pattern learned from fewer minerals than this is over-fitted and
-# counts for proportionally less.
-MIN_PATTERN_MINERALS = 40
-# A family with no matching band-set pattern is not proposed at all: the
-# co-occurrence is what makes the identification, and without it a generic
-# organic spectrum would match some family by accident.
-REQUIRE_PATTERN = False
-# Bands this far from the reference centre count as the same band.
-TOL = 12
+POLICY = KB["_policy"]["mineral"]
+TOL = POLICY["tol"]
 
 
 def _bands_present(peaks, tol=TOL):
@@ -98,7 +86,8 @@ def _match_patterns(peaks, family):
     best_margin = 0.0
     for pat in spec["patterns"]:
         windows = [tuple(w) for w in pat["windows"]]
-        if all(any(lo <= w <= hi for w in wns) for lo, hi in windows):
+        if distinct_matches([[w for w in wns if min(pair) <= w <= max(pair)]
+                             for pair in windows]) is not None:
             hits.append(pat)
             best_margin = max(best_margin, pat["margin"])
     return hits, best_margin
@@ -118,7 +107,7 @@ def score_family(peaks, family, tol=TOL):
     llr = spec["log_likelihood_ratio"]
     total = 0.0
     hits = []
-    for w in present:
+    for w in sorted(present):
         v = llr.get(str(w))
         if v is None:
             continue
@@ -162,12 +151,10 @@ def identify(peaks, tol=TOL, limit=4):
         s = score_family(peaks, family, tol=tol)
         if not s:
             continue
-        if s["llr"] >= MIN_LLR_SUM and s["n_hits"] >= MIN_BANDS:
+        if s["llr"] >= POLICY["min_llr"] and s["n_hits"] >= POLICY["min_bands"]:
             # a pattern from a tiny family is weak evidence
-            trust = min(1.0, s["n_minerals"] / float(MIN_PATTERN_MINERALS))
+            trust = min(1.0, s["n_minerals"] / POLICY["min_minerals"])
             s["pattern_weight"] = round(s["pattern_margin"] * trust, 4)
-            if REQUIRE_PATTERN and s["pattern_weight"] <= 0:
-                continue
             s["combined"] = round(s["pattern_weight"] * 2.0 + s["llr_per_band"], 4)
             out.append(s)
     out.sort(key=lambda s: (-s["combined"], -s["pattern_margin"], -s["llr"]))
@@ -189,15 +176,8 @@ def family_of_peaks(peaks, tol=TOL):
     inorganic anion - a carbonate has no C=O, so a "carbonyl" band in a
     carbonate spectrum is not a carboxylic acid.
     """
-    best = None
-    for family in CLASSIFIER:
-        s = score_family(peaks, family, tol=tol)
-        if s and s["n_hits"] >= 2:
-            if best is None or s["llr"] > best[0]:
-                best = (s["llr"], family)
-    if best is None:
-        return None
-    return best[1]
+    ranked = identify(peaks, tol=tol, limit=1)
+    return ranked[0]["family"] if ranked else None
 
 
 def signature_bands(family, n=6):
