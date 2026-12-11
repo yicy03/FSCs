@@ -111,6 +111,12 @@ function lookup(wn, spectrum, wavenumbers) {
   for (const d of out) {
     if (UNRELIABLE[d.group.id]) d.score *= 100;
     else if (NUISANCE.indexOf(d.group.id) >= 0) d.score *= 10;
+    else {
+      /* how common the group is: a routine group the books list with its
+         frequency should win a band over one they warn about */
+      const common = (d.group.commonness === undefined) ? 0.5 : d.group.commonness;
+      d.score = d.score / common;
+    }
 
   /* When a band is the harmonic of a strong olefin out-of-plane bend, the
      OVERTONE is the better reading and the carbonyl must not win on score
@@ -158,18 +164,27 @@ function lookup(wn, spectrum, wavenumbers) {
 
 /* ---- is this candidate only a POSSIBLE match? ---- */
 function isBroad(hit) {
-  const g = hit.group;
-  if (UNRELIABLE[g.id]) return true;
+  /* Is this candidate only a POSSIBLE match?
+
+     A group whose range is WIDE cannot be identified from one band. Mayo
+     Ch. 9 says it of the halogens: "finding a band at the expected frequency
+     is not adequate evidence for the presence of the group". A 950 cm^-1
+     sweep such as the O-H (3450-2500) or the C-F (1400-1000) tells you
+     where to LOOK, not what the group is - so it is never a reliable match,
+     however central the band happens to sit.
+
+     A narrow, well defined range (the C=C at 1660-1630, the amide I at
+     1650-1640, the =CH2 wag at 911 +/- 5) IS a group frequency and can be a
+     reliable match.
+
+     A group the book calls unreliable is always only "possible". */
+  if (UNRELIABLE[hit.group.id]) return true;
   const r = hit.range;
   let lo = r.lo, hi = r.hi;
   if (lo > hi) { const t = lo; lo = hi; hi = t; }
   const tol = r.tolerance || 0;
   const width = (hi - lo) + 2 * tol;
-  if (width <= 120) return false;
-  const centre = ((lo - tol) + (hi + tol)) / 2;
-  const half = Math.max(1, width / 2);
-  const offset = Math.abs(hit.distance) + Math.abs((lo + hi) / 2 - centre);
-  return offset / half > 0.34;
+  return width > 120;
 }
 
 /* ---- the mineral anion / metal-oxygen groups (Chukanov et al., Table 1.3) ---- */
@@ -223,12 +238,35 @@ function assignBands(peaks, spectrum) {
         specificity: h.specificity,
         broad: isBroad(h)
       };
+      /* a group that needs a second band (or bands) cannot be established
+         on one band alone */
+      if (h.range.requires) {
+        const ok = h.range.requires.every(w =>
+          allWns.some(v => v >= w[0] && v <= w[1]));
+        if (!ok) {
+          c.broad = true;
+          c.needsAlso = h.range.requires;
+        }
+      }
       if (UNRELIABLE[h.group.id]) {
         c.caution = UNRELIABLE[h.group.id];
         c.unreliable = true;
       }
       if (h.group.rules) c.rules = h.group.rules;
       candidates.push(c);
+    }
+    /* Only ONE group may be the reliable reading of a band. A band alone
+       cannot identify a group (Mayo Ch. 9: "finding a band at the expected
+       frequency is not adequate evidence for the presence of the group"),
+       so every other candidate becomes a possibility. The candidates arrive
+       in score order, so the first one is the best supported reading. */
+    {
+      const rel = candidates.filter(c => !c.broad);
+      for (let i = 1; i < rel.length; i++) {
+        rel[i].broad = true;
+        rel[i].caution = ("another group is a better match for this band; on " +
+          "its own this band does not identify the group (Ch. 9)");
+      }
     }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({

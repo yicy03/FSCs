@@ -181,6 +181,11 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
             d["score"] = d["score"] * 100.0
         elif d["group"]["id"] in nuisance:
             d["score"] = d["score"] * 10.0
+        else:
+            # how common the group is: a routine group the books list with
+            # its frequency should win a band over one they warn about
+            common = d["group"].get("commonness", 0.5)
+            d["score"] = d["score"] / common
 
     # When a band is the harmonic of a strong olefin out-of-plane bend, the
     # OVERTONE is the better reading and the carbonyl must not win on score

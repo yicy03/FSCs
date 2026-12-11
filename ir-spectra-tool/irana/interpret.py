@@ -208,13 +208,43 @@ def _rule_matches(rule, peaks, tol=8.0):
 
 
 
+def _demote_all_but_best(candidates):
+    """Keep at most one reliable candidate; demote the rest.
+
+    The candidates arrive in score order (the narrowest and most central
+    match first), so the first one is the best supported reading.
+    """
+    reliable = [c for c in candidates if not c["broad"]]
+    for i, c in enumerate(reliable):
+        if i > 0:
+            c["broad"] = True
+            c["caution"] = ("another group is a better match for this band; on "
+                            "its own this band does not identify the group "
+                            "(Ch. 9)")
+    return candidates
+
+
+def _all_present(windows, wavenumbers):
+    """Is every window covered by one of the observed wavenumbers?"""
+    for lo, hi in windows:
+        if not any(lo <= w <= hi for w in wavenumbers):
+            return False
+    return True
+
+
 def _is_broad(hit, group):
     """Is this candidate only a POSSIBLE match?
 
-    A range that is wide is only "possible" when the wavenumber does not sit
-    in its middle; the wide regions the books quote (the sp2 C-H stretch at
-    3100-3000, the S-H at 2600-2550, the alcohol O-H) still contain the
-    group's own band, and the reference spectra confirm it.
+    A group whose range is WIDE cannot be identified from one band. Mayo Ch. 9
+    says it of the halogens: "finding a band at the expected frequency is not
+    adequate evidence for the presence of the group". A 950 cm^-1 sweep such as
+    the O-H (3450-2500) or the C-F (1400-1000) tells you where to LOOK, not
+    what the group is - so it is never a reliable match, however central the
+    band happens to sit.
+
+    A narrow, well defined range (the C=C at 1660-1630, the amide I at
+    1650-1640, the =CH2 wag at 911 +/- 5) IS a group frequency and can be a
+    reliable match.
 
     A group the book calls unreliable is always only "possible".
     """
@@ -226,13 +256,9 @@ def _is_broad(hit, group):
         lo, hi = hi, lo
     tol = r.get("tolerance", 0)
     width = (hi - lo) + 2 * tol
-    if width <= 120:
-        return False
-    # is the wavenumber near the centre of the (extended) range?
-    centre = ((lo - tol) + (hi + tol)) / 2.0
-    half = max(1.0, width / 2.0)
-    offset = abs(hit["distance"]) + abs((lo + hi) / 2.0 - centre)
-    return offset / half > 0.34
+    # a wide range is a REGION, never a reliable group frequency
+    return width > 120
+
 
 
 # -------------------------------------------------------------- assignments
@@ -271,6 +297,12 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir"):
                 "specificity": h["specificity"],
                 "broad": _is_broad(h, g),
             }
+            # a group that needs a second band (or bands) cannot be
+            # established on one band alone
+            if r.get("requires"):
+                if not _all_present(r["requires"], all_wns):
+                    cand["broad"] = True
+                    cand["needs_also"] = r["requires"]
             if g["id"] in UNRELIABLE:
                 cand["caution"] = UNRELIABLE[g["id"]]
                 cand["unreliable"] = True
@@ -291,6 +323,13 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir"):
                     abs(w["wavenumber"] - p["wavenumber"]) <= 25
                     for w in raman_peaks)
             entry["candidates"].append(cand)
+
+        # Only ONE group may be the reliable reading of a band. A band alone
+        # cannot identify a group (Mayo Ch. 9: "finding a band at the expected
+        # frequency is not adequate evidence for the presence of the group"),
+        # so every other candidate becomes a possibility.
+        _demote_all_but_best(entry["candidates"])
+
         # mineral anion and metal-oxygen bands live in the fingerprint region.
         # In an organic spectrum they are only "possible": their narrow
         # windows would otherwise outrank the organic groups.

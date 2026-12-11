@@ -89,7 +89,8 @@ const KB = {
     "The four bands overlap into one continuous envelope, so a band between two of them (e.g. 2942) still belongs to the sp3 C-H group.",
     "The 3000 cm^-1 division is a convenient reference: a C-H stretch above 3000 belongs to an sp or sp2 carbon, one below to an sp3 carbon (Ch. 2 Table 2.1 footnote; Ning Ch. 5.3.1.1).",
     "The ratio of the intensities of the CH3 and CH2 bands estimates the CH3/CH2 ratio (Ning Ch. 5.3.1.1)."
-   ]
+   ],
+   "commonness": 1.0
   },
   {
    "id": "ch_sp2",
@@ -112,7 +113,8 @@ const KB = {
    "source": "Ch. 3 I.A, Ch. 5 II",
    "rules": [
     "C-H stretches for a hydrogen on an unsaturated carbon are above 3000; saturated below 3000"
-   ]
+   ],
+   "commonness": 1.0
   },
   {
    "id": "ch_sp",
@@ -211,7 +213,8 @@ const KB = {
      "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
     }
    ],
-   "source": "Ch. 2, Table 2.1"
+   "source": "Ch. 2, Table 2.1",
+   "commonness": 1.0
   },
   {
    "id": "ch2_rock",
@@ -228,7 +231,8 @@ const KB = {
    "source": "Ch. 2, Ch. 12 III",
    "rules": [
     "A weak band near 720 cm^-1 confirms four or more connected CH2 groups, i.e. a normal alkyl chain (Ch. 2; Ning Ch. 5.4.1.1)."
-   ]
+   ],
+   "commonness": 1.0
   },
   {
    "id": "cc_stretch",
@@ -254,7 +258,8 @@ const KB = {
     "Conjugation lowers the C=C stretch by 20-30 cm^-1",
     "The more symmetrically substituted an alkene is, the weaker is its stretching band in the IR",
     "A sharp band at 1680-1630 cm^-1 medium or stronger indicates a C=C; absence does not prove absence"
-   ]
+   ],
+   "commonness": 1.0
   },
   {
    "id": "oop_vinylidene",
@@ -269,7 +274,8 @@ const KB = {
      "note": "=CH2 wag of a vinylidene R2C=CH2; Mayo gives 890 +/- 5 and Thompson's figures put it at 885-895 cm^-1"
     }
    ],
-   "source": "Ch. 3 III.B.3"
+   "source": "Ch. 3 III.B.3",
+   "commonness": 1.0
   },
   {
    "id": "oop_vinyl_terminal",
@@ -284,7 +290,8 @@ const KB = {
      "note": "terminal =CH2 wag of a vinyl R-CH=CH2; Mayo gives 911 +/- 5 and Thompson's own figures put it at 903-910 cm^-1"
     }
    ],
-   "source": "Ch. 3 III.B.5"
+   "source": "Ch. 3 III.B.5",
+   "commonness": 1.0
   },
   {
    "id": "oop_vinyl_trans",
@@ -314,7 +321,8 @@ const KB = {
      "note": "raised to 1000-990 in conjugated systems"
     }
    ],
-   "source": "Ch. 3 III.B.4"
+   "source": "Ch. 3 III.B.4",
+   "commonness": 1.0
   },
   {
    "id": "oop_cis",
@@ -329,7 +337,8 @@ const KB = {
      "note": "not a good group frequency; often broad; overtone may appear at 1420-1400"
     }
    ],
-   "source": "Ch. 3 III.B.6"
+   "source": "Ch. 3 III.B.6",
+   "commonness": 0.5
   },
   {
    "id": "oop_cis_arom",
@@ -343,7 +352,8 @@ const KB = {
      "note": "3 adjacent ring C-H; the all-in-phase out-of-plane bend (Table 5.2, 5.3)"
     }
    ],
-   "source": "Ch. 5, Tables 5.2, 5.3"
+   "source": "Ch. 5, Tables 5.2, 5.3",
+   "commonness": 0.8
   },
   {
    "id": "arom_ring",
@@ -379,7 +389,8 @@ const KB = {
      "note": "v19b"
     }
    ],
-   "source": "Ch. 5 III, Table 5.4"
+   "source": "Ch. 5 III, Table 5.4",
+   "commonness": 0.7
   },
   {
    "id": "arom_pucker",
@@ -394,7 +405,8 @@ const KB = {
      "note": "supports mono-, meta- or 1,3,5-substitution"
     }
    ],
-   "source": "Ch. 5, Table 5.4"
+   "source": "Ch. 5, Table 5.4",
+   "commonness": 0.5
   },
   {
    "id": "arom_sumtone",
@@ -408,7 +420,8 @@ const KB = {
      "note": "pattern match against reference standard confirms substitution pattern"
     }
    ],
-   "source": "Ch. 5 III.C"
+   "source": "Ch. 5 III.C",
+   "commonness": 0.05
   },
   {
    "id": "arom_v6b",
@@ -458,7 +471,8 @@ const KB = {
      "ir": "vw"
     }
    ],
-   "source": "Ch. 4 I.A, I.D"
+   "source": "Ch. 4 I.A, I.D",
+   "commonness": 0.6
   },
   {
    "id": "cc_triple_bend",
@@ -485,7 +499,8 @@ const KB = {
    "rules": [
     "The acetylenic =CH bend is near 630 cm^-1 and appears as a medium-to-strong band in the IR (Ch. 4 I.C).",
     "It lies in the fingerprint region, so it identifies the group only when the group is already known; the terminal-alkyne value is 667 cm^-1 (Thompson Ch. 2.5) and phenyl acetylene has in-plane and out-of-plane components at 648 and 611 cm^-1 (Ch. 4 I.C)."
-   ]
+   ],
+   "commonness": 0.4
   },
   {
    "id": "nitrile",
@@ -513,7 +528,8 @@ const KB = {
     "In the Raman spectrum the C#N is always intense and evident, but in the IR the intensity is occasionally very low (Ch. 4).",
     "Alpha-substitution by an electronegative atom reduces the IR intensity markedly and the band may not be seen at all (Ch. 4).",
     "Raman is the most dependable technique for a nitrile (Table 12.1)."
-   ]
+   ],
+   "commonness": 0.8
   },
   {
    "id": "isonitrile",
@@ -624,55 +640,107 @@ const KB = {
      "hi": 3640,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free (unassociated) primary alcohol O-H, 3640 cm^-1 (Ch. 6)"
+     "note": "free (unassociated) primary alcohol O-H, 3640 cm^-1 (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ]
     },
     {
      "lo": 3630,
      "hi": 3630,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free secondary alcohol O-H (Ch. 6)"
+     "note": "free secondary alcohol O-H (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ]
     },
     {
      "lo": 3615,
      "hi": 3615,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free tertiary alcohol O-H (Ch. 6)"
+     "note": "free tertiary alcohol O-H (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ]
     },
     {
      "lo": 3600,
      "hi": 3600,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free phenol O-H, 3600 +/- 15 cm^-1 (Ch. 6)"
+     "note": "free phenol O-H, 3600 +/- 15 cm^-1 (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ]
     },
     {
      "lo": 3520,
      "hi": 3520,
      "tolerance": 20,
      "intensity": "s",
-     "note": "free carboxylic acid monomer O-H (Ch. 6)"
+     "note": "free carboxylic acid monomer O-H (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ]
     },
     {
      "lo": 3350,
      "hi": 3350,
      "tolerance": 60,
      "intensity": "vs",
-     "note": "hydrogen-bonded alcohol O-H, near 3500-3200 cm^-1 as a strong and broad absorption (Thompson Ch. 2.11), centred about 3350 cm^-1 (Ch. 6)"
+     "note": "hydrogen-bonded alcohol O-H, near 3500-3200 cm^-1 as a strong and broad absorption (Thompson Ch. 2.11), centred about 3350 cm^-1 (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ]
     },
     {
      "lo": 3000,
      "hi": 3000,
      "tolerance": 50,
      "intensity": "vs",
-     "note": "carboxylic acid dimer O-H, ~3000 cm^-1 with a tail to 2500 (Ch. 6, Ning Ch. 5)"
+     "note": "carboxylic acid dimer O-H, ~3000 cm^-1 with a tail to 2500 (Ch. 6, Ning Ch. 5) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       2500,
+       2700
+      ],
+      [
+       1650,
+       1800
+      ]
+     ]
     },
     {
      "lo": 3450,
      "hi": 2500,
      "intensity": "vs",
-     "note": "the whole hydrogen-bonded O-H region"
+     "note": "the whole hydrogen-bonded O-H region An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ]
     }
    ],
    "source": "Ch. 6 III.A",
@@ -680,7 +748,8 @@ const KB = {
     "Any fundamental IR band above 3500 cm^-1 can be confidently assigned to the O-H group (Ch. 6).",
     "Hydrogen bonding lowers, broadens and intensifies the O-H band, so the position depends on the state of the sample (Ch. 6).",
     "The free O-H values are 3640 (primary alcohol), 3630 (secondary), 3615 (tertiary), 3600 (phenol) and 3520 (carboxylic acid monomer); the higher the acidity the lower the frequency (Ch. 6)."
-   ]
+   ],
+   "commonness": 0.6
   },
   {
    "id": "oh_bend",
@@ -702,7 +771,8 @@ const KB = {
      "note": "alkyl alcohol, broad"
     }
    ],
-   "source": "Ch. 6 III.B, IV.A"
+   "source": "Ch. 6 III.B, IV.A",
+   "commonness": 0.4
   },
   {
    "id": "oh_oop",
@@ -842,7 +912,8 @@ const KB = {
    "rules": [
     "In the IR, N-H bands are less intense than O-H bands, but in Raman spectra they are more intense",
     "The more basic the N-H, the weaker is the N-H stretch in the IR"
-   ]
+   ],
+   "commonness": 0.6
   },
   {
    "id": "nh2_scissor",
@@ -857,7 +928,8 @@ const KB = {
      "note": "broad in IR"
     }
    ],
-   "source": "Ch. 6 V.C.2"
+   "source": "Ch. 6 V.C.2",
+   "commonness": 0.6
   },
   {
    "id": "nh2_wag",
@@ -970,7 +1042,8 @@ const KB = {
     "Factors that raise the C=O frequency: electronegative substitution, decrease in the C-CO-C internal bond angle",
     "Factors that lower the C=O frequency: conjugation, hydrogen bonding",
     "Ester carbonyls commonly lie 20-40 cm^-1 higher than simple aliphatic ketones"
-   ]
+   ],
+   "commonness": 1.0
   },
   {
    "id": "amide_I",
@@ -981,27 +1054,70 @@ const KB = {
      "lo": 1690,
      "hi": 1650,
      "intensity": "vs",
-     "note": "primary amide, R-CO-NH2"
+     "note": "primary amide, R-CO-NH2 This reading needs the other bands listed in 'requires' to be present as well (Ch. 6 IV.B, Ch. 8, Ch. 9); on one band alone it is only a possible assignment.",
+     "requires": [
+      [
+       1530,
+       1570
+      ],
+      [
+       3100,
+       3500
+      ],
+      [
+       1150,
+       1250
+      ]
+     ]
     },
     {
      "lo": 1650,
      "hi": 1640,
      "intensity": "vs",
-     "note": "secondary amide, R-CO-NH-R'"
+     "note": "secondary amide, R-CO-NH-R' This reading needs the other bands listed in 'requires' to be present as well (Ch. 6 IV.B, Ch. 8, Ch. 9); on one band alone it is only a possible assignment.",
+     "requires": [
+      [
+       1530,
+       1570
+      ],
+      [
+       3100,
+       3500
+      ],
+      [
+       1150,
+       1250
+      ]
+     ]
     },
     {
      "lo": 1630,
      "hi": 1630,
      "tolerance": 20,
      "intensity": "vs",
-     "note": "tertiary amide, R-CO-NR'R''"
+     "note": "tertiary amide, R-CO-NR'R'' This reading needs the other bands listed in 'requires' to be present as well (Ch. 6 IV.B, Ch. 8, Ch. 9); on one band alone it is only a possible assignment.",
+     "requires": [
+      [
+       1530,
+       1570
+      ],
+      [
+       3100,
+       3500
+      ],
+      [
+       1150,
+       1250
+      ]
+     ]
     }
    ],
    "source": "Ch. 8 I.A",
    "rules": [
     "The amide I band comes around 1650 cm^-1, about 65 cm^-1 lower than the reference ketone value of 1715",
     "Raised by the electronegative N atom, lowered by resonance with the nonbonding electrons on N, lowered by hydrogen bonding"
-   ]
+   ],
+   "commonness": 0.6
   },
   {
    "id": "amide_II",
@@ -1026,7 +1142,8 @@ const KB = {
     "The 1550 cm^-1 band is characteristic of trans secondary amides only; lactams, which must be cis, do not have it",
     "Tertiary amides do not have amide II",
     "Only two other groups have bands near 1550: the carboxylate ion and the nitro group; each has a second strong characteristic band"
-   ]
+   ],
+   "commonness": 0.6
   },
   {
    "id": "carboxylate",
@@ -1038,10 +1155,17 @@ const KB = {
      "hi": 1580,
      "tolerance": 30,
      "intensity": "vs",
-     "note": "widely variable in position and intensity; often not helpful"
+     "note": "widely variable in position and intensity; often not helpful This reading needs the other bands listed in 'requires' to be present as well (Ch. 6 IV.B, Ch. 8, Ch. 9); on one band alone it is only a possible assignment.",
+     "requires": [
+      [
+       1580,
+       1580
+      ]
+     ]
     }
    ],
-   "source": "Ch. 8 II.B"
+   "source": "Ch. 8 II.B",
+   "commonness": 0.6
   },
   {
    "id": "carboxylate_sym",
@@ -1053,10 +1177,17 @@ const KB = {
      "hi": 1360,
      "tolerance": 60,
      "intensity": "s-m",
-     "note": "widely variable in position and intensity; often not helpful"
+     "note": "widely variable in position and intensity; often not helpful This reading needs the other bands listed in 'requires' to be present as well (Ch. 6 IV.B, Ch. 8, Ch. 9); on one band alone it is only a possible assignment.",
+     "requires": [
+      [
+       1580,
+       1580
+      ]
+     ]
     }
    ],
-   "source": "Ch. 8 II.B"
+   "source": "Ch. 8 II.B",
+   "commonness": 0.6
   },
   {
    "id": "ether",
@@ -1082,7 +1213,8 @@ const KB = {
    "rules": [
     "The antisymmetric stretch is a good group frequency; the symmetric one is not (Ch. 8 III.B).",
     "A saturated ether is 1100 +/- 50 cm^-1 and a doubly unsaturated one 1250 +/- 20 cm^-1 (Ch. 8 III.B)."
-   ]
+   ],
+   "commonness": 1.0
   },
   {
    "id": "epoxide",
@@ -1123,7 +1255,8 @@ const KB = {
      "note": "about 50 cm^-1 lower than for unsaturated ethers; near 1230 in acetates"
     }
    ],
-   "source": "Ch. 8 III.C"
+   "source": "Ch. 8 III.C",
+   "commonness": 1.0
   },
   {
    "id": "anhydride_co",
@@ -1145,7 +1278,8 @@ const KB = {
      "note": "open-chain anhydride"
     }
    ],
-   "source": "Ch. 8 III.D"
+   "source": "Ch. 8 III.D",
+   "commonness": 0.4
   },
   {
    "id": "peroxide",
@@ -1159,7 +1293,8 @@ const KB = {
      "note": "said to be the O-O bond stretch; of little use"
     }
    ],
-   "source": "Ch. 8 III.E"
+   "source": "Ch. 8 III.E",
+   "commonness": 0.2
   },
   {
    "id": "nitro_asym",
@@ -1188,7 +1323,8 @@ const KB = {
    "source": "Ch. 9 III.B",
    "rules": [
     "In the vapor-phase IR the antisymmetric band is 2-16 times stronger than the symmetric band"
-   ]
+   ],
+   "commonness": 0.8
   },
   {
    "id": "nitro_sym",
@@ -1217,7 +1353,8 @@ const KB = {
      "tolerance": 20
     }
    ],
-   "source": "Ch. 9 III.B"
+   "source": "Ch. 9 III.B",
+   "commonness": 0.8
   },
   {
    "id": "nitroso",
@@ -1244,7 +1381,8 @@ const KB = {
      "note": "primary and secondary alkyl nitroso dimer"
     }
    ],
-   "source": "Ch. 9 II.B"
+   "source": "Ch. 9 II.B",
+   "commonness": 0.3
   },
   {
    "id": "nitrite",
@@ -1264,7 +1402,8 @@ const KB = {
      "note": "cis isomer"
     }
    ],
-   "source": "Ch. 9 II.C"
+   "source": "Ch. 9 II.C",
+   "commonness": 0.3
   },
   {
    "id": "nitrosoamine",
@@ -1293,7 +1432,8 @@ const KB = {
      "note": "dimer"
     }
    ],
-   "source": "Ch. 9 II.D"
+   "source": "Ch. 9 II.D",
+   "commonness": 0.3
   },
   {
    "id": "silane",
@@ -1328,7 +1468,8 @@ const KB = {
      "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
     }
    ],
-   "source": "Ch. 9 II"
+   "source": "Ch. 9 II",
+   "commonness": 0.3
   },
   {
    "id": "sime_me",
@@ -1402,7 +1543,8 @@ const KB = {
      "note": "P-O-P out-of-phase stretch"
     }
    ],
-   "source": "Ch. 9 IV, V, VI"
+   "source": "Ch. 9 IV, V, VI",
+   "commonness": 0.3
   },
   {
    "id": "sh",
@@ -1423,7 +1565,8 @@ const KB = {
     "The S-H stretching vibration appears as a WEAK absorption near 2565 cm^-1; although weak, it is often a good indicator for thioalcohols and thiophenols (Thompson Ch. 2.23).",
     "It is often not recognised because of overtone bands in the same region (Thompson Ch. 2.23).",
     "In the Raman the S-H is strong (Table 12.1)."
-   ]
+   ],
+   "commonness": 0.4
   },
   {
    "id": "cs",
@@ -1438,7 +1581,8 @@ const KB = {
      "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
     }
    ],
-   "source": "Thompson Ch. 2.23 (715-625 cm^-1); Ch. 9"
+   "source": "Thompson Ch. 2.23 (715-625 cm^-1); Ch. 9",
+   "commonness": 0.3
   },
   {
    "id": "ss",
@@ -1455,7 +1599,8 @@ const KB = {
      "ir": "m-w"
     }
    ],
-   "source": "Ch. 9 II.B"
+   "source": "Ch. 9 II.B",
+   "commonness": 0.2
   },
   {
    "id": "so",
@@ -1484,7 +1629,8 @@ const KB = {
      "note": "sulfite"
     }
    ],
-   "source": "Ch. 9 III.C"
+   "source": "Ch. 9 III.C",
+   "commonness": 0.3
   },
   {
    "id": "so2_asym",
@@ -1517,7 +1663,8 @@ const KB = {
      "note": "sulfonamide"
     }
    ],
-   "source": "Ch. 9 III.D"
+   "source": "Ch. 9 III.D",
+   "commonness": 0.3
   },
   {
    "id": "so2_sym",
@@ -1550,7 +1697,8 @@ const KB = {
      "note": "sulfonamide"
     }
    ],
-   "source": "Ch. 9 III.D"
+   "source": "Ch. 9 III.D",
+   "commonness": 0.3
   },
   {
    "id": "cf",
@@ -1564,7 +1712,8 @@ const KB = {
      "note": "C--F, 1400-1000 cm^-1; if there is only one F on a carbon, 1100-1000; as more fluorines are added the frequency rises (Ch. 9)"
     }
    ],
-   "source": "Ch. 9 HALOGEN II"
+   "source": "Ch. 9 HALOGEN II",
+   "commonness": 0.3
   },
   {
    "id": "ccl",
@@ -1584,7 +1733,8 @@ const KB = {
      "note": "aromatic C--Cl, 800-600 cm^-1; usually s in the IR, vs in the Raman (Ch. 9)"
     }
    ],
-   "source": "Ch. 9 HALOGEN III.A, IV"
+   "source": "Ch. 9 HALOGEN III.A, IV",
+   "commonness": 0.4
   },
   {
    "id": "cbr",
@@ -1609,7 +1759,8 @@ const KB = {
    "rules": [
     "The C--X frequencies are sensitive to rotational conformation (Ch. 9).",
     "The halogens do not have good group frequencies, so a halogen cannot be identified from the IR alone; the Beilstein test is needed (Ch. 9)."
-   ]
+   ],
+   "commonness": 0.4
   },
   {
    "id": "ci",
@@ -1630,7 +1781,8 @@ const KB = {
      "note": "aromatic C--I, ~500 cm^-1 (Ch. 9)"
     }
    ],
-   "source": "Ch. 9 HALOGEN III.A, IV"
+   "source": "Ch. 9 HALOGEN III.A, IV",
+   "commonness": 0.4
   },
   {
    "id": "aldehyde_CH",
@@ -1701,7 +1853,8 @@ const KB = {
    "rules": [
     "The imine group produces an IR absorption band in the 1690-1630 cm^-1 region with a medium intensity (Ning Ch. 5)."
    ],
-   "secondary_source": "Ning Ch. 5.4.1.3"
+   "secondary_source": "Ning Ch. 5.4.1.3",
+   "commonness": 0.4
   },
   {
    "id": "heteroaromatic",
@@ -1746,7 +1899,8 @@ const KB = {
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
    "note": "heteroaromatic rings give bands similar to the phenyl ring: pyridine at about 1600, 1570, 1500 and 1435 cm^-1; furan at about 1600, 1500 and 1400 cm^-1; pyran at about 1600, 1500 and 1400 cm^-1 (Ning Ch. 5.3.1.3, 5.4.1.3)",
-   "secondary_source": "Ning Ch. 5.3.1.3, 5.4.1.3"
+   "secondary_source": "Ning Ch. 5.3.1.3, 5.4.1.3",
+   "commonness": 0.6
   },
   {
    "id": "methyl_branch",
@@ -1781,7 +1935,8 @@ const KB = {
     "For a tert-butyl group the doublet has a weak upper leg near 1395 and a stronger lower leg near 1365 cm^-1 (Ch. 2 G.3).",
     "A singlet at 1378 rules out gem-dimethyl, isopropyl and tert-butyl groups (Ch. 15 answer, Ex. 1).",
     "The wavenumber of the umbrella band is inversely dependent on the CH3-C-CH3 bond angle, so gem-methyl internal bond angles can be estimated from it (Ch. 2 G.3)."
-   ]
+   ],
+   "commonness": 0.5
   },
   {
    "id": "water_artifact",
@@ -1822,7 +1977,8 @@ const KB = {
      "note": "one isolated ring hydrogen; the higher the substitution, the higher the frequency (Ning Ch. 5)"
     }
    ],
-   "source": "Ch. 5, Table 5.4"
+   "source": "Ch. 5, Table 5.4",
+   "commonness": 0.8
   },
   {
    "id": "isocyanate",
@@ -1846,7 +2002,8 @@ const KB = {
    "rules": [
     "The out-of-phase stretch has a complex band structure with side bands; conjugation and physical state have little effect (Ch. 4).",
     "The band is near the nitrile position, but the isocyanate band is much broader and about 40 times more intense, so there is little chance of confusion (Ch. 4)."
-   ]
+   ],
+   "commonness": 0.3
   },
   {
    "id": "isothiocyanate",
@@ -1869,7 +2026,8 @@ const KB = {
    "source": "Ch. 4",
    "rules": [
     "Fermi resonance is probably responsible for the two bands in the out-of-phase stretching region (Ch. 4)."
-   ]
+   ],
+   "commonness": 0.3
   },
   {
    "id": "azide",
@@ -1883,7 +2041,8 @@ const KB = {
      "note": "organic azide"
     }
    ],
-   "source": "Ch. 4"
+   "source": "Ch. 4",
+   "commonness": 0.2
   },
   {
    "id": "diazo",
@@ -1897,7 +2056,8 @@ const KB = {
      "note": "diazo compound"
     }
    ],
-   "source": "Ch. 4"
+   "source": "Ch. 4",
+   "commonness": 0.2
   },
   {
    "id": "carbodiimide",
@@ -1911,7 +2071,8 @@ const KB = {
      "note": "carbodiimide"
     }
    ],
-   "source": "Ch. 4"
+   "source": "Ch. 4",
+   "commonness": 0.2
   },
   {
    "id": "ketene_imine",
@@ -1925,7 +2086,8 @@ const KB = {
      "note": "ketene imine"
     }
    ],
-   "source": "Ch. 4"
+   "source": "Ch. 4",
+   "commonness": 0.2
   },
   {
    "id": "oop_arom_5H",
@@ -1939,7 +2101,8 @@ const KB = {
      "note": "5 adjacent ring C-H, as in a monosubstituted benzene (Table 5.2, 5.3)"
     }
    ],
-   "source": "Ch. 5, Tables 5.2, 5.3"
+   "source": "Ch. 5, Tables 5.2, 5.3",
+   "commonness": 0.8
   },
   {
    "id": "oop_arom_4H",
@@ -1953,7 +2116,8 @@ const KB = {
      "note": "4 adjacent ring C-H, as in a 1,2-disubstituted benzene (Table 5.2, 5.3)"
     }
    ],
-   "source": "Ch. 5, Tables 5.2, 5.3"
+   "source": "Ch. 5, Tables 5.2, 5.3",
+   "commonness": 0.8
   },
   {
    "id": "oop_arom_2H",
@@ -1967,7 +2131,8 @@ const KB = {
      "note": "2 adjacent ring C-H, as in a 1,4-disubstituted benzene (Table 5.2, 5.3)"
     }
    ],
-   "source": "Ch. 5, Tables 5.2, 5.3"
+   "source": "Ch. 5, Tables 5.2, 5.3",
+   "commonness": 0.8
   },
   {
    "id": "bh",
@@ -2011,7 +2176,8 @@ const KB = {
    "rules": [
     "The alkyl alcohols give a C-O band in the region 1250-1040 cm^-1 and the phenols in 1250-1150 cm^-1 (Ning Ch. 5.4.1.5).",
     "The C-O band is used with the broad O-H band to confirm an alcohol."
-   ]
+   ],
+   "commonness": 0.7
   },
   {
    "id": "oop_overtone",
@@ -2038,7 +2204,8 @@ const KB = {
     "The overtone of the terminal =CH2 wag appears at about 2 x 910 = 1820 cm^-1 and is often strong enough to be seen; it is a useful confirmation of the vinyl group (Ch. 3 III.B.5).",
     "The overtone of the =CH2 wag of a vinylidene appears near 2 x 890 = 1780 cm^-1 (Ch. 3 III.B.3).",
     "These bands show negative anharmonicity: they appear at or slightly above the calculated value (Ch. 3 III.B.5)."
-   ]
+   ],
+   "commonness": 0.9
   }
  ],
  "tables": {
@@ -6890,6 +7057,12 @@ function lookup(wn, spectrum, wavenumbers) {
   for (const d of out) {
     if (UNRELIABLE[d.group.id]) d.score *= 100;
     else if (NUISANCE.indexOf(d.group.id) >= 0) d.score *= 10;
+    else {
+      /* how common the group is: a routine group the books list with its
+         frequency should win a band over one they warn about */
+      const common = (d.group.commonness === undefined) ? 0.5 : d.group.commonness;
+      d.score = d.score / common;
+    }
 
   /* When a band is the harmonic of a strong olefin out-of-plane bend, the
      OVERTONE is the better reading and the carbonyl must not win on score
@@ -6937,18 +7110,27 @@ function lookup(wn, spectrum, wavenumbers) {
 
 /* ---- is this candidate only a POSSIBLE match? ---- */
 function isBroad(hit) {
-  const g = hit.group;
-  if (UNRELIABLE[g.id]) return true;
+  /* Is this candidate only a POSSIBLE match?
+
+     A group whose range is WIDE cannot be identified from one band. Mayo
+     Ch. 9 says it of the halogens: "finding a band at the expected frequency
+     is not adequate evidence for the presence of the group". A 950 cm^-1
+     sweep such as the O-H (3450-2500) or the C-F (1400-1000) tells you
+     where to LOOK, not what the group is - so it is never a reliable match,
+     however central the band happens to sit.
+
+     A narrow, well defined range (the C=C at 1660-1630, the amide I at
+     1650-1640, the =CH2 wag at 911 +/- 5) IS a group frequency and can be a
+     reliable match.
+
+     A group the book calls unreliable is always only "possible". */
+  if (UNRELIABLE[hit.group.id]) return true;
   const r = hit.range;
   let lo = r.lo, hi = r.hi;
   if (lo > hi) { const t = lo; lo = hi; hi = t; }
   const tol = r.tolerance || 0;
   const width = (hi - lo) + 2 * tol;
-  if (width <= 120) return false;
-  const centre = ((lo - tol) + (hi + tol)) / 2;
-  const half = Math.max(1, width / 2);
-  const offset = Math.abs(hit.distance) + Math.abs((lo + hi) / 2 - centre);
-  return offset / half > 0.34;
+  return width > 120;
 }
 
 /* ---- the mineral anion / metal-oxygen groups (Chukanov et al., Table 1.3) ---- */
@@ -7002,12 +7184,35 @@ function assignBands(peaks, spectrum) {
         specificity: h.specificity,
         broad: isBroad(h)
       };
+      /* a group that needs a second band (or bands) cannot be established
+         on one band alone */
+      if (h.range.requires) {
+        const ok = h.range.requires.every(w =>
+          allWns.some(v => v >= w[0] && v <= w[1]));
+        if (!ok) {
+          c.broad = true;
+          c.needsAlso = h.range.requires;
+        }
+      }
       if (UNRELIABLE[h.group.id]) {
         c.caution = UNRELIABLE[h.group.id];
         c.unreliable = true;
       }
       if (h.group.rules) c.rules = h.group.rules;
       candidates.push(c);
+    }
+    /* Only ONE group may be the reliable reading of a band. A band alone
+       cannot identify a group (Mayo Ch. 9: "finding a band at the expected
+       frequency is not adequate evidence for the presence of the group"),
+       so every other candidate becomes a possibility. The candidates arrive
+       in score order, so the first one is the best supported reading. */
+    {
+      const rel = candidates.filter(c => !c.broad);
+      for (let i = 1; i < rel.length; i++) {
+        rel[i].broad = true;
+        rel[i].caution = ("another group is a better match for this band; on " +
+          "its own this band does not identify the group (Ch. 9)");
+      }
     }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({
