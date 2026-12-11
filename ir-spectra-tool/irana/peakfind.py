@@ -22,16 +22,25 @@ except ImportError:                                  # pragma: no cover
 
 
 # --------------------------------------------------------------------- input
-def _read_jcamp(path):
+def _read_jcamp(path, raman=False):
     x, y = [], []
     in_xy = False
+    metadata = {}
+    seen_table = False
     with open(path, encoding="utf-8", errors="replace") as source:
         for line in source:
             line = line.partition("$$")[0].strip()
             if not line:
                 continue
             if line.startswith("##"):
-                in_xy = line[2:].lstrip().upper().startswith("XY")
+                key, _, value = line[2:].partition("=")
+                key = key.strip().upper()
+                in_xy = key in ("XYDATA", "XYPOINTS")
+                if in_xy and seen_table:
+                    raise ValueError("expected one sampled spectrum per file")
+                seen_table |= in_xy
+                if key in ("XFACTOR", "YFACTOR", "XUNITS", "YUNITS"):
+                    metadata[key] = value.strip().upper()
                 continue
             if in_xy:
                 pair = _numbers(line)
@@ -39,7 +48,38 @@ def _read_jcamp(path):
                     raise ValueError("expected explicit JCAMP X,Y pairs; packed data are not supported")
                 x.append(pair[0])
                 y.append(pair[1])
-    return np.asarray(x, float), np.asarray(y, float)
+    def factor(key):
+        value = float(metadata.get(key, 1))
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError("invalid JCAMP " + key)
+        return value
+
+    x = np.asarray(x, float) * factor("XFACTOR")
+    y = np.asarray(y, float) * factor("YFACTOR")
+    units = metadata.get("XUNITS", "1/CM")
+    wavelengths = {"MICROMETERS": 1e4, "MICROMETRES": 1e4, "MICRONS": 1e4,
+                   "UM": 1e4, "ΜM": 1e4, "NANOMETERS": 1e7, "NANOMETRES": 1e7, "NM": 1e7}
+    if units in wavelengths:
+        if raman:
+            raise ValueError("supply Raman shift in cm^-1 instead of an absolute wavelength")
+        if np.any(x <= 0):
+            raise ValueError("wavelength must be positive")
+        x = wavelengths[units] / x
+    elif units not in ("1/CM", "CM-1", "CM^-1", "CM⁻¹", "WAVENUMBERS"):
+        raise ValueError("unsupported JCAMP XUNITS: " + units)
+    ordinate = metadata.get("YUNITS", "")
+    if ordinate in ("TRANSMITTANCE", "%TRANSMITTANCE", "PERCENT TRANSMITTANCE", "%T"):
+        orientation = "transmittance"
+    elif ordinate in ("ABSORBANCE", "OPTICAL DENSITY"):
+        orientation = "absorbance"
+    elif ordinate in ("", "A.U.", "ARBITRARY UNITS", "INTENSITY", "RELATIVE INTENSITY",
+                      "COUNTS", "RAMAN INTENSITY"):
+        orientation = None
+    else:
+        raise ValueError("unsupported JCAMP YUNITS: " + ordinate)
+    if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+        raise ValueError("non-finite calibrated JCAMP data")
+    return x, y, orientation
 
 
 def _numbers(line):
@@ -63,24 +103,26 @@ def _read_delimited(path):
     return np.asarray(rows).T
 
 
-def load_spectrum(path):
+def load_spectrum(path, *, with_orientation=False, raman=False):
     """Return (wavenumbers, intensities) sorted by decreasing wavenumber."""
     if not os.path.exists(path):
         raise FileNotFoundError(path)
+    orientation = None
     ext = os.path.splitext(path)[1].lower()
     if ext in (".dx", ".jdx", ".jcm"):
-        x, y = _read_jcamp(path)
+        x, y, orientation = _read_jcamp(path, raman=raman)
     else:
         with open(path, "rb") as source:
             head = source.read(4000).upper()
         if b"##XY" in head or b"##XYDATA" in head or b"##TITLE" in head:
-            x, y = _read_jcamp(path)
+            x, y, orientation = _read_jcamp(path, raman=raman)
         else:
             x, y = _read_delimited(path)
     if len(x) == 0:
         raise ValueError("empty spectrum: %s" % path)
     order = np.argsort(-x, kind="stable")
-    return x[order], y[order]
+    data = (x[order], y[order])
+    return (*data, orientation) if with_orientation else data
 
 
 # ---------------------------------------------------------------- orientation
@@ -121,7 +163,7 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
                min_distance=3.0, max_peaks=150):
     """Locate absorption bands.
 
-    Returns a list of dicts: wavenumber, intensity, relative height, index.
+    intensity uses the peaks-up signal. ordinate retains the measured value for plotting.
     """
     x = np.asarray(x, float)
     y = np.asarray(y, float)
@@ -163,6 +205,7 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
             "intensity": round(float(yp[i]), 6),
             "relative": round(float((yp[i] - lo) / span), 4),
             "index": i,
+            "ordinate": float(y[i]),
             "prominence": round(float(props["prominences"][pos]), 6),
         })
 
@@ -175,7 +218,7 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
 
 def load_and_find(path, **kw):
     """Convenience: load a spectrum and return (x, y, peaks, orientation)."""
-    x, y = load_spectrum(path)
-    orientation = kw.pop("orientation", None) or detect_orientation(y)
+    x, y, declared = load_spectrum(path, with_orientation=True)
+    orientation = kw.pop("orientation", None) or declared or detect_orientation(y)
     peaks = find_peaks(x, y, orientation=orientation, **kw)
     return x, y, peaks, orientation

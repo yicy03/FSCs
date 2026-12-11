@@ -97,11 +97,11 @@ class Handler(BaseHTTPRequestHandler):
             spec = paths.get("spectrum")
             if not spec:
                 return self._json({"error": "no spectrum file uploaded"}, 400)
-            x, y = peakfind.load_spectrum(spec)
+            x, y, declared = peakfind.load_spectrum(spec, with_orientation=True)
             rx = ry = None
             if "raman" in paths:
-                rx, ry = peakfind.load_spectrum(paths["raman"])
-            res = interpret.analyze(x, y, rx, ry, tol=tol)
+                rx, ry = peakfind.load_spectrum(paths["raman"], raman=True)
+            res = interpret.analyze(x, y, rx, ry, tol=tol, orientation=declared)
 
             # downsample the plotted curve so the browser stays responsive
             step = max(1, len(x) // 4000)

@@ -36,8 +36,8 @@ for (const [name, bands] of CASES) {
   });
 }
 const raw = input.samples.map(sample => {
-  const {x, y} = parseSpectrum(sample.text, sample.name);
-  const result = analyzeSpectrum(x, y, "ir", sample.tol, sample.raman);
+  const {x, y, orientation} = parseSpectrum(sample.text, sample.name);
+  const result = analyzeSpectrum(x, y, "ir", sample.tol, sample.raman, orientation);
   delete result.spectrumX;
   delete result.spectrumY;
   return result;

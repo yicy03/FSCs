@@ -12,12 +12,20 @@ function parseSpectrum(text, fileName) {
   const lines = text.split(/\r?\n/);
   const xs = [], ys = [];
   const jcamp = /\.(dx|jdx|jcm)$/i.test(fileName || "") || /##(XY|TITLE)/i.test(text.slice(0, 4000));
-  let inXY = false;
+  let inXY = false, seenTable = false;
+  const metadata = {};
   const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   for (const line of lines) {
     const row = (jcamp ? line.split("$$")[0] : line).trim();
     if (!row) continue;
-    if (jcamp && row.startsWith("##")) { inXY = row.slice(2).trimStart().toUpperCase().startsWith("XY"); continue; }
+    if (jcamp && row.startsWith("##")) {
+      const [key, value = ""] = row.slice(2).toUpperCase().split("=").map(s => s.trim());
+      inXY = key === "XYDATA" || key === "XYPOINTS";
+      if (inXY && seenTable) throw new Error("expected one sampled spectrum per file");
+      seenTable ||= inXY;
+      if (["XFACTOR", "YFACTOR", "XUNITS", "YUNITS"].includes(key)) metadata[key] = value;
+      continue;
+    }
     if (jcamp && !inXY) continue;
     const parts = row.split(/[,;\s]+/);
     const valid = parts.every(token => number.test(token) && Number.isFinite(Number(token)));
@@ -25,9 +33,34 @@ function parseSpectrum(text, fileName) {
     if (valid && parts.length >= 2) { xs.push(Number(parts[0])); ys.push(Number(parts[1])); }
   }
   if (!xs.length) throw new Error("no numeric data found in " + (fileName || "the file"));
-  /* sort by decreasing wavenumber */
+  function factor(key) {
+    const value = Number(metadata[key] ?? 1);
+    if (!Number.isFinite(value) || value <= 0) throw new Error("invalid JCAMP " + key);
+    return value;
+  }
+  const xf = factor("XFACTOR"), yf = factor("YFACTOR"), units = metadata.XUNITS ?? "1/CM";
+  const wavelengths = { MICROMETERS: 1e4, MICROMETRES: 1e4, MICRONS: 1e4, UM: 1e4, "ΜM": 1e4,
+                        NANOMETERS: 1e7, NANOMETRES: 1e7, NM: 1e7 };
+  if (!(units in wavelengths) && !["1/CM","CM-1","CM^-1","CM⁻¹","WAVENUMBERS"].includes(units))
+    throw new Error("unsupported JCAMP XUNITS: " + units);
+  for (let i = 0; i < xs.length; i++) {
+    xs[i] *= xf;
+    ys[i] *= yf;
+    if (units in wavelengths) {
+      if (xs[i] <= 0) throw new Error("wavelength must be positive");
+      xs[i] = wavelengths[units] / xs[i];
+    }
+    if (!Number.isFinite(xs[i]) || !Number.isFinite(ys[i])) throw new Error("non-finite calibrated JCAMP data");
+  }
+  const ordinate = metadata.YUNITS ?? "";
+  let orientation = null;
+  if (["TRANSMITTANCE", "%TRANSMITTANCE", "PERCENT TRANSMITTANCE", "%T"].includes(ordinate))
+    orientation = "transmittance";
+  else if (["ABSORBANCE", "OPTICAL DENSITY"].includes(ordinate)) orientation = "absorbance";
+  else if (!["", "A.U.", "ARBITRARY UNITS", "INTENSITY", "RELATIVE INTENSITY", "COUNTS", "RAMAN INTENSITY"].includes(ordinate))
+    throw new Error("unsupported JCAMP YUNITS: " + ordinate);
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
-  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]) };
+  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]), orientation, wavelengthAxis: units in wavelengths };
 }
 
 /* ---------------------------------------------------------------------
@@ -63,8 +96,7 @@ function steps(values) {
   return values.slice(1).map((value,index) => Math.abs(value - values[index])).sort((a,b) => a-b);
 }
 
-function findPeaks(x, y) {
-  const orientation = detectOrientation(y);
+function findPeaks(x, y, orientation = detectOrientation(y)) {
   const signal = orientation === "transmittance" ? y.map(v => -v) : y;
   let low = Infinity, high = -Infinity;
   for (const value of signal) { low = Math.min(low, value); high = Math.max(high, value); }
@@ -100,7 +132,7 @@ function findPeaks(x, y) {
     const prom = signal[index] - Math.max(...bases);
     if (prom < minProm) continue;
     peaks.push({wavenumber: decimalRound(x[index], 2), intensity: decimalRound(signal[index], 6),
-                relative: decimalRound(((signal[index]-low)/span), 4), index,
+                relative: decimalRound(((signal[index]-low)/span), 4), index, ordinate: y[index],
                 prominence: decimalRound(prom, 6)});
   }
   if (peaks.length > 150) { peaks.sort((a,b) => b.intensity-a.intensity); peaks.length = 150; }
@@ -108,17 +140,24 @@ function findPeaks(x, y) {
   return {peaks, orientation};
 }
 
-function measureShape(x, y, wavenumber, orientation = detectOrientation(y)) {
+function measureShape(x, y, wavenumber, orientation = detectOrientation(y), prominence) {
   const unknown = {width: null, asymmetry: null, shape: "unknown"};
   if (x.length < 10) return unknown;
   const index = x.reduce((best, value, pos) =>
     Math.abs(value - wavenumber) < Math.abs(x[best] - wavenumber) ? pos : best, 0);
   const sign = orientation === "transmittance" ? -1 : 1;
-  const local = y.filter((_,pos) => Math.abs(x[pos]-x[index]) <= 48).map(value => value*sign).sort((a,b) => a-b);
-  if (local.length < 5) return unknown;
-  const base = quantile(local, 0.1), peak = sign * y[index];
-  if (peak <= base) return unknown;
-  const half = (base+peak)/2, edges = [];
+  const peak = sign * y[index];
+  if (prominence === undefined) {
+    const bases = [-1, 1].map(direction => {
+      let base = peak;
+      for (let pos = index + direction; pos >= 0 && pos < y.length && sign*y[pos] <= peak; pos += direction)
+        base = Math.min(base, sign*y[pos]);
+      return base;
+    });
+    prominence = peak - Math.max(...bases);
+  }
+  if (prominence <= 0) return unknown;
+  const half = peak - prominence/2, edges = [];
   for (const direction of [-1,1]) {
     let pos = index;
     while (pos+direction >= 0 && pos+direction < x.length && sign*y[pos+direction] >= half) pos += direction;
@@ -145,8 +184,12 @@ function hasBand(peaks, lo, hi, tol) {
 }
 
 /* does a rule match? */
-function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map()) {
+function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map(), coverage) {
   tol = rule.tolerance ?? tol;
+  const absenceWindows = [...(rule.exclude || [])];
+  if (rule.no_olefin_oop) absenceWindows.push([885,895], [905,915], [960,970], [985,995]);
+  if ("nh_count" in rule) absenceWindows.push([3200,3500]);
+  if (coverage && absenceWindows.some(w => Math.min(...w)-tol < coverage[0] || Math.max(...w)+tol > coverage[1])) return null;
   if ((rule.exclude || []).some(w => hasBand(peaks, ...w, tol))) return null;
   if (rule.nh_count && new Set(bandMatches(peaks, 3200, 3500, tol).map(p => p.wavenumber)).size !== rule.nh_count) return null;
   if (rule.no_olefin_oop && [[885, 895], [905, 915], [960, 970], [985, 995]].some(
@@ -196,7 +239,7 @@ function irDemotions(peak, tol) {
     .map(rule => [rule.demote_ir, rule.then]));
 }
 
-function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
+function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", coverage) {
   const findings = [], seen = new Set();
   function add(topic, conclusion, confidence) {
     const key = topic + "||" + conclusion;
@@ -207,7 +250,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
     let conclusion = rule.then;
     if (wns.length > 1) conclusion += "  (bands at " + wns.join(", ") + " cm^-1)";
     else if (!/^(possible|a weak band)/i.test(conclusion)) conclusion = "Possible interpretation: " + conclusion;
-    add(category.replace(/_/g, " "), conclusion, wns.length > 1 ? "high" : "low");
+    add(category.replace(/_/g, " "), conclusion, wns.length > 1 ? (rule.confidence || "high") : "low");
     for (const assignment of assignments || []) if (wns.includes(assignment.wavenumber))
       assignment.structureNotes.push({then: conclusion, bands: wns});
   }
@@ -222,7 +265,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
   const carbonyl = new Set(), amidePartners = new Set();
   for (const category of ["carbonyl_type", "carbonyl_below_1700"]) {
     for (const rule of KB.structural_diagnostics[category]?.rules || []) {
-      const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones);
+      const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones, coverage);
       if (!matched) continue;
       matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => carbonyl.add(p.wavenumber));
       contour ||= rule.contour;
@@ -235,8 +278,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
       let available = ["nitrogen_oxygen", "carboxylate_nitro", "amine_type"].includes(category)
         ? peaks.filter(p => !amidePartners.has(p.wavenumber)) : peaks;
       if (["carbonyl_type", "carbonyl_below_1700"].includes(category)) available = carbonylPeaks;
-      if (spectrum !== "ir" && rule.demote_ir) continue;
-      const matched = ruleMatches(rule, available, tol, carbonyl, overtones);
+      if ((rule.spectrum && spectrum !== rule.spectrum) || (spectrum !== "ir" && rule.demote_ir)) continue;
+      const matched = ruleMatches(rule, available, tol, carbonyl, overtones, coverage);
       if (!matched) continue;
       if (category === "aromatic_substitution") {
         if (!hasBand(peaks, 1570, 1610, tol) && !hasBand(peaks, 1490, 1510, tol)) continue;
@@ -279,10 +322,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
   /* the secondary-amide contour (Ch. 8 I.D.2c) */
   if (contour) {
     add("secondary amide",
-      "The Amide I / Amide II contour near 1650 and 1550 cm^-1 is unique to " +
-      "secondary amides and should be committed to memory (Ch. 8 I.D.2c). Note " +
-      "that 1550 cm^-1 occurs only for trans secondary amides; lactams never " +
-      "show it (Ch. 8 I.D.2c).", "high");
+      "The pair near 1650 and 1550 cm^-1 fits the Amide I and II bands of a trans secondary " +
+      "amide. Check the N-H stretch and the sample phase (Mayo Ch. 8 I.D.2c).", "medium");
   }
 
   /* the mineral family -- but only for an inorganic sample.
@@ -314,20 +355,6 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
       f.combined >= 0.8 ? "high" : "medium");
   }
 
-  /* the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b).
-     Only worth stating when the partner band is actually near 1350-1360
-     and the amide reading has not already settled the question. */
-  if (hasBand(peaks, 1530, 1570) && hasBand(peaks, 1330, 1380) && !amidePartners.size) {
-    add("1550 cm^-1 discrimination",
-      "A band near 1550 with a second band near 1360 is a carboxylate ion; with " +
-      "a second band near 1350 it is a nitro group; the secondary amide needs " +
-      "Amide I near 1650 (Ch. 8 I.D.2b).", "medium");
-  }
-
-  /* the alkene substitution class (Ch. 3 II.A).
-     A C=C conclusion requires that the 1630-1680 band is NOT better explained
-     as a carbonyl: Ning Ex. 5.1 reads a 1649 band as an amide carbonyl, and
-     Mayo Ch. 8 puts the amide C=O at 1650. */
   const olefinBands = bandMatches(peaks, 1630, 1680, tol).filter(p => !carbonyl.has(p.wavenumber));
   const strongOlefin = olefinBands.filter(p => p.relative >= 0.25);
   const weakOlefin = olefinBands.filter(p => p.relative < 0.25);
@@ -405,7 +432,7 @@ function familyOfPeaks(peaks, tol) {
 /* ---------------------------------------------------------------------
    The region walkthrough (Ning Ch. 5.5.2)
    --------------------------------------------------------------------- */
-function regionWalkthrough(peaks, assignments) {
+function regionWalkthrough(peaks, assignments, coverage) {
   const out = [], previous = new Set();
   for (const region of (KB.regions ? KB.regions.list : [])) {
     const lo = Math.min(region.lo, region.hi), hi = Math.max(region.lo, region.hi);
@@ -424,6 +451,10 @@ function regionWalkthrough(peaks, assignments) {
       summary = inRegion.length + " band(s); strongest at " +
         roundEven(strong.wavenumber) + " cm^-1 (relative " + decimalRound(strong.relative, 2).toFixed(2) + ")";
     }
+    if (coverage) {
+      if (coverage[1] < lo || coverage[0] > hi) summary = "outside the measured range";
+      else if (coverage[0] > lo || coverage[1] < hi) summary += " (partial coverage)";
+    }
     out.push({ region: hi + "-" + lo + " cm^-1", name: region.name,
                content: region.content, read: region.read, bands: bands, summary: summary });
   }
@@ -433,13 +464,18 @@ function regionWalkthrough(peaks, assignments) {
 /* ---------------------------------------------------------------------
    The full analysis
    --------------------------------------------------------------------- */
-function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks) {
+function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, orientation) {
   spectrum = spectrum || "ir";
-  const fp = findPeaks(x, y, spectrum);
-  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol);
-  for (const a of assignments) a.shape = measureShape(x, y, a.wavenumber, fp.orientation);
-  const findings = inferStructure(fp.peaks, assignments, tol, spectrum);
-  const walkthrough = regionWalkthrough(fp.peaks, assignments);
+  const fp = findPeaks(x, y, orientation || (spectrum === "raman" ? "absorbance" : detectOrientation(y)));
+  const shapes = new Map(fp.peaks.map(p => [p.wavenumber, measureShape(x, y, p.wavenumber, fp.orientation, p.prominence)]));
+  const coverage = [Infinity, -Infinity];
+  for (const wn of x) {
+    coverage[0] = Math.min(coverage[0], wn);
+    coverage[1] = Math.max(coverage[1], wn);
+  }
+  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, shapes);
+  const findings = inferStructure(fp.peaks, assignments, tol, spectrum, coverage);
+  const walkthrough = regionWalkthrough(fp.peaks, assignments, coverage);
   return {
     n_peaks: fp.peaks.length,
     ramanNotes: ramanNotes(ramanPeaks || []),

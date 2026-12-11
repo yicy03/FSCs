@@ -34,6 +34,10 @@ CASES = [
                       1170.7, 727.0, 591.9]),
     ("thiophenol", [2565, 1250, 1613, 1450, 750]),
     ("near divider", [2999.5, 3000, 3000.5]),
+    ("Thompson Fig 2.18", [2825, 2714, 1724]),
+    ("masked aldehyde upper leg", [2714, 1724]),
+    ("Nakamoto Fig 2.20 solid cis", [1975, 1933, 1801, 1766]),
+    ("ambiguous salt or nitro", [1550, 1355]),
     ("incomplete pairs", [1630, 2590, 1715]),
     ("acid dimer", [3000, 2600, 1710]),
     ("ester and alkene", [1742, 1240, 1647, 910, 1820]),
@@ -109,7 +113,7 @@ def main():
     raman_peaks = [{"wavenumber": 1647, "relative": 1}]
     samples.append({"name": "transmittance.csv", "text": "\n".join(f"{wn},{val}" for wn, val in zip(x,y)),
                     "raman": raman_peaks, "tol": 2})
-    expected_raw.append(interpret.analyze(x, y, x, y, tol=2))
+    expected_raw.append(interpret.analyze(x, y, x, [99-val for val in y], tol=2))
     for name, axis, signal in (
             ("dense.csv", list(range(2000)), [int(idx % 7 in (3, 4)) for idx in range(2000)]),
             ("plateau.csv", [1000 + idx / 2 for idx in range(71)],
@@ -117,6 +121,13 @@ def main():
         samples.append({"name": name, "text": "123oops,4\n" + "\n".join(
             f"{wn},{val}" for wn, val in zip(axis, signal))})
         expected_raw.append(interpret.analyze(axis[::-1], signal[::-1]))
+    # Declared transmittance overrides the upward heuristic on a short axis.
+    rows = [100, 90, 80, 90, 100]
+    calibrated = "##XFACTOR=2\n##YFACTOR=0.5\n##YUNITS=TRANSMITTANCE\n##XYPOINTS=(XY..XY)\n"
+    calibrated += "\n".join(f"{500-i},{v}" for i,v in enumerate(rows))
+    samples.append({"name": "calibrated.dx", "text": calibrated})
+    expected_raw.append(interpret.analyze([1000-2*i for i in range(5)], [v/2 for v in rows],
+                                          orientation="transmittance"))
     lookups = []
     for wn in sorted({val for group in knowledge.GROUPS for band in group["ranges"] for val in
                       (band["lo"], band["hi"], (band["lo"] + band["hi"]) / 2,

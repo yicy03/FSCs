@@ -178,7 +178,7 @@ def part2_rules():
          ["1380"], ["branch", "gem-dimethyl", "gem dimethyl", "split"]),
         ("CH3/CH2 ratio from the four 2960/2870 vs 2920/2850 bands",
          ["2960", "2920"], ["ratio", "ch3/ch2"]),
-        ("weak band near 1700 is an impurity, not a carbonyl",
+        ("weak band near 1700 needs corroboration before assigning an impurity",
          ["impurity"], ["impurity", "weak"]),
         ("phenyl ring confirmed by 1500 or 1600 cm^-1 alone",
          ["1500", "1600"], ["phenyl"]),

@@ -86,6 +86,8 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
     out = []
     others = set(() if wavenumbers is None else wavenumbers) - {wavenumber}
     for group in GROUPS:
+        if group.get("spectrum", spectrum) != spectrum:
+            continue
         if category and group.get("category") != category:
             continue
         for band in group["ranges"]:

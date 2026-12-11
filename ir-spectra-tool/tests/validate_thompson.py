@@ -18,6 +18,7 @@ that satisfy it.
 Output: /Users/chenyiyi/.hermes/cache/scratch/thompson_figs.json is the input;
 the validation lives in tests/validate_thompson.py.
 """
+import argparse
 import json
 import os
 import re
@@ -188,10 +189,15 @@ def classify(assignment):
 
 
 def main():
-    if not os.path.exists(FIGS):
-        print("missing %s - run the Thompson extractor first" % FIGS)
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--figures", default=FIGS, help="extracted figure annotations (JSON)")
+    parser.add_argument("--figure-context", action="store_true",
+                        help="supply all annotated band positions from the same figure together")
+    args = parser.parse_args()
+    if not os.path.exists(args.figures):
+        print("missing %s - run the Thompson extractor first" % args.figures)
         return 2
-    with open(FIGS, encoding="utf-8") as fh:
+    with open(args.figures, encoding="utf-8") as fh:
         figs = json.load(fh)
 
     print("IRANA validation against the annotated spectra in Thompson (2018)")
@@ -200,17 +206,23 @@ def main():
     print("figures: %d" % len(figs))
     print()
 
+    print("Input:", "captioned bands grouped by figure" if args.figure_context else "each annotated band in isolation")
+    def assignments(bands):
+        peaks = [{"wavenumber": float(b["wn"]), "relative": 0.5} for b in bands]
+        if args.figure_context:
+            return interpret.assign_bands(peaks)
+        return [interpret.assign_bands([p])[0] for p in peaks]
+
+    by_figure = {num: assignments(f["bands"]) for num, f in figs.items()}
+
     # ---- 1. band recovery ----
     print("1. BAND RECOVERY")
     assigned = total = 0
     unassigned = Counter()
     for num, f in figs.items():
-        for b in f["bands"]:
+        for b, result in zip(f["bands"], by_figure[num], strict=True):
             total += 1
-            res = interpret.assign_bands(
-                [{"wavenumber": float(b["wn"]), "intensity": 0.5,
-                  "relative": 0.5, "index": 0}])
-            if res and res[0]["candidates"]:
+            if result["candidates"]:
                 assigned += 1
             else:
                 unassigned[b["wn"]] += 1
@@ -230,7 +242,7 @@ def main():
     disagreements = []
     skipped = 0
     for num, f in figs.items():
-        for b in f["bands"]:
+        for b, result in zip(f["bands"], by_figure[num], strict=True):
             canon = classify(b["assignment"])
             if canon is None:
                 skipped += 1
@@ -242,14 +254,11 @@ def main():
             if want == []:
                 skipped += 1
                 continue
-            res = interpret.assign_bands(
-                [{"wavenumber": float(b["wn"]), "intensity": 0.5,
-                  "relative": 0.5, "index": 0}])
-            if not res or not res[0]["candidates"]:
+            if not result["candidates"]:
                 disagreements.append((num, b["wn"], b["assignment"], "no match"))
                 tested += 1
                 continue
-            prim = [c["name"] for c in res[0]["candidates"] if not c["broad"]]
+            prim = [c["name"] for c in result["candidates"] if not c["broad"]]
             hit = any(any(w.lower() in n.lower() for n in prim) for w in want)
             tested += 1
             per[canon][1] += 1
@@ -259,7 +268,7 @@ def main():
             else:
                 disagreements.append((num, b["wn"], b["assignment"],
                                       ", ".join(prim[:2]) or "no reliable match"))
-    print("   bands tested: %d   (skipped %d: not a group frequency)"
+    print("   bands tested: %d   (%d unscored by the compatibility mapping)"
           % (tested, skipped))
     print("   the tool agrees with the author: %d / %d  (%.1f%%)"
           % (agreed, tested, 100.0 * agreed / tested if tested else 0))

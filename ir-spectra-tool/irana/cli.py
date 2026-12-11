@@ -16,11 +16,12 @@ BANNER = ("IRANA - IR/Raman spectrum interpreter\n"
 
 
 def cmd_analyze(args):
-    x, y = peakfind.load_spectrum(args.spectrum)
+    x, y, declared = peakfind.load_spectrum(args.spectrum, with_orientation=True)
     rx = ry = None
     if args.raman:
-        rx, ry = peakfind.load_spectrum(args.raman)
-    res = interpret.analyze(x, y, rx, ry, tol=args.tolerance, prominence=args.prominence)
+        rx, ry = peakfind.load_spectrum(args.raman, raman=True)
+    res = interpret.analyze(x, y, rx, ry, tol=args.tolerance, prominence=args.prominence,
+                            orientation=args.orientation or declared)
 
     if args.json:
         print(json.dumps(res, indent=2))
@@ -55,7 +56,7 @@ def cmd_analyze(args):
                 print("         CAUTION: %s" % c["caution"])
         shape = a.get("shape", {})
         if shape.get("shape") and shape["shape"] != "unknown":
-            print("         shape: %s (FWHM %s cm^-1, asymmetry %s)" %
+            print("         shape: %s (width at half prominence %s cm^-1, asymmetry %s)" %
                   (shape["shape"], shape.get("width"), shape.get("asymmetry")))
         if broad:
             print("         also possible (broad ranges, not proof on their own):")
@@ -162,8 +163,8 @@ def cmd_minerals(args):
     """Identify the mineral anion family of a spectrum."""
     from irana import minerals as mineral_mod
 
-    x, y = peakfind.load_spectrum(args.spectrum)
-    orientation = peakfind.detect_orientation(y)
+    x, y, declared = peakfind.load_spectrum(args.spectrum, with_orientation=True)
+    orientation = declared or peakfind.detect_orientation(y)
     peaks = peakfind.find_peaks(x, y, orientation=orientation)
     res = mineral_mod.identify(peaks, limit=args.limit)
     print(BANNER)
@@ -222,6 +223,8 @@ def main(argv=None):
     a.add_argument("--raman", help="optional Raman spectrum file")
     a.add_argument("--tolerance", type=float, default=6.0,
                    help="wavenumber matching tolerance in cm^-1 (default 6)")
+    a.add_argument("--orientation", choices=["absorbance", "transmittance"],
+                   help="override the JCAMP ordinate or automatic IR peak direction")
     a.add_argument("--prominence", type=float, default=None,
                    help="minimum prominence above the local baseline")
     a.add_argument("--json", action="store_true")

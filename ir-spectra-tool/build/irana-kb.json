@@ -1046,7 +1046,14 @@
      "lo": 1735,
      "hi": 1720,
      "intensity": "s",
-     "note": "aldehydes"
+     "note": "aldehydes",
+     "requires": [
+      [
+       2685,
+       2755
+      ]
+     ],
+     "source": "Mayo, Miller & Hannah, Ch. 2, p. 62 and Ch. 12, p. 377; Thompson, Ch. 2, Fig. 2.18 and Tables 2.1-2.2."
     }
    ],
    "source": "Ch. 7, Table 7.7",
@@ -1845,17 +1852,33 @@
      "hi": 2820,
      "tolerance": 35,
      "intensity": "m",
-     "note": "one leg of the aldehyde Fermi doublet (Mayo 2851/2750; Ning 2820/2720)"
+     "note": "Upper aldehydic C-H component can overlap alkyl C-H. Look for the lower component and a C=O band. Ning gives representative positions of 2820 and 2720 cm^-1.",
+     "requires": [
+      [
+       1665,
+       1745
+      ],
+      [
+       2685,
+       2755
+      ]
+     ]
     },
     {
      "lo": 2720,
      "hi": 2720,
      "tolerance": 35,
      "intensity": "m",
-     "note": "one leg of the aldehyde Fermi doublet (Mayo 2750/2740; Ning 2720)"
+     "note": "Lower aldehydic C-H component can remain visible when the upper component overlaps alkyl C-H. Check the C=O band.",
+     "requires": [
+      [
+       1665,
+       1745
+      ]
+     ]
     }
    ],
-   "source": "Ning Ch. 5 (independent cross-check source)",
+   "source": "Mayo, Miller & Hannah, Ch. 2, p. 62 and Ch. 12, p. 377; Thompson, Ch. 2, Fig. 2.18 and Tables 2.1-2.2.",
    "rules": [
     "The aldehyde C-H stretch is a Fermi resonance of the C-H stretch and the overtone of the C-H bend (Ning Ch. 5).",
     "Confirm an aldehyde with the carbonyl band: the aldehyde C-H pair alone is not proof (Ning Ch. 5)."
@@ -2362,6 +2385,54 @@
     }
    ],
    "source": "Mayo Ch. 1 XIV.B.2, Ch. 5 III.C"
+  },
+  {
+   "id": "cp_co_terminal",
+   "name": "Terminal CO stretch (Cp iron carbonyl examples)",
+   "category": "metal carbonyl",
+   "source": "Nakamoto, Infrared and Raman Spectra of Inorganic and Coordination Compounds, Part B (2009), Sec. 2.7.1, pp. 309-310, Fig. 2.20.",
+   "ranges": [
+    {
+     "lo": 1933,
+     "hi": 1998,
+     "requires": [
+      [
+       1755,
+       1810
+      ],
+      [
+       1933,
+       1998
+      ]
+     ],
+     "note": "Window spanned by terminal CO bands of Fe2(Cp)2(CO)4 examples in solid and solution. Other complexes can lie outside these values. For primary ranking, look for two distinct terminal bands and a bridging band, then check metal content."
+    }
+   ],
+   "spectrum": "ir"
+  },
+  {
+   "id": "cp_co_bridging",
+   "name": "Bridging CO stretch (Cp iron carbonyl examples)",
+   "category": "metal carbonyl",
+   "source": "Nakamoto, Infrared and Raman Spectra of Inorganic and Coordination Compounds, Part B (2009), Sec. 2.7.1, pp. 309-310, Fig. 2.20.",
+   "ranges": [
+    {
+     "lo": 1755,
+     "hi": 1810,
+     "requires": [
+      [
+       1933,
+       1998
+      ],
+      [
+       1933,
+       1998
+      ]
+     ],
+     "note": "Window spanned by bridging CO bands of Fe2(Cp)2(CO)4 examples in solid and solution. Other complexes can lie outside these values. For primary ranking, look for two distinct terminal bands and a bridging band, then check metal content."
+    }
+   ],
+   "spectrum": "ir"
   }
  ],
  "tables": {
@@ -3085,7 +3156,8 @@
      ],
      "then": "Anhydride: the coupled C=O doublet (Mayo Ch. 7 III.D).",
      "min_relative": 0.5,
-     "no_overtone": true
+     "no_overtone": true,
+     "carbonyl_bands": 2
     },
     {
      "bands": [
@@ -3136,17 +3208,23 @@
     {
      "bands": [
       [
-       1735,
-       1720
-      ]
-     ],
-     "exclude": [
+       1665,
+       1745
+      ],
       [
-       1755,
-       1735
+       2700,
+       2755
       ]
      ],
-     "then": "Possible aldehyde (Table 7.7)"
+     "support": [
+      [
+       2785,
+       2855
+      ]
+     ],
+     "support_optional": true,
+     "then": "Aldehyde candidate: C=O and the lower aldehydic C-H component are present. Alkyl C-H can mask its upper Fermi partner (Mayo p. 62; Thompson Fig. 2.18).",
+     "confidence": "medium"
     },
     {
      "bands": [
@@ -3160,7 +3238,8 @@
       ]
      ],
      "then": "primary amide, Amide I plus NH2 scissoring (Ch. 8 I.A)",
-     "amide_pair": true
+     "amide_pair": true,
+     "confidence": "medium"
     },
     {
      "bands": [
@@ -3175,7 +3254,8 @@
      ],
      "then": "secondary amide, Amide I plus Amide II (Ch. 8 I.A)",
      "amide_pair": true,
-     "contour": true
+     "contour": true,
+     "confidence": "medium"
     },
     {
      "bands": [
@@ -3212,7 +3292,8 @@
        1000,
        1150
       ]
-     ]
+     ],
+     "confidence": "medium"
     },
     {
      "bands": [
@@ -3334,7 +3415,8 @@
       ]
      ],
      "min_relative": 0.6,
-     "then": "nitro group, antisymmetric and symmetric NO2 stretches (Ch. 9 III.B)"
+     "then": "Two strong bands fit an NO2 stretching pair. Carboxylates and other fingerprint modes can overlap (Mayo Ch. 9 III.B).",
+     "confidence": "medium"
     }
    ]
   },
@@ -3345,54 +3427,17 @@
     {
      "bands": [
       [
-       1580,
-       1580
-      ]
-     ],
-     "support": [
-      [
-       1360,
-       1360
-      ]
-     ],
-     "tolerance": 25,
-     "exclude": [
-      [
-       1640,
-       1660
+       1550,
+       1600
       ],
       [
-       1365,
-       1390
+       1330,
+       1370
       ]
      ],
-     "then": "carboxylate ion: the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Ch. 8 II.B). The methyl umbrella deformation at 1378 (Mayo Table 2.4) is excluded as the partner band: it would make any alkylbenzene look like a carboxylate."
-    },
-    {
-     "bands": [
-      [
-       1531,
-       1560
-      ]
-     ],
-     "support": [
-      [
-       1350,
-       1350
-      ]
-     ],
-     "tolerance": 25,
-     "exclude": [
-      [
-       1640,
-       1660
-      ],
-      [
-       1365,
-       1390
-      ]
-     ],
-     "then": "nitro group: the antisymmetric NO2 band near 1545 with the symmetric band near 1350 (Ch. 9 III.B). The methyl umbrella deformation at 1378 (Mayo Table 2.4) is excluded as the partner band: it would make any alkylbenzene look like a nitro group."
+     "tolerance": 0,
+     "confidence": "medium",
+     "then": "Overlapping carboxylate and nitro stretching pairs are possible. Check salt chemistry, companion bands and the sample reference (Mayo Chs. 8 II.B and 9 III.B)."
     }
    ]
   },
@@ -3414,7 +3459,8 @@
      "then": "a C=O below 1700 with a band near 1550: a secondary amide (Ch. 8 I.A)",
      "no_olefin_oop": true,
      "min_relative": 0.5,
-     "amide_pair": true
+     "amide_pair": true,
+     "confidence": "medium"
     },
     {
      "bands": [
@@ -3430,7 +3476,8 @@
      "then": "a C=O below 1700 with a band at 1630-1620: a primary amide (Ch. 8 I.A)",
      "no_olefin_oop": true,
      "min_relative": 0.5,
-     "amide_pair": true
+     "amide_pair": true,
+     "confidence": "medium"
     },
     {
      "bands": [
@@ -3565,7 +3612,7 @@
       ]
      ],
      "max_relative": 0.2,
-     "then": "a weak band near 1700 cm^-1 does not indicate a carbonyl: the carbonyl band is strong, so treat the carbonyl as an impurity (Ning Ch. 5.5.1.1)",
+     "then": "A weak IR band near 1700 cm^-1 gives limited evidence for C=O. Check companion bands, concentration and baseline before assigning an impurity.",
      "demote_ir": "carbonyl"
     },
     {
@@ -3588,7 +3635,7 @@
       ]
      ],
      "max_relative": 0.25,
-     "then": "a weak band near 1630 cm^-1 with no OH present is likely isolated water or a KBr-disk moisture artifact, not a hydroxyl group (Ning Ch. 5.4.1.1)",
+     "then": "A weak band near 1630 cm^-1 can have contributions from water. Check the O-H stretching region and a fresh background or dry blank.",
      "exclude": [
       [
        3200,
@@ -3610,6 +3657,37 @@
      ],
      "then": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).",
      "count": 2
+    }
+   ]
+  },
+  "metal_carbonyl": {
+   "source": "Nakamoto, Infrared and Raman Spectra of Inorganic and Coordination Compounds, Part B (2009), Sec. 2.7.1, pp. 309-310, Fig. 2.20.",
+   "rules": [
+    {
+     "bands": [
+      [
+       1933,
+       1998
+      ],
+      [
+       1755,
+       1810
+      ]
+     ],
+     "spectrum": "ir",
+     "confidence": "medium",
+     "then": "For a metal-carbonyl sample, the higher and lower bands fit terminal and bridging CO in Cp iron carbonyls. Phase and ligand environment shift these bands. Compare a reference before assigning geometry (Nakamoto, Part B, Sec. 2.7.1, pp. 309-310).",
+     "support": [
+      [
+       1933,
+       1998
+      ],
+      [
+       1755,
+       1810
+      ]
+     ],
+     "support_optional": true
     }
    ]
   }
@@ -3682,7 +3760,7 @@
     "hi": 2000,
     "name": "functional group region",
     "content": "triple bonds (C#C, C#N) and cumulated double bonds (C=C=C, N=C=O)",
-    "read": "ignore only the two CO2 background bands at 2365 and 2335 cm^-1; every other band matters even when weak"
+    "read": "Check features near 2350 cm^-1 against the background for atmospheric CO2. A sample can also contain CO2."
    },
    {
     "lo": 2000,

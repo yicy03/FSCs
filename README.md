@@ -6,7 +6,7 @@ Solar cells
 
 | Tool | What it does |
 |---|---|
-| [IR-Interpretation.html](IR-Interpretation.html) | Infrared and Raman spectrum interpreter — assigns functional groups, infers structure from band patterns, walks the spectrum region by region, and identifies the anion family of a mineral. Runs entirely in the browser; no server, no build step, no network. See [its notes](IR-Interpretation.README.md). |
+| [IR-Interpretation.html](IR-Interpretation.html) | Infrared and Raman spectrum interpreter — assigns functional groups, ranks structural candidates from companion bands (including aldehydes and selected metal carbonyls), walks the measured range region by region, and identifies the anion family of a mineral. Runs entirely in the browser; no server, no build step, no network. See [its notes](IR-Interpretation.README.md). |
 | [index.html](index.html) | Photovoltaic physics and energy analysis |
 | [Advanced Characterization.html](Advanced%20Characterization.html) | Thin-film solar cell characterisation |
 | [PSCs-Fabrication.html](PSCs-Fabrication.html) | Perovskite solar cell fabrication |

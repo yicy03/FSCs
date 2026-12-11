@@ -159,7 +159,7 @@
     <div class="drop" id="drop">
       <b>Drop an IR spectrum here</b><br>
       JCAMP-DX (.dx / .jdx) or two-column CSV / text (wavenumber, intensity)<br>
-      <span style="font-size:11.5px">The Raman spectrum of the same sample may be added as a second file</span>
+      <span style="font-size:11.5px">Select an IR file, or select two files together for IR + Raman or separate IR analyses.</span>
     </div>
     <input type="file" id="file" multiple>
     <div class="row">
@@ -167,6 +167,16 @@
         <select id="secondRole">
           <option value="raman">the Raman spectrum</option>
           <option value="ir">another IR spectrum</option>
+        </select>
+      </label>
+      <label id="viewLabel" style="display:none">show IR file
+        <select id="irView"><option value="0">first</option><option value="1">second</option></select>
+      </label>
+      <label>IR ordinate
+        <select id="ordinate">
+          <option value="">from file / auto</option>
+          <option value="absorbance">absorbance (peaks up)</option>
+          <option value="transmittance">transmittance (bands down)</option>
         </select>
       </label>
       <label>structural-rule tolerance
@@ -181,7 +191,7 @@
   </div>
 
   <div class="card hidden" id="chartCard">
-    <h2>Absorbance spectrum</h2>
+    <h2 id="chartTitle">IR spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
     <div class="chart-note" id="chartNote"></div>
   </div>
@@ -207,9 +217,8 @@
   </div>
 
   <div class="foot">
-    Group frequencies distilled and cross-validated against five independent
-    sources: Mayo, Miller &amp; Hannah (2004) &middot; Ning (2011) &middot;
-    Chukanov et al. &middot; Lin-Vien et al. (1991) &middot; Thompson (2018).<br>
+    Reference sources: Mayo, Miller &amp; Hannah (2004) &middot; Ning (2011) &middot;
+    Chukanov et al. &middot; Lin-Vien et al. (1991) &middot; Thompson (2018) &middot; Nakamoto (2009, Part B, §2.7.1).<br>
     Runs entirely in your browser — no data leaves this page.
   </div>
 </div>
@@ -228,7 +237,7 @@
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { ir: null, raman: null, result: null };
+  var state = { spectra: [], names: [], result: null, revision: 0 };
 
   /* ---------------- file input ---------------- */
   var drop = $("drop"), fileInput = $("file");
@@ -242,66 +251,62 @@
   drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
   fileInput.onchange = function (e) { handleFiles(e.target.files); };
 
-  function handleFiles(list) {
-    var files = [];
-    for (var i = 0; i < list.length; i++) files.push(list[i]);
+  function clearResult() {
+    state.result = null;
+    ["chartCard", "findCard", "assignCard", "walkCard"].forEach(id => $(id).classList.add("hidden"));
+  }
+
+  async function handleFiles(list) {
+    const files = Array.from(list);
     if (!files.length) return;
-    if ($("secondRole").value === "raman" && files.length > 1) {
-      state.ir = files[0]; state.raman = files[1];
-    } else {
-      state.ir = files[0]; state.raman = files.length > 1 ? files[1] : null;
-    }
-    $("files").innerHTML = "IR: <b>" + state.ir.name + "</b>" +
-      (state.raman ? " &nbsp; Raman: <b>" + state.raman.name + "</b>" : "");
-    $("err").textContent = "";
-    analyzeFiles();
-  }
-
-  function readFile(file, cb) {
-    var fr = new FileReader();
-    fr.onload = function () { cb(String(fr.result)); };
-    fr.onerror = function () { $("err").textContent = "could not read " + file.name; };
-    fr.readAsText(file);
-  }
-
-  function analyzeFiles() {
-    readFile(state.ir, function (irText) {
-      var ir;
-      try {
-        ir = parseSpectrum(irText, state.ir.name);
-      } catch (e) {
-        $("err").textContent = e.message;
-        return;
-      }
-      if (state.raman) {
-        readFile(state.raman, function (ramText) {
-          var ram;
-          try {
-            ram = parseSpectrum(ramText, state.raman.name);
-          } catch (e) {
-            $("err").textContent = e.message;
-            return;
-          }
-          run(ir, ram);
-        });
-      } else {
-        run(ir, null);
-      }
-    });
-  }
-
-  function run(ir, ram) {
-    var tol = parseFloat($("tol").value) || 6;
+    const revision = ++state.revision;
+    state.spectra = []; state.names = [];
+    clearResult();
+    $("err").textContent = $("files").textContent = "";
+    $("demoNote").style.display = $("viewLabel").style.display = "none";
+    $("irView").value = "0";
     try {
-      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol) : null;
-      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks);
-      if (ramRes) state.result.raman = ramRes;
+      if (files.length > 2) throw new Error("Select one or two spectra.");
+      const spectra = await Promise.all(files.map(async file => parseSpectrum(await file.text(), file.name)));
+      if (revision !== state.revision) return;
+      state.spectra = spectra;
+      state.names = files.map(file => file.name);
+      run();
     } catch (e) {
-      $("err").textContent = "analysis failed: " + e.message;
+      if (revision === state.revision) $("err").textContent = e.message;
+    }
+  }
+
+  function run() {
+    if (!state.spectra.length) return;
+    clearResult();
+    $("err").textContent = "";
+    const paired = state.spectra.length === 2;
+    const compareIR = paired && $("secondRole").value === "ir";
+    $("viewLabel").style.display = compareIR ? "" : "none";
+    const selected = compareIR ? Number($("irView").value) : 0;
+    const ir = state.spectra[selected];
+    const raman = paired && !compareIR ? state.spectra[1] : null;
+    $("files").textContent = "IR: " + state.names[selected] + (raman ? "  ·  Raman: " + state.names[1] : "");
+    const tolerance = $("tol").valueAsNumber;
+    if (!$("tol").checkValidity() || !Number.isFinite(tolerance)) {
+      $("err").textContent = "Enter a tolerance from 1 to 30 cm⁻¹.";
       return;
     }
-    render();
+    try {
+      if (raman && raman.wavelengthAxis) throw new Error("Supply the Raman shift axis in cm⁻¹.");
+      const lines = raman ? findPeaks(raman.x, raman.y, "absorbance").peaks : null;
+      const orientation = $("ordinate").value || ir.orientation;
+      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tolerance, lines, orientation);
+      state.result.hasRaman = !!raman;
+      state.result.orientationSource = $("ordinate").value ? "user setting" : ir.demo ? "demo absorbance" : ir.orientation ? "file header" : "automatic estimate";
+      render();
+    } catch (e) {
+      clearResult();
+      $("err").textContent = e.message;
+    }
   }
+  ["tol", "secondRole", "ordinate", "irView"].forEach(id => $(id).onchange = run);
 
   /* ---------------- chart ---------------- */
   function drawChart(spec, peaks) {
@@ -313,10 +318,11 @@
     ctx.clearRect(0, 0, w, h);
 
     var xs = spec.x, ys = spec.y;
-    var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
-    var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+    var xmin = xs[xs.length - 1], xmax = xs[0];
+    var ymin = Infinity, ymax = -Infinity;
+    for (const value of ys) { ymin = Math.min(ymin, value); ymax = Math.max(ymax, value); }
     var L = 46, R = 14, T = 14, B = 34;
-    var X = function (v) { return L + (xmax - v) / (xmax - xmin) * (w - L - R); };
+    var X = function (v) { return L + (xmax - v) / ((xmax - xmin) || 1) * (w - L - R); };
     var Y = function (v) { return h - B - (v - ymin) / ((ymax - ymin) || 1) * (h - T - B); };
 
     ctx.strokeStyle = "#d8d3e0"; ctx.fillStyle = "#6b7280";
@@ -341,7 +347,7 @@
     ctx.fillStyle = "#e74c3c";
     for (var k = 0; k < peaks.length; k++) {
       ctx.beginPath();
-      ctx.arc(X(peaks[k].wavenumber), Y(peaks[k].intensity), 3, 0, 6.3);
+      ctx.arc(X(peaks[k].wavenumber), Y(peaks[k].ordinate), 3, 0, 6.3);
       ctx.fill();
     }
   }
@@ -354,10 +360,12 @@
     $("assignCard").classList.remove("hidden");
     $("walkCard").classList.remove("hidden");
 
+    $("chartTitle").textContent = (res.orientation === "transmittance" ? "Transmittance" : "Absorbance") + " spectrum";
     drawChart({ x: res.spectrumX, y: res.spectrumY }, res.peaks);
     $("chartNote").textContent = res.n_peaks + " peaks detected in " +
-      res.spectrumX.length + " points" +
-      (res.raman ? "; a Raman spectrum was also supplied for cross-checking" : "");
+      res.spectrumX.length + " points · " + res.orientationSource +
+      " · Relative heights and widths use the plotted ordinate." +
+      (res.hasRaman ? "; a Raman spectrum was also supplied for cross-checking" : "");
 
     /* findings */
     var f = $("findings");
@@ -384,7 +392,7 @@
       var prim = a.candidates.filter(function (c) { return !c.broad; });
       var poss = a.candidates.filter(function (c) { return c.broad; });
       var shape = a.shape && a.shape.shape && a.shape.shape !== "unknown"
-        ? '<span class="meta">' + a.shape.shape + " band (FWHM " +
+        ? '<span class="meta">' + a.shape.shape + " band (width at half prominence " +
           (a.shape.width === null ? "?" : a.shape.width) + " cm-1)</span>" : "";
       function cell(c) {
         return '<div><strong style="color:#660874">' + c.name + "</strong>" +
@@ -402,7 +410,7 @@
       if (prim.length) {
         p += prim.map(cell).join("") + shape;
       } else {
-        p += '<span class="none">no reliable assignment</span>' + shape;
+        p += '<span class="none">no primary candidate</span>' + shape;
       }
       p += "</td></tr>";
       rowsPrimary += p;
@@ -430,7 +438,7 @@
           (b.assignments.length ? b.assignments.join(", ") : '<span class="none">unassigned</span>') +
           "</td></tr>";
       }).join("") :
-        '<tr><td colspan="4" class="none">no bands in this region</td></tr>';
+        '<tr><td colspan="4" class="none">—</td></tr>';
       return '<div class="region"><span class="rt">' + r.region + "</span>" +
         '<span class="rn">' + r.name + "</span>" +
         '<div class="rc">' + r.content + "</div>" +
@@ -453,13 +461,15 @@
   }
 
   $("reset").onclick = function () {
-    state.ir = state.raman = null; state.result = null;
+    ++state.revision;
+    state.spectra = []; state.names = [];
+    $("viewLabel").style.display = "none";
+    $("irView").value = "0";
+    $("ordinate").value = "";
+    clearResult();
     $("files").textContent = ""; $("err").textContent = "";
     $("demoNote").style.display = "none";
     fileInput.value = "";
-    ["chartCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
-      $(id).classList.add("hidden");
-    });
   };
 
   /* ---------------- a built-in demo spectrum ----------------
@@ -489,10 +499,10 @@
       }
       xs.push(w); ys.push(v);
     }
-    state.ir = { name: "demo: 1-hexene" };
-    state.raman = null;
-    $("files").innerHTML = "IR: <b>demo: 1-hexene</b> " +
-      "(band positions from the book's worked answer, Ch. 15 Exercise 1, curve 9C)";
+    ++state.revision;
+    state.spectra = [{ x: xs, y: ys, orientation: "absorbance", demo: true }];
+    state.names = ["1-hexene (synthetic demo)"];
+    $("ordinate").value = "";
     $("demoNote").style.display = "";
     $("demoNote").innerHTML = "<b>1-Hexene</b> &mdash; the band positions and the " +
       "assignments below are the book's own (Ch. 15 Exercise 1, curve 9C). " +
@@ -500,7 +510,7 @@
       "(C=C at 1647 with the 910/994 cm-1 out-of-plane pair) on a normal " +
       "alkyl chain, and the 1825 cm-1 band is the OVERTONE of the 910 cm-1 " +
       "=CH2 wag, not a carbonyl.";
-    run({ x: xs, y: ys }, null);
+    run();
   };
 
   window.addEventListener("resize", function () {

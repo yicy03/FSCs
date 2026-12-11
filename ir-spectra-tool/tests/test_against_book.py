@@ -69,12 +69,12 @@ def verify_values(text):
         # Groups distilled from another source carry their own source string
         # and are verified by that source's own suite.
         if any(k in g.get("source", "") + g.get("secondary_source", "")
-               for k in ("Ning", "Lin-Vien", "Sadtler", "Chukanov", "Thompson")):
+               for k in ("Ning", "Lin-Vien", "Sadtler", "Chukanov", "Thompson", "Nakamoto")):
             continue
         for r in g["ranges"]:
             # a range may itself come from another book
             if any(k in r.get("source", "")
-                   for k in ("Ning", "Lin-Vien", "Sadtler", "Chukanov", "Thompson")):
+                   for k in ("Ning", "Lin-Vien", "Sadtler", "Chukanov", "Thompson", "Nakamoto")):
                 continue
             for val in (r["lo"], r["hi"]):
                 if int(val) < 100:

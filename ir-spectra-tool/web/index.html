@@ -83,7 +83,7 @@
     </div>
     <input type="file" id="file" multiple>
     <div class="row" style="margin-top:12px">
-      <label class="chk"><input type="checkbox" id="raman"> treat the second file as Raman</label>
+      <span>For IR + Raman, select both files together, IR first.</span>
       <label class="chk">tolerance
         <input type="number" id="tol" value="6" min="1" max="30" style="width:60px;
         background:var(--panel2);border:1px solid var(--line);border-radius:5px;color:var(--fg);padding:3px 6px">
@@ -96,7 +96,7 @@
   </div>
 
   <div class="card" id="plotCard" style="display:none">
-    <h2>Absorbance spectrum</h2>
+    <h2 id="plotTitle">IR spectrum</h2>
     <canvas id="plot"></canvas>
     <div class="note" id="plotNote"></div>
   </div>
@@ -141,22 +141,15 @@ drop.addEventListener("drop", e => handleFiles([...e.dataTransfer.files]));
 
 function handleFiles(list) {
   if (!list.length) return;
-  const wantRaman = document.getElementById("raman").checked;
-  if (wantRaman) {
-    if (list.length >= 2) { irFile = list[0]; ramanFile = list[1]; }
-    else { irFile = list[0]; ramanFile = null; }
-  } else {
-    irFile = list[0];
-    ramanFile = list.length > 1 ? list[1] : null;
-  }
-  filesDiv.innerHTML = `IR: <b>${irFile.name}</b>` +
-    (ramanFile ? ` &nbsp; Raman: <b>${ramanFile.name}</b>` : "");
+  irFile = list[0];
+  ramanFile = list[1] || null;
+  filesDiv.textContent = "IR: " + irFile.name + (ramanFile ? " · Raman: " + ramanFile.name : "");
   analyze();
 }
 
 document.getElementById("reset").onclick = () => {
   irFile = ramanFile = null; fileInput.value = ""; filesDiv.innerHTML = "";
-  ["plotCard","findCard","assignCard"].forEach(id => document.getElementById(id).style.display="none");
+  ["plotCard","walkCard","findCard","assignCard"].forEach(id => document.getElementById(id).style.display="none");
   errDiv.textContent = "";
 };
 
@@ -183,6 +176,7 @@ function render(res) {
   document.getElementById("findCard").style.display = "";
   document.getElementById("assignCard").style.display = "";
 
+  document.getElementById("plotTitle").textContent = res.orientation === "transmittance" ? "Transmittance spectrum" : "Absorbance spectrum";
   // --- plot ---
   const cv = document.getElementById("plot"), ctx = cv.getContext("2d");
   const dpr = window.devicePixelRatio || 1;
@@ -222,24 +216,24 @@ function render(res) {
   // peak markers
   ctx.fillStyle = "#7ee0b8";
   res.peaks.forEach(p => {
-    ctx.beginPath(); ctx.arc(X(p.wavenumber), Y(p.intensity), 3, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(X(p.wavenumber), Y(p.ordinate), 3, 0, 7); ctx.fill();
   });
   document.getElementById("plotNote").textContent =
     `${res.n_peaks} peaks detected in ${res.spectrum.length} points` +
     (res.raman_points ? `; Raman spectrum with ${res.raman_points} points` : "");
 
   // --- region walkthrough ---
-  const w = document.getElementById("walkthrough");
+  const walk = document.getElementById("walkthrough");
   if (!res.walkthrough || !res.walkthrough.length) {
-    w.innerHTML = '<div class="none">no region data</div>';
+    walk.innerHTML = '<div class="none">no region data</div>';
   } else {
-    w.innerHTML = res.walkthrough.map(r => {
+    walk.innerHTML = res.walkthrough.map(r => {
       const bands = r.bands.length ? r.bands.map(b =>
         `<tr><td class="wn">${b.wavenumber.toFixed(0)}</td>
              <td>${b.relative.toFixed(2)}</td>
              <td>${b.shape || ''}</td>
              <td class="cand">${(b.assignments || []).join(', ') || '<span class="none">unassigned</span>'}</td></tr>`
-      ).join("") : `<tr><td colspan="4" class="none">no bands in this region</td></tr>`;
+      ).join("") : `<tr><td colspan="4" class="none">${r.summary}</td></tr>`;
       return `<div class="finding" style="border-left-color:var(--accent)">
         <div class="topic">${r.region} <span style="color:var(--muted);text-transform:none;letter-spacing:0">
           ${r.name}</span></div>
@@ -250,7 +244,7 @@ function render(res) {
     }).join("");
   }
 
-  <!-- --- findings --- -->
+  // --- findings ---
   const f = document.getElementById("findings");
   if (!res.findings.length) {
     f.innerHTML = '<div class="none">No structural conclusions from the bands found.</div>';
@@ -278,7 +272,7 @@ function render(res) {
     const cands = a.candidates.map(c => {
       const meta = `${c.range} cm⁻¹ · stated ${c.stated_intensity||"?"} · measured ${c.measured}` +
                    (a.shape && a.shape.shape && a.shape.shape !== 'unknown'
-                      ? ` · ${a.shape.shape} (FWHM ${a.shape.width} cm⁻¹)` : "") +
+                      ? ` · ${a.shape.shape} (width at half prominence ${a.shape.width} cm⁻¹)` : "") +
                    (c.note ? `<span class="meta">${c.note}</span>` : "") +
                    (c.caution ? `<span class="caution">⚠ ${c.caution}</span>` : "") +
                    (c.source ? `<span class="meta src">source: ${c.source}</span>` : "");

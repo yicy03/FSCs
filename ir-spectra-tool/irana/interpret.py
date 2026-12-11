@@ -1,7 +1,6 @@
 """Assign functional groups to observed bands and infer structure.
 
-Every rule here traces back to the May/Miller/Hannah course notes; the source
-table or chapter is carried in each result so the reasoning stays auditable.
+Frequency windows and diagnostic rules carry references in the shared knowledge base.
 """
 from . import minerals as mineral_mod
 from . import knowledge as kb
@@ -46,9 +45,16 @@ def _strength_label(rel, intensity_hint):
     return measured
 
 
-def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
+def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), coverage=None):
     """Return distinct witnesses for each required band, plus optional support."""
     tol = rule.get("tolerance", tol)
+    absence_windows = list(rule.get("exclude", []))
+    if rule.get("no_olefin_oop"):
+        absence_windows.extend(((885, 895), (905, 915), (960, 970), (985, 995)))
+    if "nh_count" in rule:
+        absence_windows.append((3200, 3500))
+    if coverage and any(min(w) - tol < coverage[0] or max(w) + tol > coverage[1] for w in absence_windows):
+        return False, []
     if any(_band_matches(peaks, *window, tol) for window in rule.get("exclude", [])):
         return False, []
     if "nh_count" in rule and len({p["wavenumber"] for p in _band_matches(peaks, 3200, 3500, tol)}) != rule["nh_count"]:
@@ -127,7 +133,7 @@ def _demote_all_but_best(candidates):
     return candidates
 
 
-def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir"):
+def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", shapes=None):
     """Assign each observed band to candidate groups.
 
     `spectrum` says which spectrum is being read, "ir" or "raman". It decides
@@ -147,6 +153,10 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir"):
             "structure_notes": [],
         }
         demotions = _ir_demotions(p, tol) if spectrum == "ir" else {}
+        if shapes:
+            entry["shape"] = shapes[p["wavenumber"]]
+            if spectrum == "ir" and entry["shape"]["shape"] == "broad":
+                demotions["ch_sp"] = "A broad envelope gives poor evidence for a sharp terminal alkyne C-H stretch. Check O-H and N-H overlap."
         for h in hits:
             g = h["group"]
             r = h["range"]
@@ -290,7 +300,7 @@ def _lattice_note(wn):
     return None
 
 
-def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
+def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", coverage=None):
     """Structural conclusions following the book's diagnostic logic."""
     findings = []
     seen = set()
@@ -310,7 +320,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
             conclusion += "  (bands at %s cm^-1)" % ", ".join(_wn_text(wn) for wn in wns)
         elif not conclusion.lower().startswith(("possible", "a weak band")):
             conclusion = "Possible interpretation: " + conclusion
-        add(category.replace("_", " "), conclusion, "high" if len(wns) > 1 else "low")
+        add(category.replace("_", " "), conclusion, rule.get("confidence", "high") if len(wns) > 1 else "low")
         for assignment in assignments or []:
             if assignment["wavenumber"] in wns:
                 assignment["structure_notes"].append({"then": conclusion, "bands": wns})
@@ -330,7 +340,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
     carbonyl_categories = ("carbonyl_type", "carbonyl_below_1700")
     for category in carbonyl_categories:
         for rule in kb.DIAG.get(category, {}).get("rules", []):
-            ok, matched = _rule_matches(rule, carbonyl_peaks, tol, overtones=overtones)
+            ok, matched = _rule_matches(rule, carbonyl_peaks, tol, overtones=overtones, coverage=coverage)
             if ok:
                 for group in matched[:rule.get("carbonyl_bands", 1)]:
                     carbonyl.update(p["wavenumber"] for p in group)
@@ -344,9 +354,9 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
                 p for p in peaks if p["wavenumber"] not in amide_partners]
             if category in carbonyl_categories:
                 available = carbonyl_peaks
-            if rule.get("demote_ir") and spectrum != "ir":
+            if rule.get("spectrum", spectrum) != spectrum or (rule.get("demote_ir") and spectrum != "ir"):
                 continue
-            ok, matched = _rule_matches(rule, available, tol, carbonyl, overtones)
+            ok, matched = _rule_matches(rule, available, tol, carbonyl, overtones, coverage)
             if not ok:
                 continue
             if category == "aromatic_substitution":
@@ -391,10 +401,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
     # ---- the book's signature secondary-amide contour (Ch. 8 I.D.2c) ----
     if contour:
         add("secondary amide",
-            "The Amide I / Amide II contour near 1650 and 1550 cm^-1 is unique to secondary "
-            "amides and should be committed to memory (Ch. 8 I.D.2c). Note that 1550 cm^-1 "
-            "occurs only for trans secondary amides; lactams never show it (Ch. 8 I.D.2c).",
-            "high")
+            "The pair near 1650 and 1550 cm^-1 fits the Amide I and II bands of a trans secondary "
+            "amide. Check the N-H stretch and the sample phase (Mayo Ch. 8 I.D.2c).", "medium")
 
     # ---- mineral family identification ----
     # (Chukanov et al.: a mineral anion is identified by a SET of characteristic
@@ -422,15 +430,6 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
             % (bands, f["name"], f["llr"], f["n_hits"]),
             "medium" if f["combined"] < 0.8 else "high")
 
-    # ---- the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b) ----
-    # Only worth stating when the partner band is actually near 1350-1360
-    # and the amide reading has not already settled the question.
-    if _has(peaks, 1530, 1570) and _has(peaks, 1330, 1380) and not amide_partners:
-        add("1550 cm^-1 discrimination",
-            "A band near 1550 with a second band near 1360 is a carboxylate ion; with a "
-            "second band near 1350 it is a nitro group; the secondary amide needs Amide I "
-            "near 1650 (Ch. 8 I.D.2b).", "medium")
-
     # ---- alkene substitution class, with the book's intensity rule ----
     # A C=C conclusion requires that the 1630-1680 band is NOT better explained
     # as a carbonyl. Ning Ex. 5.1 reads a 1649 band as an amide carbonyl, and
@@ -454,11 +453,11 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
     return findings
 
 
-def measure_shape(x, y, wavenumber, window=12.0, orientation=None):
+def measure_shape(x, y, wavenumber, window=None, orientation=None, prominence=None):
     """Measure the shape of a band, as Ning Ch. 5.5.1.1 requires.
 
     Returns a dict with:
-      "width"    - full width at half maximum, in cm^-1
+      "width"    - width at half topographic prominence, in cm^-1
       "asymmetry" - (left width - right width) / total width
       "shape"    - "sharp", "blunt" or "broad"
 
@@ -473,13 +472,21 @@ def measure_shape(x, y, wavenumber, window=12.0, orientation=None):
     if (orientation or detect_orientation(y)) == "transmittance":
         y = -y
     idx = int(np.argmin(np.abs(x - wavenumber)))
-    local = np.abs(x - x[idx]) <= window * 4
-    if local.sum() < 5:
+    if prominence is None:
+        bases = []
+        for direction in (-1, 1):
+            base = y[idx]
+            pos = idx + direction
+            while 0 <= pos < len(y) and y[pos] <= y[idx]:
+                if window is not None and abs(x[pos] - x[idx]) > 4 * window:
+                    break
+                base = min(base, y[pos])
+                pos += direction
+            bases.append(base)
+        prominence = y[idx] - max(bases)
+    if prominence <= 0:
         return {"width": None, "asymmetry": None, "shape": "unknown"}
-    base = float(np.percentile(y[local], 10))
-    if y[idx] <= base:
-        return {"width": None, "asymmetry": None, "shape": "unknown"}
-    half = (base + y[idx]) / 2
+    half = y[idx] - prominence / 2
     edges = []
     for direction in (-1, 1):
         pos = idx
@@ -502,7 +509,7 @@ def measure_shape(x, y, wavenumber, window=12.0, orientation=None):
     return {"width": round(width, 1), "asymmetry": round(asym, 3), "shape": shape}
 
 
-def region_walkthrough(peaks, assignments):
+def region_walkthrough(peaks, assignments, coverage=None):
     """Walk the spectrum from the high wavenumber edge down, region by region.
 
     This follows the procedure both books prescribe (Ning Ch. 5.5.2: "It is
@@ -543,6 +550,11 @@ def region_walkthrough(peaks, assignments):
                                 % (len(in_region), strong["wavenumber"], strong["relative"]))
         else:
             entry["summary"] = "no bands in this region"
+        if coverage:
+            if coverage[1] < lo or coverage[0] > hi:
+                entry["summary"] = "outside the measured range"
+            elif coverage[0] > lo or coverage[1] < hi:
+                entry["summary"] += " (partial coverage)"
         out.append(entry)
     return out
 
@@ -569,29 +581,24 @@ def raman_notes(peaks):
 
 
 def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
-            spectrum="ir"):
+            spectrum="ir", orientation=None):
     """Full analysis of a spectrum (optionally with a Raman spectrum).
 
     `spectrum` is "ir" or "raman": it says which spectrum is being read, which
     decides the C#C / C#N reading (see assign_bands).
     """
-    orientation = detect_orientation(y)
+    orientation = orientation or ("absorbance" if spectrum == "raman" else detect_orientation(y))
     peaks = find_peaks(x, y, orientation=orientation, prominence=prominence)
     raman_peaks = None
     if raman_x is not None:
-        raman_orientation = detect_orientation(raman_y)
-        raman_peaks = find_peaks(raman_x, raman_y, orientation=raman_orientation,
+        raman_peaks = find_peaks(raman_x, raman_y, orientation="absorbance",
                                  prominence=prominence)
-    assignments = assign_bands(peaks, raman_peaks, tol=tol, spectrum=spectrum)
-    findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum)
-
-    # Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all agree.
-    for a in assignments:
-        a["shape"] = measure_shape(x, y, a["wavenumber"], orientation=orientation)
-
-    # Ning Ch. 5.5.2: walk the spectrum from the high wavenumber edge down,
-    # region by region.
-    walkthrough = region_walkthrough(peaks, assignments)
+    shapes = {p["wavenumber"]: measure_shape(x, y, p["wavenumber"], orientation=orientation,
+                                            prominence=p["prominence"]) for p in peaks}
+    coverage = (min(x), max(x))
+    assignments = assign_bands(peaks, raman_peaks, tol=tol, spectrum=spectrum, shapes=shapes)
+    findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum, coverage=coverage)
+    walkthrough = region_walkthrough(peaks, assignments, coverage)
 
     return {
         "n_peaks": len(peaks),

@@ -7,15 +7,14 @@ spectra using the group-frequency tables distilled from:
 > *Course Notes on the Interpretation of Infrared and Raman Spectra*
 > John Wiley & Sons, 2004. ISBN 0-471-24823-1.
 
-Every number in the knowledge base is checked back against the source PDF text
-layer, and the interpreter is tested against the book's own worked answers
-(Chapter 15).
+Regression checks cover frequency tables, worked assignments and selected
+experimental band lists. See the source-specific checks below.
 
 ---
 
 ## Sources
 
-Two independent textbooks were distilled and used as cross-validation sets:
+The tool uses the following references for different parts of the analysis.
 
 1. **Mayo, D. W.; Miller, F. A.; Hannah, R. W.** *Course Notes on the
    Interpretation of Infrared and Raman Spectra*, Wiley 2004. — the primary
@@ -37,8 +36,11 @@ Two independent textbooks were distilled and used as cross-validation sets:
    * **Appendix 1**: 15 Aldrich FT-IR / Raman reference spectra with a printed
      table of IR peak positions per compound — a direct IR ground truth.
 
-Every number is checked back against its source PDF, and the four books agree
-on every point that more than one of them covers.
+5. **Thompson, J. M.** *Infrared Spectroscopy* (2018), Ch. 2. Fig. 2.18
+   illustrates the aldehyde C–H/C=O combination and the overlapping alkyl region.
+6. **Nakamoto, K.** *Infrared and Raman Spectra of Inorganic and Coordination
+   Compounds*, Part B (2009), §2.7.1, pp. 309–310, Fig. 2.20. The CO windows
+   span selected cis/trans Fe₂(Cp)₂(CO)₄ examples in solids and solution.
 
 ---
 
@@ -62,9 +64,11 @@ $PY irana/cli.py analyze spectrum.csv --raman raman.dx
 $PY irana/cli.py analyze spectrum.dx --json > result.json
 ```
 
-Input formats: JCAMP-DX (`.dx`, `.jdx`) and any two-column CSV / whitespace
-delimited text (wavenumber, intensity). Absorbance and %T conventions are
-detected automatically.
+Use explicit X,Y pairs in JCAMP-DX or two-column CSV/text (cm⁻¹, intensity).
+The reader applies JCAMP scale factors, converts IR wavelength axes and uses
+declared absorbance/transmittance. For unlabelled IR it estimates the peak
+direction. Use `analyze --orientation transmittance` to override the estimate.
+Supply Raman shift in cm⁻¹ and upward Raman intensities for a companion file.
 
 ### Query the knowledge base
 
@@ -234,7 +238,7 @@ not an elemental analysis or a guarantee about mixtures.
 | Si / P / S / halogens | Si–H, Si–CH₃, siloxane, P–H, P–O, S–H, C–S, S–S, S=O, SO₂, C–F, C–Cl, C–Br, C–I |
 | Correlation tables | IR vs Raman complementarity (Table 12.1), methyl bending vs electronegativity (Table 2.4) |
 | **Artifacts** | CO₂ background (2365/2335), KBr moisture and isolated water (1630 + 3300) |
-| **Spectrum-level** | **region walkthrough** (six regions, high→low), **band shape** (FWHM, asymmetry: sharp/blunt/broad), weak-1700-is-an-impurity, organic-vs-inorganic test |
+| **Spectrum-level** | **region walkthrough** (six regions, high→low), **band shape** (width at half prominence, asymmetry: sharp/blunt/broad), weak-carbonyl cautions, organic-vs-inorganic test |
 | **Minerals** | 26 anion groups + 39 metal–oxygen groups from Table 1.3, **band-set family classifier** (carbonate, borate, sulphate, phosphate, nitrate, vanadate, silicate, arsenate, chromate, tungstate, fluoride, chloride, hydroxide), lattice-vibration region below 420 cm⁻¹ |
 
 ## Design rules that come from the book
@@ -263,11 +267,11 @@ These are enforced in the code, not just documented:
 9. **An isolated band below 1700 cm⁻¹ is not proof of an amide.** Ning Ex. 5.1
    interprets 1649 in the context of the rest of the spectrum. The paired
    amide and olefin rules look for different accompanying bands (Mayo Chs. 3, 8).
-10. **A weak band near 1700 is an impurity**, not a carbonyl: the carbonyl band
-    is strong (Ning Ch. 5.5.1.1).
-11. **Frequency, intensity AND band shape must all agree** before a band is
-    assigned (Ning Ch. 5.5.1.1). The tool measures FWHM and asymmetry and
-    labels each band sharp / blunt / broad.
+10. **A weak band near 1700 needs corroboration.** Check the baseline and
+    companion bands before assigning an impurity.
+11. **Check band shape alongside frequency.** The tool measures apparent width
+    at half prominence and asymmetry on the input ordinate. Overlap, baseline
+    and spectral resolution affect these values.
 12. **A functional group is confirmed only when all its related bands appear**
     (Ning Ch. 5.5.1.2) — the same "co-existence" principle as rule 1.
 13. **The interpretation walks the spectrum from 4000 down to 400 cm⁻¹**,
@@ -342,3 +346,29 @@ changed. The aromatic window corrections below are to *diagnostic rules*.
 The regressions compare full candidate order, reliability, partner windows,
 findings, confidence, mineral rankings, raw peaks and shapes. They also rebuild
 the browser data and verify the root HTML embeds the checked-in engines.
+
+## Three-book review of the IR interpretation
+
+| Observation | Interpretation in the tool | Evidence |
+|---|---|---|
+| 1724 and 2714 cm⁻¹, with or without the upper aldehydic C–H component | Report an aldehyde candidate. A lone carbonyl also occurs in other compound classes. | Mayo pp. 62 and 377. Thompson Fig. 2.18 shows 2825, 2714 and 1724 cm⁻¹. |
+| Bands in both terminal and bridging CO windows | Offer a metal-carbonyl interpretation with medium confidence. Primary per-band ranking needs two distinct terminal bands and a bridging band. The windows are specific to these examples. | Nakamoto §2.7.1, pp. 309–310. The solid cis example gives 1975/1933 and 1801/1766 cm⁻¹. |
+| Overlapping NO₂ / COO⁻ pair near 1550 and 1355 cm⁻¹ | Report both possibilities. Sample chemistry and companion modes help distinguish them. | Mayo Chs. 8 II.B and 9 III.B. |
+| Broad band near 3330 cm⁻¹ | Width at half prominence avoids the former ±48 cm⁻¹ baseline window. A broad envelope weakens a terminal ≡C–H reading. | Mayo Chs. 4 and 6. Width classes are software heuristics. |
+| Scan covers part of a diagnostic region | Mark partial or unmeasured regions. Rules requiring an absent band check coverage of their exclusion windows. | Applies to spectra with a continuous acquisition range. |
+
+On the existing Thompson Ch. 2 caption extraction, 89 of 89 band positions
+received at least one candidate. Of the 50 annotations scored by the existing
+compatibility mapping, the primary assignment agreed in 22 cases with an
+isolated position (previously 23), or 25 when the figure's annotated bands
+were supplied together (previously 26). Both differences are the 2755 cm⁻¹
+benzaldehyde band in Fig. 2.20. The extraction lacks a carbonyl position
+for this figure. The new rules retain aldehyde C–H as an alternative.
+The benchmark uses captioned positions and omits the full trace, band
+shapes and measured intensities.
+
+Run `python3 tests/test_engine_regressions.py` for source-anchored examples
+and negative controls, and `python3 tests/test_js_parity.py` for browser/CLI
+agreement. To repeat either Thompson benchmark with an existing extraction,
+run `python3 tests/validate_thompson.py --figures PATH`, adding
+`--figure-context` for within-figure peak lists.

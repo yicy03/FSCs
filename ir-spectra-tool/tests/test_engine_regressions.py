@@ -183,6 +183,60 @@ class StructuralRules(unittest.TestCase):
         self.assertFalse(any(f["confidence"] == "high" for f in readings(1650)))
 
 
+class TextbookCounterexamples(unittest.TestCase):
+    def test_aldehyde_with_masked_upper_component(self):
+        # Mayo p. 62; Thompson Fig. 2.18. The weak lower C-H leg matters.
+        for bands in [[(2714, .08), 1724], [(2825, .15), (2714, .08), 1724]]:
+            self.assertTrue(any("Aldehyde candidate" in f["conclusion"] for f in readings(*bands)))
+        for bands in [(1724,), (2825, 2714), (2825, 1724)]:
+            self.assertFalse(any("Aldehyde candidate" in f["conclusion"] for f in readings(*bands)))
+        self.assertTrue(candidate([2714], "aldehyde_CH")["broad"])
+
+    def test_nakamoto_cp_carbonyls(self):
+        for bands in [(1975, 1933, 1801, 1766), (1956, 1935, 1769, 1755),
+                      (1998, 1954, 1810, 1777)]:
+            self.assertTrue(topic("metal carbonyl", *bands))
+            for i, assignment in enumerate(interpret.assign_bands(peaks(*bands))):
+                primary = [c["group_id"] for c in assignment["candidates"] if not c["broad"]]
+                self.assertEqual(primary, ["cp_co_terminal" if i < 2 else "cp_co_bridging"])
+        for bands in [(1954,), (1810, 1777), (1825, 1750), (1954, 1954)]:
+            self.assertFalse(topic("metal carbonyl", *bands))
+        self.assertFalse(topic("metal carbonyl", 1954, 1781, spectrum="raman"))
+        self.assertTrue(candidate([1954, 1781], "cp_co_terminal")["broad"])
+
+    def test_overlap_and_unmeasured_windows(self):
+        hits = readings(1550, 1355)
+        self.assertTrue(any("Overlapping carboxylate and nitro" in f["conclusion"] for f in hits))
+        self.assertFalse(any(f["confidence"] == "high" for f in hits))
+        self.assertFalse(topic("strength and shape", (1630, .1), coverage=(1000, 1800)))
+        walk = interpret.region_walkthrough(peaks(1640), [], coverage=(1500, 1800))
+        self.assertTrue(any(r["summary"] == "outside the measured range" for r in walk))
+        self.assertTrue(any("partial coverage" in r["summary"] for r in walk if r["bands"]))
+
+    def test_width_and_assignment_on_broad_hydrogen_bonded_envelope(self):
+        x = np.arange(2000, 4001, dtype=float)
+        y = np.exp(-4*np.log(2)*((x-3330)/300)**2)
+        res = interpret.analyze(x, y, orientation="absorbance")
+        assignment, = res["assignments"]
+        self.assertAlmostEqual(assignment["shape"]["width"], 300, places=1)
+        self.assertTrue(next(c for c in assignment["candidates"] if c["group_id"] == "ch_sp")["broad"])
+
+    def test_jcamp_axis_ordinate_and_scale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "calibrated.dx"
+            path.write_text("##XUNITS=MICROMETERS\n##XFACTOR=0.1\n##YFACTOR=0.5\n"
+                            "##YUNITS=%TRANSMITTANCE\n##XYPOINTS=(XY..XY)\n50 180\n60 100\n70 180\n")
+            x, y, peaks_, orientation = peakfind.load_and_find(path)
+            np.testing.assert_allclose(x, [2000, 10000/6, 10000/7])
+            self.assertEqual((orientation, y.tolist()), ("transmittance", [90, 50, 90]))
+            self.assertEqual(peaks_[0]["ordinate"], 50)
+            with self.assertRaisesRegex(ValueError, "Raman shift"):
+                peakfind.load_spectrum(path, raman=True)
+            path.write_text(path.read_text().replace("MICROMETERS", "SECONDS"))
+            with self.assertRaisesRegex(ValueError, "XUNITS"):
+                peakfind.load_spectrum(path)
+
+
 class SignalsAndBuild(unittest.TestCase):
     def test_file_reader_keeps_calibration_and_comments(self):
         with tempfile.TemporaryDirectory() as tmp:
