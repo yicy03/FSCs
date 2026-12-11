@@ -7,7 +7,7 @@ static page - no server, no build step, no network.
 """
 import argparse
 import os
-import re
+import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
@@ -20,13 +20,16 @@ def read(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(HERE, "IR-Interpretation.html"))
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "IR-Interpretation.html"))
     ap.add_argument("--template", default=os.path.join(HERE, "build", "template.html"))
     args = ap.parse_args()
 
     kb_js = read(os.path.join(BUILD, "IRANA-KB.js"))
     engine_js = read(os.path.join(BUILD, "IRANA-engine.js"))
     template = read(args.template)
+    for marker in ("/*__IRANA_KB__*/", "/*__IRANA_ENGINE__*/"):
+        if template.count(marker) != 1:
+            raise SystemExit("expected exactly one " + marker + " in the template")
 
     html = template
     html = html.replace("/*__IRANA_KB__*/", kb_js)
@@ -36,16 +39,11 @@ def main():
         raise SystemExit("the template still has unfilled placeholders")
 
     # check that every inlined script parses, the way the browser will see it
-    import subprocess
     chunks = html.split("<script>")[1:]
     chunks = [c.split("</script>")[0] for c in chunks]
     for i, c in enumerate(chunks):
-        tmp = os.path.join(BUILD, "_syntax_check.js")
-        with open(tmp, "w", encoding="utf-8") as fh:
-            fh.write(c)
-        r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+        r = subprocess.run(["node", "--check"], input=c, capture_output=True, text=True)
         if r.returncode != 0:
-            os.unlink(tmp)
             raise SystemExit("script block %d does not parse:\n%s"
                              % (i, r.stderr[:1200]))
     print("all %d script blocks parse" % len(chunks))
