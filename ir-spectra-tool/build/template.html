@@ -84,6 +84,10 @@
   button:active { transform: scale(.98); }
   button.ghost { background: #fff; color: var(--thu); border: 1.5px solid var(--thu-light); }
   button.ghost:hover { background: var(--thu-pale); }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 10px;
+          background: var(--thu-pale); border-left: 3px solid var(--thu-light);
+          padding: 9px 12px; border-radius: 0 8px 8px 0; line-height: 1.6; }
+  .note b { color: var(--thu); }
   .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
   .files b { color: var(--thu); font-weight: 600; }
   .err { color: var(--bad); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-top: 10px; }
@@ -171,6 +175,7 @@
       <button id="demo">load a demo spectrum</button>
       <button class="ghost" id="reset">reset</button>
     </div>
+    <div class="note" id="demoNote" style="display:none"></div>
     <div class="files" id="files"></div>
     <div class="err" id="err"></div>
   </div>
@@ -472,18 +477,31 @@
   $("reset").onclick = function () {
     state.ir = state.raman = null; state.result = null;
     $("files").textContent = ""; $("err").textContent = "";
+    $("demoNote").style.display = "none";
     fileInput.value = "";
     ["chartCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
       $(id).classList.add("hidden");
     });
   };
 
-  /* ---------------- a built-in demo spectrum ---------------- */
+  /* ---------------- a built-in demo spectrum ----------------
+     1-Hexene, from the book's own worked answer for Chapter 15, Exercise 1,
+     curve 9C (Mayo/Miller/Hannah). The band positions below are that book's,
+     and the comment on each is the assignment IT gives. */
+  var DEMO = [
+    [3084, .45, "sp2 C-H stretch, vinyl or vinylidene"],
+    [3000, .20, "sp2 C-H stretch, vinyl (overlapped by the strong aliphatic C-H)"],
+    [1825, .10, "overtone, 2 times 910"],
+    [1647, .70, "C=C stretch, vinyl, vinylidene or cis"],
+    [1463, .85, "CH3 antisymmetric deformation"],
+    [1443, .60, "CH2 bend"],
+    [1385, .45, "CH3 symmetric deformation"],
+    [994,  .75, "trans wag, out of plane, vinyl"],
+    [910,  .80, "terminal wag, out of plane, vinyl"]
+  ];
+
   $("demo").onclick = function () {
-    /* 1-hexene: the vinyl out-of-plane pair and the C=C, as in the book's
-       worked answer for Ch. 15 Exercise 1 */
-    var bands = [[3084, .45], [3000, .2], [1825, .1], [1647, .7], [1463, .85],
-                 [1443, .6], [1385, .45], [994, .75], [910, .8]];
+    var bands = DEMO.map(function (b) { return [b[0], b[1]]; });
     var xs = [], ys = [];
     for (var w = 4000; w >= 400; w -= 1) {
       var v = 0.02;
@@ -495,7 +513,15 @@
     }
     state.ir = { name: "demo: 1-hexene" };
     state.raman = null;
-    $("files").innerHTML = "IR: <b>demo: 1-hexene (synthetic)</b>";
+    $("files").innerHTML = "IR: <b>demo: 1-hexene</b> " +
+      "(band positions from the book's worked answer, Ch. 15 Exercise 1, curve 9C)";
+    $("demoNote").style.display = "";
+    $("demoNote").innerHTML = "<b>1-Hexene</b> &mdash; the band positions and the " +
+      "assignments below are the book's own (Ch. 15 Exercise 1, curve 9C). " +
+      "The tool should reach the same reading: a terminal vinyl group " +
+      "(C=C at 1647 with the 910/994 cm-1 out-of-plane pair) on a normal " +
+      "alkyl chain, and the 1825 cm-1 band is the OVERTONE of the 910 cm-1 " +
+      "=CH2 wag, not a carbonyl.";
     run({ x: xs, y: ys }, null);
   };
 

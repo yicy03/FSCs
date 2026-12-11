@@ -2012,6 +2012,33 @@ const KB = {
     "The alkyl alcohols give a C-O band in the region 1250-1040 cm^-1 and the phenols in 1250-1150 cm^-1 (Ning Ch. 5.4.1.5).",
     "The C-O band is used with the broad O-H band to confirm an alcohol."
    ]
+  },
+  {
+   "id": "oop_overtone",
+   "name": "overtone of an olefin C-H out-of-plane bend",
+   "category": "overtone",
+   "ranges": [
+    {
+     "lo": 1820,
+     "hi": 1820,
+     "tolerance": 45,
+     "intensity": "w",
+     "note": "the overtone of the terminal =CH2 wag of a vinyl: 2 x 910 = 1820 cm^-1 (Ch. 3 III.B.5)"
+    },
+    {
+     "lo": 1780,
+     "hi": 1780,
+     "tolerance": 45,
+     "intensity": "w",
+     "note": "the overtone of the =CH2 wag of a vinylidene: 2 x 890 = 1780 cm^-1 (Ch. 3 III.B.3)"
+    }
+   ],
+   "source": "Ch. 3 III.B",
+   "rules": [
+    "The overtone of the terminal =CH2 wag appears at about 2 x 910 = 1820 cm^-1 and is often strong enough to be seen; it is a useful confirmation of the vinyl group (Ch. 3 III.B.5).",
+    "The overtone of the =CH2 wag of a vinylidene appears near 2 x 890 = 1780 cm^-1 (Ch. 3 III.B.3).",
+    "These bands show negative anharmonicity: they appear at or slightly above the calculated value (Ch. 3 III.B.5)."
+   ]
   }
  ],
  "tables": {
@@ -2707,7 +2734,8 @@ const KB = {
       ]
      ],
      "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
-     "min_relative": 0.5
+     "min_relative": 0.5,
+     "no_overtone": true
     },
     {
      "bands": [
@@ -2836,9 +2864,11 @@ const KB = {
       ]
      ],
      "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
-     "min_relative": 0.5
+     "min_relative": 0.5,
+     "no_overtone": true
     }
-   ]
+   ],
+   "note": "A band that is the harmonic of an olefin out-of-plane bend (2 x 910 = 1820, 2 x 890 = 1780) is an OVERTONE, not a carbonyl, so the carbonyl reading is suppressed when that relation holds (Ch. 3 III.B)."
   },
   "amine_type": {
    "source": "Ch. 6 V.E",
@@ -2993,7 +3023,7 @@ const KB = {
   },
   "carbonyl_below_1700": {
    "source": "Ning Ch. 5 Examples 5.1, 5.2; Mayo Ch. 8 I.C",
-   "note": "A carbonyl below 1700 cm^-1 is not an ordinary aliphatic ketone. Mayo gives an amide C=O at about 1650, and Ning's examples read 1649 and 1658 as amide carbonyls.",
+   "note": "A carbonyl below 1700 cm^-1 is not an ordinary aliphatic ketone. Mayo gives an amide C=O at about 1650, and Ning's examples read 1649 and 1658 as amide carbonyls. A band that is the harmonic of an olefin out-of-plane bend (2 x 910 = 1820, 2 x 890 = 1780) is an OVERTONE, not a carbonyl, so the carbonyl reading is suppressed when that relation holds (Ch. 3 III.B).",
    "rules": [
     {
      "bands": [
@@ -6820,7 +6850,7 @@ function intensityRank(name) {
 }
 
 /* ---- candidate lookup: which groups cover this wavenumber? ---- */
-function lookup(wn, spectrum) {
+function lookup(wn, spectrum, wavenumbers) {
   spectrum = spectrum || "ir";
   const out = [];
   for (const g of KB.groups) {
@@ -6860,6 +6890,21 @@ function lookup(wn, spectrum) {
   for (const d of out) {
     if (UNRELIABLE[d.group.id]) d.score *= 100;
     else if (NUISANCE.indexOf(d.group.id) >= 0) d.score *= 10;
+
+  /* When a band is the harmonic of a strong olefin out-of-plane bend, the
+     OVERTONE is the better reading and the carbonyl must not win on score
+     alone (Ch. 3 III.B.5: 2 x 910 = 1820, 2 x 890 = 1780). */
+  if (wavenumbers && wavenumbers.length) {
+    let overtone = false;
+    for (const base of [910, 890]) {
+      const near = wavenumbers.some(w => Math.abs(w - base) <= 12);
+      const harm = wavenumbers.some(w => Math.abs(w - 2 * base) <= 45);
+      if (near && harm) { overtone = true; break; }
+    }
+    if (overtone)
+      for (const d of out)
+        if (d.group.id === "carbonyl") d.score *= 20;
+  }
     const r = d.range;
     let lo = r.lo, hi = r.hi;
     if (lo > hi) { const t = lo; lo = hi; hi = t; }
@@ -6939,8 +6984,9 @@ function mineralHits(wn) {
 /* ---- assign every band ---- */
 function assignBands(peaks, spectrum) {
   spectrum = spectrum || "ir";
+  const allWns = peaks.map(p => p.wavenumber);
   return peaks.map(p => {
-    const hits = lookup(p.wavenumber, spectrum);
+    const hits = lookup(p.wavenumber, spectrum, allWns);
     const candidates = [];
     for (const h of hits) {
       const c = {

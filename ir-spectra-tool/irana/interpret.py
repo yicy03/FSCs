@@ -190,6 +190,14 @@ def _rule_matches(rule, peaks, tol=8.0):
             for r2 in blk["rules"]:
                 if _rule_matches(r2, peaks, tol=tol)[0]:
                     return False, []
+    if rule.get("no_overtone"):
+        # the band is the harmonic of a strong olefin out-of-plane bend, so it
+        # is an OVERTONE and not a carbonyl (Ch. 3 III.B)
+        for base in (910, 890):
+            if not _has(peaks, base - 12, base + 12):
+                continue
+            if _has(peaks, 2 * base - 45, 2 * base + 45):
+                return False, []
     if rule.get("no_olefin_oop"):
         # no olefin out-of-plane C-H bend: if one is present, the band in the
         # 1630-1680 window is the C=C stretch, not a carbonyl.
@@ -237,8 +245,10 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir"):
     but strong in the Raman.
     """
     assignments = []
+    all_wns = [p["wavenumber"] for p in peaks]
     for p in peaks:
-        hits = kb.lookup(p["wavenumber"], spectrum=spectrum)
+        hits = kb.lookup(p["wavenumber"], spectrum=spectrum,
+                         wavenumbers=all_wns)
         entry = {
             "wavenumber": p["wavenumber"],
             "relative": p["relative"],

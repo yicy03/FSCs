@@ -272,6 +272,15 @@ function ruleMatches(rule, peaks, tol) {
         if (ruleMatches(r, peaks, tol)) return null;
     }
   }
+  if (rule.no_overtone) {
+    /* the band is the harmonic of a strong olefin out-of-plane bend, so it is
+       an OVERTONE and not a carbonyl (Ch. 3 III.B) */
+    for (const base of [910, 890]) {
+      if (!bandMatches(peaks, base - 12, base + 12, rtol).length) continue;
+      if (bandMatches(peaks, 2 * base - 45, 2 * base + 45, rtol).length)
+        return null;
+    }
+  }
   if (rule.no_olefin_oop) {
     for (const w of [[885, 895], [905, 915], [960, 970], [985, 995]])
       if (bandMatches(peaks, w[0], w[1], rtol).length) return null;

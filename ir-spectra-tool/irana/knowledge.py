@@ -82,7 +82,8 @@ def groups():
     return GROUPS
 
 
-def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir"):
+def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
+           wavenumbers=None):
     """Groups whose stated range covers `wavenumber`.
 
     A range covers a wavenumber when:
@@ -180,6 +181,20 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir"):
             d["score"] = d["score"] * 100.0
         elif d["group"]["id"] in nuisance:
             d["score"] = d["score"] * 10.0
+
+    # When a band is the harmonic of a strong olefin out-of-plane bend, the
+    # OVERTONE is the better reading and the carbonyl must not win on score
+    # alone (Ch. 3 III.B.5: 2 x 910 = 1820, 2 x 890 = 1780).
+    overtone_present = False
+    if wavenumbers:
+        for base in (910, 890):
+            if any(abs(w - base) <= 12 for w in wavenumbers):
+                if any(abs(w - 2 * base) <= 45 for w in wavenumbers):
+                    overtone_present = True
+    if overtone_present:
+        for d in out:
+            if d["group"]["id"] == "carbonyl":
+                d["score"] = d["score"] * 20.0
 
     # A RANGE rather than a band - a 200 cm^-1 sweep or more - is a REGION of
     # the spectrum, not a group frequency. The book lists such ranges (the

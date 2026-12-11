@@ -71,7 +71,7 @@ function intensityRank(name) {
 }
 
 /* ---- candidate lookup: which groups cover this wavenumber? ---- */
-function lookup(wn, spectrum) {
+function lookup(wn, spectrum, wavenumbers) {
   spectrum = spectrum || "ir";
   const out = [];
   for (const g of KB.groups) {
@@ -111,6 +111,21 @@ function lookup(wn, spectrum) {
   for (const d of out) {
     if (UNRELIABLE[d.group.id]) d.score *= 100;
     else if (NUISANCE.indexOf(d.group.id) >= 0) d.score *= 10;
+
+  /* When a band is the harmonic of a strong olefin out-of-plane bend, the
+     OVERTONE is the better reading and the carbonyl must not win on score
+     alone (Ch. 3 III.B.5: 2 x 910 = 1820, 2 x 890 = 1780). */
+  if (wavenumbers && wavenumbers.length) {
+    let overtone = false;
+    for (const base of [910, 890]) {
+      const near = wavenumbers.some(w => Math.abs(w - base) <= 12);
+      const harm = wavenumbers.some(w => Math.abs(w - 2 * base) <= 45);
+      if (near && harm) { overtone = true; break; }
+    }
+    if (overtone)
+      for (const d of out)
+        if (d.group.id === "carbonyl") d.score *= 20;
+  }
     const r = d.range;
     let lo = r.lo, hi = r.hi;
     if (lo > hi) { const t = lo; lo = hi; hi = t; }
@@ -190,8 +205,9 @@ function mineralHits(wn) {
 /* ---- assign every band ---- */
 function assignBands(peaks, spectrum) {
   spectrum = spectrum || "ir";
+  const allWns = peaks.map(p => p.wavenumber);
   return peaks.map(p => {
-    const hits = lookup(p.wavenumber, spectrum);
+    const hits = lookup(p.wavenumber, spectrum, allWns);
     const candidates = [];
     for (const h of hits) {
       const c = {

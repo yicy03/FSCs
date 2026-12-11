@@ -84,6 +84,10 @@
   button:active { transform: scale(.98); }
   button.ghost { background: #fff; color: var(--thu); border: 1.5px solid var(--thu-light); }
   button.ghost:hover { background: var(--thu-pale); }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 10px;
+          background: var(--thu-pale); border-left: 3px solid var(--thu-light);
+          padding: 9px 12px; border-radius: 0 8px 8px 0; line-height: 1.6; }
+  .note b { color: var(--thu); }
   .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
   .files b { color: var(--thu); font-weight: 600; }
   .err { color: var(--bad); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-top: 10px; }
@@ -171,6 +175,7 @@
       <button id="demo">load a demo spectrum</button>
       <button class="ghost" id="reset">reset</button>
     </div>
+    <div class="note" id="demoNote" style="display:none"></div>
     <div class="files" id="files"></div>
     <div class="err" id="err"></div>
   </div>
@@ -2224,6 +2229,33 @@ const KB = {
     "The alkyl alcohols give a C-O band in the region 1250-1040 cm^-1 and the phenols in 1250-1150 cm^-1 (Ning Ch. 5.4.1.5).",
     "The C-O band is used with the broad O-H band to confirm an alcohol."
    ]
+  },
+  {
+   "id": "oop_overtone",
+   "name": "overtone of an olefin C-H out-of-plane bend",
+   "category": "overtone",
+   "ranges": [
+    {
+     "lo": 1820,
+     "hi": 1820,
+     "tolerance": 45,
+     "intensity": "w",
+     "note": "the overtone of the terminal =CH2 wag of a vinyl: 2 x 910 = 1820 cm^-1 (Ch. 3 III.B.5)"
+    },
+    {
+     "lo": 1780,
+     "hi": 1780,
+     "tolerance": 45,
+     "intensity": "w",
+     "note": "the overtone of the =CH2 wag of a vinylidene: 2 x 890 = 1780 cm^-1 (Ch. 3 III.B.3)"
+    }
+   ],
+   "source": "Ch. 3 III.B",
+   "rules": [
+    "The overtone of the terminal =CH2 wag appears at about 2 x 910 = 1820 cm^-1 and is often strong enough to be seen; it is a useful confirmation of the vinyl group (Ch. 3 III.B.5).",
+    "The overtone of the =CH2 wag of a vinylidene appears near 2 x 890 = 1780 cm^-1 (Ch. 3 III.B.3).",
+    "These bands show negative anharmonicity: they appear at or slightly above the calculated value (Ch. 3 III.B.5)."
+   ]
   }
  ],
  "tables": {
@@ -2919,7 +2951,8 @@ const KB = {
       ]
      ],
      "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
-     "min_relative": 0.5
+     "min_relative": 0.5,
+     "no_overtone": true
     },
     {
      "bands": [
@@ -3048,9 +3081,11 @@ const KB = {
       ]
      ],
      "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
-     "min_relative": 0.5
+     "min_relative": 0.5,
+     "no_overtone": true
     }
-   ]
+   ],
+   "note": "A band that is the harmonic of an olefin out-of-plane bend (2 x 910 = 1820, 2 x 890 = 1780) is an OVERTONE, not a carbonyl, so the carbonyl reading is suppressed when that relation holds (Ch. 3 III.B)."
   },
   "amine_type": {
    "source": "Ch. 6 V.E",
@@ -3205,7 +3240,7 @@ const KB = {
   },
   "carbonyl_below_1700": {
    "source": "Ning Ch. 5 Examples 5.1, 5.2; Mayo Ch. 8 I.C",
-   "note": "A carbonyl below 1700 cm^-1 is not an ordinary aliphatic ketone. Mayo gives an amide C=O at about 1650, and Ning's examples read 1649 and 1658 as amide carbonyls.",
+   "note": "A carbonyl below 1700 cm^-1 is not an ordinary aliphatic ketone. Mayo gives an amide C=O at about 1650, and Ning's examples read 1649 and 1658 as amide carbonyls. A band that is the harmonic of an olefin out-of-plane bend (2 x 910 = 1820, 2 x 890 = 1780) is an OVERTONE, not a carbonyl, so the carbonyl reading is suppressed when that relation holds (Ch. 3 III.B).",
    "rules": [
     {
      "bands": [
@@ -7032,7 +7067,7 @@ function intensityRank(name) {
 }
 
 /* ---- candidate lookup: which groups cover this wavenumber? ---- */
-function lookup(wn, spectrum) {
+function lookup(wn, spectrum, wavenumbers) {
   spectrum = spectrum || "ir";
   const out = [];
   for (const g of KB.groups) {
@@ -7072,6 +7107,21 @@ function lookup(wn, spectrum) {
   for (const d of out) {
     if (UNRELIABLE[d.group.id]) d.score *= 100;
     else if (NUISANCE.indexOf(d.group.id) >= 0) d.score *= 10;
+
+  /* When a band is the harmonic of a strong olefin out-of-plane bend, the
+     OVERTONE is the better reading and the carbonyl must not win on score
+     alone (Ch. 3 III.B.5: 2 x 910 = 1820, 2 x 890 = 1780). */
+  if (wavenumbers && wavenumbers.length) {
+    let overtone = false;
+    for (const base of [910, 890]) {
+      const near = wavenumbers.some(w => Math.abs(w - base) <= 12);
+      const harm = wavenumbers.some(w => Math.abs(w - 2 * base) <= 45);
+      if (near && harm) { overtone = true; break; }
+    }
+    if (overtone)
+      for (const d of out)
+        if (d.group.id === "carbonyl") d.score *= 20;
+  }
     const r = d.range;
     let lo = r.lo, hi = r.hi;
     if (lo > hi) { const t = lo; lo = hi; hi = t; }
@@ -7151,8 +7201,9 @@ function mineralHits(wn) {
 /* ---- assign every band ---- */
 function assignBands(peaks, spectrum) {
   spectrum = spectrum || "ir";
+  const allWns = peaks.map(p => p.wavenumber);
   return peaks.map(p => {
-    const hits = lookup(p.wavenumber, spectrum);
+    const hits = lookup(p.wavenumber, spectrum, allWns);
     const candidates = [];
     for (const h of hits) {
       const c = {
@@ -7499,6 +7550,15 @@ function ruleMatches(rule, peaks, tol) {
       if (!blk) continue;
       for (const r of blk.rules)
         if (ruleMatches(r, peaks, tol)) return null;
+    }
+  }
+  if (rule.no_overtone) {
+    /* the band is the harmonic of a strong olefin out-of-plane bend, so it is
+       an OVERTONE and not a carbonyl (Ch. 3 III.B) */
+    for (const base of [910, 890]) {
+      if (!bandMatches(peaks, base - 12, base + 12, rtol).length) continue;
+      if (bandMatches(peaks, 2 * base - 45, 2 * base + 45, rtol).length)
+        return null;
     }
   }
   if (rule.no_olefin_oop) {
@@ -8077,18 +8137,31 @@ function analyzeSpectrum(x, y, spectrum) {
   $("reset").onclick = function () {
     state.ir = state.raman = null; state.result = null;
     $("files").textContent = ""; $("err").textContent = "";
+    $("demoNote").style.display = "none";
     fileInput.value = "";
     ["chartCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
       $(id).classList.add("hidden");
     });
   };
 
-  /* ---------------- a built-in demo spectrum ---------------- */
+  /* ---------------- a built-in demo spectrum ----------------
+     1-Hexene, from the book's own worked answer for Chapter 15, Exercise 1,
+     curve 9C (Mayo/Miller/Hannah). The band positions below are that book's,
+     and the comment on each is the assignment IT gives. */
+  var DEMO = [
+    [3084, .45, "sp2 C-H stretch, vinyl or vinylidene"],
+    [3000, .20, "sp2 C-H stretch, vinyl (overlapped by the strong aliphatic C-H)"],
+    [1825, .10, "overtone, 2 times 910"],
+    [1647, .70, "C=C stretch, vinyl, vinylidene or cis"],
+    [1463, .85, "CH3 antisymmetric deformation"],
+    [1443, .60, "CH2 bend"],
+    [1385, .45, "CH3 symmetric deformation"],
+    [994,  .75, "trans wag, out of plane, vinyl"],
+    [910,  .80, "terminal wag, out of plane, vinyl"]
+  ];
+
   $("demo").onclick = function () {
-    /* 1-hexene: the vinyl out-of-plane pair and the C=C, as in the book's
-       worked answer for Ch. 15 Exercise 1 */
-    var bands = [[3084, .45], [3000, .2], [1825, .1], [1647, .7], [1463, .85],
-                 [1443, .6], [1385, .45], [994, .75], [910, .8]];
+    var bands = DEMO.map(function (b) { return [b[0], b[1]]; });
     var xs = [], ys = [];
     for (var w = 4000; w >= 400; w -= 1) {
       var v = 0.02;
@@ -8100,7 +8173,15 @@ function analyzeSpectrum(x, y, spectrum) {
     }
     state.ir = { name: "demo: 1-hexene" };
     state.raman = null;
-    $("files").innerHTML = "IR: <b>demo: 1-hexene (synthetic)</b>";
+    $("files").innerHTML = "IR: <b>demo: 1-hexene</b> " +
+      "(band positions from the book's worked answer, Ch. 15 Exercise 1, curve 9C)";
+    $("demoNote").style.display = "";
+    $("demoNote").innerHTML = "<b>1-Hexene</b> &mdash; the band positions and the " +
+      "assignments below are the book's own (Ch. 15 Exercise 1, curve 9C). " +
+      "The tool should reach the same reading: a terminal vinyl group " +
+      "(C=C at 1647 with the 910/994 cm-1 out-of-plane pair) on a normal " +
+      "alkyl chain, and the 1825 cm-1 band is the OVERTONE of the 910 cm-1 " +
+      "=CH2 wag, not a carbonyl.";
     run({ x: xs, y: ys }, null);
   };
 
