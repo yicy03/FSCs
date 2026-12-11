@@ -24,68 +24,43 @@ except ImportError:                                  # pragma: no cover
 # --------------------------------------------------------------------- input
 def _read_jcamp(path):
     x, y = [], []
-    mode = None
-    data_re = re.compile(r"^\s*([^,\s]+)\s*,\s*([^,\s]+)\s*$")
-    with open(path, "r", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            s = line.strip()
-            if not s:
+    in_xy = False
+    with open(path, encoding="utf-8", errors="replace") as source:
+        for line in source:
+            line = line.partition("$$")[0].strip()
+            if not line:
                 continue
-            if s.startswith("##"):
-                head = s[2:].strip().upper()
-                if head.startswith("XYDATA") or head.startswith("XY"):
-                    mode = "xy"
-                elif head.startswith("Y(") or head.startswith("Y "):
-                    mode = "y"
+            if line.startswith("##"):
+                in_xy = line[2:].lstrip().upper().startswith("XY")
                 continue
-            if s.startswith("$$"):
-                break
-            if mode in ("xy", "y"):
-                m = data_re.match(s)
-                if not m:
-                    continue
-                try:
-                    a, b = float(m.group(1)), float(m.group(2))
-                except ValueError:
-                    continue
-                if mode == "xy":
-                    x.append(a)
-                    y.append(b)
-                else:
-                    y.append(a)
-    if not x and y:
-        x = list(range(len(y)))
+            if in_xy:
+                pair = _numbers(line)
+                if len(pair) != 2:
+                    raise ValueError("expected explicit JCAMP X,Y pairs; packed data are not supported")
+                x.append(pair[0])
+                y.append(pair[1])
     return np.asarray(x, float), np.asarray(y, float)
 
 
+def _numbers(line):
+    parts = re.split(r"[,;\s]+", line.strip())
+    try:
+        values = [float(part) for part in parts]
+    except ValueError:
+        return []
+    return values if all(np.isfinite(values)) else []
+
+
 def _read_delimited(path):
-    with open(path, "r", encoding="utf-8", errors="replace") as fh:
-        text = fh.read()
     rows = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = re.split(r"[,\s;]+", line)
-        nums = []
-        ok = True
-        for p in parts:
-            try:
-                nums.append(float(p))
-            except ValueError:
-                ok = False
-                break
-        if ok and len(nums) >= 2:
-            rows.append(nums)
+    with open(path, encoding="utf-8", errors="replace") as source:
+        for line in source:
+            values = _numbers(line)
+            if len(values) >= 2:
+                rows.append(values[:2])
     if not rows:
         raise ValueError("no two-column numeric data found in %s" % path)
-    width = min(len(r) for r in rows)
-    arr = np.asarray([r[:width] for r in rows], float)
-    if arr.shape[1] >= 2:
-        x, y = arr[:, 0], arr[:, 1]
-    else:
-        x, y = np.arange(arr.shape[0], dtype=float), arr[:, 0]
-    return x, y
+    return np.asarray(rows).T
 
 
 def load_spectrum(path):
@@ -96,14 +71,15 @@ def load_spectrum(path):
     if ext in (".dx", ".jdx", ".jcm"):
         x, y = _read_jcamp(path)
     else:
-        head = open(path, "rb").read(4000)
+        with open(path, "rb") as source:
+            head = source.read(4000).upper()
         if b"##XY" in head or b"##XYDATA" in head or b"##TITLE" in head:
             x, y = _read_jcamp(path)
         else:
             x, y = _read_delimited(path)
     if len(x) == 0:
         raise ValueError("empty spectrum: %s" % path)
-    order = np.argsort(x)[::-1]
+    order = np.argsort(-x, kind="stable")
     return x[order], y[order]
 
 
@@ -117,9 +93,11 @@ def detect_orientation(y):
     y = np.asarray(y, float)
     if len(y) < 10:
         return "absorbance"
-    lo, hi = np.percentile(y, 5), np.percentile(y, 95)
+    lo, hi = np.percentile(y, [5, 95])
     if hi <= lo:
-        return "absorbance"
+        lo, hi = y.min(), y.max()
+        if hi <= lo:
+            return "absorbance"
     mid = lo + 0.5 * (hi - lo)
     above = int(np.sum(y > mid))
     below = int(np.sum(y <= mid))
@@ -155,7 +133,7 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
     noise = _estimate_noise(yp)
 
     if min_intensity is None:
-        min_intensity = max(2.5 * noise, 0.015 * span)
+        min_intensity = float(yp.min()) + max(2.5 * noise, 0.015 * span)
     if prominence is None:
         prominence = max(2.0 * noise, 0.02 * span)
 
@@ -163,29 +141,29 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
     step = float(np.median(np.abs(np.diff(x)))) if len(x) > 1 else 1.0
     dist_pts = max(1, int(round(min_distance / (step or 1.0))))
 
-    if _scipy_find_peaks is not None:
-        idx, props = _scipy_find_peaks(yp, height=min_intensity,
-                                      prominence=prominence, distance=dist_pts)
-        if len(idx) == 0:
-            # nothing clears the thresholds; fall back to the strongest features
-            idx, props = _scipy_find_peaks(yp, distance=dist_pts)
-    else:
-        idx, props = [], {}
-
-    if len(idx) == 0:
-        return []
+    if _scipy_find_peaks is None:
+        raise ImportError("scipy is required to detect peaks in a sampled spectrum")
+    idx, props = _scipy_find_peaks(yp, height=min_intensity, prominence=(None, None))
+    blocked = np.zeros(len(yp), dtype=bool)
+    selected = []
+    for pos in sorted(range(len(idx)), key=lambda pos: (yp[idx[pos]], idx[pos]), reverse=True):
+        index = int(idx[pos])
+        if blocked[index]:
+            continue
+        blocked[max(0, index - dist_pts + 1):index + dist_pts] = True
+        if props["prominences"][pos] >= prominence:
+            selected.append(pos)
 
     peaks = []
     lo = float(np.min(yp))
-    for k, i in enumerate(idx):
-        i = int(i)
+    for pos in sorted(selected):
+        i = int(idx[pos])
         peaks.append({
             "wavenumber": round(float(x[i]), 2),
             "intensity": round(float(yp[i]), 6),
             "relative": round(float((yp[i] - lo) / span), 4),
             "index": i,
-            "prominence": (round(float(props["prominences"][k]), 6)
-                           if "prominences" in props else None),
+            "prominence": round(float(props["prominences"][pos]), 6),
         })
 
     if len(peaks) > max_peaks:
