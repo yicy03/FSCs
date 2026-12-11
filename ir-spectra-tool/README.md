@@ -122,6 +122,7 @@ $PY tests/test_web_server.py           # 12 checks: the local web interface end 
 $PY tests/test_rule_floors.py          # 22 checks: the strength floor, the nitro classes, the acid, JSON output
 $PY tests/test_mineral_audit.py        # 30 checks: the mineral findings, the confidence, the gates
 $PY tests/test_web_page.py             # 57 checks: the web page parses, its handlers, its theme, its escaping
+$PY tests/test_kb_endpoints.py         # 10 checks: every frequency endpoint against the book's own printed spans
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores

@@ -940,9 +940,9 @@ const KB = {
     },
     {
      "lo": 2800,
-     "hi": 2600,
+     "hi": 2200,
      "intensity": "m-s",
-     "note": "amine salts: several bands in the region 2800-2200 cm^-1, sometimes weak and sometimes strong, superimposed on a very broad background (Ch. 6 V.F)"
+     "note": "amine salts: several bands in the region 2800-2200 cm^-1, sometimes weak and sometimes strong, superimposed on a very broad background absorption (Mayo Ch. 6 V.F.2). The N-H stretch of an amine salt is much lower than that of the free amine."
     }
    ],
    "source": "Ch. 6 V.B, V.C, Ch. 8 I.B",
@@ -1025,10 +1025,10 @@ const KB = {
      "note": "acid halides: the C=O lies above 1800 (Mayo Table 7.7); R-COCl 1807, R-COF 1840, (FCO)2 1928 (Mayo Table 7.2)"
     },
     {
-     "lo": 1800,
+     "lo": 1755,
      "hi": 1735,
      "intensity": "s",
-     "note": "esters, aliphatic; the carbonyl of a strained ring (a lactone) or an anhydride lies higher (an anhydride high band is 1840-1810)",
+     "note": "esters, aliphatic (Mayo Table 7.7). The C=O of a strained ring (a lactone) or an anhydride lies higher (an anhydride high band is 1840-1810). The esters conjugated to oxygen lie at 1780-1760 and the conjugated esters at 1735-1720.",
      "requires": [
       [
        1150,
