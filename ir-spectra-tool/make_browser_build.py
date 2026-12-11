@@ -18,35 +18,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "build")
 os.makedirs(OUT, exist_ok=True)
 
-kb = json.load(open(os.path.join(HERE, "data", "group_frequencies.json"),
-                   encoding="utf-8"))
-minerals = json.load(open(os.path.join(HERE, "data", "mineral_classifier.json"),
-                         encoding="utf-8"))
-patterns = json.load(open(os.path.join(HERE, "data", "mineral_patterns.json"),
-                          encoding="utf-8"))
-families = json.load(open(os.path.join(HERE, "data", "mineral_families.json"),
-                          encoding="utf-8"))
-
-# the groups the book calls unreliable, and the nuisance ones
-UNRELIABLE = {
-    'arom_sumtone': 'use the pattern, not the exact peak positions (Ch. 5)',
-    'cbr': 'not a good group frequency; broad range (Ch. 9)',
-    'ccl': 'not a good group frequency; broad range, confusable with aromatic out-of-plane bands (Ch. 9)',
-    'cf': 'wide range; confirm by elemental analysis',
-    'ci': 'not a good group frequency; broad range (Ch. 9)',
-    'cs': 'not particularly useful in the IR; use the Raman spectrum (Ch. 9)',
-    'nh2_wag': 'broad; useful only as supporting evidence',
-    'oop_cis': 'not a good group frequency (Ch. 3); weak and broad, sensitive to substituents',
-    'peroxide': 'very difficult to identify from IR or Raman (Ch. 8); of little use',
-    'po': 'cannot be used without other indication that P is present (Ch. 9)',
-    'si': 'Si-O-Si is extremely intense; watch for silicone grease contamination',
-    'so': 'insensitive to conjugation; fingerprint region (Ch. 9)',
-    'so2_asym': 'fingerprint region; less useful as a group frequency (Ch. 9)',
-    'so2_sym': 'fingerprint region; less useful as a group frequency (Ch. 9)',
-    'ss': 'vw and not useful in IR; use the Raman spectrum (Ch. 9)',
-}
-NUISANCE = kb.get("_nuisance_groups", [])
-
 # ------------------------------------------------------------------ engine
 ENGINE = r'''
 /* =====================================================================
@@ -57,134 +28,93 @@ ENGINE = r'''
 const KB = __KB__;
 const MINERAL_CLASSIFIER = __MINCLASS__;
 const MINERAL_PATTERNS = __MINPAT__;
-const MINERAL_FAMILIES = __MINFAM__;
-const UNRELIABLE = __UNREL__;
-const NUISANCE = __NUIS__;
-
-const INTENSITY_ORDER = ["vw","w","m-w","m","m-s","s","vs","vvs"];
+const MINERAL_POLICY = KB._policy.mineral;
+const MAX_GROUP_WIDTH = KB._policy.max_group_width;
+const INTENSITY_ORDER = KB._policy.intensity_order;
 function intensityRank(name) {
-  if (!name) return null;
-  const s = String(name).trim().toLowerCase();
-  for (let i = 0; i < INTENSITY_ORDER.length; i++)
-    if (s.startsWith(INTENSITY_ORDER[i])) return i;
+  const value = String(name || "").trim().toLowerCase();
+  for (let index = INTENSITY_ORDER.length - 1; index >= 0; index--)
+    if (value.startsWith(INTENSITY_ORDER[index])) return index;
   return null;
 }
 
-/* ---- candidate lookup: which groups cover this wavenumber? ---- */
-function lookup(wn, spectrum, wavenumbers) {
-  spectrum = spectrum || "ir";
-  const out = [];
-  for (const g of KB.groups) {
-    for (const r of g.ranges) {
-      let lo = r.lo, hi = r.hi;
-      if (lo > hi) { const t = lo; lo = hi; hi = t; }
-      const tol = r.tolerance || 0;
-      let hit = false;
-      if (lo <= hi) {
-        if (wn >= lo - tol && wn <= hi + tol) hit = true;
-      } else {
-        if (wn >= lo - tol || wn <= hi + tol) hit = true;
-      }
-      if (!hit) continue;
-      const centre = (lo + hi) / 2;
-      out.push({
-        group: g, range: r,
-        distance: Math.abs(wn - centre),
-        specificity: (hi - lo) + 2 * tol
-      });
-      break;                      /* one range per group, as in the Python tool */
-    }
+function distinctMatches(options, index = 0, used = new Set()) {
+  if (index === options.length) return [];
+  for (const wn of options[index]) {
+    if (used.has(wn)) continue;
+    const rest = distinctMatches(options, index + 1, new Set([...used, wn]));
+    if (rest !== null) return [wn, ...rest];
   }
-  for (const d of out) {
-    const r = d.range;
-    let lo = r.lo, hi = r.hi;
-    if (lo > hi) { const t = lo; lo = hi; hi = t; }
-    const tol = r.tolerance || 0;
-    const elo = lo - tol, ehi = hi + tol;
-    const width = Math.max(1, ehi - elo);
-    const half = width / 2;
-    let centrality = 1 - Math.min(1, d.distance / half);
-    centrality = centrality * centrality;
-    const narrow = 1 / (1 + width / 60);
-    d.score = (1 - 0.55 * centrality) * (1 / narrow) * 100;
-  }
-  for (const d of out) {
-    if (UNRELIABLE[d.group.id]) d.score *= 100;
-    else if (NUISANCE.indexOf(d.group.id) >= 0) d.score *= 10;
-    else {
-      /* how common the group is: a routine group the books list with its
-         frequency should win a band over one they warn about */
-      const common = (d.group.commonness === undefined) ? 0.5 : d.group.commonness;
-      d.score = d.score / common;
-    }
-
-  /* When a band is the harmonic of a strong olefin out-of-plane bend, the
-     OVERTONE is the better reading and the carbonyl must not win on score
-     alone (Ch. 3 III.B.5: 2 x 910 = 1820, 2 x 890 = 1780). */
-  if (wavenumbers && wavenumbers.length) {
-    let overtone = false;
-    for (const base of [910, 890]) {
-      const near = wavenumbers.some(w => Math.abs(w - base) <= 12);
-      const harm = wavenumbers.some(w => Math.abs(w - 2 * base) <= 45);
-      if (near && harm) { overtone = true; break; }
-    }
-    if (overtone)
-      for (const d of out)
-        if (d.group.id === "carbonyl") d.score *= 20;
-  }
-    const r = d.range;
-    let lo = r.lo, hi = r.hi;
-    if (lo > hi) { const t = lo; lo = hi; hi = t; }
-    const tol = r.tolerance || 0;
-    if ((hi - lo) > 150) { d.score *= 100; d.regionOnly = true; }
-  }
-  /* the C#C / C#N ambiguity, resolved by the Raman effect (Table 12.1) */
-  const hasNitrile = out.some(d => d.group.id === "nitrile");
-  for (const d of out) {
-    if (d.group.id === "cc_triple" && (d.range.tolerance || 0) >= 30) {
-      d.ramanPreferred = (spectrum === "raman" && !hasNitrile);
-      if (d.ramanPreferred) d.score *= 0.4;
-    } else if (d.group.id === "nitrile") {
-      d.ramanPreferred = true;
-      d.score *= 0.4;
-    }
-  }
-  /* the same sort as the Python engine: score, then distance, then the
-     strongest stated intensity first */
-  out.sort((a, b) => {
-    if (a.score !== b.score) return a.score - b.score;
-    if (a.distance !== b.distance) return a.distance - b.distance;
-    const ia = intensityRank(a.range.intensity);
-    const ib = intensityRank(b.range.intensity);
-    const na = ia === null ? -1 : ia, nb = ib === null ? -1 : ib;
-    return nb - na;
-  });
-  return out;
+  return null;
 }
 
-/* ---- is this candidate only a POSSIBLE match? ---- */
-function isBroad(hit) {
-  /* Is this candidate only a POSSIBLE match?
-
-     A group whose range is WIDE cannot be identified from one band. Mayo
-     Ch. 9 says it of the halogens: "finding a band at the expected frequency
-     is not adequate evidence for the presence of the group". A 950 cm^-1
-     sweep such as the O-H (3450-2500) or the C-F (1400-1000) tells you
-     where to LOOK, not what the group is - so it is never a reliable match,
-     however central the band happens to sit.
-
-     A narrow, well defined range (the C=C at 1660-1630, the amide I at
-     1650-1640, the =CH2 wag at 911 +/- 5) IS a group frequency and can be a
-     reliable match.
-
-     A group the book calls unreliable is always only "possible". */
-  if (UNRELIABLE[hit.group.id]) return true;
-  const r = hit.range;
-  let lo = r.lo, hi = r.hi;
-  if (lo > hi) { const t = lo; lo = hi; hi = t; }
-  const tol = r.tolerance || 0;
-  const width = (hi - lo) + 2 * tol;
-  return width > 120;
+function lookup(wn, spectrum = "ir", wavenumbers = [], category) {
+  const out = [];
+  const others = [...new Set(wavenumbers)].filter(other => other !== wn);
+  for (const group of KB.groups) {
+    if (category && category !== group.category) continue;
+    for (const range of group.ranges) {
+      const low = Math.min(range.lo, range.hi), high = Math.max(range.lo, range.hi);
+      const tol = range.tolerance || 0;
+      if (wn < low - tol || wn > high + tol) continue;
+      const distance = Math.abs(wn - (low + high) / 2);
+      const specificity = high - low + 2 * tol, width = Math.max(1, specificity);
+      const centrality = Math.max(0, 1 - 2 * distance / width);
+      let score = (1 - 0.55 * centrality * centrality) * (1 + width / 60) * 100;
+      const caution = group.unreliable || (spectrum === "ir" && group.unreliable_ir);
+      const commonness = group.commonness ?? 0.5;
+      if (commonness <= 0) throw new Error("commonness must be positive for " + group.id);
+      score *= caution ? 100 : 1 / commonness;
+      const supported = distinctMatches((range.requires || []).map(pair =>
+        others.filter(value => value >= Math.min(...pair) && value <= Math.max(...pair)))) !== null;
+      const regionOnly = specificity > MAX_GROUP_WIDTH;
+      out.push({group, range, score, distance, specificity, regionOnly, supported,
+                caution, broad: Boolean(caution || range.tentative || regionOnly || !supported)});
+    }
+  }
+  const overtone = out.some(hit => hit.group.id === "oop_overtone" && hit.supported);
+  const nitrile = out.some(hit => hit.group.id === "nitrile");
+  for (const hit of out) {
+    if (hit.group.id === "carbonyl" && overtone) hit.score *= 20;
+    else if (hit.group.id === "cc_triple" && hit.range.ir === "vw") {
+      hit.ramanPreferred = spectrum === "raman" && !nitrile;
+      if (spectrum !== "raman") hit.score *= 4;
+    } else if (hit.group.id === "nitrile") {
+      hit.ramanPreferred = true;
+      hit.score *= 0.4;
+    }
+  }
+  /* A C=O in the amide window with NO olefin out-of-plane bend is an amide
+     carbonyl, not a conjugated ketone (Mayo Ch. 8 I.C; Ning Ch. 5.2.2.1:
+     "All amides have an IR absorption frequency lower than 1690 cm^-1"). The
+     olefin out-of-plane bend is what decides the two, exactly as it decides
+     a C=C against a carbonyl (Mayo Ch. 3 III.B.5). */
+  if (wavenumbers && wavenumbers.length && wn >= 1650 && wn < 1700) {
+    const hasOlefinOop = wavenumbers.some(value =>
+      [[885, 895], [905, 915], [960, 970], [985, 995]]
+        .some(([low, high]) => value >= low - 12 && value <= high + 12));
+    /* A group can match through SEVERAL ranges (the amide has one per
+       substitution class), so take the best amide hit, not the first: the
+       first may be the primary range, which a tertiary amide does not
+       satisfy, while the tertiary range does. */
+    const amides = out.filter(hit => hit.group.id === "amide_I");
+    const amide = amides.find(hit => !hit.broad) || amides[0];
+    const carbonyl = out.find(hit => hit.group.id === "carbonyl");
+    if (amide && carbonyl && !hasOlefinOop && !amide.broad && !carbonyl.broad) {
+      carbonyl.score *= 20;
+      /* The imine C=N window (1690-1630) sits on top of the amide region,
+         but an imine has no partner band to confirm it; where the amide
+         reading is the supported one, the amide is the better reading. */
+      for (const hit of out)
+        if (hit.group.id === "imine" && !hit.broad) hit.score *= 20;
+    }
+  }
+  const paired = hit => hit.supported && Boolean(hit.range.requires?.length);
+  out.sort((a, b) => a.broad - b.broad || paired(b) - paired(a) || a.score - b.score || a.distance - b.distance ||
+    (intensityRank(b.range[spectrum] || b.range.intensity) ?? -1) - (intensityRank(a.range[spectrum] || a.range.intensity) ?? -1));
+  const best = new Map();
+  for (const hit of out) if (!best.has(hit.group.id)) best.set(hit.group.id, hit);
+  return [...best.values()];
 }
 
 /* ---- the mineral anion / metal-oxygen groups (Chukanov et al., Table 1.3) ---- */
@@ -218,12 +148,13 @@ function mineralHits(wn) {
 }
 
 /* ---- assign every band ---- */
-function assignBands(peaks, spectrum) {
+function assignBands(peaks, spectrum, ramanPeaks, tol = 6) {
   spectrum = spectrum || "ir";
   const allWns = peaks.map(p => p.wavenumber);
   return peaks.map(p => {
     const hits = lookup(p.wavenumber, spectrum, allWns);
     const candidates = [];
+    const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
     for (const h of hits) {
       const c = {
         groupId: h.group.id,
@@ -231,25 +162,26 @@ function assignBands(peaks, spectrum) {
         category: h.group.category || "",
         range: h.range.lo + "-" + h.range.hi,
         tolerance: h.range.tolerance || 0,
-        statedIntensity: h.range.intensity || "",
+        statedIntensity: h.range[spectrum] || h.range.intensity || "",
         note: h.range.note || "",
-        source: h.group.source || "",
-        measured: strengthLabel(p.relative, h.range.intensity),
+        source: h.range.source || h.group.source || "",
+        measured: strengthLabel(p.relative, h.range[spectrum] || h.range.intensity),
         specificity: h.specificity,
-        broad: isBroad(h)
+        broad: h.broad,
+        ramanStrong: KB.ir_raman_complementarity.weak_ir_strong_raman.includes(h.group.raman_mode)
       };
       /* a group that needs a second band (or bands) cannot be established
          on one band alone */
-      if (h.range.requires) {
-        const ok = h.range.requires.every(w =>
-          allWns.some(v => v >= w[0] && v <= w[1]));
-        if (!ok) {
-          c.broad = true;
-          c.needsAlso = h.range.requires;
-        }
+      if (c.ramanStrong && ramanPeaks && ramanPeaks.length)
+        c.ramanConfirmed = ramanPeaks.some(other => Math.abs(other.wavenumber - p.wavenumber) <= 25);
+      if (!h.supported) c.needsAlso = h.range.requires;
+      if (h.range.tentative) c.caution = h.range.tentative;
+      if (Object.hasOwn(demotions, h.group.id)) {
+        c.broad = true;
+        c.caution = demotions[h.group.id];
       }
-      if (UNRELIABLE[h.group.id]) {
-        c.caution = UNRELIABLE[h.group.id];
+      if (h.caution) {
+        c.caution = h.caution;
         c.unreliable = true;
       }
       if (h.group.rules) c.rules = h.group.rules;
@@ -289,7 +221,7 @@ function assignBands(peaks, spectrum) {
         caution: "not a group frequency; cannot identify a group on its own"
       });
     }
-    return { wavenumber: p.wavenumber, relative: p.relative, candidates: candidates };
+    return { wavenumber: p.wavenumber, relative: p.relative, candidates: candidates, structureNotes: [] };
   });
 }
 
@@ -325,13 +257,13 @@ def js(obj):
 
 
 def main():
-    engine = ENGINE
-    engine = engine.replace("__KB__", js(kb))
-    engine = engine.replace("__MINCLASS__", js(minerals))
-    engine = engine.replace("__MINPAT__", js(patterns))
-    engine = engine.replace("__MINFAM__", js(families))
-    engine = engine.replace("__UNREL__", js(UNRELIABLE))
-    engine = engine.replace("__NUIS__", js(NUISANCE))
+    def load(name):
+        with open(os.path.join(HERE, "data", name + ".json"), encoding="utf-8") as source:
+            return json.load(source)
+
+    kb = load("group_frequencies")
+    engine = ENGINE.replace("__KB__", js(kb)).replace("__MINCLASS__", js(load("mineral_classifier")))
+    engine = engine.replace("__MINPAT__", js(load("mineral_patterns")))
 
     path = os.path.join(OUT, "IRANA-KB.js")
     with open(path, "w", encoding="utf-8") as fh:
