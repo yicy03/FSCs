@@ -2062,19 +2062,24 @@ const KB = {
      "hi": 1630,
      "tolerance": 12,
      "intensity": "m",
-     "note": "H-O-H bending vibration of isolated water; an alcohol or phenol does NOT have this band (Ning Ch. 5.4.1.1)"
+     "note": "H-O-H bending vibration of isolated water - the FUNDAMENTAL whose overtone lies near 3300 cm-1; an alcohol or phenol does NOT have this band (Ning Ch. 5.4.1.1)",
+     "source": "Ning Ch. 5.4.1.1"
     },
     {
      "lo": 3300,
      "hi": 3300,
      "tolerance": 60,
      "intensity": "m",
-     "note": "O-H stretching fundamental of trace moisture in a KBr disk, or the 2 x 1630 cm^-1 H-O-H bending overtone: isolated water shows 1630 cm^-1 and an overtone at about 3300 cm^-1, which can interfere with the detection of hydroxyls (Ning Ch. 5.3.1.1)"
+     "note": "OVERTONE of the H-O-H bending vibration: isolated water shows the bending fundamental at 1630 cm-1 and an overtone at about 3300 cm-1, which may interfere with the detection of hydroxyls (Ning Ch. 5.3.1.1). Trace moisture in a KBr disk may produce a small band here (Ning Ch. 5.3.1.1, Ch. 5.4.1.1).",
+     "source": "Ning Ch. 5.3.1.1, Ch. 5.4.1.1"
     }
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
    "rules": [
-    "Ning Ch. 5.4.1.1: a hydroxyl group can be differentiated from a small quantity of water by the absorption of the C-O bond in the region of 1250-1050 cm^-1."
+    "Ning Ch. 5.4.1.1: a hydroxyl group can be differentiated from a small quantity of water by the absorption of the C-O bond in the region of 1250-1050 cm^-1.",
+    "Ning Ch. 5.3.1.1: the 3300 cm-1 band is the OVERTONE of the 1630 cm-1 H-O-H bending mode, so the two bands belong together.",
+    "Ning Ch. 5.3.1.1: the 3300 cm-1 band is the OVERTONE of the 1630 cm-1 H-O-H bending mode - it is not an O-H stretching fundamental, and no book calls the pair a Fermi resonance.",
+    "Mayo Ch. 1 IV.C: 'Sometimes with KBr disks a weak, very broad water band appears at 3300-3000 cm^-1.'"
    ],
    "secondary_source": "Ning Ch. 5.4.1.1"
   },

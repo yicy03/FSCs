@@ -211,6 +211,37 @@ def test_mineral_anions():
               "the sulfite note names the sulfite", "(got %r)" % sulphite["note"])
 
 
+def test_water_band_assignment():
+    print("\n6. THE WATER BAND IS THE OVERTONE, NOT A STRETCH")
+    print("-" * 70)
+    # Ning Ch. 5.3.1.1: "If a sample contains isolated water, it shows an
+    # absorption band at 1630 cm-1 and an overtone at about 3300 cm-1."
+    # So 3300 is the OVERTONE of the 1630 bending fundamental - the reverse
+    # of "an O-H stretching fundamental in Fermi resonance".
+    hit = interpret.assign_bands([{"wavenumber": 3300, "relative": 0.5}])
+    candidates = {c["group_id"]: c for a in hit for c in a["candidates"]}
+    check("water_artifact" in candidates,
+          "the 3300 cm-1 band is offered as a water band")
+    note = candidates["water_artifact"]["note"].lower()
+    check("overtone" in note,
+          "the 3300 cm-1 band is described as an OVERTONE", "(got %r)" % note[:90])
+    # the note may mention the fundamental (that is the 1630 band it comes
+    # from), but it must not CALL the 3300 band the fundamental
+    check(not note.startswith("oh stretching fundamental")
+          and "stretching fundamental" not in note,
+          "the 3300 cm-1 band is not described as a stretching fundamental",
+          "(got %r)" % note[:90])
+
+    # and the 1630 cm-1 band is the fundamental it comes from
+    hit = interpret.assign_bands([{"wavenumber": 1630, "relative": 0.5}])
+    candidates = {c["group_id"]: c for a in hit for c in a["candidates"]}
+    check("water_artifact" in candidates,
+          "the 1630 cm-1 band is offered as a water band")
+    check("fundamental" in candidates["water_artifact"]["note"].lower(),
+          "the 1630 cm-1 band is described as the FUNDAMENTAL",
+          "(got %r)" % candidates["water_artifact"]["note"][:90])
+
+
 def test_organometallic_is_off():
     print("\n5. THE ORGANOMETALLIC LIBRARY IS OFF BY DEFAULT")
     print("-" * 70)
@@ -230,6 +261,7 @@ def main():
     test_preprocessing()
     test_acid_dimer_band()
     test_mineral_anions()
+    test_water_band_assignment()
     test_organometallic_is_off()
     print("\n" + "=" * 70)
     print("%d checks, %d failures" % (CHECKS, len(FAILS)))
