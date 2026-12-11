@@ -250,7 +250,18 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
       const strong = hits.filter(p => p.relative >= (rule.min_relative ?? 0.6)).length;
       if (strong < (rule.strong_fraction ?? 0) * hits.length) return null;
     }
-    let floor = rule.min_relative ?? 0;
+    /* min_relative qualifies the PRIMARY band (window 0). It must not floor
+       the PARTNER windows: a partner band is evidence that the group is
+       there, not a measure of it, and several partners are weak by nature
+       (the 2600 cm^-1 acid sum tones, the Amide II band). A rule states a
+       floor for each partner with partner_min_relative. */
+    let floor;
+    if (index === 0) {
+      floor = rule.min_relative ?? 0;
+    } else {
+      const partnerFloors = rule.partner_min_relative || [];
+      floor = (index - 1 < partnerFloors.length) ? partnerFloors[index - 1] : 0;
+    }
     if (index === 0 && rule.intensity === "weak") hits = hits.filter(p => p.relative < 0.25);
     if (index === 0 && rule.intensity === "medium-to-strong") floor = Math.max(floor, 0.25);
     hits = hits.filter(p => p.relative >= floor && p.relative <= (rule.max_relative ?? 1));

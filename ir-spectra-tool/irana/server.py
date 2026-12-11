@@ -116,6 +116,23 @@ class Handler(BaseHTTPRequestHandler):
             py = res.pop("spectrum_y", y)
             step = max(1, len(px) // 4000)
             curve = [[float(a), float(b)] for a, b in zip(px[::step], py[::step])]
+
+            # Each peak carries the coordinates of the POINT THAT WAS
+            # PLOTTED. The curve is downsampled, so a peak's index into the
+            # FULL spectrum does not index the plotted curve; sending the
+            # plotted coordinates means the browser cannot place a marker on
+            # the wrong point. The intensity is the ORIGINAL one, which is
+            # not on the plotted axis after a %T -> absorbance conversion or
+            # a baseline subtraction.
+            for peak in res["peaks"]:
+                i = peak.get("index")
+                plotted = i // step if isinstance(i, int) and 0 <= i < len(px) else None
+                if plotted is not None and plotted < len(curve):
+                    peak["plot_x"] = curve[plotted][0]
+                    peak["plot_y"] = curve[plotted][1]
+                else:
+                    peak["plot_x"] = peak["wavenumber"]
+                    peak["plot_y"] = peak.get("intensity", 0.0)
             res["spectrum"] = curve
             res["raman_points"] = len(rx) if rx is not None else None
             return self._json(res)

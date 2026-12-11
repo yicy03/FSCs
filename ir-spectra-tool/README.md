@@ -119,6 +119,7 @@ $PY tests/test_appendix1.py            # 18 checks vs Lin-Vien Appendix 1
 $PY tests/test_nakamoto.py             # 34 checks vs Nakamoto Part B (2009)
 $PY tests/test_preprocessing_and_shape.py  # 31 checks: preprocessing, band shape, new groups
 $PY tests/test_web_server.py           # 12 checks: the local web interface end to end
+$PY tests/test_rule_floors.py          # 22 checks: the strength floor, the nitro classes, the acid, JSON output
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores
@@ -252,12 +253,12 @@ not an elemental analysis or a guarantee about mixtures.
 | Nitriles | C≡N (2246), isonitrile, thiocyanate, nitrile oxide, cyanide ion |
 | Aromatics | v8a/v8b/v19a/v19b, out-of-plane bends, ring puckering, **full substitution-pattern procedure** (Table 5.3), sum tones, **phenyl ring from 1500+1600** |
 | Heteroaromatics | pyridine (1600/1570/1500/1435), furan and pyran (1600/1500/1400) |
-| Carbonyls | full Table 7.7 summary, ring-size effects (Table 7.1), electronegativity (7.2), conjugation (7.3), **C=O below 1700 ⇒ amide**, **two C=O below 1700 ⇒ imide** |
+| Carbonyls | full Table 7.7 summary, ring-size effects (Table 7.1), electronegativity (7.2), conjugation (7.3), **C=O below 1700 ⇒ amide**, **two C=O below 1700 ⇒ imide**, **the acid dimer is told apart from a ketone** (Mayo Ch. 6 IV.B, Ch. 7 Table 7.7) |
 | Amides | Amide I/II/III for primary, secondary and tertiary; the 1550 cm⁻¹ contour |
 | Carboxylate | 1580 and 1360 bands |
 | X–H | O–H free and H-bonded, alcohol, carboxylic acid dimer (**dimer band 950–910**, Thompson Fig. 2.26), N–H primary/secondary/tertiary, amine salts |
 | C–O single bonds | ethers, epoxides, esters, anhydrides, peroxides, ethylene-oxide adducts (1110/940) |
-| N–O | nitro, nitroso, nitrite, nitrosoamine, nitrate |
+| N–O | nitro (the aliphatic and aromatic classes with their own windows, and the book's own p-nitrotoluene answer), nitroso, nitrite, nitrosoamine, nitrate |
 | Si / P / S / halogens | Si–H, Si–CH₃, siloxane, P–H, **P=O phosphoryl** (1350–1250), S–H, C–S, S–S, **S=O** (sulfoxide 1050, sulfinic ester 1130, sulfite 1210), SO₂, C–F, C–Cl, C–Br, C–I |
 | **Organometallic** (off by default) | terminal M–CO (1933–1998) and bridging M–(μ-CO)–M (1755–1810), M–H, π-bonded olefin C=C (1410–1540), η⁵-Cp ring modes (Table 2.12), M–C and M–X (Table 2.7) — Nakamoto Part B Ch. 2 |
 | Correlation tables | IR vs Raman complementarity (Table 12.1), methyl bending vs electronegativity (Table 2.4) |

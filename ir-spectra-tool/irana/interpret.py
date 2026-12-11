@@ -78,7 +78,16 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
             strong = sum(p["relative"] >= rule.get("min_relative", 0.6) for p in hits.values())
             if strong < rule.get("strong_fraction", 0) * len(hits):
                 return False, []
-        floor = rule.get("min_relative", 0)
+        # min_relative qualifies the PRIMARY band (window 0). It must not
+        # floor the PARTNER windows: a partner band is evidence that the
+        # group is there, not a measure of it, and several partners are
+        # weak by nature (the 2600 cm-1 acid sum tones, the Amide II band).
+        # A rule states a floor for each partner with partner_min_relative.
+        if index == 0:
+            floor = rule.get("min_relative", 0)
+        else:
+            partner_floors = rule.get("partner_min_relative") or []
+            floor = partner_floors[index - 1] if index - 1 < len(partner_floors) else 0
         ceiling = rule.get("max_relative", 1)
         if index == 0 and rule.get("intensity") == "weak":
             hits = {wn: p for wn, p in hits.items() if p["relative"] < 0.25}
@@ -669,6 +678,9 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         "raman_notes": raman_notes(raman_peaks or []),
         "orientation": orientation,
         "prep_notes": prep_notes,
-        "spectrum_x": x,
-        "spectrum_y": y,
+        # plain lists, not numpy arrays: the result is JSON-encoded by the
+        # command line tool and by the web server, and a numpy array raises
+        # "Object of type ndarray is not JSON serializable"
+        "spectrum_x": [float(v) for v in x],
+        "spectrum_y": [float(v) for v in y],
     }

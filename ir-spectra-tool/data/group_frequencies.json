@@ -833,10 +833,15 @@
      "hi": 2600,
      "tolerance": 100,
      "intensity": "w",
-     "note": "one to three weak sharp bands; very characteristic confirmation of a carboxylic acid"
+     "note": "one to three weak sharp sum-tone bands about 2600 cm^-1; they are sharper and more easily seen for solids than for liquids (Mayo Ch. 6 IV.B.b). The window is wide on purpose, so this band is a POSSIBLE reading; its function is to be the partner of the acid rules."
     }
    ],
-   "source": "Ch. 6 IV.B"
+   "source": "Ch. 6 IV.B",
+   "rules": [
+    "Mayo Ch. 6 IV.B.b: \"'2600-cm^-1' bands. There are one to three weak bands about 2600 cm^-1. These are sum tones. They occur in an open portion of the spectrum, and they are sharper and more easily seen for solids than for liquids. Although weak, they are very characteristic and provide useful confirmation of a carboxylic acid.\"",
+    "The window is deliberately wide ('about 2600'), so the band is offered as a POSSIBLE reading and never as a reliable one. Its real job is as the PARTNER of the acid rules: the acid dimer O-H and the aliphatic acid carbonyl both require a band in 2500-2700 cm^-1, and that requirement is what makes the acid reading."
+   ],
+   "commonness": 0.5
   },
   {
    "id": "nh_stretch",
@@ -3400,7 +3405,10 @@
      ],
      "then": "Anhydride: the coupled C=O doublet (Mayo Ch. 7 III.D).",
      "min_relative": 0.5,
-     "no_overtone": true
+     "no_overtone": true,
+     "partner_min_relative": [
+      0.15
+     ]
     },
     {
      "bands": [
@@ -3435,9 +3443,13 @@
       [
        1650,
        1700
+      ],
+      [
+       2500,
+       2700
       ]
      ],
-     "then": "Possible aliphatic open-chain ketone (Table 7.7)"
+     "then": "Possible aliphatic open-chain ketone (Table 7.7). A carboxylic group shares this carbonyl window and is told apart by its other bands, so the ketone reading is not offered when that signature is present (Mayo Ch. 6 IV.B, Ch. 7 Table 7.7)."
     },
     {
      "bands": [
@@ -3630,26 +3642,67 @@
      ],
      "then": "carboxylic acid dimer: a strong, broad O-H near 3000, the '2600 cm^-1' sum tones and the carbonyl band (Ch. 6 IV.B). The sum tones are very characteristic and give useful confirmation of a carboxylic acid.",
      "min_relative": 0.6,
-     "exclude_carbonate": true
+     "exclude_carbonate": true,
+     "partner_min_relative": [
+      0.0,
+      0.15
+     ]
     }
    ]
   },
   "nitrogen_oxygen": {
-   "source": "Ch. 9",
+   "source": "Ch. 9 III.B (table) and the p-nitrotoluene worked answer (Ch. 9, Example 5)",
    "rules": [
     {
      "bands": [
       [
-       1487,
-       1601
+       1601,
+       1531
       ],
       [
-       1290,
-       1381
+       1381,
+       1310
       ]
      ],
      "min_relative": 0.6,
-     "then": "nitro group, antisymmetric and symmetric NO2 stretches (Ch. 9 III.B)"
+     "partner_min_relative": [
+      0.6
+     ],
+     "then": "aliphatic nitro group: the antisymmetric NO2 stretch at 1601-1531 cm-1 (vs) together with the symmetric NO2 stretch at 1381-1310 cm^-1 (s) (Mayo Ch. 9 III.B). BOTH bands are strong and both are required: the symmetric band at this strength is what separates a nitro group from an alkyl methyl umbrella at 1378."
+    },
+    {
+     "bands": [
+      [
+       1555,
+       1487
+      ],
+      [
+       1357,
+       1318
+      ]
+     ],
+     "min_relative": 0.6,
+     "partner_min_relative": [
+      0.6
+     ],
+     "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch at 1357-1318 cm^-1 (s) (Mayo Ch. 9 III.B). Both bands are required: one alone does not establish the group."
+    },
+    {
+     "bands": [
+      [
+       1555,
+       1487
+      ],
+      [
+       1310,
+       1290
+      ]
+     ],
+     "min_relative": 0.6,
+     "partner_min_relative": [
+      0.6
+     ],
+     "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch near 1300 cm-1 - the value the book's own p-nitrotoluene answer gives (Mayo Ch. 9, Example 5). Both bands are required: one alone does not establish the group."
     }
    ]
   },
@@ -3729,7 +3782,10 @@
      "then": "a C=O below 1700 with a band near 1550: a secondary amide (Ch. 8 I.A)",
      "no_olefin_oop": true,
      "min_relative": 0.5,
-     "amide_pair": true
+     "amide_pair": true,
+     "partner_min_relative": [
+      0.15
+     ]
     },
     {
      "bands": [
@@ -3745,7 +3801,10 @@
      "then": "a C=O below 1700 with a band at 1630-1620: a primary amide (Ch. 8 I.A)",
      "no_olefin_oop": true,
      "min_relative": 0.5,
-     "amide_pair": true
+     "amide_pair": true,
+     "partner_min_relative": [
+      0.15
+     ]
     },
     {
      "bands": [
@@ -3782,7 +3841,10 @@
      "min_relative": 0.5,
      "no_olefin_oop": true,
      "then": "two strong C=O bands both below 1700 cm^-1: two amide carbonyls sharing a common nitrogen, giving a symmetric and an antisymmetric stretch; the antisymmetric band is the higher one (Ning Ex. 5.2)",
-     "carbonyl_bands": 2
+     "carbonyl_bands": 2,
+     "partner_min_relative": [
+      0.5
+     ]
     }
    ]
   },
@@ -3802,7 +3864,10 @@
       ]
      ],
      "min_relative": 0.25,
-     "then": "bands near 1600 and 1500 cm^-1 together confirm a phenyl or heteroaromatic ring (Ning Ch. 5.3.1.3). Ning notes these three bands need not all appear, but a band at about 1500 or 1600 alone is enough to postulate the ring; the 1450 band alone is not, because it is close to the CH2 and CH3 bands."
+     "then": "bands near 1600 and 1500 cm^-1 together confirm a phenyl or heteroaromatic ring (Ning Ch. 5.3.1.3). Ning notes these three bands need not all appear, but a band at about 1500 or 1600 alone is enough to postulate the ring; the 1450 band alone is not, because it is close to the CH2 and CH3 bands.",
+     "partner_min_relative": [
+      0.1
+     ]
     }
    ]
   },
@@ -3864,7 +3929,10 @@
        2960
       ]
      ],
-     "then": "the CH2 bands at 2920 and 2850 are considerably stronger than the CH3 bands at 2960 and 2870: the sample contains many CH2 groups and few CH3 groups, as in a normal alkyl group (Ning Ch. 5.4.1.1; Ch. 2 G.1). The CH3/CH2 ratio can be estimated roughly from the intensities of the four bands (Ning Ch. 5.3.1.1)."
+     "then": "the CH2 bands at 2920 and 2850 are considerably stronger than the CH3 bands at 2960 and 2870: the sample contains many CH2 groups and few CH3 groups, as in a normal alkyl group (Ning Ch. 5.4.1.1; Ch. 2 G.1). The CH3/CH2 ratio can be estimated roughly from the intensities of the four bands (Ning Ch. 5.3.1.1).",
+     "partner_min_relative": [
+      0.5
+     ]
     }
    ]
   },

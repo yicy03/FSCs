@@ -253,12 +253,13 @@ function render(res) {
   // peak markers
   ctx.fillStyle = "#7ee0b8";
   res.peaks.forEach(p => {
-    /* mark the peak where the PLOTTED curve is: the intensity belongs to
-       the original spectrum, which is not on this axis once the spectrum
-       has been converted or baseline-corrected */
-    const idx = p.index;
-    const px = (idx !== undefined && idx < xs.length) ? xs[idx] : p.wavenumber;
-    const py = (idx !== undefined && idx < ys.length) ? ys[idx] : p.intensity;
+    /* mark the peak on the PLOTTED curve: the server sends the
+       coordinates of the plotted point, because the curve is downsampled
+       and the peak's index into the full spectrum does not index it. The
+       intensity belongs to the original spectrum, which is not on this
+       axis once the spectrum has been converted or baseline-corrected. */
+    const px = (p.plot_x !== undefined) ? p.plot_x : p.wavenumber;
+    const py = (p.plot_y !== undefined) ? p.plot_y : p.intensity;
     ctx.beginPath(); ctx.arc(X(px), Y(py), 3, 0, 7); ctx.fill();
   });
   document.getElementById("plotNote").textContent =

@@ -158,11 +158,12 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
     lo = float(np.min(yp))
     for pos in sorted(selected):
         i = int(idx[pos])
+        # plain floats, not numpy scalars: the whole result is JSON-encoded
         peaks.append({
             "wavenumber": round(float(x[i]), 2),
             "intensity": round(float(yp[i]), 6),
             "relative": round(float((yp[i] - lo) / span), 4),
-            "index": i,
+            "index": int(i),
             "prominence": round(float(props["prominences"][pos]), 6),
         })
 
