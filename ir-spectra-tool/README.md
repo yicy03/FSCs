@@ -92,6 +92,9 @@ $PY tests/cross_check_ning.py          # 62 checks vs Ning (2011)
 $PY tests/test_minerals.py             # 72 checks vs Chukanov et al. (Springer)
 $PY tests/test_sadtler.py              # 11 checks vs Lin-Vien et al. (1991)
 $PY tests/test_appendix1.py            # 18 checks vs Lin-Vien Appendix 1
+$PY tests/test_demo.py                 # worked 1-hexene demo
+$PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
+$PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores
 $PY tests/validate_mineral_classifier.py   # accuracy on 246 formula-labelled minerals
 $PY tests/validate_sadtler.py              # accuracy over the Sadtler Raman cards
 $PY tests/validate_appendix1.py            # accuracy over the Appendix 1 IR peaks
@@ -143,12 +146,12 @@ Ch. 18 Raman cards, which list only the strong Raman lines.
 Results over all 104 printed IR peaks:
 
 * **100 %** of the printed peaks get a group assignment;
-* **80 %** get a *reliable* assignment (the rest are bands the books say
+* **90 %** get a *reliable* assignment (the rest are bands the books say
   cannot be identified from IR alone, such as the halogens);
 * **19 / 19** of the checks that a compound MUST show its own groups pass
   (aromatic, heteroaromatic, alkyl, carbonyl, amide, N–H, halogen).
 
-This source also exposed four real defects, now fixed:
+This source also exposed eight real defects, now fixed:
 
 * the sp³ C–H stretch was a single 175 cm⁻¹ range, so it was classified as a
   *region* rather than a group frequency; it is now the book's four named
@@ -159,7 +162,22 @@ This source also exposed four real defects, now fixed:
 * the mineral anion groups (from the Chukanov book) were outranking the
   organic groups in organic spectra; they are now always "possible";
 * the aromatic C–Br range was extended to 450–620 cm⁻¹, because the
-  bromobenzene reference spectrum puts the band at 457 cm⁻¹.
+  bromobenzene reference spectrum puts the band at 457 cm⁻¹;
+* the methyl umbrella deformation at 1378 cm⁻¹ (Mayo Table 2.4) was accepted
+  as the carboxylate / nitro partner band, so butylbenzene read as a
+  carboxylate ion and mesitylene as a nitro group; the partner windows now
+  stop short of it;
+* the trans / tri- / tetrasubstituted C=C stretch (1680–1665) was read
+  without its diagnostic 965 cm⁻¹ out-of-plane wag, so it swallowed amide
+  carbonyls — it now requires the wag (Mayo Ch. 3 III.B.5);
+* the amide C=O was read as a conjugated ketone or an imine whenever no
+  olefin out-of-plane bend was present; a C=O in 1650–1700 with no such
+  bend is now the amide carbonyl (Mayo Ch. 8 I.C, Ning Ch. 5.2.2.1), which
+  is what makes N,N-dimethylformamide read as an amide;
+* the heteroaromatic ring was read off a single ring band, and the benzene
+  1450 cm⁻¹ band was accepted as its partner, so butylbenzene read as a
+  pyridine; the ring is now confirmed by a second ring band and the
+  benzene-only band is excluded.
 
 ### Mineral identification
 
@@ -190,10 +208,9 @@ Band recovery over all 12 229 bands of the 965 reference spectra is **97.5 %**;
 the bands that remain unassigned lie below 420 cm⁻¹, where they are
 metal–oxygen lattice vibrations rather than group frequencies.
 
-An organic spectrum is never reported as a mineral: the discriminator is the
-CH bending pair (the methyl umbrella near 1375 together with the CH₂/CH₃
-deformation near 1450–1465), which every organic compound has and only 4 %
-of the reference minerals have.
+The classifier uses organic signatures, including the CH bending pair, to
+avoid proposing mineral families for organic spectra. This is a heuristic,
+not an elemental analysis or a guarantee about mixtures.
 
 ---
 
@@ -241,11 +258,11 @@ These are enforced in the code, not just documented:
    procedure on p.125: the strong all-in-phase out-of-plane bend fixes the
    pattern, and the 690 cm⁻¹ ring-puckering band is the tie-breaker.
 7. **The 3000 cm⁻¹ divide** separates sp²/sp from sp³ C–H.
-8. **Raman cross-checks** flag C=C, C≡C/C≡N and S–H groups that are weak or
-   absent in the IR (Table 12.1).
-9. **A C=O below 1700 cm⁻¹ is an amide, not a ketone** (Mayo Ch. 8 puts the
-   amide C=O at 1650; Ning Ex. 5.1 reads 1649 as an amide) — but only when no
-   olefin out-of-plane bend is present, since that would make the band a C=C.
+8. **Raman cross-checks use detected lines.** C≡C may be weak in IR; C≡N can
+   be strong in both effects (Mayo Table 12.1).
+9. **An isolated band below 1700 cm⁻¹ is not proof of an amide.** Ning Ex. 5.1
+   interprets 1649 in the context of the rest of the spectrum. The paired
+   amide and olefin rules look for different accompanying bands (Mayo Chs. 3, 8).
 10. **A weak band near 1700 is an impurity**, not a carbonyl: the carbonyl band
     is strong (Ning Ch. 5.5.1.1).
 11. **Frequency, intensity AND band shape must all agree** before a band is
@@ -286,6 +303,12 @@ ir-spectra-analyzer/
 
 ## Known limits
 
+- Peak-list assignments rank modes, not compounds. The legacy demo labels
+  1385 as a leg of a split umbrella. It does **not** demonstrate branching
+  without the other leg (Mayo Ch. 2 G.3). Shape is reported for inspection;
+  the engine does not fit overlapping components or use shape to settle every
+  O–H/N–H/≡C–H ambiguity. JCAMP input must contain explicit calibrated pairs.
+
 - The tool reports groups and structural *patterns*; it does not propose a
   unique molecular structure. Use it alongside the book.
 - Mineral identification reaches 76 % top-1 / 92 % top-3 against the chemical
@@ -298,3 +321,24 @@ ir-spectra-analyzer/
 - Polymer-specific flow diagrams (Ch. 10 of Mayo) are not implemented.
 - A single-band fingerprint match is never treated as proof; use elemental
   analysis (Beilstein, sodium fusion) as the books insist.
+
+## Engine review: defects and regressions
+
+Locations in this table refer to the **pre-review** source, relative to
+`ir-spectra-tool/`. No tabulated group-frequency endpoints or tolerances were
+changed. The aromatic window corrections below are to *diagnostic rules*.
+
+| Original location | Counterexample and change | Authority |
+|---|---|---|
+| `irana/knowledge.py:102,214`; `make_browser_build.py:74,139` | The first overlapping range hid better subranges (e.g. the 2850 CH₂ stretch). Score every range, select one per group, and use its tolerance-expanded width for the 120 cm⁻¹ region limit. A supported narrow pair can beat an uncorroborated frequency match, never promote a broad region. | Mayo Chs. 2, 9; Ning §5.5.1.2. The numerical width cutoff is the tool's review policy. |
+| `irana/knowledge.py:24`; `make_browser_build.py:31,65,146`; `data/group_frequencies.json:1479` | The siloxane caution referred to nonexistent `si`. JS misread `m-s`, and scored disubstituted acetylene differently from Python. Store cautions on their groups, read the selected spectrum's intensity, and share ranking policy. IR-only cautions on C–S and S–S no longer disqualify Raman readings. | Mayo Ch. 9 and Table 12.1. |
+| `irana/interpret.py:227,302`; `data/group_frequencies.json:1039,1139,1236` | A 1580 carboxylate band satisfied its own requirement. All amide subtypes required the same N–H and amide III bands, even tertiary amides. Use distinct partner peaks and subtype-specific windows; pair ester C–O/C=O, amide I/II, nitro and COO⁻ modes. Acid-dimer O–H still needs the sum-tone **and** carbonyl. | Mayo Ch. 6 IV.B, Table 7.7, Ch. 8 I.D/II.B/III.C and Ch. 9 III.B; Ning §5.5.1.2. |
+| `irana/knowledge.py:190`; `make_browser_build.py:121` | 910 + 1820 penalized an unrelated 1715 carbonyl; JS multiplied the penalty once per candidate. Match the particular overtone to its own fundamental window, not the spectrum as a whole. | Mayo Ch. 3 III.B.3/5. |
+| `irana/interpret.py:54,428,637`; `build/IRANA-engine.js:175,433` | One peak could fill two required windows; optional support, intensity and evidence notes disagreed. Select distinct witnesses, keep only accepted notes, and suppress competing interpretations at matched bands rather than anywhere in the sample. This preserves an alkene in an unsaturated ester. A weak IR carbonyl warning applies to its assignment as well as its finding. | Mayo Chs. 3, 7 III.D, 8 I.D; Ning §§5.5.1.1–2. |
+| `data/group_frequencies.json:2766,2879`; `irana/interpret.py:511` | A lone wag could identify benzene; a lone high carbonyl could identify an anhydride; one near-3000 peak could count on both sides of the divide. Use ring evidence and Table 5.3's actual ortho and 1,2,4-/1,3,5-trisubstitution windows, require an anhydride partner, and keep the 3000 boundary strict. The C–F region requires multiple strong bands; tert-butyl requires the weaker upper leg. | Mayo Ch. 2 G.3, Ch. 3 I.A, Ch. 4 I.A, Table 5.3 and Ch. 7 III.D; Ning Ch. 5 and Ex. 5.3. |
+| `build/IRANA-engine.js:506`; `irana/minerals.py:185` | JS counted adjacent reference bins as independent observations, used a different likelihood denominator, and omitted the reporting margin and small-family weighting. Use the same bins, co-occurrence tests, scores, tie breaks and reporting criteria in both engines. | Existing classifier fitted to the Chukanov reference spectra; no retraining. |
+| `build/template.html:311`; `build/IRANA-engine.js:79,137`; `irana/peakfind.py:142`; `irana/interpret.py:667` | The browser used the sampled axis as Raman evidence. Raw-data paths also differed on plateaus, prominence, spacing and %T. Use detected lines; measure contiguous half-height crossings at the chosen peak after orientation correction. Honor the structural tolerance setting and count shared region boundaries once. | Mayo Table 12.1; Ning §§5.5.1.1, 5.5.2. |
+
+The regressions compare full candidate order, reliability, partner windows,
+findings, confidence, mineral rankings, raw peaks and shapes. They also rebuild
+the browser data and verify the root HTML embeds the checked-in engines.
