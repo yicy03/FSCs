@@ -10,13 +10,14 @@ Requires node (for the JS side). Usage: python3.12 tests/test_js_parity.py
 import json
 import os
 import subprocess
+from pathlib import Path
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
-from irana import interpret, peakfind      # noqa: E402
+from irana import interpret, peakfind, knowledge, minerals      # noqa: E402
 
 JS_HARNESS = os.path.join(ROOT, "build", "parity_harness.js")
 
@@ -32,6 +33,11 @@ CASES = [
     ("2-pentanone", [2963.9, 2960, 1717.4, 1422.9, 1366.0, 1295.5, 1235.5,
                       1170.7, 727.0, 591.9]),
     ("thiophenol", [2565, 1250, 1613, 1450, 750]),
+    ("near divider", [2999.5, 3000, 3000.5]),
+    ("incomplete pairs", [1630, 2590, 1715]),
+    ("acid dimer", [3000, 2600, 1710]),
+    ("ester and alkene", [1742, 1240, 1647, 910, 1820]),
+    ("single mineral", [1415]),
     ("1-hexyne", [3280, 2119, 667, 2950, 2930, 1460, 1370]),
 ]
 
@@ -60,13 +66,25 @@ def python_side():
         for a in res:
             prim = [c["name"] for c in a["candidates"] if not c["broad"]]
             top["%.1f" % a["wavenumber"]] = prim[0] if prim else None
-        findings = interpret.infer_structure(peaks)
+        findings = interpret.infer_structure(peaks, res)
         out.append({
             "name": name,
-            "top": top,
+            "top": top, "findings": findings, "assignments": res,
+            "minerals": minerals.identify(peaks),
             "topics": sorted(f["topic"] for f in findings),
         })
     return out
+
+
+def normalize(value):
+    aliases = {"groupId": "group_id", "statedIntensity": "stated_intensity", "needsAlso": "needs_also",
+               "structureNotes": "structure_notes", "ramanStrong": "raman_strong",
+               "ramanConfirmed": "raman_confirmed", "ramanNotes": "raman_notes"}
+    if isinstance(value, list):
+        return [normalize(item) for item in value]
+    if isinstance(value, dict):
+        return {aliases.get(key, key): normalize(item) for key, item in value.items()}
+    return value
 
 
 def main():
@@ -78,19 +96,40 @@ def main():
         return 0
 
     py = python_side()
-    with open(JS_HARNESS, encoding="utf-8") as fh:
-        harness = fh.read()
-    cases_json = json.dumps(CASES)
-    harness = harness.replace("__CASES__", cases_json)
-    tmp = os.path.join(ROOT, "build", "_parity_run.js")
-    with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(harness)
-    r = subprocess.run(["node", tmp], capture_output=True, text=True, timeout=180)
-    if r.returncode != 0:
-        print("node failed:\n%s" % r.stderr[:2000])
-        return 1
-    js = json.loads(r.stdout)
-    os.unlink(tmp)
+    samples = []
+    expected_raw = []
+    for path in sorted((Path(HERE) / "samples").iterdir()):
+        if path.suffix not in (".csv", ".dx"):
+            continue
+        x, y = peakfind.load_spectrum(path)
+        samples.append({"name": path.name, "text": path.read_text()})
+        expected_raw.append(interpret.analyze(x, y))
+    x = list(range(2300, 1599, -1))
+    y = [99 - max(0, 20 - abs(wn - 1647)) - max(0, 4 - abs(wn - 1658)) for wn in x]
+    raman_peaks = [{"wavenumber": 1647, "relative": 1}]
+    samples.append({"name": "transmittance.csv", "text": "\n".join(f"{wn},{val}" for wn, val in zip(x,y)),
+                    "raman": raman_peaks, "tol": 2})
+    expected_raw.append(interpret.analyze(x, y, x, y, tol=2))
+    for name, axis, signal in (
+            ("dense.csv", list(range(2000)), [int(idx % 7 in (3, 4)) for idx in range(2000)]),
+            ("plateau.csv", [1000 + idx / 2 for idx in range(71)],
+             [int(idx % 4 in (1, 2)) for idx in range(71)])):
+        samples.append({"name": name, "text": "123oops,4\n" + "\n".join(
+            f"{wn},{val}" for wn, val in zip(axis, signal))})
+        expected_raw.append(interpret.analyze(axis[::-1], signal[::-1]))
+    lookups = []
+    for wn in sorted({val for group in knowledge.GROUPS for band in group["ranges"] for val in
+                      (band["lo"], band["hi"], (band["lo"] + band["hi"]) / 2,
+                       min(band["lo"], band["hi"]) - band.get("tolerance", 0),
+                       max(band["lo"], band["hi"]) + band.get("tolerance", 0))} | {2195}):
+        for mode in ("ir", "raman"):
+            lookups.append([wn, mode, [910, 1820, 1570, 1650, 1240, 2600, 1710]])
+    payload = {"cases": CASES, "samples": samples, "lookups": lookups}
+    result = subprocess.run(["node", JS_HARNESS], input=json.dumps(payload), capture_output=True,
+                            text=True, timeout=180, check=True)
+    browser = json.loads(result.stdout)
+    js = browser["cases"]
+    check(len(js) == len(py), "same number of cases")
 
     print("JS/Python parity across %d spectra" % len(CASES))
     print()
@@ -109,6 +148,19 @@ def main():
               "  %-22s findings topics" % p["name"],
               "" if pt == jt else " python-only=%s js-only=%s"
               % (sorted(pt - jt), sorted(jt - pt)))
+
+        for field in ("assignments", "findings", "minerals"):
+            check(p[field] == normalize(j[field]), "%s: full %s" % (p["name"], field))
+    for source, expected, actual in zip(samples, expected_raw, browser["raw"], strict=True):
+        for field in ("peaks", "orientation", "assignments", "findings", "walkthrough", "raman_notes"):
+            check(expected[field] == normalize(actual)[field], "%s: %s" % (source["name"], field))
+    mismatches = []
+    for (wn, mode, others), actual in zip(lookups, browser["lookups"], strict=True):
+        expected = [[hit["group"]["id"], hit["range"], hit["score"], hit["specificity"], hit["broad"], hit["supported"]]
+                    for hit in knowledge.lookup(wn, spectrum=mode, wavenumbers=others)]
+        if actual != expected:
+            mismatches.append((wn, mode))
+    check(not mismatches, "%d full ranked IR/Raman lookups" % len(lookups), str(mismatches[:5]))
 
     print()
     print("=" * 74)
