@@ -102,10 +102,38 @@ def test_carboxylic_acid():
     check("nitrogen oxygen" not in topics,
           "the acid is not confused with a nitro group", "(got %s)" % topics)
 
-    # and the sum tone is still REQUIRED
+    # and the sum tone is still required for the FOUR-frequency rule
+    #
+    # Mayo Ch. 6 IV.B gives the dimer FOUR characteristic frequencies: the
+    # O-H stretch ~3000, the "2600 cm^-1" sum tones, the carbonyl ~1720
+    # and the dimer band ~950. The four-frequency rule needs the sum tone.
+    #
+    # But the sum tones are "one to three WEAK bands" that are "sharper
+    # and more easily seen for solids than for liquids", so in a LIQUID
+    # they are an unresolved shoulder on the broad O-H envelope and the
+    # %T -> absorbance conversion leaves no band centre there at all.
+    # That is why the acid is also recognised by the OTHER pair the book
+    # calls characteristic: the carbonyl and the dimer band, which Mayo
+    # says "occurs ONLY for the dimer".
+    four = [r for r in kb.DIAG["alcohol_type"]["rules"]
+            if r["bands"] == [[2500, 3000], [2500, 2700], [1650, 1800]]][0]
+    ok, _ = interpret._rule_matches(four, peaks((3000, .8), (1710, .9), (939, .5)))
+    check(not ok,
+          "the four-frequency rule still requires the 2600 cm^-1 sum tone")
+
+    # the two-band rule - the carbonyl and the dimer band - is what lets a
+    # LIQUID acid spectrum be recognised
     topics = topics_of([(3000, .8), (1710, .9), (939, .5)])
+    check("alcohol type" in topics,
+          "the carbonyl and the 939 cm^-1 dimer band give the acid even "
+          "without the sum tone",
+          "(got %s)" % topics)
+
+    # but an O-H band and a carbonyl ALONE are still not an acid: the
+    # dimer band is what makes it one
+    topics = topics_of([(3000, .8), (1710, .9)])
     check("alcohol type" not in topics,
-          "without the 2600 cm^-1 sum tone the acid is not claimed",
+          "an O-H band and a carbonyl alone are not a carboxylic acid",
           "(got %s)" % topics)
 
 

@@ -280,6 +280,19 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
   }
   if (rule.weaker_first && matched[0][0].relative >= matched[1][0].relative) return null;
   if (rule.exclude_carbonate && familyOfPeaks(peaks) === "carbonate") return null;
+  /* a rule may be excluded by a SIGNATURE: a set of bands that together
+     identify a different group (the ketone rule is excluded by the
+     carboxylic-acid dimer signature). The rule is excluded only when the
+     WHOLE signature is present - a missing window means the signature is
+     absent, so the rule still applies. */
+  const signature = rule.exclude_signature;
+  if (signature) {
+    let allPresent = true;
+    for (const w of (signature.bands || [])) {
+      if (!bandMatches(peaks, w[0], w[1], tol).length) { allPresent = false; break; }
+    }
+    if (allPresent) return null;
+  }
   return matched;
 }
 

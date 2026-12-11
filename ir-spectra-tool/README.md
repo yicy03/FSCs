@@ -125,6 +125,7 @@ $PY tests/test_web_page.py             # 57 checks: the web page parses, its han
 $PY tests/test_kb_endpoints.py         # 10 checks: every frequency endpoint against the book's own printed spans
 $PY tests/test_kb_semantics.py         # 35 checks: the knowledge base says the same thing everywhere
 $PY tests/test_kb_wording.py            # 84 checks: every quotation is faithful to its book
+$PY tests/test_figure412.py           # 11 checks: the tool on a real published spectrum
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores

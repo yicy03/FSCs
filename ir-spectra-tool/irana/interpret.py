@@ -113,6 +113,20 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
         return False, []
     if rule.get("exclude_carbonate") and mineral_mod.family_of_peaks(peaks) == "carbonate":
         return False, []
+    # a rule may be excluded by a SIGNATURE: a set of bands that together
+    # identify a different group (the ketone rule is excluded by the
+    # carboxylic-acid dimer signature). The rule is excluded only when the
+    # WHOLE signature is present - a missing window means the signature is
+    # absent, so the rule still applies.
+    signature = rule.get("exclude_signature")
+    if signature:
+        all_present = True
+        for w in signature.get("bands", []):
+            if not _band_matches(peaks, w[0], w[1], tol):
+                all_present = False
+                break
+        if all_present:
+            return False, []
     return True, matched
 
 

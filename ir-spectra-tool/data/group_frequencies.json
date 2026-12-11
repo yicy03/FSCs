@@ -3519,7 +3519,21 @@
        2700
       ]
      ],
-     "then": "Possible aliphatic open-chain ketone (Table 7.7). A carboxylic group shares this carbonyl window and is told apart by its other bands, so the ketone reading is not offered when that signature is present (Mayo Ch. 6 IV.B, Ch. 7 Table 7.7)."
+     "then": "Possible aliphatic open-chain ketone (Table 7.7). A carboxylic group shares this carbonyl window and is told apart by its other bands, so this reading is not offered when that signature is present (Mayo Ch. 6 IV.B, Ch. 7 Table 7.7).",
+     "exclude_signature": {
+      "name": "the carboxylic acid dimer",
+      "bands": [
+       [
+        2900,
+        3200
+       ],
+       [
+        930,
+        960
+       ]
+      ],
+      "note": "Mayo Ch. 6 IV.B: the dimers have four characteristic frequencies - the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). A spectrum with the broad O-H envelope AND the dimer band is a carboxylic group, not an open-chain ketone (Mayo Ch. 7 Table 7.7 gives both the same carbonyl window)."
+     }
     },
     {
      "bands": [
@@ -3710,13 +3724,32 @@
        1800
       ]
      ],
-     "then": "carboxylic acid dimer: a strong, broad O-H near 3000, the '2600 cm^-1' sum tones and the carbonyl band (Ch. 6 IV.B). The sum tones are very characteristic and give useful confirmation of a carboxylic acid.",
+     "then": "carboxylic acid dimer: a strong, broad O-H near 3000, the '2600 cm^-1' sum tones and the carbonyl band (Mayo Ch. 6 IV.B). The sum tones are one to three weak bands and are 'sharper and more easily seen for solids than for liquids', so they are required only where they are resolved.",
      "min_relative": 0.6,
      "exclude_carbonate": true,
      "partner_min_relative": [
       0.0,
       0.15
-     ]
+     ],
+     "rules_note": "Mayo Ch. 6 IV.B: the dimers have four characteristic frequencies - the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). 'The band occurs only for the dimer.'"
+    },
+    {
+     "bands": [
+      [
+       1650,
+       1800
+      ],
+      [
+       930,
+       960
+      ]
+     ],
+     "min_relative": 0.4,
+     "partner_min_relative": [
+      0.2
+     ],
+     "then": "carboxylic acid: the carbonyl band and the carboxylic-acid dimer band near 950 cm^-1. Mayo Ch. 6 IV.B: 'The dimer band, ~950 cm^-1, w, broad. This is the out-of-plane motion of the two hydrogens in the dimer ring ... The band occurs ONLY for the dimer.' The dimer band and the carbonyl are therefore a two-band acid signature that does not depend on the '2600 cm^-1' sum tones, which in a liquid are an unresolved shoulder on the broad O-H envelope.",
+     "rules_note": "Mayo Ch. 6 IV.B lists four dimer frequencies: the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). The last of these 'occurs only for the dimer'."
     }
    ]
   },
