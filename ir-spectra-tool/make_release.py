@@ -43,6 +43,7 @@ INCLUDE = [
     ("tests/test_preprocessing_and_shape.py", "tests/test_preprocessing_and_shape.py"),
     ("tests/test_rule_floors.py", "tests/test_rule_floors.py"),
     ("tests/test_mineral_audit.py", "tests/test_mineral_audit.py"),
+    ("tests/test_web_page.py", "tests/test_web_page.py"),
     ("tests/test_web_server.py", "tests/test_web_server.py"),
     ("tests/cross_check_ning.py", "tests/cross_check_ning.py"),
     ("tests/test_minerals.py", "tests/test_minerals.py"),

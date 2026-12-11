@@ -67,11 +67,10 @@
   code { font-family:var(--mono); background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
   .opts {
     display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px;
-    padding: 9px 12px; border-radius: 8px; background: #faf8fc; border: 1px solid var(--line);
+    padding: 9px 12px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line);
   }
-  .opts label { font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 6px; cursor: pointer; }
-  .opts input[type=checkbox] { accent-color: var(--thu); cursor: pointer; }
-  .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
+  .opts label { font-size: 12.5px; color: var(--fg); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opts input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -145,6 +144,17 @@
 const API = "/api/analyze";
 let irFile = null, ramanFile = null;
 
+/* Escape a value before it is interpolated into markup. Every value that
+   comes from the server or from a file name goes through this: the group
+   names, notes, cautions and sources are the project's own text, but the
+   FILE NAME is the user's, and a knowledge-base string that contains an
+   apostrophe must not break the page. */
+function esc(value) {
+  return String(value === undefined || value === null ? "" : value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 const drop = document.getElementById("drop");
 const fileInput = document.getElementById("file");
 const filesDiv = document.getElementById("files");
@@ -170,8 +180,8 @@ function handleFiles(list) {
     irFile = list[0];
     ramanFile = list.length > 1 ? list[1] : null;
   }
-  filesDiv.innerHTML = `IR: <b>${irFile.name}</b>` +
-    (ramanFile ? ` &nbsp; Raman: <b>${ramanFile.name}</b>` : "");
+  filesDiv.innerHTML = `IR: <b>${esc(irFile.name)}</b>` +
+    (ramanFile ? ` &nbsp; Raman: <b>${esc(ramanFile.name)}</b>` : "");
   analyze();
 }
 
@@ -267,22 +277,22 @@ function render(res) {
     (res.raman_points ? `; Raman spectrum with ${res.raman_points} points` : "");
 
   // --- region walkthrough ---
-  const w = document.getElementById("walkthrough");
+  const walk = document.getElementById("walkthrough");
   if (!res.walkthrough || !res.walkthrough.length) {
-    w.innerHTML = '<div class="none">no region data</div>';
+    walk.innerHTML = '<div class="none">no region data</div>';
   } else {
-    w.innerHTML = res.walkthrough.map(r => {
+    walk.innerHTML = res.walkthrough.map(r => {
       const bands = r.bands.length ? r.bands.map(b =>
-        `<tr><td class="wn">${b.wavenumber.toFixed(0)}</td>
-             <td>${b.relative.toFixed(2)}</td>
-             <td>${b.shape || ''}</td>
-             <td class="cand">${(b.assignments || []).join(', ') || '<span class="none">unassigned</span>'}</td></tr>`
+        `<tr><td class="wn">${esc(b.wavenumber.toFixed(0))}</td>
+             <td>${esc(b.relative.toFixed(2))}</td>
+             <td>${esc(b.shape || '')}</td>
+             <td class="cand">${(b.assignments || []).map(esc).join(', ') || '<span class="none">unassigned</span>'}</td></tr>`
       ).join("") : `<tr><td colspan="4" class="none">no bands in this region</td></tr>`;
       return `<div class="finding" style="border-left-color:var(--accent)">
-        <div class="topic">${r.region} <span style="color:var(--muted);text-transform:none;letter-spacing:0">
-          ${r.name}</span></div>
-        <p style="color:var(--muted);font-size:12.5px">${r.content}</p>
-        <p style="font-size:12.5px">${r.read}</p>
+        <div class="topic">${esc(r.region)} <span style="color:var(--muted);text-transform:none;letter-spacing:0">
+          ${esc(r.name)}</span></div>
+        <p style="color:var(--muted);font-size:12.5px">${esc(r.content)}</p>
+        <p style="font-size:12.5px">${esc(r.read)}</p>
         <table style="margin-top:6px"><thead><tr><th>cm⁻¹</th><th>rel</th><th>shape</th><th>assignment</th></tr></thead>
         <tbody>${bands}</tbody></table></div>`;
     }).join("");
@@ -296,34 +306,34 @@ function render(res) {
     f.innerHTML = res.findings.map(x => {
       const accent = x.topic === "mineral family" ? "var(--warn)" : "var(--accent2)";
       return `<div class="finding" style="border-left-color:${accent}">
-        <div class="topic">${x.topic} <span class="conf">(${x.confidence} confidence)</span></div>
-        <p>${x.conclusion}</p></div>`;
+        <div class="topic">${esc(x.topic)} <span class="conf">(${esc(x.confidence)} confidence)</span></div>
+        <p>${esc(x.conclusion)}</p></div>`;
     }).join("");
   }
   if (res.raman_notes && res.raman_notes.length) {
     f.innerHTML += res.raman_notes.map(n =>
-      `<div class="finding"><div class="topic">Raman cross-check</div><p>${n}</p></div>`).join("");
+      `<div class="finding"><div class="topic">Raman cross-check</div><p>${esc(n)}</p></div>`).join("");
   }
 
   // --- assignments ---
   const b = document.getElementById("assignBody");
   b.innerHTML = res.assignments.map(a => {
     if (!a.candidates.length) {
-      const notes = (a.structure_notes||[]).map(n => `<span class="meta">→ ${n.then}</span>`).join("");
-      return `<tr><td class="wn">${a.wavenumber.toFixed(1)}</td>
+      const notes = (a.structure_notes||[]).map(n => `<span class="meta">→ ${esc(n.then)}</span>`).join("");
+      return `<tr><td class="wn">${esc(a.wavenumber.toFixed(1))}</td>
               <td class="cand"><span class="none">no group frequency matches</span>${notes}</td></tr>`;
     }
     const cands = a.candidates.map(c => {
-      const meta = `${c.range} cm⁻¹ · stated ${c.stated_intensity||"?"} · measured ${c.measured}` +
+      const meta = `${esc(c.range)} cm⁻¹ · stated ${esc(c.stated_intensity||"?")} · measured ${esc(c.measured)}` +
                    (a.shape && a.shape.shape && a.shape.shape !== 'unknown'
-                      ? ` · ${a.shape.shape} (FWHM ${a.shape.width} cm⁻¹)` : "") +
-                   (c.note ? `<span class="meta">${c.note}</span>` : "") +
-                   (c.caution ? `<span class="caution">⚠ ${c.caution}</span>` : "") +
-                   (c.source ? `<span class="meta src">source: ${c.source}</span>` : "");
-      return `<div><span class="hit">${c.name}</span><span class="meta">${meta}</span></div>`;
+                      ? ` · ${esc(a.shape.shape)} (FWHM ${esc(a.shape.width)} cm⁻¹)` : "") +
+                   (c.note ? `<span class="meta">${esc(c.note)}</span>` : "") +
+                   (c.caution ? `<span class="caution">⚠ ${esc(c.caution)}</span>` : "") +
+                   (c.source ? `<span class="meta src">source: ${esc(c.source)}</span>` : "");
+      return `<div><span class="hit">${esc(c.name)}</span><span class="meta">${meta}</span></div>`;
     }).join("");
-    const notes = (a.structure_notes||[]).map(n => `<span class="meta">→ ${n.then}</span>`).join("");
-    return `<tr><td class="wn">${a.wavenumber.toFixed(1)}</td><td class="cand">${cands}${notes}</td></tr>`;
+    const notes = (a.structure_notes||[]).map(n => `<span class="meta">→ ${esc(n.then)}</span>`).join("");
+    return `<tr><td class="wn">${esc(a.wavenumber.toFixed(1))}</td><td class="cand">${cands}${notes}</td></tr>`;
   }).join("");
 }
 </script>
