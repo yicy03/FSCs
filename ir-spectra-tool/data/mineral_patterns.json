@@ -1,0 +1,517 @@
+{
+ "carbonate": {
+  "name": "carbonate anion CO3(2-)",
+  "n_minerals": 54,
+  "title_pattern": "CO3",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      670,
+      740
+     ]
+    ],
+    "fraction": 0.815,
+    "other_fraction": 0.151,
+    "margin": 0.522
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      840,
+      900
+     ]
+    ],
+    "fraction": 0.778,
+    "other_fraction": 0.147,
+    "margin": 0.496
+   },
+   {
+    "windows": [
+     [
+      840,
+      900
+     ],
+     [
+      670,
+      740
+     ]
+    ],
+    "fraction": 0.741,
+    "other_fraction": 0.246,
+    "margin": 0.39
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.63,
+    "other_fraction": 0.167,
+    "margin": 0.364
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      670,
+      740
+     ]
+    ],
+    "fraction": 0.63,
+    "other_fraction": 0.244,
+    "margin": 0.304
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 0.481,
+    "other_fraction": 0.111,
+    "margin": 0.292
+   }
+  ]
+ },
+ "borate": {
+  "name": "borate anion",
+  "n_minerals": 6,
+  "title_pattern": "BO\\d|B\\dO",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      740,
+      790
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.125,
+    "margin": 0.4
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      740,
+      790
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.18,
+    "margin": 0.369
+   },
+   {
+    "windows": [
+     [
+      740,
+      790
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.233,
+    "margin": 0.34
+   },
+   {
+    "windows": [
+     [
+      740,
+      790
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.237,
+    "margin": 0.337
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.311,
+    "margin": 0.295
+   },
+   {
+    "windows": [
+     [
+      740,
+      790
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.202,
+    "margin": 0.262
+   }
+  ]
+ },
+ "sulphate": {
+  "name": "sulphate/sulphite anion",
+  "n_minerals": 75,
+  "title_pattern": "SO4|SO3",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.747,
+    "other_fraction": 0.24,
+    "margin": 0.418
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      960,
+      1020
+     ]
+    ],
+    "fraction": 0.72,
+    "other_fraction": 0.23,
+    "margin": 0.405
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.235,
+    "margin": 0.357
+   },
+   {
+    "windows": [
+     [
+      960,
+      1020
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.269,
+    "margin": 0.329
+   },
+   {
+    "windows": [
+     [
+      600,
+      660
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.773,
+    "other_fraction": 0.39,
+    "margin": 0.317
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.547,
+    "other_fraction": 0.243,
+    "margin": 0.251
+   }
+  ]
+ },
+ "phosphate": {
+  "name": "phosphate anion PO4(3-)",
+  "n_minerals": 97,
+  "title_pattern": "PO4",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      960,
+      1020
+     ]
+    ],
+    "fraction": 0.722,
+    "other_fraction": 0.233,
+    "margin": 0.418
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.742,
+    "other_fraction": 0.267,
+    "margin": 0.406
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.608,
+    "other_fraction": 0.215,
+    "margin": 0.335
+   },
+   {
+    "windows": [
+     [
+      960,
+      1020
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.67,
+    "other_fraction": 0.279,
+    "margin": 0.334
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.66,
+    "other_fraction": 0.275,
+    "margin": 0.328
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.629,
+    "other_fraction": 0.259,
+    "margin": 0.316
+   }
+  ]
+ },
+ "nitrate": {
+  "name": "nitrate anion NO3(-)",
+  "n_minerals": 5,
+  "title_pattern": "NO3",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1330,
+      1385
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.058,
+    "margin": 0.523
+   },
+   {
+    "windows": [
+     [
+      1330,
+      1385
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.082,
+    "margin": 0.51
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1330,
+      1385
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.094,
+    "margin": 0.503
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.127,
+    "margin": 0.485
+   },
+   {
+    "windows": [
+     [
+      1330,
+      1385
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.8,
+    "other_fraction": 0.102,
+    "margin": 0.388
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.8,
+    "other_fraction": 0.19,
+    "margin": 0.339
+   }
+  ]
+ },
+ "vanadate": {
+  "name": "vanadate anion VO4(3-)",
+  "n_minerals": 12,
+  "title_pattern": "VO4",
+  "patterns": [
+   {
+    "windows": [
+     [
+      840,
+      900
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.2,
+    "margin": 0.287
+   }
+  ]
+ }
+}

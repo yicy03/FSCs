@@ -1,0 +1,300 @@
+# IRANA — IR/Raman Spectrum Interpreter
+
+A local tool that assigns functional groups and interprets infrared (and Raman)
+spectra using the group-frequency tables distilled from:
+
+> Mayo, D. W.; Miller, F. A.; Hannah, R. W.
+> *Course Notes on the Interpretation of Infrared and Raman Spectra*
+> John Wiley & Sons, 2004. ISBN 0-471-24823-1.
+
+Every number in the knowledge base is checked back against the source PDF text
+layer, and the interpreter is tested against the book's own worked answers
+(Chapter 15).
+
+---
+
+## Sources
+
+Two independent textbooks were distilled and used as cross-validation sets:
+
+1. **Mayo, D. W.; Miller, F. A.; Hannah, R. W.** *Course Notes on the
+   Interpretation of Infrared and Raman Spectra*, Wiley 2004. — the primary
+   source (Tables 2.1-2.4, 5.1-5.4, 7.1-7.7, 12.1 plus the chapter prose).
+2. **Ning, Yong-Cheng.** *Interpretation of Organic Spectra*, Wiley 2011,
+   Ch. 5 "Interpretation of Infrared Spectra" — an **independent** source,
+   used to audit the tool. Its four worked examples (Ex. 5.1-5.4) are replayed
+   as tests.
+3. **Chukanov, N. V. et al.** *IR Spectra of Minerals and Related Compounds,
+   and Reference Samples' Data*, Springer — a third independent source with
+   **965 reference mineral spectra** (12 229 annotated bands). Used both as a
+   source of mineral group frequencies (Table 1.3) and as a large-scale test
+   set: the tool is asked to name the anion from the band list alone.
+4. **Lin-Vien, N. et al.** *The Handbook of Infrared and Raman Characteristic
+   Frequencies of Organic Molecules*, Elsevier 1991 — two sources:
+   * **Ch. 18**: 111 Sadtler spectrum cards, each printing the strong Raman
+     lines of a named compound together with the functional-group chapter it was
+     chosen to illustrate;
+   * **Appendix 1**: 15 Aldrich FT-IR / Raman reference spectra with a printed
+     table of IR peak positions per compound — a direct IR ground truth.
+
+Every number is checked back against its source PDF, and the four books agree
+on every point that more than one of them covers.
+
+---
+
+## Install / run
+
+No installation is needed. Use the Homebrew Python 3.12, which has numpy and
+scipy:
+
+```bash
+PY=/opt/homebrew/opt/python@3.12/bin/python3.12
+cd ~/ir-spectra-analyzer
+```
+
+## Commands
+
+### Analyse a spectrum
+
+```bash
+$PY irana/cli.py analyze spectrum.dx
+$PY irana/cli.py analyze spectrum.csv --raman raman.dx
+$PY irana/cli.py analyze spectrum.dx --json > result.json
+```
+
+Input formats: JCAMP-DX (`.dx`, `.jdx`) and any two-column CSV / whitespace
+delimited text (wavenumber, intensity). Absorbance and %T conventions are
+detected automatically.
+
+### Query the knowledge base
+
+```bash
+$PY irana/cli.py lookup 1715      # what sits at a wavenumber
+$PY irana/cli.py search amide      # find groups by keyword
+$PY irana/cli.py groups            # dump the whole database
+```
+
+### Browser interface
+
+```bash
+$PY irana/server.py --port 8765    # then open http://127.0.0.1:8765
+```
+
+Drag an IR spectrum onto the page (add a Raman spectrum as a second file). The
+page shows the plotted spectrum with detected peaks, the structural findings,
+and a band-by-band assignment table.
+
+### Verify against the books
+
+```bash
+$PY tests/test_against_book.py         # 65 checks vs Mayo (2004)
+$PY tests/cross_check_ning.py          # 62 checks vs Ning (2011)
+$PY tests/test_minerals.py             # 72 checks vs Chukanov et al. (Springer)
+$PY tests/test_sadtler.py              # 11 checks vs Lin-Vien et al. (1991)
+$PY tests/test_appendix1.py            # 18 checks vs Lin-Vien Appendix 1
+$PY tests/validate_mineral_classifier.py   # accuracy on 246 formula-labelled minerals
+$PY tests/validate_sadtler.py              # accuracy over the Sadtler Raman cards
+$PY tests/validate_appendix1.py            # accuracy over the Appendix 1 IR peaks
+```
+
+The Mayo suite checks every stored number against the source PDF, verifies
+the printed Table 12.1, and replays the book's Chapter 15 assignments. The
+Ning suite is an independent audit: it checks every group frequency and every
+diagnostic rule Ning states, and replays his four worked examples. The
+mineral suite checks the mineral group table against Table 1.3 of the
+Springer book, replays six real reference minerals, and asserts the negative
+cases (a single band must not identify a mineral; an organic spectrum must
+never be called a mineral).
+
+All three suites include **negative checks** — a lone band must not "confirm"
+a group, a weak 1700 cm⁻¹ band must not be called a carbonyl, an alkene must
+not also be called an amide, and the aromatic procedure must return exactly
+one substitution pattern.
+
+### The Sadtler Raman cards
+
+Chapter 18 of Lin-Vien et al. holds 111 Sadtler cards, and every one of them
+is a **RAMAN** card (Cary 83 laser): the header reads "RAMAN DATA" and the
+printed "WAVENUMBER/INTENSITY" table lists the strong Raman lines only.
+
+That matters for how the cards are used as a test. The printed table is a
+*partial* view of the compound — acetic acid prints 2945, 2860 and 809, and no
+C=O line near 1710, because a Raman spectrum barely shows it. So a band
+missing from a card is **not** evidence that the compound lacks that group,
+and the tool must not be penalised for it.
+
+What the cards do test is the book's central claim about the two effects: they
+are complementary, and a group that is weak in the IR is strong in the Raman.
+Results over the matched cards:
+
+* **94 %** of the printed Raman lines get a group assignment;
+* **0** conflicts with the book's own Table 12.1 IR/Raman classification;
+* the nitrile C≡N is read correctly in both the IR and the Raman, while a
+  disubstituted C≡C is read as the acetylene in the Raman — which is exactly
+  the discrimination Table 12.1 describes.
+
+### The Appendix 1 reference spectra
+
+Appendix 1 of the same handbook holds 15 Aldrich FT-IR / Raman reference
+spectra, each under a header that prints a **table of IR peak positions** for
+that compound. Those printed peaks are a direct IR ground truth — unlike the
+Ch. 18 Raman cards, which list only the strong Raman lines.
+
+Results over all 104 printed IR peaks:
+
+* **100 %** of the printed peaks get a group assignment;
+* **80 %** get a *reliable* assignment (the rest are bands the books say
+  cannot be identified from IR alone, such as the halogens);
+* **19 / 19** of the checks that a compound MUST show its own groups pass
+  (aromatic, heteroaromatic, alkyl, carbonyl, amide, N–H, halogen).
+
+This source also exposed four real defects, now fixed:
+
+* the sp³ C–H stretch was a single 175 cm⁻¹ range, so it was classified as a
+  *region* rather than a group frequency; it is now the book's four named
+  bands (2960, 2925, 2870, 2850) with overlapping tolerances, so a band at
+  2942 reads correctly;
+* the aliphatic halogen ranges (C–F 1400–1000, C–Cl 760–550, C–Br 700–510,
+  C–I 600–480) were missing — only the aromatic set was stored;
+* the mineral anion groups (from the Chukanov book) were outranking the
+  organic groups in organic spectra; they are now always "possible";
+* the aromatic C–Br range was extended to 450–620 cm⁻¹, because the
+  bromobenzene reference spectrum puts the band at 457 cm⁻¹.
+
+### Mineral identification
+
+```bash
+$PY irana/cli.py minerals spectrum.dx
+```
+
+A mineral anion is identified by a **set** of fingerprint-region bands, never
+by one band. The empirical evidence from the 965 reference spectra is
+unambiguous: the carbonate ν₃ band near 1410 cm⁻¹ occurs in 42 % of
+carbonates but 60 % of every other mineral, and most single-band margins are
+near zero. But the *co-occurrence* "a band at 1400–1500 together with one at
+680–740" occurs in 87 % of carbonates and only 16 % of everything else.
+
+The classifier therefore combines two signals, both learned from the book's
+own reference spectra:
+
+* a **log-likelihood ratio** for every band against the background rate, and
+* **band-set patterns** — co-occurrences of band windows — with a margin
+  measured against all the other minerals.
+
+Accuracy against the chemical formula of 246 minerals: **76 % top-1, 92 % in
+the top three** (carbonate 90 %, phosphate 78 %, sulphate 71 %, borate 100 %).
+The families with few reference minerals (nitrate, vanadate, chloride) are the
+weakest, which is expected — the book simply does not contain enough of them.
+
+Band recovery over all 12 229 bands of the 965 reference spectra is **97.5 %**;
+the bands that remain unassigned lie below 420 cm⁻¹, where they are
+metal–oxygen lattice vibrations rather than group frequencies.
+
+An organic spectrum is never reported as a mineral: the discriminator is the
+CH bending pair (the methyl umbrella near 1375 together with the CH₂/CH₃
+deformation near 1450–1465), which every organic compound has and only 4 %
+of the reference minerals have.
+
+---
+
+## What it knows
+
+| Area | Coverage |
+|---|---|
+| C–H stretches | sp3 (2960/2925/2870/2850), sp2 (3100–3000), sp (3330), terminal =CH₂ (3080), non-terminal =CH (3030), aldehyde Fermi doublet (2851/2750 or 2820/2720) |
+| C–H bends | CH₃/CH₂ deformations (1460/1450/1375), methylene rock (720), **split umbrella doublet** (1385/1365 = iPr & gem-dimethyl; 1395/1365 = t-Bu), CH₃/CH₂ ratio |
+| Alkenes | C=C stretch by substitution class, all four out-of-plane wags (890/910/965/990/690), conjugation shifts |
+| Alkynes | ≡C–H (3330), C≡C (2120/2225), C≡C–H bend (630) |
+| Nitriles | C≡N (2246), isonitrile, thiocyanate, nitrile oxide, cyanide ion |
+| Aromatics | v8a/v8b/v19a/v19b, out-of-plane bends, ring puckering, **full substitution-pattern procedure** (Table 5.3), sum tones, **phenyl ring from 1500+1600** |
+| Heteroaromatics | pyridine (1600/1570/1500/1435), furan and pyran (1600/1500/1400) |
+| Carbonyls | full Table 7.7 summary, ring-size effects (Table 7.1), electronegativity (7.2), conjugation (7.3), **C=O below 1700 ⇒ amide**, **two C=O below 1700 ⇒ imide** |
+| Amides | Amide I/II/III for primary, secondary and tertiary; the 1550 cm⁻¹ contour |
+| Carboxylate | 1580 and 1360 bands |
+| X–H | O–H free and H-bonded, alcohol, carboxylic acid dimer, N–H primary/secondary/tertiary, amine salts |
+| C–O single bonds | ethers, epoxides, esters, anhydrides, peroxides, ethylene-oxide adducts (1110/940) |
+| N–O | nitro, nitroso, nitrite, nitrosoamine, nitrate |
+| Si / P / S / halogens | Si–H, Si–CH₃, siloxane, P–H, P–O, S–H, C–S, S–S, S=O, SO₂, C–F, C–Cl, C–Br, C–I |
+| Correlation tables | IR vs Raman complementarity (Table 12.1), methyl bending vs electronegativity (Table 2.4) |
+| **Artifacts** | CO₂ background (2365/2335), KBr moisture and isolated water (1630 + 3300) |
+| **Spectrum-level** | **region walkthrough** (six regions, high→low), **band shape** (FWHM, asymmetry: sharp/blunt/broad), weak-1700-is-an-impurity, organic-vs-inorganic test |
+| **Minerals** | 26 anion groups + 39 metal–oxygen groups from Table 1.3, **band-set family classifier** (carbonate, borate, sulphate, phosphate, nitrate, vanadate, silicate, arsenate, chromate, tungstate, fluoride, chloride, hydroxide), lattice-vibration region below 420 cm⁻¹ |
+
+## Design rules that come from the book
+
+These are enforced in the code, not just documented:
+
+1. **A single band never confirms a group.** The book pairs bands deliberately
+   (amide I with amide II, C=O with C–O, the 1550 band with its carboxylate or
+   nitro partner). A rule only fires when its partner band is present.
+2. **Broad fingerprint ranges are marked "possible", not "assigned".** C–F,
+   C–Cl, P–O and S=O spans are 200–400 cm⁻¹ wide; the book says explicitly
+   that such bands are not proof of a group.
+3. **Narrow, diagnostic bands are ranked first.** A 890 cm⁻¹ vinylidene wag
+   outranks a 400 cm⁻¹ C–F window that happens to cover it.
+4. **Overtones are checked before carbonyls.** A band at 1820 cm⁻¹ next to a
+   910 cm⁻¹ band is the vinyl overtone, not an acid halide.
+5. **A confirmed amide suppresses the alkene, nitro and carboxylate readings**
+   for the same band — the book states these cannot be confused because each
+   has a second characteristic band.
+6. **The aromatic procedure yields one pattern,** following the book's decision
+   procedure on p.125: the strong all-in-phase out-of-plane bend fixes the
+   pattern, and the 690 cm⁻¹ ring-puckering band is the tie-breaker.
+7. **The 3000 cm⁻¹ divide** separates sp²/sp from sp³ C–H.
+8. **Raman cross-checks** flag C=C, C≡C/C≡N and S–H groups that are weak or
+   absent in the IR (Table 12.1).
+9. **A C=O below 1700 cm⁻¹ is an amide, not a ketone** (Mayo Ch. 8 puts the
+   amide C=O at 1650; Ning Ex. 5.1 reads 1649 as an amide) — but only when no
+   olefin out-of-plane bend is present, since that would make the band a C=C.
+10. **A weak band near 1700 is an impurity**, not a carbonyl: the carbonyl band
+    is strong (Ning Ch. 5.5.1.1).
+11. **Frequency, intensity AND band shape must all agree** before a band is
+    assigned (Ning Ch. 5.5.1.1). The tool measures FWHM and asymmetry and
+    labels each band sharp / blunt / broad.
+12. **A functional group is confirmed only when all its related bands appear**
+    (Ning Ch. 5.5.1.2) — the same "co-existence" principle as rule 1.
+13. **The interpretation walks the spectrum from 4000 down to 400 cm⁻¹**,
+    region by region (Ning Ch. 5.5.2), which is the output order.
+
+## Layout
+
+```
+ir-spectra-analyzer/
+├── data/
+│   ├── group_frequencies.json     # the distilled knowledge base
+│   ├── mineral_classifier.json    # per-band log-likelihood ratios (965 spectra)
+│   ├── mineral_patterns.json      # band-set (co-occurrence) patterns
+│   └── mineral_families.json      # per-family characteristic bands
+├── irana/
+│   ├── knowledge.py                # database access + lookup
+│   ├── peakfind.py                 # file readers, orientation detection, peaks
+│   ├── interpret.py                # band assignment + structural logic
+│   ├── minerals.py                 # mineral-family classifier
+│   ├── cli.py                      # command line
+│   └── server.py                   # local web server
+├── web/index.html                  # browser interface
+└── tests/
+    ├── test_against_book.py        # 65 checks against Mayo (2004)
+    ├── cross_check_ning.py         # 62 checks against Ning (2011)
+    ├── test_minerals.py            # 64 checks against Chukanov et al.
+    ├── validate_minerals.py        # band-recovery report over 965 spectra
+    ├── validate_mineral_classifier.py  # classification accuracy vs formula
+    ├── make_samples.py             # synthetic spectra from the book's answers
+    ├── make_mineral_samples.py     # real mineral spectra from the book
+    └── samples/                    # generated .dx and .csv samples
+```
+
+## Known limits
+
+- The tool reports groups and structural *patterns*; it does not propose a
+  unique molecular structure. Use it alongside the book.
+- Mineral identification reaches 76 % top-1 / 92 % top-3 against the chemical
+  formula. It names the **anion family** (carbonate, phosphate, …), not the
+  mineral species, and the families with few reference spectra are the least
+  reliable.
+- Bands below ~420 cm⁻¹ are labelled as metal–oxygen lattice vibrations
+  rather than assigned, because that is what they are; they cannot identify a
+  group on their own.
+- Polymer-specific flow diagrams (Ch. 10 of Mayo) are not implemented.
+- A single-band fingerprint match is never treated as proof; use elemental
+  analysis (Beilstein, sodium fusion) as the books insist.

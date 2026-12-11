@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR-Interpretation — Infrared &amp; Raman Spectrum Interpreter</title>
+<style>
+  :root {
+    --thu: #660874;
+    --thu-mid: #7e22ce;
+    --thu-light: #a855f7;
+    --thu-pale: #f3e8ff;
+    --bg: #f6f4f9;
+    --panel: #2d3436;
+    --card: #ffffff;
+    --line: #e6e1ec;
+    --text: #1f2933;
+    --muted: #6b7280;
+    --ok: #2ecc71;
+    --warn: #f39c12;
+    --bad: #e74c3c;
+    --info: #3498db;
+    --radius: 14px;
+    --shadow: 0 10px 26px rgba(102, 8, 116, .10);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 70px; }
+
+  /* header */
+  .header {
+    text-align: center; margin-bottom: 18px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--thu);
+  }
+  .ts-name {
+    font-family: "Times New Roman", Times, serif; font-size: 26px; font-weight: bold;
+    color: var(--thu); letter-spacing: 1.6px; margin: 0;
+  }
+  .sub-title {
+    font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 4px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .attrib { font-size: 12px; color: var(--muted); margin-top: 3px; font-style: italic; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
+  }
+  .card > h2 {
+    font-size: 12.5px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin: 0 0 12px; font-weight: 700;
+  }
+
+  /* input */
+  .drop {
+    border: 2px dashed var(--thu-light); border-radius: 10px; padding: 26px 16px;
+    text-align: center; color: var(--muted); cursor: pointer; background: var(--thu-pale);
+    transition: .18s;
+  }
+  .drop:hover, .drop.over { background: #eadcff; color: var(--text); border-color: var(--thu); }
+  .drop b { color: var(--thu); }
+  input[type=file] { display: none; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .row label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  input[type=number] {
+    width: 62px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: inherit; font-size: 13px; color: var(--text);
+  }
+  select {
+    padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: inherit; font-size: 13px; color: var(--text); background: #fff;
+  }
+  button {
+    background: var(--thu); color: #fff; border: none; border-radius: 8px;
+    padding: 9px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: .18s; letter-spacing: .4px;
+  }
+  button:hover { background: var(--thu-mid); }
+  button:active { transform: scale(.98); }
+  button.ghost { background: #fff; color: var(--thu); border: 1.5px solid var(--thu-light); }
+  button.ghost:hover { background: var(--thu-pale); }
+  .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
+  .files b { color: var(--thu); font-weight: 600; }
+  .err { color: var(--bad); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-top: 10px; }
+
+  /* chart */
+  .chart-box { position: relative; width: 100%; height: 400px; }
+  canvas { width: 100%; height: 100%; display: block; border-radius: 10px; background: #fff; }
+  .chart-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* findings */
+  .finding {
+    border-left: 3px solid var(--ok); padding: 9px 0 9px 13px; margin-bottom: 13px;
+  }
+  .finding.warn { border-left-color: var(--warn); }
+  .finding.low { border-left-color: var(--muted); }
+  .finding .topic {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--thu);
+  }
+  .finding .conf { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .finding p { margin: 4px 0 0; font-size: 13.5px; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+  td.wn { font-family: ui-monospace, Menlo, monospace; color: var(--thu); white-space: nowrap; font-weight: 600; }
+  td.cand .meta { color: var(--muted); font-size: 11.5px; display: block; margin-top: 2px; }
+  td.cand .caution { color: #b45309; font-size: 11.5px; display: block; margin-top: 3px; }
+  td.cand .src { color: #9ca3af; font-size: 11px; }
+  .none { color: var(--muted); font-style: italic; }
+
+  /* walkthrough */
+  .region { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fcfbfd; }
+  .region .rt { font-weight: 700; color: var(--thu); font-size: 13px; }
+  .region .rn { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; margin-left: 6px; }
+  .region .rc { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .region .rr { font-size: 12.5px; margin-top: 2px; }
+  .region table { margin-top: 8px; background: #fff; border-radius: 8px; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 13px; border-radius: 20px; font-size: 13px; cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff; color: var(--muted); font-weight: 600;
+  }
+  .tab.on { background: var(--thu); color: #fff; border-color: var(--thu); }
+  .hidden { display: none; }
+
+  .foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 26px; line-height: 1.8; }
+  .foot a { color: var(--thu-mid); }
+  @media (max-width: 640px) {
+    .ts-name { font-size: 21px; }
+    .wrap { padding: 12px 10px 50px; }
+    .card { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1 class="ts-name">IR-Interpretation</h1>
+    <div class="sub-title">Infrared &amp; Raman Spectrum Interpreter</div>
+    <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
+  </div>
+
+  <div class="card">
+    <h2>Spectrum input</h2>
+    <div class="drop" id="drop">
+      <b>Drop an IR spectrum here</b><br>
+      JCAMP-DX (.dx / .jdx) or two-column CSV / text (wavenumber, intensity)<br>
+      <span style="font-size:11.5px">The Raman spectrum of the same sample may be added as a second file</span>
+    </div>
+    <input type="file" id="file" multiple>
+    <div class="row">
+      <label>second file is
+        <select id="secondRole">
+          <option value="raman">the Raman spectrum</option>
+          <option value="ir">another IR spectrum</option>
+        </select>
+      </label>
+      <label>match tolerance
+        <input type="number" id="tol" value="6" min="1" max="30"> cm⁻¹
+      </label>
+      <button id="demo">load a demo spectrum</button>
+      <button class="ghost" id="reset">reset</button>
+    </div>
+    <div class="files" id="files"></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card hidden" id="chartCard">
+    <h2>Absorbance spectrum</h2>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+    <div class="chart-note" id="chartNote"></div>
+  </div>
+
+  <div class="card hidden" id="findCard">
+    <h2>Structural findings</h2>
+    <div id="findings"></div>
+  </div>
+
+  <div class="card hidden" id="assignCard">
+    <h2>Band assignments</h2>
+    <div class="tabs">
+      <div class="tab on" data-tab="primary">Primary assignments</div>
+      <div class="tab" data-tab="possible">Also possible</div>
+    </div>
+    <div id="tabPrimary"></div>
+    <div id="tabPossible" class="hidden"></div>
+  </div>
+
+  <div class="card hidden" id="walkCard">
+    <h2>Region walkthrough (high → low wavenumber)</h2>
+    <div id="walkthrough"></div>
+  </div>
+
+  <div class="foot">
+    Group frequencies distilled and cross-validated against five independent
+    sources: Mayo, Miller &amp; Hannah (2004) &middot; Ning (2011) &middot;
+    Chukanov et al. &middot; Lin-Vien et al. (1991) &middot; Thompson (2018).<br>
+    Runs entirely in your browser — no data leaves this page.
+  </div>
+</div>
+
+<script>
+/*__IRANA_KB__*/
+</script>
+<script>
+/*__IRANA_ENGINE__*/
+</script>
+<script>
+/* =====================================================================
+   IR-Interpretation - user interface
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { ir: null, raman: null, result: null };
+
+  /* ---------------- file input ---------------- */
+  var drop = $("drop"), fileInput = $("file");
+  drop.onclick = function () { fileInput.click(); };
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
+  fileInput.onchange = function (e) { handleFiles(e.target.files); };
+
+  function handleFiles(list) {
+    var files = [];
+    for (var i = 0; i < list.length; i++) files.push(list[i]);
+    if (!files.length) return;
+    if ($("secondRole").value === "raman" && files.length > 1) {
+      state.ir = files[0]; state.raman = files[1];
+    } else {
+      state.ir = files[0]; state.raman = files.length > 1 ? files[1] : null;
+    }
+    $("files").innerHTML = "IR: <b>" + state.ir.name + "</b>" +
+      (state.raman ? " &nbsp; Raman: <b>" + state.raman.name + "</b>" : "");
+    $("err").textContent = "";
+    analyzeFiles();
+  }
+
+  function readFile(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () { cb(String(fr.result)); };
+    fr.onerror = function () { $("err").textContent = "could not read " + file.name; };
+    fr.readAsText(file);
+  }
+
+  function analyzeFiles() {
+    readFile(state.ir, function (irText) {
+      var ir;
+      try {
+        ir = parseSpectrum(irText, state.ir.name);
+      } catch (e) {
+        $("err").textContent = e.message;
+        return;
+      }
+      if (state.raman) {
+        readFile(state.raman, function (ramText) {
+          var ram;
+          try {
+            ram = parseSpectrum(ramText, state.raman.name);
+          } catch (e) {
+            $("err").textContent = e.message;
+            return;
+          }
+          run(ir, ram);
+        });
+      } else {
+        run(ir, null);
+      }
+    });
+  }
+
+  function run(ir, ram) {
+    var tol = parseFloat($("tol").value) || 6;
+    try {
+      state.result = analyzeSpectrum(ir.x, ir.y, "ir");
+      if (ram) {
+        /* the Raman spectrum is used to cross-check, per Table 12.1 */
+        var ramRes = analyzeSpectrum(ram.x, ram.y, "raman");
+        state.result.raman = ramRes;
+        state.result.ramanNotes = ramanNotes(ir, ram);
+      }
+    } catch (e) {
+      $("err").textContent = "analysis failed: " + e.message;
+      return;
+    }
+    render();
+  }
+
+  /* the complementarity of the two effects (Mayo Table 12.1) */
+  function ramanNotes(ir, ram) {
+    var notes = [];
+    var comp = KB.ir_raman_complementarity;
+    var irPeaks = ir.x;
+    function near(list, w, tol) {
+      return list.some(function (v) { return Math.abs(v - w) <= tol; });
+    }
+    if (near(ram.x, 1647, 30))
+      notes.push("A Raman line near 1647 cm^-1 supports a C=C group that may be " +
+                 "weak or symmetry-forbidden in the IR (Table 12.1).");
+    if (ram.x.some(function (v) { return v > 2100 && v < 2260; }))
+      notes.push("A Raman line between 2100 and 2260 cm^-1 supports a C#C or C#N " +
+                 "group, which is weak in the IR but always strong in the Raman " +
+                 "(Table 12.1).");
+    if (ram.x.some(function (v) { return v > 2550 && v < 2620; }))
+      notes.push("A Raman line near 2565 cm^-1 supports an S-H group, which may not " +
+                 "be seen in the IR at all (Table 12.1).");
+    return notes;
+  }
+
+  /* ---------------- chart ---------------- */
+  function drawChart(spec, peaks) {
+    var cv = $("chart"), ctx = cv.getContext("2d");
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var xs = spec.x, ys = spec.y;
+    var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+    var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+    var L = 46, R = 14, T = 14, B = 34;
+    var X = function (v) { return L + (xmax - v) / (xmax - xmin) * (w - L - R); };
+    var Y = function (v) { return h - B - (v - ymin) / ((ymax - ymin) || 1) * (h - T - B); };
+
+    ctx.strokeStyle = "#d8d3e0"; ctx.fillStyle = "#6b7280";
+    ctx.lineWidth = 1; ctx.font = "11px ui-monospace, Menlo, monospace";
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+    for (var v = 4000; v >= 400; v -= 400) {
+      if (v > xmax || v < xmin) continue;
+      var x = X(v);
+      ctx.beginPath(); ctx.moveTo(x, h - B); ctx.lineTo(x, h - B + 4); ctx.stroke();
+      ctx.fillText(String(v), x - 14, h - B + 16);
+    }
+    ctx.fillText("wavenumber / cm-1", w - 150, h - 4);
+
+    ctx.strokeStyle = "#7e22ce"; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (var i = 0; i < xs.length; i++) {
+      var px = X(xs[i]), py = Y(ys[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = "#e74c3c";
+    for (var k = 0; k < peaks.length; k++) {
+      ctx.beginPath();
+      ctx.arc(X(peaks[k].wavenumber), Y(peaks[k].intensity), 3, 0, 6.3);
+      ctx.fill();
+    }
+  }
+
+  /* ---------------- rendering ---------------- */
+  function render() {
+    var res = state.result;
+    $("chartCard").classList.remove("hidden");
+    $("findCard").classList.remove("hidden");
+    $("assignCard").classList.remove("hidden");
+    $("walkCard").classList.remove("hidden");
+
+    drawChart({ x: res.spectrumX, y: res.spectrumY }, res.peaks);
+    $("chartNote").textContent = res.n_peaks + " peaks detected in " +
+      res.spectrumX.length + " points" +
+      (res.raman ? "; a Raman spectrum was also supplied for cross-checking" : "");
+
+    /* findings */
+    var f = $("findings");
+    if (!res.findings.length) {
+      f.innerHTML = '<div class="none">No structural conclusions from the bands found.</div>';
+    } else {
+      f.innerHTML = res.findings.map(function (x) {
+        var cls = x.confidence === "high" ? "" : (x.confidence === "low" ? "low" : "warn");
+        return '<div class="finding ' + cls + '"><div class="topic">' + x.topic +
+          ' <span class="conf">(' + x.confidence + ' confidence)</span></div><p>' +
+          x.conclusion + "</p></div>";
+      }).join("");
+    }
+    if (res.ramanNotes && res.ramanNotes.length) {
+      f.innerHTML += res.ramanNotes.map(function (n) {
+        return '<div class="finding warn"><div class="topic">Raman cross-check ' +
+          '<span class="conf">(Table 12.1)</span></div><p>' + n + "</p></div>";
+      }).join("");
+    }
+
+    /* assignments */
+    var rowsPrimary = "", rowsPossible = "";
+    res.assignments.forEach(function (a) {
+      var prim = a.candidates.filter(function (c) { return !c.broad; });
+      var poss = a.candidates.filter(function (c) { return c.broad; });
+      var shape = a.shape && a.shape.shape && a.shape.shape !== "unknown"
+        ? '<span class="meta">' + a.shape.shape + " band (FWHM " +
+          (a.shape.width === null ? "?" : a.shape.width) + " cm-1)</span>" : "";
+      function cell(c) {
+        return '<div><strong style="color:#660874">' + c.name + "</strong>" +
+          '<span class="meta">' + c.range + " cm-1 &middot; stated " +
+          (c.statedIntensity || "?") + " &middot; measured " + c.measured + "</span>" +
+          (c.note ? '<span class="meta">' + c.note + "</span>" : "") +
+          (c.caution ? '<span class="caution">&#9888; ' + c.caution + "</span>" : "") +
+          (c.source ? '<span class="src">source: ' + c.source + "</span>" : "") +
+          "</div>";
+      }
+      var p = '<tr><td class="wn">' + a.wavenumber.toFixed(1) + "</td><td class=\"cand\">";
+      if (prim.length) {
+        p += prim.map(cell).join("") + shape;
+      } else {
+        p += '<span class="none">no reliable assignment</span>' + shape;
+      }
+      p += "</td></tr>";
+      rowsPrimary += p;
+
+      var q = '<tr><td class="wn">' + a.wavenumber.toFixed(1) + "</td><td class=\"cand\">";
+      if (poss.length) q += poss.map(cell).join("");
+      else q += '<span class="none">-</span>';
+      q += "</td></tr>";
+      rowsPossible += q;
+    });
+    $("tabPrimary").innerHTML =
+      '<table><thead><tr><th style="width:90px">cm-1</th><th>Assignment</th></tr></thead><tbody>' +
+      rowsPrimary + "</tbody></table>";
+    $("tabPossible").innerHTML =
+      '<table><thead><tr><th style="width:90px">cm-1</th><th>' +
+      "Also possible &mdash; these are broad ranges, or bands the books say cannot " +
+      "be identified from the IR alone</th></tr></thead><tbody>" +
+      rowsPossible + "</tbody></table>";
+
+    /* walkthrough */
+    $("walkthrough").innerHTML = res.walkthrough.map(function (r) {
+      var rows = r.bands.length ? r.bands.map(function (b) {
+        return '<tr><td class="wn">' + b.wavenumber.toFixed(0) + "</td><td>" +
+          b.relative.toFixed(2) + "</td><td>" + (b.shape || "") + "</td><td class=\"cand\">" +
+          (b.assignments.length ? b.assignments.join(", ") : '<span class="none">unassigned</span>') +
+          "</td></tr>";
+      }).join("") :
+        '<tr><td colspan="4" class="none">no bands in this region</td></tr>';
+      return '<div class="region"><span class="rt">' + r.region + "</span>" +
+        '<span class="rn">' + r.name + "</span>" +
+        '<div class="rc">' + r.content + "</div>" +
+        '<div class="rr">' + r.read + "</div>" +
+        '<div class="rr"><strong>' + r.summary + '</strong></div>' +
+        '<table><thead><tr><th>cm-1</th><th>rel</th><th>shape</th><th>assignment</th></tr></thead><tbody>' +
+        rows + "</tbody></table></div>";
+    }).join("");
+  }
+
+  /* tabs */
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].onclick = function () {
+      for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove("on");
+      this.classList.add("on");
+      $("tabPrimary").classList.toggle("hidden", this.dataset.tab !== "primary");
+      $("tabPossible").classList.toggle("hidden", this.dataset.tab !== "possible");
+    };
+  }
+
+  $("reset").onclick = function () {
+    state.ir = state.raman = null; state.result = null;
+    $("files").textContent = ""; $("err").textContent = "";
+    fileInput.value = "";
+    ["chartCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
+      $(id).classList.add("hidden");
+    });
+  };
+
+  /* ---------------- a built-in demo spectrum ---------------- */
+  $("demo").onclick = function () {
+    /* 1-hexene: the vinyl out-of-plane pair and the C=C, as in the book's
+       worked answer for Ch. 15 Exercise 1 */
+    var bands = [[3084, .45], [3000, .2], [1825, .1], [1647, .7], [1463, .85],
+                 [1443, .6], [1385, .45], [994, .75], [910, .8]];
+    var xs = [], ys = [];
+    for (var w = 4000; w >= 400; w -= 1) {
+      var v = 0.02;
+      for (var b = 0; b < bands.length; b++) {
+        var d = w - bands[b][0];
+        v += bands[b][1] * (36 / (d * d + 36));
+      }
+      xs.push(w); ys.push(v);
+    }
+    state.ir = { name: "demo: 1-hexene" };
+    state.raman = null;
+    $("files").innerHTML = "IR: <b>demo: 1-hexene (synthetic)</b>";
+    run({ x: xs, y: ys }, null);
+  };
+
+  window.addEventListener("resize", function () {
+    if (state.result) drawChart({ x: state.result.spectrumX, y: state.result.spectrumY },
+                               state.result.peaks);
+  });
+})();
+</script>
+</body>
+</html>

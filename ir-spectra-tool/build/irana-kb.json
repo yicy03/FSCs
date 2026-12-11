@@ -1,0 +1,3961 @@
+{
+ "_meta": {
+  "source": "Mayo, D. W.; Miller, F. A.; Hannah, R. W. 'Course Notes on the Interpretation of Infrared and Raman Spectra', John Wiley & Sons, 2004. ISBN 0-471-24823-1.",
+  "extraction": "Tables 2.1-2.4, 5.1-5.4, 7.1-7.7, 12.1 and chapter prose ranges, verified against the PDF text layer by tests/test_against_book.py",
+  "units": "cm^-1",
+  "intensity_scale": [
+   "vw",
+   "w",
+   "m",
+   "s",
+   "vs",
+   "vvs"
+  ]
+ },
+ "ir_raman_complementarity": {
+  "_note": "Table 12.1, p.356. IR Versus Raman Group Frequencies",
+  "weak_ir_strong_raman": [
+   "C#C stretch",
+   "C=C stretch",
+   "N=N stretch",
+   "S-H stretch",
+   "C=S stretch",
+   "C-S stretch",
+   "S-S stretch",
+   "CH2 twist and wag"
+  ],
+  "strong_ir_weak_raman": [
+   "C-F stretch",
+   "O-H stretch",
+   "N-H stretch",
+   "C-H out-of-plane bend"
+  ],
+  "strong_in_both": [
+   "C#N stretch",
+   "C=O stretch",
+   "C-Cl stretch",
+   "NO2 stretch"
+  ],
+  "_prose_discrepancy": "The prose on p.356 says 'Thirteen of these can be classified as possessing complementary intensities ... while the remaining 3 PSUs exhibit significant intensity in both effects', but the printed table itself has 8 + 4 + 4 = 16 entries, i.e. 12 complementary and 4 strong in both. The table is taken as authoritative here."
+ },
+ "groups": [
+  {
+   "id": "ch_sp3",
+   "name": "sp3 C-H stretch (alkane)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 2960,
+     "hi": 2960,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH3 antisymmetric stretch (Ch. 2 Table 2.1; Ning Ch. 5.3.1.1)"
+    },
+    {
+     "lo": 2925,
+     "hi": 2925,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH2 antisymmetric stretch (Ch. 2 Table 2.1)"
+    },
+    {
+     "lo": 2870,
+     "hi": 2870,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH3 symmetric stretch (Ch. 2 Table 2.1)"
+    },
+    {
+     "lo": 2850,
+     "hi": 2850,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH2 symmetric stretch (Ch. 2 Table 2.1)"
+    }
+   ],
+   "source": "Ch. 2, Table 2.1",
+   "rules": [
+    "All sp3 C-H stretching modes are below 3000 cm^-1; the four named bands are 2960, 2925, 2870 and 2850 cm^-1 (Ch. 2 Table 2.1).",
+    "The four bands overlap into one continuous envelope, so a band between two of them (e.g. 2942) still belongs to the sp3 C-H group.",
+    "The 3000 cm^-1 division is a convenient reference: a C-H stretch above 3000 belongs to an sp or sp2 carbon, one below to an sp3 carbon (Ch. 2 Table 2.1 footnote; Ning Ch. 5.3.1.1).",
+    "The ratio of the intensities of the CH3 and CH2 bands estimates the CH3/CH2 ratio (Ning Ch. 5.3.1.1)."
+   ]
+  },
+  {
+   "id": "ch_sp2",
+   "name": "sp2 C-H stretch (olefinic / aromatic)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3100,
+     "hi": 3000,
+     "intensity": "w-m",
+     "note": "olefinic and aromatic C-H"
+    },
+    {
+     "lo": 3200,
+     "hi": 3000,
+     "intensity": "w-m",
+     "note": "arene C-H stretch, Table 5.4"
+    }
+   ],
+   "source": "Ch. 3 I.A, Ch. 5 II",
+   "rules": [
+    "C-H stretches for a hydrogen on an unsaturated carbon are above 3000; saturated below 3000"
+   ]
+  },
+  {
+   "id": "ch_sp",
+   "name": "sp C-H stretch (acetylenic)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3330,
+     "hi": 3330,
+     "tolerance": 50,
+     "intensity": "m-s",
+     "note": "R-C#C-H; highest of all C-H stretches"
+    }
+   ],
+   "source": "Ch. 4 I.A",
+   "rules": [
+    "Atypically intense in the IR even though there is usually only one such group per molecule"
+   ]
+  },
+  {
+   "id": "ch_olefin_terminal",
+   "name": "terminal =CH2 antisymmetric stretch",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3080,
+     "hi": 3080,
+     "tolerance": 30,
+     "intensity": "w",
+     "note": "=CH2 coupled stretches split"
+    }
+   ],
+   "source": "Ch. 3 I.B"
+  },
+  {
+   "id": "ch_olefin_nonterminal",
+   "name": "non-terminal =CH stretch",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3030,
+     "hi": 3030,
+     "tolerance": 30,
+     "intensity": "w",
+     "note": "often only a shoulder on the sp3 band"
+    }
+   ],
+   "source": "Ch. 3 I.B"
+  },
+  {
+   "id": "ch3_deform",
+   "name": "sp3 C-H deformation",
+   "category": "C-H bend",
+   "ranges": [
+    {
+     "lo": 1460,
+     "hi": 1460,
+     "intensity": "s",
+     "note": "CH3 antisymmetric deformation, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1450,
+     "hi": 1450,
+     "intensity": "s",
+     "note": "CH2 symmetric deformation (scissor), Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1375,
+     "hi": 1375,
+     "intensity": "s",
+     "note": "CH3 symmetric (umbrella) deformation, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1305,
+     "hi": 1305,
+     "intensity": "w",
+     "note": "CH2 wagging all-in-phase, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1300,
+     "hi": 1300,
+     "intensity": "w",
+     "note": "CH2 twisting all-in-phase, Raman active, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 40,
+     "intensity": "m",
+     "note": "CH2 wagging vibration, near 1250 cm^-1 when sulfur is bonded to a CH2 group (S-CH2), as in a thioalcohol (Thompson Ch. 2.23)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 2, Table 2.1"
+  },
+  {
+   "id": "ch2_rock",
+   "name": "methylene rocking (all-in-phase)",
+   "category": "C-H bend",
+   "ranges": [
+    {
+     "lo": 730,
+     "hi": 720,
+     "intensity": "s",
+     "note": "all-in-phase methylene rocking of a (CH2)n chain; requires four or more CH2 groups in a row (Ch. 2; Ning Ch. 5.4.1.1)"
+    }
+   ],
+   "source": "Ch. 2, Ch. 12 III",
+   "rules": [
+    "A weak band near 720 cm^-1 confirms four or more connected CH2 groups, i.e. a normal alkyl chain (Ch. 2; Ning Ch. 5.4.1.1)."
+   ]
+  },
+  {
+   "id": "cc_stretch",
+   "name": "C=C stretch (olefin)",
+   "category": "C=C",
+   "ranges": [
+    {
+     "lo": 1680,
+     "hi": 1665,
+     "intensity": "w",
+     "note": "trans, trisubstituted and tetrasubstituted olefins"
+    },
+    {
+     "lo": 1660,
+     "hi": 1630,
+     "intensity": "m-s",
+     "note": "vinyl, cis and vinylidene olefins"
+    }
+   ],
+   "source": "Ch. 3 II.A",
+   "rules": [
+    "In the Raman spectrum this is always intense and reliable",
+    "Conjugation lowers the C=C stretch by 20-30 cm^-1",
+    "The more symmetrically substituted an alkene is, the weaker is its stretching band in the IR",
+    "A sharp band at 1680-1630 cm^-1 medium or stronger indicates a C=C; absence does not prove absence"
+   ]
+  },
+  {
+   "id": "oop_vinylidene",
+   "name": "=CH2 wag (vinylidene R2C=CH2)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 890,
+     "hi": 890,
+     "tolerance": 20,
+     "intensity": "vs",
+     "note": "=CH2 wag of a vinylidene R2C=CH2; Mayo gives 890 +/- 5 and Thompson's figures put it at 885-895 cm^-1"
+    }
+   ],
+   "source": "Ch. 3 III.B.3"
+  },
+  {
+   "id": "oop_vinyl_terminal",
+   "name": "=CH2 wag (vinyl R-CH=CH2)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 910,
+     "hi": 910,
+     "tolerance": 20,
+     "intensity": "vs",
+     "note": "terminal =CH2 wag of a vinyl R-CH=CH2; Mayo gives 911 +/- 5 and Thompson's own figures put it at 903-910 cm^-1"
+    }
+   ],
+   "source": "Ch. 3 III.B.5"
+  },
+  {
+   "id": "oop_vinyl_trans",
+   "name": "trans C-H wag (vinyl R-CH=CH2 trans component)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 990,
+     "hi": 990,
+     "tolerance": 5,
+     "intensity": "vs",
+     "note": "vinyl trans wag; overtone usually not seen"
+    }
+   ],
+   "source": "Ch. 3 III.B.5"
+  },
+  {
+   "id": "oop_trans",
+   "name": "trans C-H wag (R-CH=CH-R)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 965,
+     "hi": 965,
+     "tolerance": 5,
+     "intensity": "vs",
+     "note": "raised to 1000-990 in conjugated systems"
+    }
+   ],
+   "source": "Ch. 3 III.B.4"
+  },
+  {
+   "id": "oop_cis",
+   "name": "cis C-H wag (R-CH=CH-R)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 690,
+     "hi": 690,
+     "tolerance": 40,
+     "intensity": "m-w",
+     "note": "not a good group frequency; often broad; overtone may appear at 1420-1400"
+    }
+   ],
+   "source": "Ch. 3 III.B.6"
+  },
+  {
+   "id": "oop_cis_arom",
+   "name": "aromatic C-H out-of-plane bend, 3 adjacent H (meta)",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 810,
+     "hi": 750,
+     "intensity": "s",
+     "note": "3 adjacent ring C-H; the all-in-phase out-of-plane bend (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "arom_ring",
+   "name": "aromatic ring C-C stretch",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 1600,
+     "hi": 1600,
+     "tolerance": 10,
+     "intensity": "m-s",
+     "note": "v8a"
+    },
+    {
+     "lo": 1580,
+     "hi": 1580,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "v8b"
+    },
+    {
+     "lo": 1500,
+     "hi": 1500,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "v19a"
+    },
+    {
+     "lo": 1450,
+     "hi": 1450,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "v19b"
+    }
+   ],
+   "source": "Ch. 5 III, Table 5.4"
+  },
+  {
+   "id": "arom_pucker",
+   "name": "aromatic ring out-of-plane bend (ring puckering)",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 690,
+     "hi": 690,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "supports mono-, meta- or 1,3,5-substitution"
+    }
+   ],
+   "source": "Ch. 5, Table 5.4"
+  },
+  {
+   "id": "arom_sumtone",
+   "name": "aromatic C-H out-of-plane bend sum tones",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 2000,
+     "hi": 1650,
+     "intensity": "vw",
+     "note": "pattern match against reference standard confirms substitution pattern"
+    }
+   ],
+   "source": "Ch. 5 III.C"
+  },
+  {
+   "id": "arom_v6b",
+   "name": "v6b ring in-plane deformation",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 630,
+     "hi": 605,
+     "intensity": "m-w",
+     "note": "1-substituted, Raman medium-weak, IR weak",
+     "raman": "m-w",
+     "ir": "w"
+    },
+    {
+     "lo": 650,
+     "hi": 620,
+     "intensity": "m-w",
+     "note": "1,4-substituted, Raman medium-weak, IR weak-very weak",
+     "raman": "m-w",
+     "ir": "w-vw"
+    }
+   ],
+   "source": "Ch. 5, Table 5.1"
+  },
+  {
+   "id": "cc_triple",
+   "name": "C#C stretch (acetylene)",
+   "category": "C#C",
+   "ranges": [
+    {
+     "lo": 2120,
+     "hi": 2120,
+     "tolerance": 20,
+     "intensity": "w",
+     "note": "R-C#C-H, mono-substituted; weak in IR, vs in Raman",
+     "raman": "vs",
+     "ir": "w"
+    },
+    {
+     "lo": 2225,
+     "hi": 2225,
+     "tolerance": 35,
+     "intensity": "vw",
+     "note": "R-C#C-R, disubstituted; extremely weak in IR, vs in Raman",
+     "raman": "vs",
+     "ir": "vw"
+    }
+   ],
+   "source": "Ch. 4 I.A, I.D"
+  },
+  {
+   "id": "cc_triple_bend",
+   "name": "C#C-H bend (acetylenic =CH wag)",
+   "category": "C#C",
+   "ranges": [
+    {
+     "lo": 630,
+     "hi": 630,
+     "tolerance": 40,
+     "intensity": "m-s",
+     "note": "acetylenic =CH bending vibration, ~630 cm^-1 (Ch. 4)"
+    },
+    {
+     "lo": 667,
+     "hi": 667,
+     "tolerance": 25,
+     "intensity": "m-s",
+     "note": "acetylenic =CH wagging of a terminal alkyne, 667 cm^-1 (Thompson Ch. 2.5); the in-plane component of phenyl acetylene is at 648 (Ch. 4)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 4 I.C",
+   "rules": [
+    "The acetylenic =CH bend is near 630 cm^-1 and appears as a medium-to-strong band in the IR (Ch. 4 I.C).",
+    "It lies in the fingerprint region, so it identifies the group only when the group is already known; the terminal-alkyne value is 667 cm^-1 (Thompson Ch. 2.5) and phenyl acetylene has in-plane and out-of-plane components at 648 and 611 cm^-1 (Ch. 4 I.C)."
+   ]
+  },
+  {
+   "id": "nitrile",
+   "name": "C#N stretch (nitrile)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2250,
+     "hi": 2250,
+     "tolerance": 10,
+     "intensity": "s",
+     "note": "unconjugated C#N, 2250 +/- 10 cm^-1; strong in both IR and Raman (Ch. 4 II.A)"
+    },
+    {
+     "lo": 2225,
+     "hi": 2225,
+     "tolerance": 15,
+     "intensity": "s",
+     "note": "conjugated C#N (to phenyl, C=C, ...), 2225 +/- 15 cm^-1; strong in both IR and Raman (Ch. 4 II.A)"
+    }
+   ],
+   "source": "Ch. 4 II.A",
+   "rules": [
+    "Unconjugated C#N 2250 +/- 10 cm^-1, conjugated 2225 +/- 15 cm^-1; both strong in the IR and in the Raman, so the two can be distinguished with confidence provided the wavenumber is determined accurately (Ch. 4 II.A).",
+    "In the Raman spectrum the C#N is always intense and evident, but in the IR the intensity is occasionally very low (Ch. 4).",
+    "Alpha-substitution by an electronegative atom reduces the IR intensity markedly and the band may not be seen at all (Ch. 4).",
+    "Raman is the most dependable technique for a nitrile (Table 12.1)."
+   ]
+  },
+  {
+   "id": "isonitrile",
+   "name": "N#C stretch (isonitrile)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2150,
+     "hi": 2150,
+     "tolerance": 50,
+     "intensity": "s",
+     "note": "about 100 cm^-1 lower than C#N"
+    }
+   ],
+   "source": "Ch. 4 II.C.1"
+  },
+  {
+   "id": "thiocyanate",
+   "name": "S-C#N stretch (thiocyanate)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2160,
+     "hi": 2150,
+     "intensity": "s",
+     "note": "alkyl R-S-C#N"
+    },
+    {
+     "lo": 2175,
+     "hi": 2160,
+     "intensity": "s",
+     "note": "aryl R-S-C#N"
+    }
+   ],
+   "source": "Ch. 4 II.C.2"
+  },
+  {
+   "id": "nitrile_oxide",
+   "name": "C#N=O stretch (nitrile oxide)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2350,
+     "hi": 2350,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "near coincidence with the CO2 antisymmetric stretch at 2349"
+    }
+   ],
+   "source": "Ch. 4 II.C.3"
+  },
+  {
+   "id": "cyanide_ion",
+   "name": "C#N stretch (cyanide ion)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2080,
+     "hi": 2080,
+     "tolerance": 15,
+     "intensity": "s",
+     "note": "aqueous solutions and crystals"
+    }
+   ],
+   "source": "Ch. 4 II.C.4"
+  },
+  {
+   "id": "allene",
+   "name": "cumulated C=C=C out-of-phase stretch",
+   "category": "allene",
+   "ranges": [
+    {
+     "lo": 2000,
+     "hi": 1950,
+     "intensity": "vs",
+     "note": "allene; weak in Raman"
+    },
+    {
+     "lo": 2000,
+     "hi": 1900,
+     "intensity": "s",
+     "note": "substituted allenes; very weak in Raman"
+    }
+   ],
+   "source": "Ch. 4 III.A"
+  },
+  {
+   "id": "ketene",
+   "name": "C=C=O stretch (ketene)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2200,
+     "hi": 2000,
+     "intensity": "vs",
+     "note": "linear system"
+    }
+   ],
+   "source": "Ch. 4 III.B"
+  },
+  {
+   "id": "oh_stretch",
+   "name": "O-H stretch",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 3640,
+     "hi": 3640,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free (unassociated) primary alcohol O-H, 3640 cm^-1 (Ch. 6)"
+    },
+    {
+     "lo": 3630,
+     "hi": 3630,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free secondary alcohol O-H (Ch. 6)"
+    },
+    {
+     "lo": 3615,
+     "hi": 3615,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free tertiary alcohol O-H (Ch. 6)"
+    },
+    {
+     "lo": 3600,
+     "hi": 3600,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free phenol O-H, 3600 +/- 15 cm^-1 (Ch. 6)"
+    },
+    {
+     "lo": 3520,
+     "hi": 3520,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free carboxylic acid monomer O-H (Ch. 6)"
+    },
+    {
+     "lo": 3350,
+     "hi": 3350,
+     "tolerance": 60,
+     "intensity": "vs",
+     "note": "hydrogen-bonded alcohol O-H, near 3500-3200 cm^-1 as a strong and broad absorption (Thompson Ch. 2.11), centred about 3350 cm^-1 (Ch. 6)"
+    },
+    {
+     "lo": 3000,
+     "hi": 3000,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "carboxylic acid dimer O-H, ~3000 cm^-1 with a tail to 2500 (Ch. 6, Ning Ch. 5)"
+    },
+    {
+     "lo": 3450,
+     "hi": 2500,
+     "intensity": "vs",
+     "note": "the whole hydrogen-bonded O-H region"
+    }
+   ],
+   "source": "Ch. 6 III.A",
+   "rules": [
+    "Any fundamental IR band above 3500 cm^-1 can be confidently assigned to the O-H group (Ch. 6).",
+    "Hydrogen bonding lowers, broadens and intensifies the O-H band, so the position depends on the state of the sample (Ch. 6).",
+    "The free O-H values are 3640 (primary alcohol), 3630 (secondary), 3615 (tertiary), 3600 (phenol) and 3520 (carboxylic acid monomer); the higher the acidity the lower the frequency (Ch. 6)."
+   ]
+  },
+  {
+   "id": "oh_bend",
+   "name": "O-H in-plane bend (R-O-H)",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 1350,
+     "hi": 1350,
+     "tolerance": 50,
+     "intensity": "s",
+     "note": "raised by hydrogen bonding"
+    },
+    {
+     "lo": 1410,
+     "hi": 1410,
+     "tolerance": 10,
+     "intensity": "s",
+     "note": "alkyl alcohol, broad"
+    }
+   ],
+   "source": "Ch. 6 III.B, IV.A"
+  },
+  {
+   "id": "oh_oop",
+   "name": "C-O-H out-of-plane bend (alcohol torsion)",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 700,
+     "hi": 700,
+     "tolerance": 45,
+     "intensity": "m",
+     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, ~700 +/- 50 cm^-1 in a liquid or solid (Ch. 6 III.C)"
+    },
+    {
+     "lo": 939,
+     "hi": 939,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "C-O-H out-of-plane band of a free alcohol, 939 cm^-1 (Thompson Ch. 2.11)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 6 III.C, IV.B",
+   "rules": [
+    "In a liquid or solid the C-O-H torsion of an alcohol is a broad band near 700 +/- 50 cm^-1 and is of little diagnostic value (Ch. 6 III.C).",
+    "For a free (non-hydrogen-bonded) alcohol it is a sharp band at 939 cm^-1 (Thompson Ch. 2.11)."
+   ]
+  },
+  {
+   "id": "acid_2600",
+   "name": "carboxylic acid '2600 cm^-1' sum tones",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 2600,
+     "hi": 2600,
+     "tolerance": 100,
+     "intensity": "w",
+     "note": "one to three weak sharp bands; very characteristic confirmation of a carboxylic acid"
+    }
+   ],
+   "source": "Ch. 6 IV.B"
+  },
+  {
+   "id": "nh_stretch",
+   "name": "N-H stretch",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 3500,
+     "hi": 3410,
+     "intensity": "m",
+     "note": "free amide primary"
+    },
+    {
+     "lo": 3480,
+     "hi": 3395,
+     "intensity": "m",
+     "note": "free aryl amine primary"
+    },
+    {
+     "lo": 3390,
+     "hi": 3330,
+     "intensity": "m",
+     "note": "free alkyl amine primary"
+    },
+    {
+     "lo": 3450,
+     "hi": 3450,
+     "tolerance": 60,
+     "intensity": "m",
+     "note": "aromatic amine antisymmetric"
+    },
+    {
+     "lo": 3375,
+     "hi": 3375,
+     "tolerance": 45,
+     "intensity": "m",
+     "note": "aromatic amine symmetric"
+    },
+    {
+     "lo": 3375,
+     "hi": 3375,
+     "tolerance": 25,
+     "intensity": "m",
+     "note": "aliphatic amine antisymmetric"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 30,
+     "intensity": "m",
+     "note": "aliphatic amine symmetric"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 50,
+     "intensity": "b",
+     "note": "secondary amine, single band"
+    },
+    {
+     "lo": 3450,
+     "hi": 3450,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "free secondary amine"
+    },
+    {
+     "lo": 3350,
+     "hi": 3180,
+     "intensity": "m",
+     "note": "hydrogen-bonded primary amide, two bands"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "secondary amide, H trans to C=O"
+    },
+    {
+     "lo": 3160,
+     "hi": 3160,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "secondary amide, H cis to C=O (lactams)"
+    },
+    {
+     "lo": 2800,
+     "hi": 2600,
+     "intensity": "m-s",
+     "note": "amine salts: several bands in the region 2800-2200 cm^-1, sometimes weak and sometimes strong, superimposed on a very broad background (Ch. 6 V.F)"
+    }
+   ],
+   "source": "Ch. 6 V.B, V.C, Ch. 8 I.B",
+   "rules": [
+    "In the IR, N-H bands are less intense than O-H bands, but in Raman spectra they are more intense",
+    "The more basic the N-H, the weaker is the N-H stretch in the IR"
+   ]
+  },
+  {
+   "id": "nh2_scissor",
+   "name": "NH2 scissoring (primary amine)",
+   "category": "N-H bend",
+   "ranges": [
+    {
+     "lo": 1620,
+     "hi": 1620,
+     "tolerance": 30,
+     "intensity": "s-m",
+     "note": "broad in IR"
+    }
+   ],
+   "source": "Ch. 6 V.C.2"
+  },
+  {
+   "id": "nh2_wag",
+   "name": "NH2 wagging (primary amine)",
+   "category": "N-H bend",
+   "ranges": [
+    {
+     "lo": 800,
+     "hi": 800,
+     "tolerance": 40,
+     "intensity": "s",
+     "note": "broad in IR"
+    }
+   ],
+   "source": "Ch. 6 V.C.3"
+  },
+  {
+   "id": "nh_bend_secondary",
+   "name": "N-H bend (secondary amine)",
+   "category": "N-H bend",
+   "ranges": [
+    {
+     "lo": 1500,
+     "hi": 1500,
+     "tolerance": 50,
+     "intensity": "m-w",
+     "note": ""
+    }
+   ],
+   "source": "Ch. 6 V.D"
+  },
+  {
+   "id": "carbonyl",
+   "name": "C=O stretch (carbonyl)",
+   "category": "C=O",
+   "reference": 1715,
+   "reference_note": "acetone, 1715 cm^-1 neat, 1719 CCl4, 1712 CHCl3",
+   "ranges": [
+    {
+     "lo": 1725,
+     "hi": 1700,
+     "intensity": "s",
+     "note": "ketones, aliphatic, open chain"
+    },
+    {
+     "lo": 1700,
+     "hi": 1675,
+     "intensity": "s",
+     "note": "ketones, conjugated"
+    },
+    {
+     "lo": 1800,
+     "hi": 1800,
+     "intensity": "s",
+     "note": "acid halides, >1800"
+    },
+    {
+     "lo": 1800,
+     "hi": 1735,
+     "intensity": "s",
+     "note": "esters, aliphatic; the carbonyl of a strained ring (a lactone) or an anhydride lies higher (an anhydride high band is 1840-1810)"
+    },
+    {
+     "lo": 1735,
+     "hi": 1720,
+     "intensity": "s",
+     "note": "esters, conjugated"
+    },
+    {
+     "lo": 1780,
+     "hi": 1760,
+     "intensity": "s",
+     "note": "esters, conjugated to oxygen"
+    },
+    {
+     "lo": 1855,
+     "hi": 1810,
+     "intensity": "s",
+     "note": "anhydrides, aliphatic, open chain (high band); cyclic anhydrides lie higher (maleic anhydride 1846 cm^-1)",
+     "source": "Lin-Vien et al. (1991) Ch. 18 Sadtler card for maleic anhydride: the C=O band at 1846 cm^-1; Mayo Ch. 7 gives 1840-1810 for open-chain anhydrides"
+    },
+    {
+     "lo": 1770,
+     "hi": 1740,
+     "intensity": "s",
+     "note": "anhydrides, aliphatic, open chain (low band); the two carbonyls are coupled"
+    },
+    {
+     "lo": 1725,
+     "hi": 1710,
+     "intensity": "s",
+     "note": "acids, aliphatic"
+    },
+    {
+     "lo": 1735,
+     "hi": 1720,
+     "intensity": "s",
+     "note": "aldehydes"
+    },
+    {
+     "lo": 1855,
+     "hi": 1810,
+     "intensity": "s",
+     "note": "anhydride C=O, high band of the coupled doublet",
+     "source": "Lin-Vien et al. (1991) Ch. 18 Sadtler card for maleic anhydride: the C=O band at 1846 cm^-1; Mayo Ch. 7 gives 1840-1810 for open-chain anhydrides"
+    }
+   ],
+   "source": "Ch. 7, Table 7.7",
+   "rules": [
+    "Factors that raise the C=O frequency: electronegative substitution, decrease in the C-CO-C internal bond angle",
+    "Factors that lower the C=O frequency: conjugation, hydrogen bonding",
+    "Ester carbonyls commonly lie 20-40 cm^-1 higher than simple aliphatic ketones"
+   ]
+  },
+  {
+   "id": "amide_I",
+   "name": "Amide I (C=O stretch of an amide)",
+   "category": "amide",
+   "ranges": [
+    {
+     "lo": 1690,
+     "hi": 1650,
+     "intensity": "vs",
+     "note": "primary amide, R-CO-NH2"
+    },
+    {
+     "lo": 1650,
+     "hi": 1640,
+     "intensity": "vs",
+     "note": "secondary amide, R-CO-NH-R'"
+    },
+    {
+     "lo": 1630,
+     "hi": 1630,
+     "tolerance": 20,
+     "intensity": "vs",
+     "note": "tertiary amide, R-CO-NR'R''"
+    }
+   ],
+   "source": "Ch. 8 I.A",
+   "rules": [
+    "The amide I band comes around 1650 cm^-1, about 65 cm^-1 lower than the reference ketone value of 1715",
+    "Raised by the electronegative N atom, lowered by resonance with the nonbonding electrons on N, lowered by hydrogen bonding"
+   ]
+  },
+  {
+   "id": "amide_II",
+   "name": "Amide II",
+   "category": "amide",
+   "ranges": [
+    {
+     "lo": 1630,
+     "hi": 1620,
+     "intensity": "s",
+     "note": "primary amide, NH2 scissors; may hide under amide I"
+    },
+    {
+     "lo": 1570,
+     "hi": 1530,
+     "intensity": "vs",
+     "note": "secondary amide, C-N stretch plus N-H in-plane bend"
+    }
+   ],
+   "source": "Ch. 8 I.A, I.D",
+   "rules": [
+    "The 1550 cm^-1 band is characteristic of trans secondary amides only; lactams, which must be cis, do not have it",
+    "Tertiary amides do not have amide II",
+    "Only two other groups have bands near 1550: the carboxylate ion and the nitro group; each has a second strong characteristic band"
+   ]
+  },
+  {
+   "id": "carboxylate",
+   "name": "carboxylate ion -COO- antisymmetric stretch",
+   "category": "carboxylate",
+   "ranges": [
+    {
+     "lo": 1580,
+     "hi": 1580,
+     "tolerance": 30,
+     "intensity": "vs",
+     "note": "widely variable in position and intensity; often not helpful"
+    }
+   ],
+   "source": "Ch. 8 II.B"
+  },
+  {
+   "id": "carboxylate_sym",
+   "name": "carboxylate ion -COO- symmetric stretch",
+   "category": "carboxylate",
+   "ranges": [
+    {
+     "lo": 1360,
+     "hi": 1360,
+     "tolerance": 60,
+     "intensity": "s-m",
+     "note": "widely variable in position and intensity; often not helpful"
+    }
+   ],
+   "source": "Ch. 8 II.B"
+  },
+  {
+   "id": "ether",
+   "name": "C-O-C antisymmetric stretch (ether)",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1100,
+     "hi": 1100,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "saturated C-O-C antisymmetric stretch, 1100 +/- 50 cm^-1; the only band characteristic of ethers (Ch. 8 III.B). A common group, so it outranks the siloxane in the same window."
+    },
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "doubly unsaturated C-O-C, including aryl; often slightly broad (Ch. 8 III.B)"
+    }
+   ],
+   "source": "Ch. 8 III.B",
+   "rules": [
+    "The antisymmetric stretch is a good group frequency; the symmetric one is not (Ch. 8 III.B).",
+    "A saturated ether is 1100 +/- 50 cm^-1 and a doubly unsaturated one 1250 +/- 20 cm^-1 (Ch. 8 III.B)."
+   ]
+  },
+  {
+   "id": "epoxide",
+   "name": "epoxide C-O-C stretch",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "symmetric stretch"
+    },
+    {
+     "lo": 860,
+     "hi": 860,
+     "tolerance": 40,
+     "intensity": "s",
+     "note": "antisymmetric stretch, the better band"
+    }
+   ],
+   "source": "Ch. 8 III.B.5",
+   "rules": [
+    "The bands of the addition products of ethylene oxide or propylene oxide (commonly used as nonionic surfactants) are at about 1110 and about 940 cm^-1, the latter weaker (Ning Ch. 5.4.1.5).",
+    "The epoxide C-O-C bands are not reliable unless one is only asking whether or not the sample is an epoxide; then they are suggestive (Ch. 8 III.B.5)."
+   ]
+  },
+  {
+   "id": "ester_co",
+   "name": "ester C-O stretch (acyl-oxygen)",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1200,
+     "hi": 1200,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "about 50 cm^-1 lower than for unsaturated ethers; near 1230 in acetates"
+    }
+   ],
+   "source": "Ch. 8 III.C"
+  },
+  {
+   "id": "anhydride_co",
+   "name": "anhydride C-O stretch",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "cyclic anhydride"
+    },
+    {
+     "lo": 1050,
+     "hi": 1050,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "open-chain anhydride"
+    }
+   ],
+   "source": "Ch. 8 III.D"
+  },
+  {
+   "id": "peroxide",
+   "name": "peroxide O-O stretch",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 890,
+     "hi": 820,
+     "intensity": "w",
+     "note": "said to be the O-O bond stretch; of little use"
+    }
+   ],
+   "source": "Ch. 8 III.E"
+  },
+  {
+   "id": "nitro_asym",
+   "name": "nitro NO2 antisymmetric stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1601,
+     "hi": 1531,
+     "intensity": "vs",
+     "note": "aliphatic nitro"
+    },
+    {
+     "lo": 1555,
+     "hi": 1487,
+     "intensity": "vs",
+     "note": "aromatic nitro"
+    },
+    {
+     "lo": 1640,
+     "hi": 1620,
+     "intensity": "vs",
+     "note": "organic nitrate R-O-NO2, about 70 cm^-1 higher than nitro"
+    }
+   ],
+   "source": "Ch. 9 III.B",
+   "rules": [
+    "In the vapor-phase IR the antisymmetric band is 2-16 times stronger than the symmetric band"
+   ]
+  },
+  {
+   "id": "nitro_sym",
+   "name": "nitro NO2 symmetric stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1381,
+     "hi": 1310,
+     "intensity": "s",
+     "note": "aliphatic nitro",
+     "tolerance": 20
+    },
+    {
+     "lo": 1357,
+     "hi": 1318,
+     "intensity": "s",
+     "note": "aromatic nitro",
+     "tolerance": 20
+    },
+    {
+     "lo": 1285,
+     "hi": 1270,
+     "intensity": "vs",
+     "note": "organic nitrate, about 70 cm^-1 lower than nitro",
+     "tolerance": 20
+    }
+   ],
+   "source": "Ch. 9 III.B"
+  },
+  {
+   "id": "nitroso",
+   "name": "nitroso N=O stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1620,
+     "hi": 1540,
+     "intensity": "s",
+     "note": "aliphatic nitroso monomer"
+    },
+    {
+     "lo": 1525,
+     "hi": 1490,
+     "intensity": "s",
+     "note": "conjugated nitroso monomer"
+    },
+    {
+     "lo": 1290,
+     "hi": 1290,
+     "tolerance": 60,
+     "intensity": "s",
+     "note": "primary and secondary alkyl nitroso dimer"
+    }
+   ],
+   "source": "Ch. 9 II.B"
+  },
+  {
+   "id": "nitrite",
+   "name": "nitrite N=O stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1680,
+     "hi": 1653,
+     "intensity": "s",
+     "note": "trans isomer"
+    },
+    {
+     "lo": 1625,
+     "hi": 1613,
+     "intensity": "s",
+     "note": "cis isomer"
+    }
+   ],
+   "source": "Ch. 9 II.C"
+  },
+  {
+   "id": "nitrosoamine",
+   "name": "nitrosoamine N=O stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1490,
+     "hi": 1490,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "alkyl monomer, vapor"
+    },
+    {
+     "lo": 1450,
+     "hi": 1450,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "solution monomer"
+    },
+    {
+     "lo": 1310,
+     "hi": 1310,
+     "tolerance": 40,
+     "intensity": "s",
+     "note": "dimer"
+    }
+   ],
+   "source": "Ch. 9 II.D"
+  },
+  {
+   "id": "silane",
+   "name": "Si-H stretch",
+   "category": "silicon",
+   "ranges": [
+    {
+     "lo": 2280,
+     "hi": 2050,
+     "intensity": "s",
+     "note": "Si-H stretching vibration, 2280-2050 cm^-1 (Ch. 9); strong and sharp in the IR"
+    },
+    {
+     "lo": 2110,
+     "hi": 2094,
+     "intensity": "s",
+     "note": "alkyl Si-H",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    },
+    {
+     "lo": 2153,
+     "hi": 2142,
+     "intensity": "s",
+     "note": "R-SiH3",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    },
+    {
+     "lo": 2138,
+     "hi": 2117,
+     "intensity": "s",
+     "note": "R2SiH2",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 9 II"
+  },
+  {
+   "id": "sime_me",
+   "name": "Si-CH3 symmetric deformation",
+   "category": "silicon",
+   "ranges": [
+    {
+     "lo": 1280,
+     "hi": 1255,
+     "intensity": "s",
+     "note": "strong and sharp in IR, weak in Raman"
+    }
+   ],
+   "source": "Ch. 9 III"
+  },
+  {
+   "id": "siloxane",
+   "name": "Si-O-Si antisymmetric stretch (siloxane)",
+   "category": "silicon",
+   "ranges": [
+    {
+     "lo": 1100,
+     "hi": 1000,
+     "intensity": "vvs",
+     "note": "very strong and broad in IR; doublet near 1090 and 1020 for polymers"
+    }
+   ],
+   "source": "Ch. 9 IV"
+  },
+  {
+   "id": "ph",
+   "name": "P-H stretch",
+   "category": "phosphorus",
+   "ranges": [
+    {
+     "lo": 2505,
+     "hi": 2222,
+     "intensity": "s",
+     "note": "strong and sharp in IR and Raman"
+    }
+   ],
+   "source": "Ch. 9 II"
+  },
+  {
+   "id": "po",
+   "name": "P-O stretch",
+   "category": "phosphorus",
+   "ranges": [
+    {
+     "lo": 1350,
+     "hi": 1250,
+     "intensity": "s",
+     "note": "free P-O stretch"
+    },
+    {
+     "lo": 1240,
+     "hi": 1190,
+     "intensity": "vs",
+     "note": "aromatic P-O-C"
+    },
+    {
+     "lo": 1050,
+     "hi": 990,
+     "intensity": "vs",
+     "note": "aliphatic P-O-C"
+    },
+    {
+     "lo": 1025,
+     "hi": 900,
+     "intensity": "s",
+     "note": "P-O-P out-of-phase stretch"
+    }
+   ],
+   "source": "Ch. 9 IV, V, VI"
+  },
+  {
+   "id": "sh",
+   "name": "S-H stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 2565,
+     "hi": 2565,
+     "tolerance": 25,
+     "intensity": "w",
+     "note": "S-H stretching vibration, a weak absorption near 2565 cm^-1; although weak it is often a good indicator for thioalcohols and thiophenols (Thompson Ch. 2.23)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Thompson Ch. 2.23 (2565 cm^-1); Ch. 9 (2600-2550)",
+   "rules": [
+    "The S-H stretching vibration appears as a WEAK absorption near 2565 cm^-1; although weak, it is often a good indicator for thioalcohols and thiophenols (Thompson Ch. 2.23).",
+    "It is often not recognised because of overtone bands in the same region (Thompson Ch. 2.23).",
+    "In the Raman the S-H is strong (Table 12.1)."
+   ]
+  },
+  {
+   "id": "cs",
+   "name": "C-S stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 715,
+     "hi": 625,
+     "intensity": "m",
+     "note": "C-S stretching vibration, 715-625 cm^-1; a weak absorption, often obscured by other absorptions and of little diagnostic value (Thompson Ch. 2.23)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Thompson Ch. 2.23 (715-625 cm^-1); Ch. 9"
+  },
+  {
+   "id": "ss",
+   "name": "S-S stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 530,
+     "hi": 530,
+     "tolerance": 60,
+     "intensity": "m-s",
+     "note": "in Raman; very weak in IR",
+     "raman": "m-s",
+     "ir": "m-w"
+    }
+   ],
+   "source": "Ch. 9 II.B"
+  },
+  {
+   "id": "so",
+   "name": "S-O stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 1050,
+     "hi": 1050,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "sulfoxide"
+    },
+    {
+     "lo": 1130,
+     "hi": 1130,
+     "tolerance": 10,
+     "intensity": "s",
+     "note": "sulfinic ester"
+    },
+    {
+     "lo": 1210,
+     "hi": 1210,
+     "tolerance": 30,
+     "intensity": "vs",
+     "note": "sulfite"
+    }
+   ],
+   "source": "Ch. 9 III.C"
+  },
+  {
+   "id": "so2_asym",
+   "name": "S=O antisymmetric stretch (sulfone)",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 1340,
+     "hi": 1310,
+     "intensity": "vs",
+     "note": "sulfone"
+    },
+    {
+     "lo": 1430,
+     "hi": 1330,
+     "intensity": "s",
+     "note": "sulfonate"
+    },
+    {
+     "lo": 1450,
+     "hi": 1350,
+     "intensity": "s",
+     "note": "sulfate"
+    },
+    {
+     "lo": 1340,
+     "hi": 1340,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "sulfonamide"
+    }
+   ],
+   "source": "Ch. 9 III.D"
+  },
+  {
+   "id": "so2_sym",
+   "name": "S=O symmetric stretch (sulfone)",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 1165,
+     "hi": 1135,
+     "intensity": "vs",
+     "note": "sulfone"
+    },
+    {
+     "lo": 1200,
+     "hi": 1140,
+     "intensity": "s",
+     "note": "sulfonate"
+    },
+    {
+     "lo": 1230,
+     "hi": 1150,
+     "intensity": "s",
+     "note": "sulfate"
+    },
+    {
+     "lo": 1150,
+     "hi": 1150,
+     "tolerance": 30,
+     "intensity": "vs",
+     "note": "sulfonamide"
+    }
+   ],
+   "source": "Ch. 9 III.D"
+  },
+  {
+   "id": "cf",
+   "name": "C-F stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 1400,
+     "hi": 1000,
+     "intensity": "vvs",
+     "note": "C--F, 1400-1000 cm^-1; if there is only one F on a carbon, 1100-1000; as more fluorines are added the frequency rises (Ch. 9)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN II"
+  },
+  {
+   "id": "ccl",
+   "name": "C-Cl stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 760,
+     "hi": 550,
+     "intensity": "s",
+     "note": "aliphatic C--Cl, 760-550 cm^-1 (Ch. 9)"
+    },
+    {
+     "lo": 800,
+     "hi": 600,
+     "intensity": "s",
+     "note": "aromatic C--Cl, 800-600 cm^-1; usually s in the IR, vs in the Raman (Ch. 9)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN III.A, IV"
+  },
+  {
+   "id": "cbr",
+   "name": "C-Br stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 700,
+     "hi": 510,
+     "intensity": "s",
+     "note": "aliphatic C--Br, 700-510 cm^-1; usually s in the IR, vs in the Raman (Ch. 9)"
+    },
+    {
+     "lo": 620,
+     "hi": 450,
+     "intensity": "s",
+     "note": "aromatic C--Br, 600-500 cm^-1 in Ch. 9; the reference spectrum of bromobenzene (Appendix 1) puts the band at 457 cm^-1, so the range is extended down to 450 cm^-1",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN III.A, IV",
+   "rules": [
+    "The C--X frequencies are sensitive to rotational conformation (Ch. 9).",
+    "The halogens do not have good group frequencies, so a halogen cannot be identified from the IR alone; the Beilstein test is needed (Ch. 9)."
+   ]
+  },
+  {
+   "id": "ci",
+   "name": "C-I stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 600,
+     "hi": 480,
+     "intensity": "s",
+     "note": "aliphatic C--I, 600-480 cm^-1 (Ch. 9)"
+    },
+    {
+     "lo": 500,
+     "hi": 500,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "aromatic C--I, ~500 cm^-1 (Ch. 9)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN III.A, IV"
+  },
+  {
+   "id": "aldehyde_CH",
+   "name": "aldehyde C-H stretch (Fermi doublet)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 2820,
+     "hi": 2820,
+     "tolerance": 35,
+     "intensity": "m",
+     "note": "one leg of the aldehyde Fermi doublet (Mayo 2851/2750; Ning 2820/2720)"
+    },
+    {
+     "lo": 2720,
+     "hi": 2720,
+     "tolerance": 35,
+     "intensity": "m",
+     "note": "one leg of the aldehyde Fermi doublet (Mayo 2750/2740; Ning 2720)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "The aldehyde C-H stretch is a Fermi resonance of the C-H stretch and the overtone of the C-H bend (Ning Ch. 5).",
+    "Confirm an aldehyde with the carbonyl band: the aldehyde C-H pair alone is not proof (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ch. 2 Ex. (2851, 2750 cm^-1); Ch. 12 (2740 cm^-1); Ning Ch. 5 (2820, 2720)"
+  },
+  {
+   "id": "co2_background",
+   "name": "CO2 background band (atmospheric artifact)",
+   "category": "artifact",
+   "ranges": [
+    {
+     "lo": 2365,
+     "hi": 2365,
+     "tolerance": 12,
+     "intensity": "m",
+     "note": "CO2 in air always gives IR bands here; ignore them (Ning Ch. 5)"
+    },
+    {
+     "lo": 2335,
+     "hi": 2335,
+     "tolerance": 12,
+     "intensity": "m",
+     "note": "CO2 in air always gives IR bands here; ignore them (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "Except the two CO2 background bands at ~2365 and ~2335 cm^-1, every other band in the 2500-2000 cm^-1 region should not be ignored, even when its intensity is small (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ning Ch. 5.3.1.2, 5.4.1.2"
+  },
+  {
+   "id": "imine",
+   "name": "C=N stretch (imine)",
+   "category": "C=N",
+   "ranges": [
+    {
+     "lo": 1690,
+     "hi": 1630,
+     "intensity": "m",
+     "note": "imine group, medium intensity (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "The imine group produces an IR absorption band in the 1690-1630 cm^-1 region with a medium intensity (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ning Ch. 5.4.1.3"
+  },
+  {
+   "id": "heteroaromatic",
+   "name": "heteroaromatic ring stretch (pyridine, furan, pyran)",
+   "category": "heteroaromatic",
+   "ranges": [
+    {
+     "lo": 1600,
+     "hi": 1600,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "common to pyridine, furan and pyran rings (Ning Ch. 5)"
+    },
+    {
+     "lo": 1570,
+     "hi": 1570,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "pyridine ring (Ning Ch. 5)"
+    },
+    {
+     "lo": 1500,
+     "hi": 1500,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "pyridine, furan and pyran rings (Ning Ch. 5)"
+    },
+    {
+     "lo": 1435,
+     "hi": 1435,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "pyridine ring (Ning Ch. 5)"
+    },
+    {
+     "lo": 1400,
+     "hi": 1400,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "furan and pyran rings (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "note": "heteroaromatic rings give bands similar to the phenyl ring: pyridine at about 1600, 1570, 1500 and 1435 cm^-1; furan at about 1600, 1500 and 1400 cm^-1; pyran at about 1600, 1500 and 1400 cm^-1 (Ning Ch. 5.3.1.3, 5.4.1.3)",
+   "secondary_source": "Ning Ch. 5.3.1.3, 5.4.1.3"
+  },
+  {
+   "id": "methyl_branch",
+   "name": "CH3 symmetric deformation, split (branched alkyl)",
+   "category": "C-H bend",
+   "ranges": [
+    {
+     "lo": 1385,
+     "hi": 1385,
+     "tolerance": 8,
+     "intensity": "m",
+     "note": "upper leg of the split umbrella band of an isopropyl or gem-dimethyl group"
+    },
+    {
+     "lo": 1365,
+     "hi": 1365,
+     "tolerance": 8,
+     "intensity": "m",
+     "note": "lower leg of the split umbrella band of an isopropyl, gem-dimethyl or tert-butyl group"
+    },
+    {
+     "lo": 1395,
+     "hi": 1395,
+     "tolerance": 8,
+     "intensity": "w",
+     "note": "upper leg for a tert-butyl group, often much weaker than the 1365 leg"
+    }
+   ],
+   "source": "Ch. 2 G.3",
+   "rules": [
+    "The 1378 cm^-1 symmetric methyl deformation is split into a doublet about 20 cm^-1 apart, with peaks near 1385 and 1365 cm^-1, when more than one methyl is attached to the same carbon (isopropyl, gem-dimethyl) (Ch. 2 G.3).",
+    "For a tert-butyl group the doublet has a weak upper leg near 1395 and a stronger lower leg near 1365 cm^-1 (Ch. 2 G.3).",
+    "A singlet at 1378 rules out gem-dimethyl, isopropyl and tert-butyl groups (Ch. 15 answer, Ex. 1).",
+    "The wavenumber of the umbrella band is inversely dependent on the CH3-C-CH3 bond angle, so gem-methyl internal bond angles can be estimated from it (Ch. 2 G.3)."
+   ]
+  },
+  {
+   "id": "water_artifact",
+   "name": "water band (moisture or isolated H2O)",
+   "category": "artifact",
+   "ranges": [
+    {
+     "lo": 1630,
+     "hi": 1630,
+     "tolerance": 12,
+     "intensity": "m",
+     "note": "isolated water; hydroxyl groups do NOT have this band (Ning Ch. 5)"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 60,
+     "intensity": "m",
+     "note": "trace moisture in a KBr disk or a small amount of water (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "Water shows an absorption band at about 1630 cm^-1 with an overtone near 3300 cm^-1, which can interfere with hydroxyl detection (Ning Ch. 5).",
+    "A hydroxyl group is distinguished from a small quantity of water by the C-O absorption in the 1250-1050 cm^-1 region (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ning Ch. 5.4.1.1"
+  },
+  {
+   "id": "arom_1H",
+   "name": "aromatic C-H out-of-plane bend (1 isolated ring H)",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 900,
+     "hi": 860,
+     "intensity": "s",
+     "note": "one isolated ring hydrogen; the higher the substitution, the higher the frequency (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ch. 5, Table 5.4"
+  },
+  {
+   "id": "isocyanate",
+   "name": "N=C=O stretch (isocyanate)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2300,
+     "hi": 2250,
+     "intensity": "vs",
+     "note": "out-of-phase stretch, very broad in the IR"
+    },
+    {
+     "lo": 1450,
+     "hi": 1400,
+     "intensity": "w",
+     "note": "in-phase stretch, strong in the Raman"
+    }
+   ],
+   "source": "Ch. 4",
+   "rules": [
+    "The out-of-phase stretch has a complex band structure with side bands; conjugation and physical state have little effect (Ch. 4).",
+    "The band is near the nitrile position, but the isocyanate band is much broader and about 40 times more intense, so there is little chance of confusion (Ch. 4)."
+   ]
+  },
+  {
+   "id": "isothiocyanate",
+   "name": "N=C=S stretch (isothiocyanate)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2300,
+     "hi": 2000,
+     "intensity": "vs",
+     "note": "out-of-phase stretch, very broad; the two bands at about 2200 and 2100 cm^-1 are the usual appearance"
+    },
+    {
+     "lo": 1090,
+     "hi": 925,
+     "intensity": "w",
+     "note": "in-phase stretch, strong in the Raman"
+    }
+   ],
+   "source": "Ch. 4",
+   "rules": [
+    "Fermi resonance is probably responsible for the two bands in the out-of-phase stretching region (Ch. 4)."
+   ]
+  },
+  {
+   "id": "azide",
+   "name": "N3 stretch (azide)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2160,
+     "hi": 2120,
+     "intensity": "s",
+     "note": "organic azide"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "diazo",
+   "name": "C=N=N stretch (diazo compound)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2200,
+     "hi": 2000,
+     "intensity": "s",
+     "note": "diazo compound"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "carbodiimide",
+   "name": "N=C=N stretch (carbodiimide)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2160,
+     "hi": 2100,
+     "intensity": "vs",
+     "note": "carbodiimide"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "ketene_imine",
+   "name": "C=C=N stretch (ketene imine)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2060,
+     "hi": 2000,
+     "intensity": "s",
+     "note": "ketene imine"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "oop_arom_5H",
+   "name": "aromatic C-H out-of-plane bend, 5 adjacent H",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 770,
+     "hi": 730,
+     "intensity": "s",
+     "note": "5 adjacent ring C-H, as in a monosubstituted benzene (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "oop_arom_4H",
+   "name": "aromatic C-H out-of-plane bend, 4 adjacent H",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 770,
+     "hi": 735,
+     "intensity": "s",
+     "note": "4 adjacent ring C-H, as in a 1,2-disubstituted benzene (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "oop_arom_2H",
+   "name": "aromatic C-H out-of-plane bend, 2 adjacent H",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 860,
+     "hi": 800,
+     "intensity": "s",
+     "note": "2 adjacent ring C-H, as in a 1,4-disubstituted benzene (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "bh",
+   "name": "B-H stretch (borane)",
+   "category": "B-H",
+   "ranges": [
+    {
+     "lo": 2400,
+     "hi": 2350,
+     "intensity": "s",
+     "note": "B-H stretching vibration near 2380 cm^-1",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Thompson Ch. 2.25 (boranes)",
+   "rules": [
+    "The B-H stretching vibration lies near 2380 cm^-1."
+   ]
+  },
+  {
+   "id": "alcohol_co",
+   "name": "C-O stretch (alcohol / phenol)",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1080,
+     "hi": 1080,
+     "tolerance": 45,
+     "intensity": "s",
+     "note": "C-O stretch of an ALIPHATIC alcohol, in the region 1250-1040 cm^-1; the aliphatic C-O gives a band at the lower wavenumber (Ning Ch. 5.4.1.5, Ch. 6 IV.A)"
+    },
+    {
+     "lo": 1200,
+     "hi": 1200,
+     "tolerance": 45,
+     "intensity": "s",
+     "note": "C-O stretch of an AROMATIC alcohol (phenol), at the higher end of the 1250-1050 region (Ning Ch. 5.4.1.5)"
+    }
+   ],
+   "source": "Ning Ch. 5.4.1.5; Ch. 6 IV.A",
+   "rules": [
+    "The alkyl alcohols give a C-O band in the region 1250-1040 cm^-1 and the phenols in 1250-1150 cm^-1 (Ning Ch. 5.4.1.5).",
+    "The C-O band is used with the broad O-H band to confirm an alcohol."
+   ]
+  }
+ ],
+ "tables": {
+  "table_2_1_alkane_normal_modes": {
+   "source": "Table 2.1, p.48",
+   "rows": [
+    {
+     "group": "methyl",
+     "mode": "antisymmetric (degenerate) stretch",
+     "wn": 2960
+    },
+    {
+     "group": "methyl",
+     "mode": "symmetric stretch",
+     "wn": 2870
+    },
+    {
+     "group": "methyl",
+     "mode": "antisymmetric (degenerate) deformation",
+     "wn": 1460
+    },
+    {
+     "group": "methyl",
+     "mode": "symmetric (umbrella) deformation",
+     "wn": 1375
+    },
+    {
+     "group": "methylene",
+     "mode": "antisymmetric stretch",
+     "wn": 2925
+    },
+    {
+     "group": "methylene",
+     "mode": "symmetric stretch",
+     "wn": 2850
+    },
+    {
+     "group": "methylene",
+     "mode": "symmetric deformation (scissor)",
+     "wn": 1450
+    },
+    {
+     "group": "methylene",
+     "mode": "wagging (all in phase)",
+     "wn": 1305
+    },
+    {
+     "group": "methylene",
+     "mode": "twisting (all in phase, Raman active)",
+     "wn": 1300
+    }
+   ]
+  },
+  "table_2_2_cycloalkane_ch2": {
+   "source": "Table 2.2, p.55",
+   "rows": [
+    {
+     "ring": "three-membered",
+     "antisym": 3085,
+     "sym": 3028
+    },
+    {
+     "ring": "four-membered",
+     "antisym": 2985,
+     "sym": 2907
+    },
+    {
+     "ring": "five-membered",
+     "antisym": 2952,
+     "sym": 2866
+    },
+    {
+     "ring": "six-membered",
+     "antisym": 2927,
+     "sym": 2854
+    },
+    {
+     "ring": "n-hexane",
+     "antisym": 2926,
+     "sym": 2853
+    }
+   ],
+   "note": "The C-H stretching modes of cyclopropyl ring systems violate the 3000-cm^-1 C-H stretching rule."
+  },
+  "table_2_4_methyl_bend_electronegativity": {
+   "source": "Table 2.4, p.67",
+   "note": "The symmetric methyl deformation shifts to higher wavenumbers with increasing electronegativity of the substituted element.",
+   "rows": [
+    {
+     "element": "B",
+     "wn": 1320,
+     "tolerance": 10,
+     "phase": "gas"
+    },
+    {
+     "element": "C",
+     "wn": 1378,
+     "tolerance": 5
+    },
+    {
+     "element": "N",
+     "wn": 1425
+    },
+    {
+     "element": "O",
+     "wn": 1455
+    },
+    {
+     "element": "F",
+     "wn": 1475
+    },
+    {
+     "element": "Si",
+     "wn": 1295,
+     "tolerance": 5,
+     "phase": "liquid"
+    },
+    {
+     "element": "P",
+     "wn": 1255,
+     "tolerance": 5
+    },
+    {
+     "element": "S",
+     "wn": 1300
+    },
+    {
+     "element": "Cl",
+     "wn": 1325
+    },
+    {
+     "element": "Ge",
+     "wn": 1355
+    },
+    {
+     "element": "As",
+     "wn": 1235,
+     "tolerance": 10
+    },
+    {
+     "element": "Se",
+     "wn": 1250
+    },
+    {
+     "element": "Br",
+     "wn": 1280
+    },
+    {
+     "element": "Hg",
+     "wn": 1305
+    },
+    {
+     "element": "Sn",
+     "wn": 1200,
+     "tolerance": 10
+    },
+    {
+     "element": "Sb",
+     "wn": 1190,
+     "tolerance": 10
+    },
+    {
+     "element": "I",
+     "wn": 1200
+    },
+    {
+     "element": "Pb",
+     "wn": 1252
+    }
+   ]
+  },
+  "table_5_3_aromatic_substitution": {
+   "source": "Table 5.3, p.126",
+   "note": "C-H out-of-plane bending and ring puckering vibrations of benzene derivatives.",
+   "rows": [
+    {
+     "pattern": "benzene",
+     "bands": [
+      671
+     ],
+     "substitution": "—"
+    },
+    {
+     "pattern": "monosubstituted",
+     "bands": [
+      "770-730",
+      "710-690"
+     ],
+     "substitution": "1"
+    },
+    {
+     "pattern": "1,2-disubstituted (ortho)",
+     "bands": [
+      "770-735"
+     ],
+     "substitution": "2 adjacent"
+    },
+    {
+     "pattern": "1,3-disubstituted (meta)",
+     "bands": [
+      "810-750",
+      "710-690"
+     ],
+     "substitution": "1,3"
+    },
+    {
+     "pattern": "1,4-disubstituted (para)",
+     "bands": [
+      "860-800"
+     ],
+     "substitution": "1,4"
+    },
+    {
+     "pattern": "1,2,3-trisubstituted",
+     "bands": [
+      "810-750",
+      "725-680"
+     ],
+     "substitution": "1,2,3"
+    },
+    {
+     "pattern": "1,2,4-trisubstituted",
+     "bands": [
+      "900-860 (w)",
+      "860-800"
+     ],
+     "substitution": "1,2,4"
+    },
+    {
+     "pattern": "1,3,5-trisubstituted",
+     "bands": [
+      "900-860",
+      "700-650"
+     ],
+     "substitution": "1,3,5"
+    },
+    {
+     "pattern": "1,2,3,4-tetrasubstituted",
+     "bands": [
+      "860-800"
+     ],
+     "substitution": "1,2,3,4"
+    },
+    {
+     "pattern": "1,2,3,5-tetrasubstituted",
+     "bands": [
+      "900-860"
+     ],
+     "substitution": "1,2,3,5"
+    },
+    {
+     "pattern": "1,2,4,5-tetrasubstituted",
+     "bands": [
+      "900-860"
+     ],
+     "substitution": "1,2,4,5"
+    },
+    {
+     "pattern": "1,2,3,4,5-pentasubstituted",
+     "bands": [
+      "900-860 (w)"
+     ],
+     "substitution": "pentasubstituted"
+    }
+   ]
+  },
+  "table_5_4_arene_fundamentals": {
+   "source": "Table 5.4, p.139",
+   "rows": [
+    {
+     "fundamental": "C-H stretch",
+     "wn": "3200-3000"
+    },
+    {
+     "fundamental": "C=C ring stretch (v8a)",
+     "wn": "1600 +/- 10"
+    },
+    {
+     "fundamental": "C=C ring stretch (v8b)",
+     "wn": "1580 +/- 10"
+    },
+    {
+     "fundamental": "C=C ring stretch (v19a)",
+     "wn": "1500 +/- 10"
+    },
+    {
+     "fundamental": "C=C ring stretch (v19b)",
+     "wn": "1450 +/- 10"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (1H)",
+     "wn": "900-860"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (2H, 2 adjacent C-Hs)",
+     "wn": "860-800"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (3H, 3 adjacent C-Hs)",
+     "wn": "810-750"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (4H)",
+     "wn": "770-735"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (5H)",
+     "wn": "770-730"
+    },
+    {
+     "fundamental": "C-C ring out-of-plane bend (1-, 1,3-, 1,3,5-substituted)",
+     "wn": "690 +/- 10"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend sum tones",
+     "wn": "2000-1650"
+    }
+   ]
+  },
+  "table_7_1_carbonyl_vs_ring_size": {
+   "source": "Table 7.1, p.184",
+   "note": "Variation of carbonyl frequency (cm^-1) versus bond angle by ring size. Smaller ring raises the frequency.",
+   "columns": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "rows": [
+    {
+     "series": "Lactones",
+     "values": {
+      "7": 1727,
+      "6": 1740,
+      "5": 1775,
+      "4": 1832
+     }
+    },
+    {
+     "series": "Ketones",
+     "values": {
+      "7": 1699,
+      "6": 1710,
+      "5": 1744,
+      "4": 1782,
+      "3": 1906,
+      "2": 2049
+     }
+    },
+    {
+     "series": "Lactams",
+     "values": {
+      "6": 1670,
+      "5": 1695,
+      "4": 1750
+     }
+    }
+   ]
+  },
+  "table_7_2_electronegativity": {
+   "source": "Table 7.2, p.187",
+   "rows": [
+    {
+     "compound": "CH3-CO-CH3",
+     "wn": 1715
+    },
+    {
+     "compound": "CH3-CO-OCH3",
+     "wn": 1746
+    },
+    {
+     "compound": "CH3-CO-OH",
+     "wn": 1785,
+     "phase": "gas"
+    },
+    {
+     "compound": "CH3-CO-CH2Cl",
+     "wn": "1726, 1742"
+    },
+    {
+     "compound": "CH3-CO-CHCl2",
+     "wn": "1724, 1744"
+    },
+    {
+     "compound": "CH3-CO-Cl",
+     "wn": 1807
+    },
+    {
+     "compound": "Cl-CO-Cl",
+     "wn": 1807
+    },
+    {
+     "compound": "CH3-CO-F",
+     "wn": 1840
+    },
+    {
+     "compound": "F-CO-F",
+     "wn": 1928,
+     "phase": "gas"
+    }
+   ]
+  },
+  "table_7_3_conjugation": {
+   "source": "Table 7.3, p.187",
+   "phase": "CCl4 solution",
+   "rows": [
+    {
+     "compound": "CH3-CO-CH3",
+     "wn": 1719
+    },
+    {
+     "compound": "C6H5-CO-CH3",
+     "wn": 1692
+    },
+    {
+     "compound": "CH2=CH-CO-CH3",
+     "wn": 1687
+    },
+    {
+     "compound": "C6H5-CO-C6H5",
+     "wn": 1666
+    }
+   ]
+  },
+  "table_7_6_amide_solution_vs_solid": {
+   "source": "Table 7.6, p.203",
+   "rows": [
+    {
+     "amide": "R-CO-NH2",
+     "note": "solution and solid data differ because hydrogen bonding shifts the carbonyl"
+    }
+   ]
+  },
+  "table_12_1_ir_versus_raman": {
+   "source": "Table 12.1, p.356",
+   "columns": [
+    "Weak in IR, Strong in Raman",
+    "Strong in IR, Weak in Raman",
+    "Strong in Both"
+   ],
+   "rows": [
+    {
+     "c1": "C#C stretch",
+     "c2": "C-F stretch",
+     "c3": "C#N stretch"
+    },
+    {
+     "c1": "C=C stretch",
+     "c2": "O-H stretch",
+     "c3": "C=O stretch"
+    },
+    {
+     "c1": "N=N stretch",
+     "c2": "N-H stretch",
+     "c3": "C-Cl stretch"
+    },
+    {
+     "c1": "S-H stretch",
+     "c2": "C-H out-of-plane bend",
+     "c3": "NO2 stretch"
+    },
+    {
+     "c1": "C=S stretch",
+     "c2": "",
+     "c3": ""
+    },
+    {
+     "c1": "C-S stretch",
+     "c2": "",
+     "c3": ""
+    },
+    {
+     "c1": "S-S stretch",
+     "c2": "",
+     "c3": ""
+    },
+    {
+     "c1": "CH2 twist and wag",
+     "c2": "",
+     "c3": ""
+    }
+   ],
+   "note": "Bond orders read from the PDF glyph runs: C#C and C#N are triple bonds, C=C, N=N, C=O and C=S double, the rest single."
+  }
+ },
+ "structural_diagnostics": {
+  "alkene_substitution": {
+   "source": "Ch. 3",
+   "rules": [
+    {
+     "bands": [
+      [
+       1660,
+       1630
+      ]
+     ],
+     "intensity": "medium-to-strong",
+     "then": "C=C present, vinyl, cis or vinylidene olefin (Ch. 3 II.A)",
+     "no_carbonyl": true
+    },
+    {
+     "bands": [
+      [
+       1680,
+       1665
+      ]
+     ],
+     "intensity": "weak",
+     "then": "C=C present, trans, trisubstituted or tetrasubstituted olefin (Ch. 3 II.A)",
+     "no_carbonyl": true
+    },
+    {
+     "bands": [
+      [
+       885,
+       895
+      ]
+     ],
+     "require_c_c": true,
+     "then": "=CH2 wag of a vinylidene R2C=CH2 (Ch. 3 III.B.3)"
+    },
+    {
+     "bands": [
+      [
+       905,
+       915
+      ]
+     ],
+     "require_c_c": true,
+     "then": "=CH2 wag of a vinyl R-CH=CH2 (Ch. 3 III.B.5)"
+    },
+    {
+     "bands": [
+      [
+       985,
+       995
+      ]
+     ],
+     "require_c_c": true,
+     "then": "trans wag of a vinyl group (Ch. 3 III.B.5)"
+    },
+    {
+     "bands": [
+      [
+       960,
+       970
+      ]
+     ],
+     "require_c_c": true,
+     "then": "trans C-H wag of R-CH=CH-R (Ch. 3 III.B.4)"
+    },
+    {
+     "bands": [
+      [
+       650,
+       730
+      ]
+     ],
+     "require_c_c": true,
+     "broad": true,
+     "then": "cis C-H wag of R-CH=CH-R; not a good group frequency (Ch. 3 III.B.6)"
+    }
+   ],
+   "note": "The C=C stretch rules do not fire when a carbonyl is already established in the same window: Mayo Ch. 8 puts the amide C=O at 1650 and Ning Ex. 5.1 reads 1649 as an amide, not an alkene."
+  },
+  "aromatic_substitution": {
+   "source": "Ch. 5, Tables 5.2, 5.3 and the decision procedure on p.125",
+   "procedure": "strongest band in 900-650 cm^-1 = all-in-phase C-H out-of-plane bend; its position gives the number of adjacent ring H; a band near 690 cm^-1 (ring puckering v4) supports mono-, meta- or 1,3,5-substitution",
+   "rules": [
+    {
+     "strong_band": [
+      [
+       770,
+       730
+      ]
+     ],
+     "support": [
+      [
+       710,
+       690
+      ]
+     ],
+     "then": "monosubstituted benzene: the all-in-phase out-of-plane bend of 5 adjacent C-H at 770-730, plus the ring-puckering band near 690 (Table 5.2, 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       775,
+       735
+      ]
+     ],
+     "support": [
+      [
+       710,
+       690
+      ]
+     ],
+     "support_optional": true,
+     "then": "1,2-disubstituted (ortho) benzene: 4 adjacent C-H at 770-735 (Table 5.2)"
+    },
+    {
+     "strong_band": [
+      [
+       810,
+       750
+      ]
+     ],
+     "support": [
+      [
+       710,
+       690
+      ]
+     ],
+     "then": "1,3-disubstituted (meta) benzene: 3 adjacent C-H at 810-750, plus the ring-puckering band near 690 (Table 5.2, 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       860,
+       800
+      ]
+     ],
+     "then": "1,4-disubstituted (para) benzene: 2 adjacent C-H at 860-800 (Table 5.2)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       810,
+       750
+      ]
+     ],
+     "support": [
+      [
+       725,
+       680
+      ]
+     ],
+     "then": "1,2,3-trisubstituted benzene (Table 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       860,
+       800
+      ]
+     ],
+     "support": [
+      [
+       810,
+       750
+      ]
+     ],
+     "then": "1,2,4-trisubstituted benzene (Table 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       860,
+       800
+      ]
+     ],
+     "support": [
+      [
+       700,
+       650
+      ]
+     ],
+     "then": "1,3,5-trisubstituted benzene (Table 5.3)",
+     "support_optional": true
+    }
+   ],
+   "note": "Judged only from the aromatic out-of-plane bands (770-730 etc.). The 900-860 region is not used for the pattern because it also contains the olefin =CH2 wag."
+  },
+  "carbonyl_type": {
+   "source": "Ch. 7, Table 7.7",
+   "rules": [
+    {
+     "bands": [
+      [
+       1855,
+       1810
+      ],
+      [
+       1770,
+       1740
+      ]
+     ],
+     "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
+     "min_relative": 0.5
+    },
+    {
+     "bands": [
+      [
+       1755,
+       1735
+      ],
+      [
+       1150,
+       1250
+      ]
+     ],
+     "then": "aliphatic ester, C=O plus the acyl C-O band (Table 7.7, Ch. 8 III.C)"
+    },
+    {
+     "bands": [
+      [
+       1755,
+       1735
+      ]
+     ],
+     "then": "aliphatic ester (Table 7.7); confirm with the C-O band near 1200"
+    },
+    {
+     "bands": [
+      [
+       1725,
+       1710
+      ],
+      [
+       2900,
+       3100
+      ]
+     ],
+     "then": "carboxylic acid (Ch. 6 IV)"
+    },
+    {
+     "bands": [
+      [
+       1725,
+       1700
+      ]
+     ],
+     "exclude": [
+      [
+       1650,
+       1700
+      ]
+     ],
+     "then": "aliphatic open-chain ketone (Table 7.7)"
+    },
+    {
+     "bands": [
+      [
+       1700,
+       1675
+      ]
+     ],
+     "then": "conjugated ketone (Table 7.7)"
+    },
+    {
+     "bands": [
+      [
+       1735,
+       1720
+      ]
+     ],
+     "exclude": [
+      [
+       1755,
+       1735
+      ]
+     ],
+     "then": "aldehyde (Table 7.7)"
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1650
+      ],
+      [
+       1630,
+       1620
+      ]
+     ],
+     "then": "primary amide, Amide I plus NH2 scissoring (Ch. 8 I.A)"
+    },
+    {
+     "bands": [
+      [
+       1650,
+       1640
+      ],
+      [
+       1570,
+       1530
+      ]
+     ],
+     "then": "secondary amide, Amide I plus Amide II (Ch. 8 I.A)"
+    },
+    {
+     "bands": [
+      [
+       1620,
+       1640
+      ]
+     ],
+     "exclude": [
+      [
+       1570,
+       1530
+      ],
+      [
+       1690,
+       1650
+      ]
+     ],
+     "then": "tertiary amide, C=O with no Amide II (Ch. 8 I.A)"
+    },
+    {
+     "bands": [
+      [
+       1855,
+       1810
+      ]
+     ],
+     "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
+     "min_relative": 0.5
+    }
+   ]
+  },
+  "amine_type": {
+   "source": "Ch. 6 V.E",
+   "rules": [
+    {
+     "bands": [
+      [
+       3200,
+       3500
+      ],
+      [
+       1590,
+       1650
+      ]
+     ],
+     "exclude": [
+      [
+       1640,
+       1660
+      ]
+     ],
+     "then": "primary amine, N-H stretches plus NH2 scissoring near 1620 (Ch. 6 V.E)"
+    },
+    {
+     "bands": [
+      [
+       3200,
+       3500
+      ],
+      [
+       1450,
+       1550
+      ]
+     ],
+     "single_nh": true,
+     "exclude": [
+      [
+       1530,
+       1590
+      ]
+     ],
+     "then": "secondary amine, one N-H stretch plus a bend near 1500 (Ch. 6 V.E)"
+    }
+   ]
+  },
+  "alcohol_type": {
+   "source": "Ch. 6 IV.A",
+   "rules": [
+    {
+     "bands": [
+      [
+       3200,
+       3600
+      ],
+      [
+       1000,
+       1250
+      ]
+     ],
+     "then": "alcohol, broad O-H with a C-O band in 1160-1040 (Ch. 6 IV.A)"
+    },
+    {
+     "bands": [
+      [
+       2500,
+       3000
+      ],
+      [
+       2500,
+       2700
+      ],
+      [
+       1650,
+       1800
+      ]
+     ],
+     "then": "carboxylic acid dimer: a strong, broad O-H near 3000, the '2600 cm^-1' sum tones and the carbonyl band (Ch. 6 IV.B). The sum tones are very characteristic and give useful confirmation of a carboxylic acid.",
+     "min_relative": 0.6,
+     "exclude_carbonate": true
+    }
+   ]
+  },
+  "nitrogen_oxygen": {
+   "source": "Ch. 9",
+   "rules": [
+    {
+     "bands": [
+      [
+       1487,
+       1601
+      ],
+      [
+       1290,
+       1381
+      ]
+     ],
+     "min_relative": 0.6,
+     "dominant": true,
+     "then": "nitro group, antisymmetric and symmetric NO2 stretches (Ch. 9 III.B)"
+    }
+   ]
+  },
+  "carboxylate_nitro": {
+   "source": "Ch. 8 I.D.2b and Ch. 9 III.B",
+   "note": "The book states that a band near 1550 is shared by the secondary amide, the carboxylate ion and the nitro group, and that each of the three has a second strong characteristic band, so the second band decides.",
+   "rules": [
+    {
+     "bands": [
+      [
+       1580,
+       1580
+      ]
+     ],
+     "support": [
+      [
+       1360,
+       1360
+      ]
+     ],
+     "tolerance": 25,
+     "exclude": [
+      [
+       1640,
+       1660
+      ]
+     ],
+     "then": "carboxylate ion: the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Ch. 8 II.B)"
+    },
+    {
+     "bands": [
+      [
+       1531,
+       1560
+      ]
+     ],
+     "support": [
+      [
+       1350,
+       1350
+      ]
+     ],
+     "tolerance": 25,
+     "exclude": [
+      [
+       1640,
+       1660
+      ]
+     ],
+     "then": "nitro group: the antisymmetric NO2 band near 1545 with the symmetric band near 1350 (Ch. 9 III.B)"
+    }
+   ]
+  },
+  "carbonyl_below_1700": {
+   "source": "Ning Ch. 5 Examples 5.1, 5.2; Mayo Ch. 8 I.C",
+   "note": "A carbonyl below 1700 cm^-1 is not an ordinary aliphatic ketone. Mayo gives an amide C=O at about 1650, and Ning's examples read 1649 and 1658 as amide carbonyls.",
+   "rules": [
+    {
+     "bands": [
+      [
+       1690,
+       1630
+      ],
+      [
+       1570,
+       1540
+      ]
+     ],
+     "then": "a C=O below 1700 with a band near 1550: a secondary amide (Ch. 8 I.A)",
+     "no_olefin_oop": true,
+     "min_relative": 0.5
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1630
+      ],
+      [
+       1630,
+       1620
+      ]
+     ],
+     "then": "a C=O below 1700 with a band at 1630-1620: a primary amide (Ch. 8 I.A)",
+     "no_olefin_oop": true,
+     "min_relative": 0.5
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1630
+      ]
+     ],
+     "exclude": [
+      [
+       1570,
+       1540
+      ],
+      [
+       1630,
+       1620
+      ]
+     ],
+     "min_relative": 0.5,
+     "no_olefin_oop": true,
+     "then": "a strong C=O well below 1700 cm^-1 (1630-1690) with no olefin out-of-plane bend present: an amide carbonyl, not an aliphatic ketone (Mayo Ch. 8 gives the amide C=O at about 1650, 65 cm^-1 below the 1715 cm^-1 reference ketone; Ning Ex. 5.1 reads 1649 as an amide)"
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1700
+      ],
+      [
+       1650,
+       1665
+      ]
+     ],
+     "min_relative": 0.5,
+     "no_olefin_oop": true,
+     "then": "two strong C=O bands both below 1700 cm^-1: two amide carbonyls sharing a common nitrogen, giving a symmetric and an antisymmetric stretch; the antisymmetric band is the higher one (Ning Ex. 5.2)"
+    }
+   ]
+  },
+  "aromatic_ring_skeleton": {
+   "source": "Ning Ch. 5.3.1.3, 5.4.1.3",
+   "note": "Ning states that a band at about 1500 or 1600 cm^-1 alone is enough to postulate a benzene ring; the three diagnostic bands are 1500, 1580 and 1600 cm^-1. Mayo Ch. 12 confirms 1580, 1600 and 1495 for an arene.",
+   "rules": [
+    {
+     "bands": [
+      [
+       1570,
+       1610
+      ],
+      [
+       1490,
+       1510
+      ]
+     ],
+     "min_relative": 0.25,
+     "then": "bands near 1600 and 1500 cm^-1 together confirm a phenyl or heteroaromatic ring (Ning Ch. 5.3.1.3). Ning notes these three bands need not all appear, but a band at about 1500 or 1600 alone is enough to postulate the ring; the 1450 band alone is not, because it is close to the CH2 and CH3 bands."
+    }
+   ]
+  },
+  "alkyl_composition": {
+   "source": "Ch. 2 G.1 and G.3; Ning Ch. 5.4.1.1",
+   "rules": [
+    {
+     "bands": [
+      [
+       718,
+       724
+      ]
+     ],
+     "min_relative": 0.2,
+     "then": "a weak band near 720 cm^-1 confirms four or more connected methylene groups, i.e. a normal alkyl chain (Ch. 2; Ning Ch. 5.4.1.1)"
+    },
+    {
+     "bands": [
+      [
+       1385,
+       1385
+      ],
+      [
+       1365,
+       1365
+      ]
+     ],
+     "then": "the methyl umbrella band is split into a doublet about 20 cm^-1 apart (1385 and 1365): an isopropyl or gem-dimethyl group; a tert-butyl group splits with a weak upper leg near 1395 and a stronger lower leg near 1365 (Ch. 2 G.3)"
+    },
+    {
+     "bands": [
+      [
+       1395,
+       1395
+      ],
+      [
+       1365,
+       1365
+      ]
+     ],
+     "then": "a tert-butyl group: the umbrella doublet has a weak upper leg near 1395 and a stronger lower leg near 1365 cm^-1 (Ch. 2 G.3)"
+    },
+    {
+     "bands": [
+      [
+       2920,
+       2920
+      ],
+      [
+       2850,
+       2850
+      ]
+     ],
+     "min_relative": 0.5,
+     "exclude": [
+      [
+       2960,
+       2960
+      ]
+     ],
+     "then": "the CH2 bands at 2920 and 2850 are considerably stronger than the CH3 bands at 2960 and 2870: the sample contains many CH2 groups and few CH3 groups, as in a normal alkyl group (Ning Ch. 5.4.1.1; Ch. 2 G.1). The CH3/CH2 ratio can be estimated roughly from the intensities of the four bands (Ning Ch. 5.3.1.1)."
+    }
+   ]
+  },
+  "strength_and_shape": {
+   "source": "Ning Ch. 5.5.1.1 and 5.5.1.2",
+   "note": "Ning's key principle: an unknown band is assigned only if frequency, intensity AND band shape all agree; a functional group is determined only if all of its related bands appear. Band shape is the third characteristic: an alkyne gives a SHARP band near 3300, a hydroxyl a BLUNT band, and a primary amine a BLUNT and BRANCHED (two-blob, saddle-shaped) band, so the three can be told apart despite nearly the same frequency (Ning Ch. 5.5.1.1).",
+   "rules": [
+    {
+     "bands": [
+      [
+       1700,
+       1700
+      ]
+     ],
+     "max_relative": 0.2,
+     "then": "a weak band near 1700 cm^-1 does not indicate a carbonyl: the carbonyl band is strong, so treat the carbonyl as an impurity (Ning Ch. 5.5.1.1)"
+    },
+    {
+     "bands": [
+      [
+       1000,
+       1400
+      ]
+     ],
+     "strong_fraction": 0.8,
+     "min_relative": 0.6,
+     "then": "strong absorption across 1000-1400 cm^-1: the strongly polar C-F bonds (Ning Ex. 5.3); check the C-O bands too"
+    },
+    {
+     "bands": [
+      [
+       1630,
+       1630
+      ]
+     ],
+     "max_relative": 0.25,
+     "then": "a weak band near 1630 cm^-1 with no OH present is likely isolated water or a KBr-disk moisture artifact, not a hydroxyl group (Ning Ch. 5.4.1.1)"
+    }
+   ]
+  },
+  "organic_vs_inorganic": {
+   "source": "Ning Ch. 5.4.1.1",
+   "rules": [
+    {
+     "bands": [
+      [
+       2800,
+       3100
+      ]
+     ],
+     "then": "bands near 3000 cm^-1 confirm an organic compound: every organic compound has C-H bonds and shows bands in the 2800-3100 cm^-1 region, while inorganic compounds do not (Ning Ch. 5.4.1.1)"
+    }
+   ]
+  }
+ },
+ "methyl_heteroatom": {
+  "source": "Table 2.4, p.67",
+  "note": "Symmetric methyl bending versus electronegativity of the attached atom.",
+  "map": {
+   "C": 1378,
+   "N": 1425,
+   "O": 1455,
+   "F": 1475,
+   "Cl": 1325,
+   "Br": 1280,
+   "I": 1200,
+   "Si": 1295,
+   "P": 1255,
+   "S": 1300
+  }
+ },
+ "intensity_hints": {
+  "strong_but_forbidden_in_ir": [
+   {
+    "group": "C=C stretch",
+    "reason": "symmetry-forbidden across a center of symmetry; strong in Raman"
+   }
+  ],
+  "weak_but_reliable_in_raman": [
+   {
+    "group": "C=C stretch",
+    "reason": "always intense in Raman"
+   },
+   {
+    "group": "C#N stretch",
+    "reason": "always intense in Raman; IR may be weak if alpha-substituted by an electronegative atom"
+   },
+   {
+    "group": "S-H stretch",
+    "reason": "strong in Raman"
+   },
+   {
+    "group": "C-S stretch",
+    "reason": "valuable in Raman"
+   }
+  ]
+ },
+ "regions": {
+  "source": "Ning Ch. 5.3; the same six regions are used in Mayo Ch. 2-9",
+  "note": "The fingerprint region begins below 1300 cm^-1.",
+  "list": [
+   {
+    "lo": 4000,
+    "hi": 2500,
+    "name": "functional group region",
+    "content": "stretching vibrations of X-H groups (O-H, N-H, C-H, S-H)",
+    "read": "start the interpretation here, from the high wavenumber edge"
+   },
+   {
+    "lo": 2500,
+    "hi": 2000,
+    "name": "functional group region",
+    "content": "triple bonds (C#C, C#N) and cumulated double bonds (C=C=C, N=C=O)",
+    "read": "ignore only the two CO2 background bands at 2365 and 2335 cm^-1; every other band matters even when weak"
+   },
+   {
+    "lo": 2000,
+    "hi": 1500,
+    "name": "functional group region",
+    "content": "double bonds: carbonyl, alkene C=C, aromatic ring skeleton, C=N, N=O, nitro",
+    "read": "the most important region for interpretation"
+   },
+   {
+    "lo": 1500,
+    "hi": 1300,
+    "name": "functional group region",
+    "content": "CH3 and CH2 bending vibrations plus the aromatic and nitro bands",
+    "read": "a split 1380 band means a branched alkyl group"
+   },
+   {
+    "lo": 1300,
+    "hi": 910,
+    "name": "fingerprint region",
+    "content": "single-bond stretching and bending, heavy-atom double bonds, skeleton vibrations",
+    "read": "rich in information; C-O bands are the most useful here"
+   },
+   {
+    "lo": 910,
+    "hi": 400,
+    "name": "fingerprint region",
+    "content": "substituted benzene ring bands and alkene C-H out-of-plane bends",
+    "read": "the key region for aromatic substitution patterns"
+   }
+  ]
+ },
+ "mineral_groups": {
+  "source": "Chukanov, N. V. et al., 'IR Spectra of Minerals and Related Compounds, and Reference Samples' Data' (Springer): Table 1.3 (characteristic stretching bands of isolated groups and coordination polyhedra) and the band annotations of 965 reference mineral spectra",
+  "note": "Mineral IR bands live in the fingerprint region and are almost never group frequencies in the organic sense: each anion has a characteristic set of bands rather than one diagnostic band. The ranges below are taken from the reference spectra; a mineral family is identified by the co-occurrence of several of them, not by one band.",
+  "families_file": "mineral_families.json",
+  "anion_stretching": [
+   {
+    "bond": "CO3(2-) carbonate, isolated",
+    "ranges": [
+     [
+      1300,
+      1700
+     ]
+    ],
+    "note": "acid carbonates; numerous bands in this region"
+   },
+   {
+    "bond": "CO3(2-) carbonate, hydrotalcite-type",
+    "ranges": [
+     [
+      1340,
+      1370
+     ]
+    ],
+    "note": "carbonate anions in hydrotalcite-group minerals"
+   },
+   {
+    "bond": "COO- carboxylate (oxalate)",
+    "ranges": [
+     [
+      1310,
+      1370
+     ],
+     [
+      1620,
+      1720
+     ]
+    ],
+    "note": "symmetric and antisymmetric stretching of oxalate anions"
+   },
+   {
+    "bond": "COO- carboxylate (formate, acetate)",
+    "ranges": [
+     [
+      1310,
+      1450
+     ],
+     [
+      1600,
+      1650
+     ]
+    ],
+    "note": "symmetric and antisymmetric stretching of formate and acetate"
+   },
+   {
+    "bond": "BO3(3-) isolated borate",
+    "ranges": [
+     [
+      1190,
+      1360
+     ]
+    ],
+    "note": "isolated BO3(3-) anion"
+   },
+   {
+    "bond": "BO2.25 orthoborate",
+    "ranges": [
+     [
+      1190,
+      1190
+     ]
+    ],
+    "note": "orthoborate group with oxygen vacancies"
+   },
+   {
+    "bond": "B(OH)4- tetrahedral borate",
+    "ranges": [
+     [
+      950,
+      1000
+     ]
+    ],
+    "note": "B(OH)4- anion"
+   },
+   {
+    "bond": "SO4(2-) sulphate",
+    "ranges": [
+     [
+      930,
+      990
+     ]
+    ],
+    "note": "SO3(2-) often a doublet (Table 1.3 lists 930-990 for SO3)"
+   },
+   {
+    "bond": "PO4(3-) orthophosphate",
+    "ranges": [
+     [
+      860,
+      1170
+     ]
+    ],
+    "note": "acid orthophosphates; numerous bands in this region"
+   },
+   {
+    "bond": "PO4(3-) polyphosphate",
+    "ranges": [
+     [
+      900,
+      1350
+     ]
+    ],
+    "note": "polyphosphates; numerous bands in this region"
+   },
+   {
+    "bond": "SiO4 silicate",
+    "ranges": [
+     [
+      670,
+      890
+     ]
+    ],
+    "note": "octahedra with 2 edges shared per SiO6 octahedron (stishovite)"
+   },
+   {
+    "bond": "SiO4 silicate, tetrahedral",
+    "ranges": [
+     [
+      720,
+      860
+     ]
+    ],
+    "note": "tetrahedron; the frequency depends on the degree of polymerisation"
+   },
+   {
+    "bond": "AlO4 tetrahedron",
+    "ranges": [
+     [
+      720,
+      860
+     ]
+    ],
+    "note": "tetrahedron; the frequency depends on the degree of polymerisation"
+   },
+   {
+    "bond": "BeO4 tetrahedron",
+    "ranges": [
+     [
+      700,
+      805
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "UO2 uranyl",
+    "ranges": [
+     [
+      850,
+      1000
+     ]
+    ],
+    "note": "uranyl group"
+   },
+   {
+    "bond": "V5+-O",
+    "ranges": [
+     [
+      950,
+      1000
+     ]
+    ],
+    "note": "vanadium(V) oxide"
+   },
+   {
+    "bond": "SnO6 octahedron",
+    "ranges": [
+     [
+      530,
+      534
+     ]
+    ],
+    "note": "the octahedron Sn(OH)6(2-); additional bands at 1150-1175 and 3125-3260"
+   },
+   {
+    "bond": "Al(OH)6 octahedron",
+    "ranges": [
+     [
+      550,
+      640
+     ]
+    ],
+    "note": "[Al(OH)6](3-); the O-Al-O bending is at 410-420"
+   },
+   {
+    "bond": "Sb(OH)6 octahedron",
+    "ranges": [
+     [
+      590,
+      605
+     ]
+    ],
+    "note": "additional bands at 1030-1070 and 3320-3360"
+   },
+   {
+    "bond": "AsO3(3-)",
+    "ranges": [
+     [
+      500,
+      610
+     ]
+    ],
+    "note": "arsenite"
+   },
+   {
+    "bond": "HAsO3(2-)",
+    "ranges": [
+     [
+      510,
+      600
+     ]
+    ],
+    "note": "hydrogen arsenite"
+   },
+   {
+    "bond": "NH4+ ammonium",
+    "ranges": [
+     [
+      2800,
+      3400
+     ]
+    ],
+    "note": "NH4+ cations and amine groups"
+   },
+   {
+    "bond": "NH3 ligand",
+    "ranges": [
+     [
+      3240,
+      3330
+     ]
+    ],
+    "note": "NH3 as a ligand in ammine complexes"
+   },
+   {
+    "bond": "[Cu(NH3)4](2+)",
+    "ranges": [
+     [
+      3420,
+      3500
+     ]
+    ],
+    "note": "tetrammine copper(II)"
+   },
+   {
+    "bond": "OH- and H2O",
+    "ranges": [
+     [
+      2500,
+      3750
+     ]
+    ],
+    "note": "OH- anions and H2O molecules; H2O adds an H-O-H bending band"
+   },
+   {
+    "bond": "acid OH (C-OH, P-OH, S-OH, Si-OH, V-OH, As-OH)",
+    "ranges": [
+     [
+      1700,
+      3000
+     ]
+    ],
+    "note": "multiple, rather broad bands"
+   }
+  ],
+  "metal_oxygen": [
+   {
+    "bond": "IV Li-O",
+    "ranges": [
+     [
+      490,
+      610
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "IV Be-O",
+    "ranges": [
+     [
+      700,
+      805
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "IV Al-O",
+    "ranges": [
+     [
+      500,
+      560
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "VI Al-O",
+    "ranges": [
+     [
+      500,
+      560
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "VI Al-O",
+    "ranges": [
+     [
+      550,
+      630
+     ]
+    ],
+    "note": "Al(OH)6 in ettringite-group minerals; O-Al-O bending at 410-420"
+   },
+   {
+    "bond": "VI Al-O",
+    "ranges": [
+     [
+      550,
+      640
+     ]
+    ],
+    "note": "[Al(OH)6](3-)"
+   },
+   {
+    "bond": "V Mg-O",
+    "ranges": [
+     [
+      430,
+      460
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Mn2+-O",
+    "ranges": [
+     [
+      400,
+      440
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Fe2+-O",
+    "ranges": [
+     [
+      410,
+      440
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Fe3+-O",
+    "ranges": [
+     [
+      450,
+      500
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      430,
+      500
+     ]
+    ],
+    "note": "5 edges shared per MnO6"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      470,
+      480
+     ]
+    ],
+    "note": "6 edges shared per MnO6"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      480,
+      530
+     ]
+    ],
+    "note": "4 edges shared per MnO6"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      600,
+      650
+     ]
+    ],
+    "note": "2 edges shared per MnO6"
+   },
+   {
+    "bond": "IV Zn-O",
+    "ranges": [
+     [
+      530,
+      580
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "IV Zr-O",
+    "ranges": [
+     [
+      530,
+      531
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Zr-O",
+    "ranges": [
+     [
+      510,
+      510
+     ]
+    ],
+    "note": "baddeleyite"
+   },
+   {
+    "bond": "VI Zr-O",
+    "ranges": [
+     [
+      610,
+      620
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "VI Sn-O",
+    "ranges": [
+     [
+      500,
+      670
+     ]
+    ],
+    "note": "2 edges shared per SnO6 (cassiterite)"
+   },
+   {
+    "bond": "VI Sn-O",
+    "ranges": [
+     [
+      530,
+      534
+     ]
+    ],
+    "note": "octahedron Sn(OH)6(2-)"
+   },
+   {
+    "bond": "VI Te6+-O",
+    "ranges": [
+     [
+      500,
+      730
+     ]
+    ],
+    "note": "octahedron; the band is usually split into several components"
+   },
+   {
+    "bond": "VI W6+-O",
+    "ranges": [
+     [
+      615,
+      815
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "IV Ti-O",
+    "ranges": [
+     [
+      540,
+      544
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "VI Ti-O",
+    "ranges": [
+     [
+      540,
+      570
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Ti-O",
+    "ranges": [
+     [
+      549,
+      627
+     ]
+    ],
+    "note": "tetragonal pyramid"
+   },
+   {
+    "bond": "IV Ta-O",
+    "ranges": [
+     [
+      534,
+      534
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Nb-O",
+    "ranges": [
+     [
+      551,
+      555
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Fe2+-O",
+    "ranges": [
+     [
+      540,
+      544
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Fe3+-O",
+    "ranges": [
+     [
+      610,
+      660
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "III As3+-O",
+    "ranges": [
+     [
+      500,
+      610
+     ]
+    ],
+    "note": "AsO3(3-)"
+   },
+   {
+    "bond": "III As3+-O",
+    "ranges": [
+     [
+      510,
+      600
+     ]
+    ],
+    "note": "HAsO3(2-)"
+   },
+   {
+    "bond": "III Sb3+-O",
+    "ranges": [
+     [
+      460,
+      560
+     ]
+    ],
+    "note": "valentinite"
+   },
+   {
+    "bond": "V Sb5+-O",
+    "ranges": [
+     [
+      680,
+      740
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "VI (Ti, Nb)-O",
+    "ranges": [
+     [
+      510,
+      600
+     ]
+    ],
+    "note": "octahedral framework"
+   },
+   {
+    "bond": "VI Si-O",
+    "ranges": [
+     [
+      670,
+      890
+     ]
+    ],
+    "note": "2 edges shared per SiO6 (stishovite)"
+   },
+   {
+    "bond": "VI Si-O",
+    "ranges": [
+     [
+      720,
+      760
+     ]
+    ],
+    "note": "octahedron Si(OH)6"
+   },
+   {
+    "bond": "V (Mn2+, Fe2+)-O",
+    "ranges": [
+     [
+      518,
+      529
+     ]
+    ],
+    "note": "tetragonal pyramid"
+   },
+   {
+    "bond": "V Fe3+-O",
+    "ranges": [
+     [
+      529,
+      533
+     ]
+    ],
+    "note": "tetragonal pyramid"
+   },
+   {
+    "bond": "VI Sn-O",
+    "ranges": [
+     [
+      660,
+      700
+     ]
+    ],
+    "note": "chain of vertex-sharing octahedra"
+   }
+  ],
+  "lattice_modes": {
+   "source": "Chukanov et al., 'IR Spectra of Minerals and Related Compounds'",
+   "note": "Below about 420 cm^-1 a mineral spectrum is dominated by metal-oxygen lattice vibrations and two-phonon features rather than by group frequencies. Mayo Ch. 11 says the same for inorganic materials: the bands are lattice vibrations (phonons). Individual bands here are NOT group frequencies and cannot identify a group on their own.",
+   "regions": [
+    {
+     "lo": 420,
+     "hi": 200,
+     "label": "metal-oxygen lattice vibration / two-phonon band",
+     "note": "not a group frequency; use the anion signature bands above 600 cm^-1"
+    }
+   ]
+  }
+ },
+ "_nuisance_groups": [
+  "si"
+ ]
+}

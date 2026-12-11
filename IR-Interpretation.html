@@ -1,0 +1,8114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR-Interpretation — Infrared &amp; Raman Spectrum Interpreter</title>
+<style>
+  :root {
+    --thu: #660874;
+    --thu-mid: #7e22ce;
+    --thu-light: #a855f7;
+    --thu-pale: #f3e8ff;
+    --bg: #f6f4f9;
+    --panel: #2d3436;
+    --card: #ffffff;
+    --line: #e6e1ec;
+    --text: #1f2933;
+    --muted: #6b7280;
+    --ok: #2ecc71;
+    --warn: #f39c12;
+    --bad: #e74c3c;
+    --info: #3498db;
+    --radius: 14px;
+    --shadow: 0 10px 26px rgba(102, 8, 116, .10);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 70px; }
+
+  /* header */
+  .header {
+    text-align: center; margin-bottom: 18px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--thu);
+  }
+  .ts-name {
+    font-family: "Times New Roman", Times, serif; font-size: 26px; font-weight: bold;
+    color: var(--thu); letter-spacing: 1.6px; margin: 0;
+  }
+  .sub-title {
+    font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 4px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .attrib { font-size: 12px; color: var(--muted); margin-top: 3px; font-style: italic; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
+  }
+  .card > h2 {
+    font-size: 12.5px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin: 0 0 12px; font-weight: 700;
+  }
+
+  /* input */
+  .drop {
+    border: 2px dashed var(--thu-light); border-radius: 10px; padding: 26px 16px;
+    text-align: center; color: var(--muted); cursor: pointer; background: var(--thu-pale);
+    transition: .18s;
+  }
+  .drop:hover, .drop.over { background: #eadcff; color: var(--text); border-color: var(--thu); }
+  .drop b { color: var(--thu); }
+  input[type=file] { display: none; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .row label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  input[type=number] {
+    width: 62px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: inherit; font-size: 13px; color: var(--text);
+  }
+  select {
+    padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: inherit; font-size: 13px; color: var(--text); background: #fff;
+  }
+  button {
+    background: var(--thu); color: #fff; border: none; border-radius: 8px;
+    padding: 9px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: .18s; letter-spacing: .4px;
+  }
+  button:hover { background: var(--thu-mid); }
+  button:active { transform: scale(.98); }
+  button.ghost { background: #fff; color: var(--thu); border: 1.5px solid var(--thu-light); }
+  button.ghost:hover { background: var(--thu-pale); }
+  .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
+  .files b { color: var(--thu); font-weight: 600; }
+  .err { color: var(--bad); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-top: 10px; }
+
+  /* chart */
+  .chart-box { position: relative; width: 100%; height: 400px; }
+  canvas { width: 100%; height: 100%; display: block; border-radius: 10px; background: #fff; }
+  .chart-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* findings */
+  .finding {
+    border-left: 3px solid var(--ok); padding: 9px 0 9px 13px; margin-bottom: 13px;
+  }
+  .finding.warn { border-left-color: var(--warn); }
+  .finding.low { border-left-color: var(--muted); }
+  .finding .topic {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--thu);
+  }
+  .finding .conf { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .finding p { margin: 4px 0 0; font-size: 13.5px; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+  td.wn { font-family: ui-monospace, Menlo, monospace; color: var(--thu); white-space: nowrap; font-weight: 600; }
+  td.cand .meta { color: var(--muted); font-size: 11.5px; display: block; margin-top: 2px; }
+  td.cand .caution { color: #b45309; font-size: 11.5px; display: block; margin-top: 3px; }
+  td.cand .src { color: #9ca3af; font-size: 11px; }
+  .none { color: var(--muted); font-style: italic; }
+
+  /* walkthrough */
+  .region { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fcfbfd; }
+  .region .rt { font-weight: 700; color: var(--thu); font-size: 13px; }
+  .region .rn { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; margin-left: 6px; }
+  .region .rc { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .region .rr { font-size: 12.5px; margin-top: 2px; }
+  .region table { margin-top: 8px; background: #fff; border-radius: 8px; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 13px; border-radius: 20px; font-size: 13px; cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff; color: var(--muted); font-weight: 600;
+  }
+  .tab.on { background: var(--thu); color: #fff; border-color: var(--thu); }
+  .hidden { display: none; }
+
+  .foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 26px; line-height: 1.8; }
+  .foot a { color: var(--thu-mid); }
+  @media (max-width: 640px) {
+    .ts-name { font-size: 21px; }
+    .wrap { padding: 12px 10px 50px; }
+    .card { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1 class="ts-name">IR-Interpretation</h1>
+    <div class="sub-title">Infrared &amp; Raman Spectrum Interpreter</div>
+    <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
+  </div>
+
+  <div class="card">
+    <h2>Spectrum input</h2>
+    <div class="drop" id="drop">
+      <b>Drop an IR spectrum here</b><br>
+      JCAMP-DX (.dx / .jdx) or two-column CSV / text (wavenumber, intensity)<br>
+      <span style="font-size:11.5px">The Raman spectrum of the same sample may be added as a second file</span>
+    </div>
+    <input type="file" id="file" multiple>
+    <div class="row">
+      <label>second file is
+        <select id="secondRole">
+          <option value="raman">the Raman spectrum</option>
+          <option value="ir">another IR spectrum</option>
+        </select>
+      </label>
+      <label>match tolerance
+        <input type="number" id="tol" value="6" min="1" max="30"> cm⁻¹
+      </label>
+      <button id="demo">load a demo spectrum</button>
+      <button class="ghost" id="reset">reset</button>
+    </div>
+    <div class="files" id="files"></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card hidden" id="chartCard">
+    <h2>Absorbance spectrum</h2>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+    <div class="chart-note" id="chartNote"></div>
+  </div>
+
+  <div class="card hidden" id="findCard">
+    <h2>Structural findings</h2>
+    <div id="findings"></div>
+  </div>
+
+  <div class="card hidden" id="assignCard">
+    <h2>Band assignments</h2>
+    <div class="tabs">
+      <div class="tab on" data-tab="primary">Primary assignments</div>
+      <div class="tab" data-tab="possible">Also possible</div>
+    </div>
+    <div id="tabPrimary"></div>
+    <div id="tabPossible" class="hidden"></div>
+  </div>
+
+  <div class="card hidden" id="walkCard">
+    <h2>Region walkthrough (high → low wavenumber)</h2>
+    <div id="walkthrough"></div>
+  </div>
+
+  <div class="foot">
+    Group frequencies distilled and cross-validated against five independent
+    sources: Mayo, Miller &amp; Hannah (2004) &middot; Ning (2011) &middot;
+    Chukanov et al. &middot; Lin-Vien et al. (1991) &middot; Thompson (2018).<br>
+    Runs entirely in your browser — no data leaves this page.
+  </div>
+</div>
+
+<script>
+/* IRANA knowledge base + shared engine.
+   Generated by make_browser_build.py - do not edit by hand.
+   Source: Mayo/Miller/Hannah (2004), Ning (2011),
+   Chukanov et al., Lin-Vien et al., Thompson (2018). */
+
+/* =====================================================================
+   IRANA - browser engine
+   The knowledge base is shared with the Python tool; only the runtime
+   differs. Scoring and matching follow irana/knowledge.py exactly.
+   ===================================================================== */
+const KB = {
+ "_meta": {
+  "source": "Mayo, D. W.; Miller, F. A.; Hannah, R. W. 'Course Notes on the Interpretation of Infrared and Raman Spectra', John Wiley & Sons, 2004. ISBN 0-471-24823-1.",
+  "extraction": "Tables 2.1-2.4, 5.1-5.4, 7.1-7.7, 12.1 and chapter prose ranges, verified against the PDF text layer by tests/test_against_book.py",
+  "units": "cm^-1",
+  "intensity_scale": [
+   "vw",
+   "w",
+   "m",
+   "s",
+   "vs",
+   "vvs"
+  ]
+ },
+ "ir_raman_complementarity": {
+  "_note": "Table 12.1, p.356. IR Versus Raman Group Frequencies",
+  "weak_ir_strong_raman": [
+   "C#C stretch",
+   "C=C stretch",
+   "N=N stretch",
+   "S-H stretch",
+   "C=S stretch",
+   "C-S stretch",
+   "S-S stretch",
+   "CH2 twist and wag"
+  ],
+  "strong_ir_weak_raman": [
+   "C-F stretch",
+   "O-H stretch",
+   "N-H stretch",
+   "C-H out-of-plane bend"
+  ],
+  "strong_in_both": [
+   "C#N stretch",
+   "C=O stretch",
+   "C-Cl stretch",
+   "NO2 stretch"
+  ],
+  "_prose_discrepancy": "The prose on p.356 says 'Thirteen of these can be classified as possessing complementary intensities ... while the remaining 3 PSUs exhibit significant intensity in both effects', but the printed table itself has 8 + 4 + 4 = 16 entries, i.e. 12 complementary and 4 strong in both. The table is taken as authoritative here."
+ },
+ "groups": [
+  {
+   "id": "ch_sp3",
+   "name": "sp3 C-H stretch (alkane)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 2960,
+     "hi": 2960,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH3 antisymmetric stretch (Ch. 2 Table 2.1; Ning Ch. 5.3.1.1)"
+    },
+    {
+     "lo": 2925,
+     "hi": 2925,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH2 antisymmetric stretch (Ch. 2 Table 2.1)"
+    },
+    {
+     "lo": 2870,
+     "hi": 2870,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH3 symmetric stretch (Ch. 2 Table 2.1)"
+    },
+    {
+     "lo": 2850,
+     "hi": 2850,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "CH2 symmetric stretch (Ch. 2 Table 2.1)"
+    }
+   ],
+   "source": "Ch. 2, Table 2.1",
+   "rules": [
+    "All sp3 C-H stretching modes are below 3000 cm^-1; the four named bands are 2960, 2925, 2870 and 2850 cm^-1 (Ch. 2 Table 2.1).",
+    "The four bands overlap into one continuous envelope, so a band between two of them (e.g. 2942) still belongs to the sp3 C-H group.",
+    "The 3000 cm^-1 division is a convenient reference: a C-H stretch above 3000 belongs to an sp or sp2 carbon, one below to an sp3 carbon (Ch. 2 Table 2.1 footnote; Ning Ch. 5.3.1.1).",
+    "The ratio of the intensities of the CH3 and CH2 bands estimates the CH3/CH2 ratio (Ning Ch. 5.3.1.1)."
+   ]
+  },
+  {
+   "id": "ch_sp2",
+   "name": "sp2 C-H stretch (olefinic / aromatic)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3100,
+     "hi": 3000,
+     "intensity": "w-m",
+     "note": "olefinic and aromatic C-H"
+    },
+    {
+     "lo": 3200,
+     "hi": 3000,
+     "intensity": "w-m",
+     "note": "arene C-H stretch, Table 5.4"
+    }
+   ],
+   "source": "Ch. 3 I.A, Ch. 5 II",
+   "rules": [
+    "C-H stretches for a hydrogen on an unsaturated carbon are above 3000; saturated below 3000"
+   ]
+  },
+  {
+   "id": "ch_sp",
+   "name": "sp C-H stretch (acetylenic)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3330,
+     "hi": 3330,
+     "tolerance": 50,
+     "intensity": "m-s",
+     "note": "R-C#C-H; highest of all C-H stretches"
+    }
+   ],
+   "source": "Ch. 4 I.A",
+   "rules": [
+    "Atypically intense in the IR even though there is usually only one such group per molecule"
+   ]
+  },
+  {
+   "id": "ch_olefin_terminal",
+   "name": "terminal =CH2 antisymmetric stretch",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3080,
+     "hi": 3080,
+     "tolerance": 30,
+     "intensity": "w",
+     "note": "=CH2 coupled stretches split"
+    }
+   ],
+   "source": "Ch. 3 I.B"
+  },
+  {
+   "id": "ch_olefin_nonterminal",
+   "name": "non-terminal =CH stretch",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 3030,
+     "hi": 3030,
+     "tolerance": 30,
+     "intensity": "w",
+     "note": "often only a shoulder on the sp3 band"
+    }
+   ],
+   "source": "Ch. 3 I.B"
+  },
+  {
+   "id": "ch3_deform",
+   "name": "sp3 C-H deformation",
+   "category": "C-H bend",
+   "ranges": [
+    {
+     "lo": 1460,
+     "hi": 1460,
+     "intensity": "s",
+     "note": "CH3 antisymmetric deformation, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1450,
+     "hi": 1450,
+     "intensity": "s",
+     "note": "CH2 symmetric deformation (scissor), Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1375,
+     "hi": 1375,
+     "intensity": "s",
+     "note": "CH3 symmetric (umbrella) deformation, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1305,
+     "hi": 1305,
+     "intensity": "w",
+     "note": "CH2 wagging all-in-phase, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1300,
+     "hi": 1300,
+     "intensity": "w",
+     "note": "CH2 twisting all-in-phase, Raman active, Table 2.1",
+     "tolerance": 15
+    },
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 40,
+     "intensity": "m",
+     "note": "CH2 wagging vibration, near 1250 cm^-1 when sulfur is bonded to a CH2 group (S-CH2), as in a thioalcohol (Thompson Ch. 2.23)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 2, Table 2.1"
+  },
+  {
+   "id": "ch2_rock",
+   "name": "methylene rocking (all-in-phase)",
+   "category": "C-H bend",
+   "ranges": [
+    {
+     "lo": 730,
+     "hi": 720,
+     "intensity": "s",
+     "note": "all-in-phase methylene rocking of a (CH2)n chain; requires four or more CH2 groups in a row (Ch. 2; Ning Ch. 5.4.1.1)"
+    }
+   ],
+   "source": "Ch. 2, Ch. 12 III",
+   "rules": [
+    "A weak band near 720 cm^-1 confirms four or more connected CH2 groups, i.e. a normal alkyl chain (Ch. 2; Ning Ch. 5.4.1.1)."
+   ]
+  },
+  {
+   "id": "cc_stretch",
+   "name": "C=C stretch (olefin)",
+   "category": "C=C",
+   "ranges": [
+    {
+     "lo": 1680,
+     "hi": 1665,
+     "intensity": "w",
+     "note": "trans, trisubstituted and tetrasubstituted olefins"
+    },
+    {
+     "lo": 1660,
+     "hi": 1630,
+     "intensity": "m-s",
+     "note": "vinyl, cis and vinylidene olefins"
+    }
+   ],
+   "source": "Ch. 3 II.A",
+   "rules": [
+    "In the Raman spectrum this is always intense and reliable",
+    "Conjugation lowers the C=C stretch by 20-30 cm^-1",
+    "The more symmetrically substituted an alkene is, the weaker is its stretching band in the IR",
+    "A sharp band at 1680-1630 cm^-1 medium or stronger indicates a C=C; absence does not prove absence"
+   ]
+  },
+  {
+   "id": "oop_vinylidene",
+   "name": "=CH2 wag (vinylidene R2C=CH2)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 890,
+     "hi": 890,
+     "tolerance": 20,
+     "intensity": "vs",
+     "note": "=CH2 wag of a vinylidene R2C=CH2; Mayo gives 890 +/- 5 and Thompson's figures put it at 885-895 cm^-1"
+    }
+   ],
+   "source": "Ch. 3 III.B.3"
+  },
+  {
+   "id": "oop_vinyl_terminal",
+   "name": "=CH2 wag (vinyl R-CH=CH2)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 910,
+     "hi": 910,
+     "tolerance": 20,
+     "intensity": "vs",
+     "note": "terminal =CH2 wag of a vinyl R-CH=CH2; Mayo gives 911 +/- 5 and Thompson's own figures put it at 903-910 cm^-1"
+    }
+   ],
+   "source": "Ch. 3 III.B.5"
+  },
+  {
+   "id": "oop_vinyl_trans",
+   "name": "trans C-H wag (vinyl R-CH=CH2 trans component)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 990,
+     "hi": 990,
+     "tolerance": 5,
+     "intensity": "vs",
+     "note": "vinyl trans wag; overtone usually not seen"
+    }
+   ],
+   "source": "Ch. 3 III.B.5"
+  },
+  {
+   "id": "oop_trans",
+   "name": "trans C-H wag (R-CH=CH-R)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 965,
+     "hi": 965,
+     "tolerance": 5,
+     "intensity": "vs",
+     "note": "raised to 1000-990 in conjugated systems"
+    }
+   ],
+   "source": "Ch. 3 III.B.4"
+  },
+  {
+   "id": "oop_cis",
+   "name": "cis C-H wag (R-CH=CH-R)",
+   "category": "C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 690,
+     "hi": 690,
+     "tolerance": 40,
+     "intensity": "m-w",
+     "note": "not a good group frequency; often broad; overtone may appear at 1420-1400"
+    }
+   ],
+   "source": "Ch. 3 III.B.6"
+  },
+  {
+   "id": "oop_cis_arom",
+   "name": "aromatic C-H out-of-plane bend, 3 adjacent H (meta)",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 810,
+     "hi": 750,
+     "intensity": "s",
+     "note": "3 adjacent ring C-H; the all-in-phase out-of-plane bend (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "arom_ring",
+   "name": "aromatic ring C-C stretch",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 1600,
+     "hi": 1600,
+     "tolerance": 10,
+     "intensity": "m-s",
+     "note": "v8a"
+    },
+    {
+     "lo": 1580,
+     "hi": 1580,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "v8b"
+    },
+    {
+     "lo": 1500,
+     "hi": 1500,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "v19a"
+    },
+    {
+     "lo": 1450,
+     "hi": 1450,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "v19b"
+    }
+   ],
+   "source": "Ch. 5 III, Table 5.4"
+  },
+  {
+   "id": "arom_pucker",
+   "name": "aromatic ring out-of-plane bend (ring puckering)",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 690,
+     "hi": 690,
+     "tolerance": 10,
+     "intensity": "m",
+     "note": "supports mono-, meta- or 1,3,5-substitution"
+    }
+   ],
+   "source": "Ch. 5, Table 5.4"
+  },
+  {
+   "id": "arom_sumtone",
+   "name": "aromatic C-H out-of-plane bend sum tones",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 2000,
+     "hi": 1650,
+     "intensity": "vw",
+     "note": "pattern match against reference standard confirms substitution pattern"
+    }
+   ],
+   "source": "Ch. 5 III.C"
+  },
+  {
+   "id": "arom_v6b",
+   "name": "v6b ring in-plane deformation",
+   "category": "aromatic ring",
+   "ranges": [
+    {
+     "lo": 630,
+     "hi": 605,
+     "intensity": "m-w",
+     "note": "1-substituted, Raman medium-weak, IR weak",
+     "raman": "m-w",
+     "ir": "w"
+    },
+    {
+     "lo": 650,
+     "hi": 620,
+     "intensity": "m-w",
+     "note": "1,4-substituted, Raman medium-weak, IR weak-very weak",
+     "raman": "m-w",
+     "ir": "w-vw"
+    }
+   ],
+   "source": "Ch. 5, Table 5.1"
+  },
+  {
+   "id": "cc_triple",
+   "name": "C#C stretch (acetylene)",
+   "category": "C#C",
+   "ranges": [
+    {
+     "lo": 2120,
+     "hi": 2120,
+     "tolerance": 20,
+     "intensity": "w",
+     "note": "R-C#C-H, mono-substituted; weak in IR, vs in Raman",
+     "raman": "vs",
+     "ir": "w"
+    },
+    {
+     "lo": 2225,
+     "hi": 2225,
+     "tolerance": 35,
+     "intensity": "vw",
+     "note": "R-C#C-R, disubstituted; extremely weak in IR, vs in Raman",
+     "raman": "vs",
+     "ir": "vw"
+    }
+   ],
+   "source": "Ch. 4 I.A, I.D"
+  },
+  {
+   "id": "cc_triple_bend",
+   "name": "C#C-H bend (acetylenic =CH wag)",
+   "category": "C#C",
+   "ranges": [
+    {
+     "lo": 630,
+     "hi": 630,
+     "tolerance": 40,
+     "intensity": "m-s",
+     "note": "acetylenic =CH bending vibration, ~630 cm^-1 (Ch. 4)"
+    },
+    {
+     "lo": 667,
+     "hi": 667,
+     "tolerance": 25,
+     "intensity": "m-s",
+     "note": "acetylenic =CH wagging of a terminal alkyne, 667 cm^-1 (Thompson Ch. 2.5); the in-plane component of phenyl acetylene is at 648 (Ch. 4)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 4 I.C",
+   "rules": [
+    "The acetylenic =CH bend is near 630 cm^-1 and appears as a medium-to-strong band in the IR (Ch. 4 I.C).",
+    "It lies in the fingerprint region, so it identifies the group only when the group is already known; the terminal-alkyne value is 667 cm^-1 (Thompson Ch. 2.5) and phenyl acetylene has in-plane and out-of-plane components at 648 and 611 cm^-1 (Ch. 4 I.C)."
+   ]
+  },
+  {
+   "id": "nitrile",
+   "name": "C#N stretch (nitrile)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2250,
+     "hi": 2250,
+     "tolerance": 10,
+     "intensity": "s",
+     "note": "unconjugated C#N, 2250 +/- 10 cm^-1; strong in both IR and Raman (Ch. 4 II.A)"
+    },
+    {
+     "lo": 2225,
+     "hi": 2225,
+     "tolerance": 15,
+     "intensity": "s",
+     "note": "conjugated C#N (to phenyl, C=C, ...), 2225 +/- 15 cm^-1; strong in both IR and Raman (Ch. 4 II.A)"
+    }
+   ],
+   "source": "Ch. 4 II.A",
+   "rules": [
+    "Unconjugated C#N 2250 +/- 10 cm^-1, conjugated 2225 +/- 15 cm^-1; both strong in the IR and in the Raman, so the two can be distinguished with confidence provided the wavenumber is determined accurately (Ch. 4 II.A).",
+    "In the Raman spectrum the C#N is always intense and evident, but in the IR the intensity is occasionally very low (Ch. 4).",
+    "Alpha-substitution by an electronegative atom reduces the IR intensity markedly and the band may not be seen at all (Ch. 4).",
+    "Raman is the most dependable technique for a nitrile (Table 12.1)."
+   ]
+  },
+  {
+   "id": "isonitrile",
+   "name": "N#C stretch (isonitrile)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2150,
+     "hi": 2150,
+     "tolerance": 50,
+     "intensity": "s",
+     "note": "about 100 cm^-1 lower than C#N"
+    }
+   ],
+   "source": "Ch. 4 II.C.1"
+  },
+  {
+   "id": "thiocyanate",
+   "name": "S-C#N stretch (thiocyanate)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2160,
+     "hi": 2150,
+     "intensity": "s",
+     "note": "alkyl R-S-C#N"
+    },
+    {
+     "lo": 2175,
+     "hi": 2160,
+     "intensity": "s",
+     "note": "aryl R-S-C#N"
+    }
+   ],
+   "source": "Ch. 4 II.C.2"
+  },
+  {
+   "id": "nitrile_oxide",
+   "name": "C#N=O stretch (nitrile oxide)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2350,
+     "hi": 2350,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "near coincidence with the CO2 antisymmetric stretch at 2349"
+    }
+   ],
+   "source": "Ch. 4 II.C.3"
+  },
+  {
+   "id": "cyanide_ion",
+   "name": "C#N stretch (cyanide ion)",
+   "category": "C#N",
+   "ranges": [
+    {
+     "lo": 2080,
+     "hi": 2080,
+     "tolerance": 15,
+     "intensity": "s",
+     "note": "aqueous solutions and crystals"
+    }
+   ],
+   "source": "Ch. 4 II.C.4"
+  },
+  {
+   "id": "allene",
+   "name": "cumulated C=C=C out-of-phase stretch",
+   "category": "allene",
+   "ranges": [
+    {
+     "lo": 2000,
+     "hi": 1950,
+     "intensity": "vs",
+     "note": "allene; weak in Raman"
+    },
+    {
+     "lo": 2000,
+     "hi": 1900,
+     "intensity": "s",
+     "note": "substituted allenes; very weak in Raman"
+    }
+   ],
+   "source": "Ch. 4 III.A"
+  },
+  {
+   "id": "ketene",
+   "name": "C=C=O stretch (ketene)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2200,
+     "hi": 2000,
+     "intensity": "vs",
+     "note": "linear system"
+    }
+   ],
+   "source": "Ch. 4 III.B"
+  },
+  {
+   "id": "oh_stretch",
+   "name": "O-H stretch",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 3640,
+     "hi": 3640,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free (unassociated) primary alcohol O-H, 3640 cm^-1 (Ch. 6)"
+    },
+    {
+     "lo": 3630,
+     "hi": 3630,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free secondary alcohol O-H (Ch. 6)"
+    },
+    {
+     "lo": 3615,
+     "hi": 3615,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free tertiary alcohol O-H (Ch. 6)"
+    },
+    {
+     "lo": 3600,
+     "hi": 3600,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free phenol O-H, 3600 +/- 15 cm^-1 (Ch. 6)"
+    },
+    {
+     "lo": 3520,
+     "hi": 3520,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "free carboxylic acid monomer O-H (Ch. 6)"
+    },
+    {
+     "lo": 3350,
+     "hi": 3350,
+     "tolerance": 60,
+     "intensity": "vs",
+     "note": "hydrogen-bonded alcohol O-H, near 3500-3200 cm^-1 as a strong and broad absorption (Thompson Ch. 2.11), centred about 3350 cm^-1 (Ch. 6)"
+    },
+    {
+     "lo": 3000,
+     "hi": 3000,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "carboxylic acid dimer O-H, ~3000 cm^-1 with a tail to 2500 (Ch. 6, Ning Ch. 5)"
+    },
+    {
+     "lo": 3450,
+     "hi": 2500,
+     "intensity": "vs",
+     "note": "the whole hydrogen-bonded O-H region"
+    }
+   ],
+   "source": "Ch. 6 III.A",
+   "rules": [
+    "Any fundamental IR band above 3500 cm^-1 can be confidently assigned to the O-H group (Ch. 6).",
+    "Hydrogen bonding lowers, broadens and intensifies the O-H band, so the position depends on the state of the sample (Ch. 6).",
+    "The free O-H values are 3640 (primary alcohol), 3630 (secondary), 3615 (tertiary), 3600 (phenol) and 3520 (carboxylic acid monomer); the higher the acidity the lower the frequency (Ch. 6)."
+   ]
+  },
+  {
+   "id": "oh_bend",
+   "name": "O-H in-plane bend (R-O-H)",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 1350,
+     "hi": 1350,
+     "tolerance": 50,
+     "intensity": "s",
+     "note": "raised by hydrogen bonding"
+    },
+    {
+     "lo": 1410,
+     "hi": 1410,
+     "tolerance": 10,
+     "intensity": "s",
+     "note": "alkyl alcohol, broad"
+    }
+   ],
+   "source": "Ch. 6 III.B, IV.A"
+  },
+  {
+   "id": "oh_oop",
+   "name": "C-O-H out-of-plane bend (alcohol torsion)",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 700,
+     "hi": 700,
+     "tolerance": 45,
+     "intensity": "m",
+     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, ~700 +/- 50 cm^-1 in a liquid or solid (Ch. 6 III.C)"
+    },
+    {
+     "lo": 939,
+     "hi": 939,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "C-O-H out-of-plane band of a free alcohol, 939 cm^-1 (Thompson Ch. 2.11)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 6 III.C, IV.B",
+   "rules": [
+    "In a liquid or solid the C-O-H torsion of an alcohol is a broad band near 700 +/- 50 cm^-1 and is of little diagnostic value (Ch. 6 III.C).",
+    "For a free (non-hydrogen-bonded) alcohol it is a sharp band at 939 cm^-1 (Thompson Ch. 2.11)."
+   ]
+  },
+  {
+   "id": "acid_2600",
+   "name": "carboxylic acid '2600 cm^-1' sum tones",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 2600,
+     "hi": 2600,
+     "tolerance": 100,
+     "intensity": "w",
+     "note": "one to three weak sharp bands; very characteristic confirmation of a carboxylic acid"
+    }
+   ],
+   "source": "Ch. 6 IV.B"
+  },
+  {
+   "id": "nh_stretch",
+   "name": "N-H stretch",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 3500,
+     "hi": 3410,
+     "intensity": "m",
+     "note": "free amide primary"
+    },
+    {
+     "lo": 3480,
+     "hi": 3395,
+     "intensity": "m",
+     "note": "free aryl amine primary"
+    },
+    {
+     "lo": 3390,
+     "hi": 3330,
+     "intensity": "m",
+     "note": "free alkyl amine primary"
+    },
+    {
+     "lo": 3450,
+     "hi": 3450,
+     "tolerance": 60,
+     "intensity": "m",
+     "note": "aromatic amine antisymmetric"
+    },
+    {
+     "lo": 3375,
+     "hi": 3375,
+     "tolerance": 45,
+     "intensity": "m",
+     "note": "aromatic amine symmetric"
+    },
+    {
+     "lo": 3375,
+     "hi": 3375,
+     "tolerance": 25,
+     "intensity": "m",
+     "note": "aliphatic amine antisymmetric"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 30,
+     "intensity": "m",
+     "note": "aliphatic amine symmetric"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 50,
+     "intensity": "b",
+     "note": "secondary amine, single band"
+    },
+    {
+     "lo": 3450,
+     "hi": 3450,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "free secondary amine"
+    },
+    {
+     "lo": 3350,
+     "hi": 3180,
+     "intensity": "m",
+     "note": "hydrogen-bonded primary amide, two bands"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "secondary amide, H trans to C=O"
+    },
+    {
+     "lo": 3160,
+     "hi": 3160,
+     "tolerance": 20,
+     "intensity": "m",
+     "note": "secondary amide, H cis to C=O (lactams)"
+    },
+    {
+     "lo": 2800,
+     "hi": 2600,
+     "intensity": "m-s",
+     "note": "amine salts: several bands in the region 2800-2200 cm^-1, sometimes weak and sometimes strong, superimposed on a very broad background (Ch. 6 V.F)"
+    }
+   ],
+   "source": "Ch. 6 V.B, V.C, Ch. 8 I.B",
+   "rules": [
+    "In the IR, N-H bands are less intense than O-H bands, but in Raman spectra they are more intense",
+    "The more basic the N-H, the weaker is the N-H stretch in the IR"
+   ]
+  },
+  {
+   "id": "nh2_scissor",
+   "name": "NH2 scissoring (primary amine)",
+   "category": "N-H bend",
+   "ranges": [
+    {
+     "lo": 1620,
+     "hi": 1620,
+     "tolerance": 30,
+     "intensity": "s-m",
+     "note": "broad in IR"
+    }
+   ],
+   "source": "Ch. 6 V.C.2"
+  },
+  {
+   "id": "nh2_wag",
+   "name": "NH2 wagging (primary amine)",
+   "category": "N-H bend",
+   "ranges": [
+    {
+     "lo": 800,
+     "hi": 800,
+     "tolerance": 40,
+     "intensity": "s",
+     "note": "broad in IR"
+    }
+   ],
+   "source": "Ch. 6 V.C.3"
+  },
+  {
+   "id": "nh_bend_secondary",
+   "name": "N-H bend (secondary amine)",
+   "category": "N-H bend",
+   "ranges": [
+    {
+     "lo": 1500,
+     "hi": 1500,
+     "tolerance": 50,
+     "intensity": "m-w",
+     "note": ""
+    }
+   ],
+   "source": "Ch. 6 V.D"
+  },
+  {
+   "id": "carbonyl",
+   "name": "C=O stretch (carbonyl)",
+   "category": "C=O",
+   "reference": 1715,
+   "reference_note": "acetone, 1715 cm^-1 neat, 1719 CCl4, 1712 CHCl3",
+   "ranges": [
+    {
+     "lo": 1725,
+     "hi": 1700,
+     "intensity": "s",
+     "note": "ketones, aliphatic, open chain"
+    },
+    {
+     "lo": 1700,
+     "hi": 1675,
+     "intensity": "s",
+     "note": "ketones, conjugated"
+    },
+    {
+     "lo": 1800,
+     "hi": 1800,
+     "intensity": "s",
+     "note": "acid halides, >1800"
+    },
+    {
+     "lo": 1800,
+     "hi": 1735,
+     "intensity": "s",
+     "note": "esters, aliphatic; the carbonyl of a strained ring (a lactone) or an anhydride lies higher (an anhydride high band is 1840-1810)"
+    },
+    {
+     "lo": 1735,
+     "hi": 1720,
+     "intensity": "s",
+     "note": "esters, conjugated"
+    },
+    {
+     "lo": 1780,
+     "hi": 1760,
+     "intensity": "s",
+     "note": "esters, conjugated to oxygen"
+    },
+    {
+     "lo": 1855,
+     "hi": 1810,
+     "intensity": "s",
+     "note": "anhydrides, aliphatic, open chain (high band); cyclic anhydrides lie higher (maleic anhydride 1846 cm^-1)",
+     "source": "Lin-Vien et al. (1991) Ch. 18 Sadtler card for maleic anhydride: the C=O band at 1846 cm^-1; Mayo Ch. 7 gives 1840-1810 for open-chain anhydrides"
+    },
+    {
+     "lo": 1770,
+     "hi": 1740,
+     "intensity": "s",
+     "note": "anhydrides, aliphatic, open chain (low band); the two carbonyls are coupled"
+    },
+    {
+     "lo": 1725,
+     "hi": 1710,
+     "intensity": "s",
+     "note": "acids, aliphatic"
+    },
+    {
+     "lo": 1735,
+     "hi": 1720,
+     "intensity": "s",
+     "note": "aldehydes"
+    },
+    {
+     "lo": 1855,
+     "hi": 1810,
+     "intensity": "s",
+     "note": "anhydride C=O, high band of the coupled doublet",
+     "source": "Lin-Vien et al. (1991) Ch. 18 Sadtler card for maleic anhydride: the C=O band at 1846 cm^-1; Mayo Ch. 7 gives 1840-1810 for open-chain anhydrides"
+    }
+   ],
+   "source": "Ch. 7, Table 7.7",
+   "rules": [
+    "Factors that raise the C=O frequency: electronegative substitution, decrease in the C-CO-C internal bond angle",
+    "Factors that lower the C=O frequency: conjugation, hydrogen bonding",
+    "Ester carbonyls commonly lie 20-40 cm^-1 higher than simple aliphatic ketones"
+   ]
+  },
+  {
+   "id": "amide_I",
+   "name": "Amide I (C=O stretch of an amide)",
+   "category": "amide",
+   "ranges": [
+    {
+     "lo": 1690,
+     "hi": 1650,
+     "intensity": "vs",
+     "note": "primary amide, R-CO-NH2"
+    },
+    {
+     "lo": 1650,
+     "hi": 1640,
+     "intensity": "vs",
+     "note": "secondary amide, R-CO-NH-R'"
+    },
+    {
+     "lo": 1630,
+     "hi": 1630,
+     "tolerance": 20,
+     "intensity": "vs",
+     "note": "tertiary amide, R-CO-NR'R''"
+    }
+   ],
+   "source": "Ch. 8 I.A",
+   "rules": [
+    "The amide I band comes around 1650 cm^-1, about 65 cm^-1 lower than the reference ketone value of 1715",
+    "Raised by the electronegative N atom, lowered by resonance with the nonbonding electrons on N, lowered by hydrogen bonding"
+   ]
+  },
+  {
+   "id": "amide_II",
+   "name": "Amide II",
+   "category": "amide",
+   "ranges": [
+    {
+     "lo": 1630,
+     "hi": 1620,
+     "intensity": "s",
+     "note": "primary amide, NH2 scissors; may hide under amide I"
+    },
+    {
+     "lo": 1570,
+     "hi": 1530,
+     "intensity": "vs",
+     "note": "secondary amide, C-N stretch plus N-H in-plane bend"
+    }
+   ],
+   "source": "Ch. 8 I.A, I.D",
+   "rules": [
+    "The 1550 cm^-1 band is characteristic of trans secondary amides only; lactams, which must be cis, do not have it",
+    "Tertiary amides do not have amide II",
+    "Only two other groups have bands near 1550: the carboxylate ion and the nitro group; each has a second strong characteristic band"
+   ]
+  },
+  {
+   "id": "carboxylate",
+   "name": "carboxylate ion -COO- antisymmetric stretch",
+   "category": "carboxylate",
+   "ranges": [
+    {
+     "lo": 1580,
+     "hi": 1580,
+     "tolerance": 30,
+     "intensity": "vs",
+     "note": "widely variable in position and intensity; often not helpful"
+    }
+   ],
+   "source": "Ch. 8 II.B"
+  },
+  {
+   "id": "carboxylate_sym",
+   "name": "carboxylate ion -COO- symmetric stretch",
+   "category": "carboxylate",
+   "ranges": [
+    {
+     "lo": 1360,
+     "hi": 1360,
+     "tolerance": 60,
+     "intensity": "s-m",
+     "note": "widely variable in position and intensity; often not helpful"
+    }
+   ],
+   "source": "Ch. 8 II.B"
+  },
+  {
+   "id": "ether",
+   "name": "C-O-C antisymmetric stretch (ether)",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1100,
+     "hi": 1100,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "saturated C-O-C antisymmetric stretch, 1100 +/- 50 cm^-1; the only band characteristic of ethers (Ch. 8 III.B). A common group, so it outranks the siloxane in the same window."
+    },
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "doubly unsaturated C-O-C, including aryl; often slightly broad (Ch. 8 III.B)"
+    }
+   ],
+   "source": "Ch. 8 III.B",
+   "rules": [
+    "The antisymmetric stretch is a good group frequency; the symmetric one is not (Ch. 8 III.B).",
+    "A saturated ether is 1100 +/- 50 cm^-1 and a doubly unsaturated one 1250 +/- 20 cm^-1 (Ch. 8 III.B)."
+   ]
+  },
+  {
+   "id": "epoxide",
+   "name": "epoxide C-O-C stretch",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "symmetric stretch"
+    },
+    {
+     "lo": 860,
+     "hi": 860,
+     "tolerance": 40,
+     "intensity": "s",
+     "note": "antisymmetric stretch, the better band"
+    }
+   ],
+   "source": "Ch. 8 III.B.5",
+   "rules": [
+    "The bands of the addition products of ethylene oxide or propylene oxide (commonly used as nonionic surfactants) are at about 1110 and about 940 cm^-1, the latter weaker (Ning Ch. 5.4.1.5).",
+    "The epoxide C-O-C bands are not reliable unless one is only asking whether or not the sample is an epoxide; then they are suggestive (Ch. 8 III.B.5)."
+   ]
+  },
+  {
+   "id": "ester_co",
+   "name": "ester C-O stretch (acyl-oxygen)",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1200,
+     "hi": 1200,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "about 50 cm^-1 lower than for unsaturated ethers; near 1230 in acetates"
+    }
+   ],
+   "source": "Ch. 8 III.C"
+  },
+  {
+   "id": "anhydride_co",
+   "name": "anhydride C-O stretch",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1250,
+     "hi": 1250,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "cyclic anhydride"
+    },
+    {
+     "lo": 1050,
+     "hi": 1050,
+     "tolerance": 50,
+     "intensity": "vs",
+     "note": "open-chain anhydride"
+    }
+   ],
+   "source": "Ch. 8 III.D"
+  },
+  {
+   "id": "peroxide",
+   "name": "peroxide O-O stretch",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 890,
+     "hi": 820,
+     "intensity": "w",
+     "note": "said to be the O-O bond stretch; of little use"
+    }
+   ],
+   "source": "Ch. 8 III.E"
+  },
+  {
+   "id": "nitro_asym",
+   "name": "nitro NO2 antisymmetric stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1601,
+     "hi": 1531,
+     "intensity": "vs",
+     "note": "aliphatic nitro"
+    },
+    {
+     "lo": 1555,
+     "hi": 1487,
+     "intensity": "vs",
+     "note": "aromatic nitro"
+    },
+    {
+     "lo": 1640,
+     "hi": 1620,
+     "intensity": "vs",
+     "note": "organic nitrate R-O-NO2, about 70 cm^-1 higher than nitro"
+    }
+   ],
+   "source": "Ch. 9 III.B",
+   "rules": [
+    "In the vapor-phase IR the antisymmetric band is 2-16 times stronger than the symmetric band"
+   ]
+  },
+  {
+   "id": "nitro_sym",
+   "name": "nitro NO2 symmetric stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1381,
+     "hi": 1310,
+     "intensity": "s",
+     "note": "aliphatic nitro",
+     "tolerance": 20
+    },
+    {
+     "lo": 1357,
+     "hi": 1318,
+     "intensity": "s",
+     "note": "aromatic nitro",
+     "tolerance": 20
+    },
+    {
+     "lo": 1285,
+     "hi": 1270,
+     "intensity": "vs",
+     "note": "organic nitrate, about 70 cm^-1 lower than nitro",
+     "tolerance": 20
+    }
+   ],
+   "source": "Ch. 9 III.B"
+  },
+  {
+   "id": "nitroso",
+   "name": "nitroso N=O stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1620,
+     "hi": 1540,
+     "intensity": "s",
+     "note": "aliphatic nitroso monomer"
+    },
+    {
+     "lo": 1525,
+     "hi": 1490,
+     "intensity": "s",
+     "note": "conjugated nitroso monomer"
+    },
+    {
+     "lo": 1290,
+     "hi": 1290,
+     "tolerance": 60,
+     "intensity": "s",
+     "note": "primary and secondary alkyl nitroso dimer"
+    }
+   ],
+   "source": "Ch. 9 II.B"
+  },
+  {
+   "id": "nitrite",
+   "name": "nitrite N=O stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1680,
+     "hi": 1653,
+     "intensity": "s",
+     "note": "trans isomer"
+    },
+    {
+     "lo": 1625,
+     "hi": 1613,
+     "intensity": "s",
+     "note": "cis isomer"
+    }
+   ],
+   "source": "Ch. 9 II.C"
+  },
+  {
+   "id": "nitrosoamine",
+   "name": "nitrosoamine N=O stretch",
+   "category": "nitrogen-oxygen",
+   "ranges": [
+    {
+     "lo": 1490,
+     "hi": 1490,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "alkyl monomer, vapor"
+    },
+    {
+     "lo": 1450,
+     "hi": 1450,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "solution monomer"
+    },
+    {
+     "lo": 1310,
+     "hi": 1310,
+     "tolerance": 40,
+     "intensity": "s",
+     "note": "dimer"
+    }
+   ],
+   "source": "Ch. 9 II.D"
+  },
+  {
+   "id": "silane",
+   "name": "Si-H stretch",
+   "category": "silicon",
+   "ranges": [
+    {
+     "lo": 2280,
+     "hi": 2050,
+     "intensity": "s",
+     "note": "Si-H stretching vibration, 2280-2050 cm^-1 (Ch. 9); strong and sharp in the IR"
+    },
+    {
+     "lo": 2110,
+     "hi": 2094,
+     "intensity": "s",
+     "note": "alkyl Si-H",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    },
+    {
+     "lo": 2153,
+     "hi": 2142,
+     "intensity": "s",
+     "note": "R-SiH3",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    },
+    {
+     "lo": 2138,
+     "hi": 2117,
+     "intensity": "s",
+     "note": "R2SiH2",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 9 II"
+  },
+  {
+   "id": "sime_me",
+   "name": "Si-CH3 symmetric deformation",
+   "category": "silicon",
+   "ranges": [
+    {
+     "lo": 1280,
+     "hi": 1255,
+     "intensity": "s",
+     "note": "strong and sharp in IR, weak in Raman"
+    }
+   ],
+   "source": "Ch. 9 III"
+  },
+  {
+   "id": "siloxane",
+   "name": "Si-O-Si antisymmetric stretch (siloxane)",
+   "category": "silicon",
+   "ranges": [
+    {
+     "lo": 1100,
+     "hi": 1000,
+     "intensity": "vvs",
+     "note": "very strong and broad in IR; doublet near 1090 and 1020 for polymers"
+    }
+   ],
+   "source": "Ch. 9 IV"
+  },
+  {
+   "id": "ph",
+   "name": "P-H stretch",
+   "category": "phosphorus",
+   "ranges": [
+    {
+     "lo": 2505,
+     "hi": 2222,
+     "intensity": "s",
+     "note": "strong and sharp in IR and Raman"
+    }
+   ],
+   "source": "Ch. 9 II"
+  },
+  {
+   "id": "po",
+   "name": "P-O stretch",
+   "category": "phosphorus",
+   "ranges": [
+    {
+     "lo": 1350,
+     "hi": 1250,
+     "intensity": "s",
+     "note": "free P-O stretch"
+    },
+    {
+     "lo": 1240,
+     "hi": 1190,
+     "intensity": "vs",
+     "note": "aromatic P-O-C"
+    },
+    {
+     "lo": 1050,
+     "hi": 990,
+     "intensity": "vs",
+     "note": "aliphatic P-O-C"
+    },
+    {
+     "lo": 1025,
+     "hi": 900,
+     "intensity": "s",
+     "note": "P-O-P out-of-phase stretch"
+    }
+   ],
+   "source": "Ch. 9 IV, V, VI"
+  },
+  {
+   "id": "sh",
+   "name": "S-H stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 2565,
+     "hi": 2565,
+     "tolerance": 25,
+     "intensity": "w",
+     "note": "S-H stretching vibration, a weak absorption near 2565 cm^-1; although weak it is often a good indicator for thioalcohols and thiophenols (Thompson Ch. 2.23)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Thompson Ch. 2.23 (2565 cm^-1); Ch. 9 (2600-2550)",
+   "rules": [
+    "The S-H stretching vibration appears as a WEAK absorption near 2565 cm^-1; although weak, it is often a good indicator for thioalcohols and thiophenols (Thompson Ch. 2.23).",
+    "It is often not recognised because of overtone bands in the same region (Thompson Ch. 2.23).",
+    "In the Raman the S-H is strong (Table 12.1)."
+   ]
+  },
+  {
+   "id": "cs",
+   "name": "C-S stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 715,
+     "hi": 625,
+     "intensity": "m",
+     "note": "C-S stretching vibration, 715-625 cm^-1; a weak absorption, often obscured by other absorptions and of little diagnostic value (Thompson Ch. 2.23)",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Thompson Ch. 2.23 (715-625 cm^-1); Ch. 9"
+  },
+  {
+   "id": "ss",
+   "name": "S-S stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 530,
+     "hi": 530,
+     "tolerance": 60,
+     "intensity": "m-s",
+     "note": "in Raman; very weak in IR",
+     "raman": "m-s",
+     "ir": "m-w"
+    }
+   ],
+   "source": "Ch. 9 II.B"
+  },
+  {
+   "id": "so",
+   "name": "S-O stretch",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 1050,
+     "hi": 1050,
+     "tolerance": 20,
+     "intensity": "s",
+     "note": "sulfoxide"
+    },
+    {
+     "lo": 1130,
+     "hi": 1130,
+     "tolerance": 10,
+     "intensity": "s",
+     "note": "sulfinic ester"
+    },
+    {
+     "lo": 1210,
+     "hi": 1210,
+     "tolerance": 30,
+     "intensity": "vs",
+     "note": "sulfite"
+    }
+   ],
+   "source": "Ch. 9 III.C"
+  },
+  {
+   "id": "so2_asym",
+   "name": "S=O antisymmetric stretch (sulfone)",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 1340,
+     "hi": 1310,
+     "intensity": "vs",
+     "note": "sulfone"
+    },
+    {
+     "lo": 1430,
+     "hi": 1330,
+     "intensity": "s",
+     "note": "sulfonate"
+    },
+    {
+     "lo": 1450,
+     "hi": 1350,
+     "intensity": "s",
+     "note": "sulfate"
+    },
+    {
+     "lo": 1340,
+     "hi": 1340,
+     "tolerance": 30,
+     "intensity": "s",
+     "note": "sulfonamide"
+    }
+   ],
+   "source": "Ch. 9 III.D"
+  },
+  {
+   "id": "so2_sym",
+   "name": "S=O symmetric stretch (sulfone)",
+   "category": "sulfur",
+   "ranges": [
+    {
+     "lo": 1165,
+     "hi": 1135,
+     "intensity": "vs",
+     "note": "sulfone"
+    },
+    {
+     "lo": 1200,
+     "hi": 1140,
+     "intensity": "s",
+     "note": "sulfonate"
+    },
+    {
+     "lo": 1230,
+     "hi": 1150,
+     "intensity": "s",
+     "note": "sulfate"
+    },
+    {
+     "lo": 1150,
+     "hi": 1150,
+     "tolerance": 30,
+     "intensity": "vs",
+     "note": "sulfonamide"
+    }
+   ],
+   "source": "Ch. 9 III.D"
+  },
+  {
+   "id": "cf",
+   "name": "C-F stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 1400,
+     "hi": 1000,
+     "intensity": "vvs",
+     "note": "C--F, 1400-1000 cm^-1; if there is only one F on a carbon, 1100-1000; as more fluorines are added the frequency rises (Ch. 9)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN II"
+  },
+  {
+   "id": "ccl",
+   "name": "C-Cl stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 760,
+     "hi": 550,
+     "intensity": "s",
+     "note": "aliphatic C--Cl, 760-550 cm^-1 (Ch. 9)"
+    },
+    {
+     "lo": 800,
+     "hi": 600,
+     "intensity": "s",
+     "note": "aromatic C--Cl, 800-600 cm^-1; usually s in the IR, vs in the Raman (Ch. 9)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN III.A, IV"
+  },
+  {
+   "id": "cbr",
+   "name": "C-Br stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 700,
+     "hi": 510,
+     "intensity": "s",
+     "note": "aliphatic C--Br, 700-510 cm^-1; usually s in the IR, vs in the Raman (Ch. 9)"
+    },
+    {
+     "lo": 620,
+     "hi": 450,
+     "intensity": "s",
+     "note": "aromatic C--Br, 600-500 cm^-1 in Ch. 9; the reference spectrum of bromobenzene (Appendix 1) puts the band at 457 cm^-1, so the range is extended down to 450 cm^-1",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN III.A, IV",
+   "rules": [
+    "The C--X frequencies are sensitive to rotational conformation (Ch. 9).",
+    "The halogens do not have good group frequencies, so a halogen cannot be identified from the IR alone; the Beilstein test is needed (Ch. 9)."
+   ]
+  },
+  {
+   "id": "ci",
+   "name": "C-I stretch",
+   "category": "halogen",
+   "ranges": [
+    {
+     "lo": 600,
+     "hi": 480,
+     "intensity": "s",
+     "note": "aliphatic C--I, 600-480 cm^-1 (Ch. 9)"
+    },
+    {
+     "lo": 500,
+     "hi": 500,
+     "tolerance": 25,
+     "intensity": "s",
+     "note": "aromatic C--I, ~500 cm^-1 (Ch. 9)"
+    }
+   ],
+   "source": "Ch. 9 HALOGEN III.A, IV"
+  },
+  {
+   "id": "aldehyde_CH",
+   "name": "aldehyde C-H stretch (Fermi doublet)",
+   "category": "C-H stretch",
+   "ranges": [
+    {
+     "lo": 2820,
+     "hi": 2820,
+     "tolerance": 35,
+     "intensity": "m",
+     "note": "one leg of the aldehyde Fermi doublet (Mayo 2851/2750; Ning 2820/2720)"
+    },
+    {
+     "lo": 2720,
+     "hi": 2720,
+     "tolerance": 35,
+     "intensity": "m",
+     "note": "one leg of the aldehyde Fermi doublet (Mayo 2750/2740; Ning 2720)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "The aldehyde C-H stretch is a Fermi resonance of the C-H stretch and the overtone of the C-H bend (Ning Ch. 5).",
+    "Confirm an aldehyde with the carbonyl band: the aldehyde C-H pair alone is not proof (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ch. 2 Ex. (2851, 2750 cm^-1); Ch. 12 (2740 cm^-1); Ning Ch. 5 (2820, 2720)"
+  },
+  {
+   "id": "co2_background",
+   "name": "CO2 background band (atmospheric artifact)",
+   "category": "artifact",
+   "ranges": [
+    {
+     "lo": 2365,
+     "hi": 2365,
+     "tolerance": 12,
+     "intensity": "m",
+     "note": "CO2 in air always gives IR bands here; ignore them (Ning Ch. 5)"
+    },
+    {
+     "lo": 2335,
+     "hi": 2335,
+     "tolerance": 12,
+     "intensity": "m",
+     "note": "CO2 in air always gives IR bands here; ignore them (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "Except the two CO2 background bands at ~2365 and ~2335 cm^-1, every other band in the 2500-2000 cm^-1 region should not be ignored, even when its intensity is small (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ning Ch. 5.3.1.2, 5.4.1.2"
+  },
+  {
+   "id": "imine",
+   "name": "C=N stretch (imine)",
+   "category": "C=N",
+   "ranges": [
+    {
+     "lo": 1690,
+     "hi": 1630,
+     "intensity": "m",
+     "note": "imine group, medium intensity (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "The imine group produces an IR absorption band in the 1690-1630 cm^-1 region with a medium intensity (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ning Ch. 5.4.1.3"
+  },
+  {
+   "id": "heteroaromatic",
+   "name": "heteroaromatic ring stretch (pyridine, furan, pyran)",
+   "category": "heteroaromatic",
+   "ranges": [
+    {
+     "lo": 1600,
+     "hi": 1600,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "common to pyridine, furan and pyran rings (Ning Ch. 5)"
+    },
+    {
+     "lo": 1570,
+     "hi": 1570,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "pyridine ring (Ning Ch. 5)"
+    },
+    {
+     "lo": 1500,
+     "hi": 1500,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "pyridine, furan and pyran rings (Ning Ch. 5)"
+    },
+    {
+     "lo": 1435,
+     "hi": 1435,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "pyridine ring (Ning Ch. 5)"
+    },
+    {
+     "lo": 1400,
+     "hi": 1400,
+     "tolerance": 15,
+     "intensity": "m",
+     "note": "furan and pyran rings (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "note": "heteroaromatic rings give bands similar to the phenyl ring: pyridine at about 1600, 1570, 1500 and 1435 cm^-1; furan at about 1600, 1500 and 1400 cm^-1; pyran at about 1600, 1500 and 1400 cm^-1 (Ning Ch. 5.3.1.3, 5.4.1.3)",
+   "secondary_source": "Ning Ch. 5.3.1.3, 5.4.1.3"
+  },
+  {
+   "id": "methyl_branch",
+   "name": "CH3 symmetric deformation, split (branched alkyl)",
+   "category": "C-H bend",
+   "ranges": [
+    {
+     "lo": 1385,
+     "hi": 1385,
+     "tolerance": 8,
+     "intensity": "m",
+     "note": "upper leg of the split umbrella band of an isopropyl or gem-dimethyl group"
+    },
+    {
+     "lo": 1365,
+     "hi": 1365,
+     "tolerance": 8,
+     "intensity": "m",
+     "note": "lower leg of the split umbrella band of an isopropyl, gem-dimethyl or tert-butyl group"
+    },
+    {
+     "lo": 1395,
+     "hi": 1395,
+     "tolerance": 8,
+     "intensity": "w",
+     "note": "upper leg for a tert-butyl group, often much weaker than the 1365 leg"
+    }
+   ],
+   "source": "Ch. 2 G.3",
+   "rules": [
+    "The 1378 cm^-1 symmetric methyl deformation is split into a doublet about 20 cm^-1 apart, with peaks near 1385 and 1365 cm^-1, when more than one methyl is attached to the same carbon (isopropyl, gem-dimethyl) (Ch. 2 G.3).",
+    "For a tert-butyl group the doublet has a weak upper leg near 1395 and a stronger lower leg near 1365 cm^-1 (Ch. 2 G.3).",
+    "A singlet at 1378 rules out gem-dimethyl, isopropyl and tert-butyl groups (Ch. 15 answer, Ex. 1).",
+    "The wavenumber of the umbrella band is inversely dependent on the CH3-C-CH3 bond angle, so gem-methyl internal bond angles can be estimated from it (Ch. 2 G.3)."
+   ]
+  },
+  {
+   "id": "water_artifact",
+   "name": "water band (moisture or isolated H2O)",
+   "category": "artifact",
+   "ranges": [
+    {
+     "lo": 1630,
+     "hi": 1630,
+     "tolerance": 12,
+     "intensity": "m",
+     "note": "isolated water; hydroxyl groups do NOT have this band (Ning Ch. 5)"
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 60,
+     "intensity": "m",
+     "note": "trace moisture in a KBr disk or a small amount of water (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ning Ch. 5 (independent cross-check source)",
+   "rules": [
+    "Water shows an absorption band at about 1630 cm^-1 with an overtone near 3300 cm^-1, which can interfere with hydroxyl detection (Ning Ch. 5).",
+    "A hydroxyl group is distinguished from a small quantity of water by the C-O absorption in the 1250-1050 cm^-1 region (Ning Ch. 5)."
+   ],
+   "secondary_source": "Ning Ch. 5.4.1.1"
+  },
+  {
+   "id": "arom_1H",
+   "name": "aromatic C-H out-of-plane bend (1 isolated ring H)",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 900,
+     "hi": 860,
+     "intensity": "s",
+     "note": "one isolated ring hydrogen; the higher the substitution, the higher the frequency (Ning Ch. 5)"
+    }
+   ],
+   "source": "Ch. 5, Table 5.4"
+  },
+  {
+   "id": "isocyanate",
+   "name": "N=C=O stretch (isocyanate)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2300,
+     "hi": 2250,
+     "intensity": "vs",
+     "note": "out-of-phase stretch, very broad in the IR"
+    },
+    {
+     "lo": 1450,
+     "hi": 1400,
+     "intensity": "w",
+     "note": "in-phase stretch, strong in the Raman"
+    }
+   ],
+   "source": "Ch. 4",
+   "rules": [
+    "The out-of-phase stretch has a complex band structure with side bands; conjugation and physical state have little effect (Ch. 4).",
+    "The band is near the nitrile position, but the isocyanate band is much broader and about 40 times more intense, so there is little chance of confusion (Ch. 4)."
+   ]
+  },
+  {
+   "id": "isothiocyanate",
+   "name": "N=C=S stretch (isothiocyanate)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2300,
+     "hi": 2000,
+     "intensity": "vs",
+     "note": "out-of-phase stretch, very broad; the two bands at about 2200 and 2100 cm^-1 are the usual appearance"
+    },
+    {
+     "lo": 1090,
+     "hi": 925,
+     "intensity": "w",
+     "note": "in-phase stretch, strong in the Raman"
+    }
+   ],
+   "source": "Ch. 4",
+   "rules": [
+    "Fermi resonance is probably responsible for the two bands in the out-of-phase stretching region (Ch. 4)."
+   ]
+  },
+  {
+   "id": "azide",
+   "name": "N3 stretch (azide)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2160,
+     "hi": 2120,
+     "intensity": "s",
+     "note": "organic azide"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "diazo",
+   "name": "C=N=N stretch (diazo compound)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2200,
+     "hi": 2000,
+     "intensity": "s",
+     "note": "diazo compound"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "carbodiimide",
+   "name": "N=C=N stretch (carbodiimide)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2160,
+     "hi": 2100,
+     "intensity": "vs",
+     "note": "carbodiimide"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "ketene_imine",
+   "name": "C=C=N stretch (ketene imine)",
+   "category": "cumulated",
+   "ranges": [
+    {
+     "lo": 2060,
+     "hi": 2000,
+     "intensity": "s",
+     "note": "ketene imine"
+    }
+   ],
+   "source": "Ch. 4"
+  },
+  {
+   "id": "oop_arom_5H",
+   "name": "aromatic C-H out-of-plane bend, 5 adjacent H",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 770,
+     "hi": 730,
+     "intensity": "s",
+     "note": "5 adjacent ring C-H, as in a monosubstituted benzene (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "oop_arom_4H",
+   "name": "aromatic C-H out-of-plane bend, 4 adjacent H",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 770,
+     "hi": 735,
+     "intensity": "s",
+     "note": "4 adjacent ring C-H, as in a 1,2-disubstituted benzene (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "oop_arom_2H",
+   "name": "aromatic C-H out-of-plane bend, 2 adjacent H",
+   "category": "aromatic C-H out-of-plane",
+   "ranges": [
+    {
+     "lo": 860,
+     "hi": 800,
+     "intensity": "s",
+     "note": "2 adjacent ring C-H, as in a 1,4-disubstituted benzene (Table 5.2, 5.3)"
+    }
+   ],
+   "source": "Ch. 5, Tables 5.2, 5.3"
+  },
+  {
+   "id": "bh",
+   "name": "B-H stretch (borane)",
+   "category": "B-H",
+   "ranges": [
+    {
+     "lo": 2400,
+     "hi": 2350,
+     "intensity": "s",
+     "note": "B-H stretching vibration near 2380 cm^-1",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+    }
+   ],
+   "source": "Thompson Ch. 2.25 (boranes)",
+   "rules": [
+    "The B-H stretching vibration lies near 2380 cm^-1."
+   ]
+  },
+  {
+   "id": "alcohol_co",
+   "name": "C-O stretch (alcohol / phenol)",
+   "category": "C-O single bond",
+   "ranges": [
+    {
+     "lo": 1080,
+     "hi": 1080,
+     "tolerance": 45,
+     "intensity": "s",
+     "note": "C-O stretch of an ALIPHATIC alcohol, in the region 1250-1040 cm^-1; the aliphatic C-O gives a band at the lower wavenumber (Ning Ch. 5.4.1.5, Ch. 6 IV.A)"
+    },
+    {
+     "lo": 1200,
+     "hi": 1200,
+     "tolerance": 45,
+     "intensity": "s",
+     "note": "C-O stretch of an AROMATIC alcohol (phenol), at the higher end of the 1250-1050 region (Ning Ch. 5.4.1.5)"
+    }
+   ],
+   "source": "Ning Ch. 5.4.1.5; Ch. 6 IV.A",
+   "rules": [
+    "The alkyl alcohols give a C-O band in the region 1250-1040 cm^-1 and the phenols in 1250-1150 cm^-1 (Ning Ch. 5.4.1.5).",
+    "The C-O band is used with the broad O-H band to confirm an alcohol."
+   ]
+  }
+ ],
+ "tables": {
+  "table_2_1_alkane_normal_modes": {
+   "source": "Table 2.1, p.48",
+   "rows": [
+    {
+     "group": "methyl",
+     "mode": "antisymmetric (degenerate) stretch",
+     "wn": 2960
+    },
+    {
+     "group": "methyl",
+     "mode": "symmetric stretch",
+     "wn": 2870
+    },
+    {
+     "group": "methyl",
+     "mode": "antisymmetric (degenerate) deformation",
+     "wn": 1460
+    },
+    {
+     "group": "methyl",
+     "mode": "symmetric (umbrella) deformation",
+     "wn": 1375
+    },
+    {
+     "group": "methylene",
+     "mode": "antisymmetric stretch",
+     "wn": 2925
+    },
+    {
+     "group": "methylene",
+     "mode": "symmetric stretch",
+     "wn": 2850
+    },
+    {
+     "group": "methylene",
+     "mode": "symmetric deformation (scissor)",
+     "wn": 1450
+    },
+    {
+     "group": "methylene",
+     "mode": "wagging (all in phase)",
+     "wn": 1305
+    },
+    {
+     "group": "methylene",
+     "mode": "twisting (all in phase, Raman active)",
+     "wn": 1300
+    }
+   ]
+  },
+  "table_2_2_cycloalkane_ch2": {
+   "source": "Table 2.2, p.55",
+   "rows": [
+    {
+     "ring": "three-membered",
+     "antisym": 3085,
+     "sym": 3028
+    },
+    {
+     "ring": "four-membered",
+     "antisym": 2985,
+     "sym": 2907
+    },
+    {
+     "ring": "five-membered",
+     "antisym": 2952,
+     "sym": 2866
+    },
+    {
+     "ring": "six-membered",
+     "antisym": 2927,
+     "sym": 2854
+    },
+    {
+     "ring": "n-hexane",
+     "antisym": 2926,
+     "sym": 2853
+    }
+   ],
+   "note": "The C-H stretching modes of cyclopropyl ring systems violate the 3000-cm^-1 C-H stretching rule."
+  },
+  "table_2_4_methyl_bend_electronegativity": {
+   "source": "Table 2.4, p.67",
+   "note": "The symmetric methyl deformation shifts to higher wavenumbers with increasing electronegativity of the substituted element.",
+   "rows": [
+    {
+     "element": "B",
+     "wn": 1320,
+     "tolerance": 10,
+     "phase": "gas"
+    },
+    {
+     "element": "C",
+     "wn": 1378,
+     "tolerance": 5
+    },
+    {
+     "element": "N",
+     "wn": 1425
+    },
+    {
+     "element": "O",
+     "wn": 1455
+    },
+    {
+     "element": "F",
+     "wn": 1475
+    },
+    {
+     "element": "Si",
+     "wn": 1295,
+     "tolerance": 5,
+     "phase": "liquid"
+    },
+    {
+     "element": "P",
+     "wn": 1255,
+     "tolerance": 5
+    },
+    {
+     "element": "S",
+     "wn": 1300
+    },
+    {
+     "element": "Cl",
+     "wn": 1325
+    },
+    {
+     "element": "Ge",
+     "wn": 1355
+    },
+    {
+     "element": "As",
+     "wn": 1235,
+     "tolerance": 10
+    },
+    {
+     "element": "Se",
+     "wn": 1250
+    },
+    {
+     "element": "Br",
+     "wn": 1280
+    },
+    {
+     "element": "Hg",
+     "wn": 1305
+    },
+    {
+     "element": "Sn",
+     "wn": 1200,
+     "tolerance": 10
+    },
+    {
+     "element": "Sb",
+     "wn": 1190,
+     "tolerance": 10
+    },
+    {
+     "element": "I",
+     "wn": 1200
+    },
+    {
+     "element": "Pb",
+     "wn": 1252
+    }
+   ]
+  },
+  "table_5_3_aromatic_substitution": {
+   "source": "Table 5.3, p.126",
+   "note": "C-H out-of-plane bending and ring puckering vibrations of benzene derivatives.",
+   "rows": [
+    {
+     "pattern": "benzene",
+     "bands": [
+      671
+     ],
+     "substitution": "—"
+    },
+    {
+     "pattern": "monosubstituted",
+     "bands": [
+      "770-730",
+      "710-690"
+     ],
+     "substitution": "1"
+    },
+    {
+     "pattern": "1,2-disubstituted (ortho)",
+     "bands": [
+      "770-735"
+     ],
+     "substitution": "2 adjacent"
+    },
+    {
+     "pattern": "1,3-disubstituted (meta)",
+     "bands": [
+      "810-750",
+      "710-690"
+     ],
+     "substitution": "1,3"
+    },
+    {
+     "pattern": "1,4-disubstituted (para)",
+     "bands": [
+      "860-800"
+     ],
+     "substitution": "1,4"
+    },
+    {
+     "pattern": "1,2,3-trisubstituted",
+     "bands": [
+      "810-750",
+      "725-680"
+     ],
+     "substitution": "1,2,3"
+    },
+    {
+     "pattern": "1,2,4-trisubstituted",
+     "bands": [
+      "900-860 (w)",
+      "860-800"
+     ],
+     "substitution": "1,2,4"
+    },
+    {
+     "pattern": "1,3,5-trisubstituted",
+     "bands": [
+      "900-860",
+      "700-650"
+     ],
+     "substitution": "1,3,5"
+    },
+    {
+     "pattern": "1,2,3,4-tetrasubstituted",
+     "bands": [
+      "860-800"
+     ],
+     "substitution": "1,2,3,4"
+    },
+    {
+     "pattern": "1,2,3,5-tetrasubstituted",
+     "bands": [
+      "900-860"
+     ],
+     "substitution": "1,2,3,5"
+    },
+    {
+     "pattern": "1,2,4,5-tetrasubstituted",
+     "bands": [
+      "900-860"
+     ],
+     "substitution": "1,2,4,5"
+    },
+    {
+     "pattern": "1,2,3,4,5-pentasubstituted",
+     "bands": [
+      "900-860 (w)"
+     ],
+     "substitution": "pentasubstituted"
+    }
+   ]
+  },
+  "table_5_4_arene_fundamentals": {
+   "source": "Table 5.4, p.139",
+   "rows": [
+    {
+     "fundamental": "C-H stretch",
+     "wn": "3200-3000"
+    },
+    {
+     "fundamental": "C=C ring stretch (v8a)",
+     "wn": "1600 +/- 10"
+    },
+    {
+     "fundamental": "C=C ring stretch (v8b)",
+     "wn": "1580 +/- 10"
+    },
+    {
+     "fundamental": "C=C ring stretch (v19a)",
+     "wn": "1500 +/- 10"
+    },
+    {
+     "fundamental": "C=C ring stretch (v19b)",
+     "wn": "1450 +/- 10"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (1H)",
+     "wn": "900-860"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (2H, 2 adjacent C-Hs)",
+     "wn": "860-800"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (3H, 3 adjacent C-Hs)",
+     "wn": "810-750"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (4H)",
+     "wn": "770-735"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend (5H)",
+     "wn": "770-730"
+    },
+    {
+     "fundamental": "C-C ring out-of-plane bend (1-, 1,3-, 1,3,5-substituted)",
+     "wn": "690 +/- 10"
+    },
+    {
+     "fundamental": "C-H out-of-plane bend sum tones",
+     "wn": "2000-1650"
+    }
+   ]
+  },
+  "table_7_1_carbonyl_vs_ring_size": {
+   "source": "Table 7.1, p.184",
+   "note": "Variation of carbonyl frequency (cm^-1) versus bond angle by ring size. Smaller ring raises the frequency.",
+   "columns": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "rows": [
+    {
+     "series": "Lactones",
+     "values": {
+      "7": 1727,
+      "6": 1740,
+      "5": 1775,
+      "4": 1832
+     }
+    },
+    {
+     "series": "Ketones",
+     "values": {
+      "7": 1699,
+      "6": 1710,
+      "5": 1744,
+      "4": 1782,
+      "3": 1906,
+      "2": 2049
+     }
+    },
+    {
+     "series": "Lactams",
+     "values": {
+      "6": 1670,
+      "5": 1695,
+      "4": 1750
+     }
+    }
+   ]
+  },
+  "table_7_2_electronegativity": {
+   "source": "Table 7.2, p.187",
+   "rows": [
+    {
+     "compound": "CH3-CO-CH3",
+     "wn": 1715
+    },
+    {
+     "compound": "CH3-CO-OCH3",
+     "wn": 1746
+    },
+    {
+     "compound": "CH3-CO-OH",
+     "wn": 1785,
+     "phase": "gas"
+    },
+    {
+     "compound": "CH3-CO-CH2Cl",
+     "wn": "1726, 1742"
+    },
+    {
+     "compound": "CH3-CO-CHCl2",
+     "wn": "1724, 1744"
+    },
+    {
+     "compound": "CH3-CO-Cl",
+     "wn": 1807
+    },
+    {
+     "compound": "Cl-CO-Cl",
+     "wn": 1807
+    },
+    {
+     "compound": "CH3-CO-F",
+     "wn": 1840
+    },
+    {
+     "compound": "F-CO-F",
+     "wn": 1928,
+     "phase": "gas"
+    }
+   ]
+  },
+  "table_7_3_conjugation": {
+   "source": "Table 7.3, p.187",
+   "phase": "CCl4 solution",
+   "rows": [
+    {
+     "compound": "CH3-CO-CH3",
+     "wn": 1719
+    },
+    {
+     "compound": "C6H5-CO-CH3",
+     "wn": 1692
+    },
+    {
+     "compound": "CH2=CH-CO-CH3",
+     "wn": 1687
+    },
+    {
+     "compound": "C6H5-CO-C6H5",
+     "wn": 1666
+    }
+   ]
+  },
+  "table_7_6_amide_solution_vs_solid": {
+   "source": "Table 7.6, p.203",
+   "rows": [
+    {
+     "amide": "R-CO-NH2",
+     "note": "solution and solid data differ because hydrogen bonding shifts the carbonyl"
+    }
+   ]
+  },
+  "table_12_1_ir_versus_raman": {
+   "source": "Table 12.1, p.356",
+   "columns": [
+    "Weak in IR, Strong in Raman",
+    "Strong in IR, Weak in Raman",
+    "Strong in Both"
+   ],
+   "rows": [
+    {
+     "c1": "C#C stretch",
+     "c2": "C-F stretch",
+     "c3": "C#N stretch"
+    },
+    {
+     "c1": "C=C stretch",
+     "c2": "O-H stretch",
+     "c3": "C=O stretch"
+    },
+    {
+     "c1": "N=N stretch",
+     "c2": "N-H stretch",
+     "c3": "C-Cl stretch"
+    },
+    {
+     "c1": "S-H stretch",
+     "c2": "C-H out-of-plane bend",
+     "c3": "NO2 stretch"
+    },
+    {
+     "c1": "C=S stretch",
+     "c2": "",
+     "c3": ""
+    },
+    {
+     "c1": "C-S stretch",
+     "c2": "",
+     "c3": ""
+    },
+    {
+     "c1": "S-S stretch",
+     "c2": "",
+     "c3": ""
+    },
+    {
+     "c1": "CH2 twist and wag",
+     "c2": "",
+     "c3": ""
+    }
+   ],
+   "note": "Bond orders read from the PDF glyph runs: C#C and C#N are triple bonds, C=C, N=N, C=O and C=S double, the rest single."
+  }
+ },
+ "structural_diagnostics": {
+  "alkene_substitution": {
+   "source": "Ch. 3",
+   "rules": [
+    {
+     "bands": [
+      [
+       1660,
+       1630
+      ]
+     ],
+     "intensity": "medium-to-strong",
+     "then": "C=C present, vinyl, cis or vinylidene olefin (Ch. 3 II.A)",
+     "no_carbonyl": true
+    },
+    {
+     "bands": [
+      [
+       1680,
+       1665
+      ]
+     ],
+     "intensity": "weak",
+     "then": "C=C present, trans, trisubstituted or tetrasubstituted olefin (Ch. 3 II.A)",
+     "no_carbonyl": true
+    },
+    {
+     "bands": [
+      [
+       885,
+       895
+      ]
+     ],
+     "require_c_c": true,
+     "then": "=CH2 wag of a vinylidene R2C=CH2 (Ch. 3 III.B.3)"
+    },
+    {
+     "bands": [
+      [
+       905,
+       915
+      ]
+     ],
+     "require_c_c": true,
+     "then": "=CH2 wag of a vinyl R-CH=CH2 (Ch. 3 III.B.5)"
+    },
+    {
+     "bands": [
+      [
+       985,
+       995
+      ]
+     ],
+     "require_c_c": true,
+     "then": "trans wag of a vinyl group (Ch. 3 III.B.5)"
+    },
+    {
+     "bands": [
+      [
+       960,
+       970
+      ]
+     ],
+     "require_c_c": true,
+     "then": "trans C-H wag of R-CH=CH-R (Ch. 3 III.B.4)"
+    },
+    {
+     "bands": [
+      [
+       650,
+       730
+      ]
+     ],
+     "require_c_c": true,
+     "broad": true,
+     "then": "cis C-H wag of R-CH=CH-R; not a good group frequency (Ch. 3 III.B.6)"
+    }
+   ],
+   "note": "The C=C stretch rules do not fire when a carbonyl is already established in the same window: Mayo Ch. 8 puts the amide C=O at 1650 and Ning Ex. 5.1 reads 1649 as an amide, not an alkene."
+  },
+  "aromatic_substitution": {
+   "source": "Ch. 5, Tables 5.2, 5.3 and the decision procedure on p.125",
+   "procedure": "strongest band in 900-650 cm^-1 = all-in-phase C-H out-of-plane bend; its position gives the number of adjacent ring H; a band near 690 cm^-1 (ring puckering v4) supports mono-, meta- or 1,3,5-substitution",
+   "rules": [
+    {
+     "strong_band": [
+      [
+       770,
+       730
+      ]
+     ],
+     "support": [
+      [
+       710,
+       690
+      ]
+     ],
+     "then": "monosubstituted benzene: the all-in-phase out-of-plane bend of 5 adjacent C-H at 770-730, plus the ring-puckering band near 690 (Table 5.2, 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       775,
+       735
+      ]
+     ],
+     "support": [
+      [
+       710,
+       690
+      ]
+     ],
+     "support_optional": true,
+     "then": "1,2-disubstituted (ortho) benzene: 4 adjacent C-H at 770-735 (Table 5.2)"
+    },
+    {
+     "strong_band": [
+      [
+       810,
+       750
+      ]
+     ],
+     "support": [
+      [
+       710,
+       690
+      ]
+     ],
+     "then": "1,3-disubstituted (meta) benzene: 3 adjacent C-H at 810-750, plus the ring-puckering band near 690 (Table 5.2, 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       860,
+       800
+      ]
+     ],
+     "then": "1,4-disubstituted (para) benzene: 2 adjacent C-H at 860-800 (Table 5.2)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       810,
+       750
+      ]
+     ],
+     "support": [
+      [
+       725,
+       680
+      ]
+     ],
+     "then": "1,2,3-trisubstituted benzene (Table 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       860,
+       800
+      ]
+     ],
+     "support": [
+      [
+       810,
+       750
+      ]
+     ],
+     "then": "1,2,4-trisubstituted benzene (Table 5.3)",
+     "support_optional": true
+    },
+    {
+     "strong_band": [
+      [
+       860,
+       800
+      ]
+     ],
+     "support": [
+      [
+       700,
+       650
+      ]
+     ],
+     "then": "1,3,5-trisubstituted benzene (Table 5.3)",
+     "support_optional": true
+    }
+   ],
+   "note": "Judged only from the aromatic out-of-plane bands (770-730 etc.). The 900-860 region is not used for the pattern because it also contains the olefin =CH2 wag."
+  },
+  "carbonyl_type": {
+   "source": "Ch. 7, Table 7.7",
+   "rules": [
+    {
+     "bands": [
+      [
+       1855,
+       1810
+      ],
+      [
+       1770,
+       1740
+      ]
+     ],
+     "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
+     "min_relative": 0.5
+    },
+    {
+     "bands": [
+      [
+       1755,
+       1735
+      ],
+      [
+       1150,
+       1250
+      ]
+     ],
+     "then": "aliphatic ester, C=O plus the acyl C-O band (Table 7.7, Ch. 8 III.C)"
+    },
+    {
+     "bands": [
+      [
+       1755,
+       1735
+      ]
+     ],
+     "then": "aliphatic ester (Table 7.7); confirm with the C-O band near 1200"
+    },
+    {
+     "bands": [
+      [
+       1725,
+       1710
+      ],
+      [
+       2900,
+       3100
+      ]
+     ],
+     "then": "carboxylic acid (Ch. 6 IV)"
+    },
+    {
+     "bands": [
+      [
+       1725,
+       1700
+      ]
+     ],
+     "exclude": [
+      [
+       1650,
+       1700
+      ]
+     ],
+     "then": "aliphatic open-chain ketone (Table 7.7)"
+    },
+    {
+     "bands": [
+      [
+       1700,
+       1675
+      ]
+     ],
+     "then": "conjugated ketone (Table 7.7)"
+    },
+    {
+     "bands": [
+      [
+       1735,
+       1720
+      ]
+     ],
+     "exclude": [
+      [
+       1755,
+       1735
+      ]
+     ],
+     "then": "aldehyde (Table 7.7)"
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1650
+      ],
+      [
+       1630,
+       1620
+      ]
+     ],
+     "then": "primary amide, Amide I plus NH2 scissoring (Ch. 8 I.A)"
+    },
+    {
+     "bands": [
+      [
+       1650,
+       1640
+      ],
+      [
+       1570,
+       1530
+      ]
+     ],
+     "then": "secondary amide, Amide I plus Amide II (Ch. 8 I.A)"
+    },
+    {
+     "bands": [
+      [
+       1620,
+       1640
+      ]
+     ],
+     "exclude": [
+      [
+       1570,
+       1530
+      ],
+      [
+       1690,
+       1650
+      ]
+     ],
+     "then": "tertiary amide, C=O with no Amide II (Ch. 8 I.A)"
+    },
+    {
+     "bands": [
+      [
+       1855,
+       1810
+      ]
+     ],
+     "then": "a strong C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an anhydride, whose two carbonyls are coupled into a doublet (Ch. 7 III.D). A cyclic anhydride lies higher than an open-chain one (maleic anhydride, 1846 cm^-1).",
+     "min_relative": 0.5
+    }
+   ]
+  },
+  "amine_type": {
+   "source": "Ch. 6 V.E",
+   "rules": [
+    {
+     "bands": [
+      [
+       3200,
+       3500
+      ],
+      [
+       1590,
+       1650
+      ]
+     ],
+     "exclude": [
+      [
+       1640,
+       1660
+      ]
+     ],
+     "then": "primary amine, N-H stretches plus NH2 scissoring near 1620 (Ch. 6 V.E)"
+    },
+    {
+     "bands": [
+      [
+       3200,
+       3500
+      ],
+      [
+       1450,
+       1550
+      ]
+     ],
+     "single_nh": true,
+     "exclude": [
+      [
+       1530,
+       1590
+      ]
+     ],
+     "then": "secondary amine, one N-H stretch plus a bend near 1500 (Ch. 6 V.E)"
+    }
+   ]
+  },
+  "alcohol_type": {
+   "source": "Ch. 6 IV.A",
+   "rules": [
+    {
+     "bands": [
+      [
+       3200,
+       3600
+      ],
+      [
+       1000,
+       1250
+      ]
+     ],
+     "then": "alcohol, broad O-H with a C-O band in 1160-1040 (Ch. 6 IV.A)"
+    },
+    {
+     "bands": [
+      [
+       2500,
+       3000
+      ],
+      [
+       2500,
+       2700
+      ],
+      [
+       1650,
+       1800
+      ]
+     ],
+     "then": "carboxylic acid dimer: a strong, broad O-H near 3000, the '2600 cm^-1' sum tones and the carbonyl band (Ch. 6 IV.B). The sum tones are very characteristic and give useful confirmation of a carboxylic acid.",
+     "min_relative": 0.6,
+     "exclude_carbonate": true
+    }
+   ]
+  },
+  "nitrogen_oxygen": {
+   "source": "Ch. 9",
+   "rules": [
+    {
+     "bands": [
+      [
+       1487,
+       1601
+      ],
+      [
+       1290,
+       1381
+      ]
+     ],
+     "min_relative": 0.6,
+     "dominant": true,
+     "then": "nitro group, antisymmetric and symmetric NO2 stretches (Ch. 9 III.B)"
+    }
+   ]
+  },
+  "carboxylate_nitro": {
+   "source": "Ch. 8 I.D.2b and Ch. 9 III.B",
+   "note": "The book states that a band near 1550 is shared by the secondary amide, the carboxylate ion and the nitro group, and that each of the three has a second strong characteristic band, so the second band decides.",
+   "rules": [
+    {
+     "bands": [
+      [
+       1580,
+       1580
+      ]
+     ],
+     "support": [
+      [
+       1360,
+       1360
+      ]
+     ],
+     "tolerance": 25,
+     "exclude": [
+      [
+       1640,
+       1660
+      ]
+     ],
+     "then": "carboxylate ion: the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Ch. 8 II.B)"
+    },
+    {
+     "bands": [
+      [
+       1531,
+       1560
+      ]
+     ],
+     "support": [
+      [
+       1350,
+       1350
+      ]
+     ],
+     "tolerance": 25,
+     "exclude": [
+      [
+       1640,
+       1660
+      ]
+     ],
+     "then": "nitro group: the antisymmetric NO2 band near 1545 with the symmetric band near 1350 (Ch. 9 III.B)"
+    }
+   ]
+  },
+  "carbonyl_below_1700": {
+   "source": "Ning Ch. 5 Examples 5.1, 5.2; Mayo Ch. 8 I.C",
+   "note": "A carbonyl below 1700 cm^-1 is not an ordinary aliphatic ketone. Mayo gives an amide C=O at about 1650, and Ning's examples read 1649 and 1658 as amide carbonyls.",
+   "rules": [
+    {
+     "bands": [
+      [
+       1690,
+       1630
+      ],
+      [
+       1570,
+       1540
+      ]
+     ],
+     "then": "a C=O below 1700 with a band near 1550: a secondary amide (Ch. 8 I.A)",
+     "no_olefin_oop": true,
+     "min_relative": 0.5
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1630
+      ],
+      [
+       1630,
+       1620
+      ]
+     ],
+     "then": "a C=O below 1700 with a band at 1630-1620: a primary amide (Ch. 8 I.A)",
+     "no_olefin_oop": true,
+     "min_relative": 0.5
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1630
+      ]
+     ],
+     "exclude": [
+      [
+       1570,
+       1540
+      ],
+      [
+       1630,
+       1620
+      ]
+     ],
+     "min_relative": 0.5,
+     "no_olefin_oop": true,
+     "then": "a strong C=O well below 1700 cm^-1 (1630-1690) with no olefin out-of-plane bend present: an amide carbonyl, not an aliphatic ketone (Mayo Ch. 8 gives the amide C=O at about 1650, 65 cm^-1 below the 1715 cm^-1 reference ketone; Ning Ex. 5.1 reads 1649 as an amide)"
+    },
+    {
+     "bands": [
+      [
+       1690,
+       1700
+      ],
+      [
+       1650,
+       1665
+      ]
+     ],
+     "min_relative": 0.5,
+     "no_olefin_oop": true,
+     "then": "two strong C=O bands both below 1700 cm^-1: two amide carbonyls sharing a common nitrogen, giving a symmetric and an antisymmetric stretch; the antisymmetric band is the higher one (Ning Ex. 5.2)"
+    }
+   ]
+  },
+  "aromatic_ring_skeleton": {
+   "source": "Ning Ch. 5.3.1.3, 5.4.1.3",
+   "note": "Ning states that a band at about 1500 or 1600 cm^-1 alone is enough to postulate a benzene ring; the three diagnostic bands are 1500, 1580 and 1600 cm^-1. Mayo Ch. 12 confirms 1580, 1600 and 1495 for an arene.",
+   "rules": [
+    {
+     "bands": [
+      [
+       1570,
+       1610
+      ],
+      [
+       1490,
+       1510
+      ]
+     ],
+     "min_relative": 0.25,
+     "then": "bands near 1600 and 1500 cm^-1 together confirm a phenyl or heteroaromatic ring (Ning Ch. 5.3.1.3). Ning notes these three bands need not all appear, but a band at about 1500 or 1600 alone is enough to postulate the ring; the 1450 band alone is not, because it is close to the CH2 and CH3 bands."
+    }
+   ]
+  },
+  "alkyl_composition": {
+   "source": "Ch. 2 G.1 and G.3; Ning Ch. 5.4.1.1",
+   "rules": [
+    {
+     "bands": [
+      [
+       718,
+       724
+      ]
+     ],
+     "min_relative": 0.2,
+     "then": "a weak band near 720 cm^-1 confirms four or more connected methylene groups, i.e. a normal alkyl chain (Ch. 2; Ning Ch. 5.4.1.1)"
+    },
+    {
+     "bands": [
+      [
+       1385,
+       1385
+      ],
+      [
+       1365,
+       1365
+      ]
+     ],
+     "then": "the methyl umbrella band is split into a doublet about 20 cm^-1 apart (1385 and 1365): an isopropyl or gem-dimethyl group; a tert-butyl group splits with a weak upper leg near 1395 and a stronger lower leg near 1365 (Ch. 2 G.3)"
+    },
+    {
+     "bands": [
+      [
+       1395,
+       1395
+      ],
+      [
+       1365,
+       1365
+      ]
+     ],
+     "then": "a tert-butyl group: the umbrella doublet has a weak upper leg near 1395 and a stronger lower leg near 1365 cm^-1 (Ch. 2 G.3)"
+    },
+    {
+     "bands": [
+      [
+       2920,
+       2920
+      ],
+      [
+       2850,
+       2850
+      ]
+     ],
+     "min_relative": 0.5,
+     "exclude": [
+      [
+       2960,
+       2960
+      ]
+     ],
+     "then": "the CH2 bands at 2920 and 2850 are considerably stronger than the CH3 bands at 2960 and 2870: the sample contains many CH2 groups and few CH3 groups, as in a normal alkyl group (Ning Ch. 5.4.1.1; Ch. 2 G.1). The CH3/CH2 ratio can be estimated roughly from the intensities of the four bands (Ning Ch. 5.3.1.1)."
+    }
+   ]
+  },
+  "strength_and_shape": {
+   "source": "Ning Ch. 5.5.1.1 and 5.5.1.2",
+   "note": "Ning's key principle: an unknown band is assigned only if frequency, intensity AND band shape all agree; a functional group is determined only if all of its related bands appear. Band shape is the third characteristic: an alkyne gives a SHARP band near 3300, a hydroxyl a BLUNT band, and a primary amine a BLUNT and BRANCHED (two-blob, saddle-shaped) band, so the three can be told apart despite nearly the same frequency (Ning Ch. 5.5.1.1).",
+   "rules": [
+    {
+     "bands": [
+      [
+       1700,
+       1700
+      ]
+     ],
+     "max_relative": 0.2,
+     "then": "a weak band near 1700 cm^-1 does not indicate a carbonyl: the carbonyl band is strong, so treat the carbonyl as an impurity (Ning Ch. 5.5.1.1)"
+    },
+    {
+     "bands": [
+      [
+       1000,
+       1400
+      ]
+     ],
+     "strong_fraction": 0.8,
+     "min_relative": 0.6,
+     "then": "strong absorption across 1000-1400 cm^-1: the strongly polar C-F bonds (Ning Ex. 5.3); check the C-O bands too"
+    },
+    {
+     "bands": [
+      [
+       1630,
+       1630
+      ]
+     ],
+     "max_relative": 0.25,
+     "then": "a weak band near 1630 cm^-1 with no OH present is likely isolated water or a KBr-disk moisture artifact, not a hydroxyl group (Ning Ch. 5.4.1.1)"
+    }
+   ]
+  },
+  "organic_vs_inorganic": {
+   "source": "Ning Ch. 5.4.1.1",
+   "rules": [
+    {
+     "bands": [
+      [
+       2800,
+       3100
+      ]
+     ],
+     "then": "bands near 3000 cm^-1 confirm an organic compound: every organic compound has C-H bonds and shows bands in the 2800-3100 cm^-1 region, while inorganic compounds do not (Ning Ch. 5.4.1.1)"
+    }
+   ]
+  }
+ },
+ "methyl_heteroatom": {
+  "source": "Table 2.4, p.67",
+  "note": "Symmetric methyl bending versus electronegativity of the attached atom.",
+  "map": {
+   "C": 1378,
+   "N": 1425,
+   "O": 1455,
+   "F": 1475,
+   "Cl": 1325,
+   "Br": 1280,
+   "I": 1200,
+   "Si": 1295,
+   "P": 1255,
+   "S": 1300
+  }
+ },
+ "intensity_hints": {
+  "strong_but_forbidden_in_ir": [
+   {
+    "group": "C=C stretch",
+    "reason": "symmetry-forbidden across a center of symmetry; strong in Raman"
+   }
+  ],
+  "weak_but_reliable_in_raman": [
+   {
+    "group": "C=C stretch",
+    "reason": "always intense in Raman"
+   },
+   {
+    "group": "C#N stretch",
+    "reason": "always intense in Raman; IR may be weak if alpha-substituted by an electronegative atom"
+   },
+   {
+    "group": "S-H stretch",
+    "reason": "strong in Raman"
+   },
+   {
+    "group": "C-S stretch",
+    "reason": "valuable in Raman"
+   }
+  ]
+ },
+ "regions": {
+  "source": "Ning Ch. 5.3; the same six regions are used in Mayo Ch. 2-9",
+  "note": "The fingerprint region begins below 1300 cm^-1.",
+  "list": [
+   {
+    "lo": 4000,
+    "hi": 2500,
+    "name": "functional group region",
+    "content": "stretching vibrations of X-H groups (O-H, N-H, C-H, S-H)",
+    "read": "start the interpretation here, from the high wavenumber edge"
+   },
+   {
+    "lo": 2500,
+    "hi": 2000,
+    "name": "functional group region",
+    "content": "triple bonds (C#C, C#N) and cumulated double bonds (C=C=C, N=C=O)",
+    "read": "ignore only the two CO2 background bands at 2365 and 2335 cm^-1; every other band matters even when weak"
+   },
+   {
+    "lo": 2000,
+    "hi": 1500,
+    "name": "functional group region",
+    "content": "double bonds: carbonyl, alkene C=C, aromatic ring skeleton, C=N, N=O, nitro",
+    "read": "the most important region for interpretation"
+   },
+   {
+    "lo": 1500,
+    "hi": 1300,
+    "name": "functional group region",
+    "content": "CH3 and CH2 bending vibrations plus the aromatic and nitro bands",
+    "read": "a split 1380 band means a branched alkyl group"
+   },
+   {
+    "lo": 1300,
+    "hi": 910,
+    "name": "fingerprint region",
+    "content": "single-bond stretching and bending, heavy-atom double bonds, skeleton vibrations",
+    "read": "rich in information; C-O bands are the most useful here"
+   },
+   {
+    "lo": 910,
+    "hi": 400,
+    "name": "fingerprint region",
+    "content": "substituted benzene ring bands and alkene C-H out-of-plane bends",
+    "read": "the key region for aromatic substitution patterns"
+   }
+  ]
+ },
+ "mineral_groups": {
+  "source": "Chukanov, N. V. et al., 'IR Spectra of Minerals and Related Compounds, and Reference Samples' Data' (Springer): Table 1.3 (characteristic stretching bands of isolated groups and coordination polyhedra) and the band annotations of 965 reference mineral spectra",
+  "note": "Mineral IR bands live in the fingerprint region and are almost never group frequencies in the organic sense: each anion has a characteristic set of bands rather than one diagnostic band. The ranges below are taken from the reference spectra; a mineral family is identified by the co-occurrence of several of them, not by one band.",
+  "families_file": "mineral_families.json",
+  "anion_stretching": [
+   {
+    "bond": "CO3(2-) carbonate, isolated",
+    "ranges": [
+     [
+      1300,
+      1700
+     ]
+    ],
+    "note": "acid carbonates; numerous bands in this region"
+   },
+   {
+    "bond": "CO3(2-) carbonate, hydrotalcite-type",
+    "ranges": [
+     [
+      1340,
+      1370
+     ]
+    ],
+    "note": "carbonate anions in hydrotalcite-group minerals"
+   },
+   {
+    "bond": "COO- carboxylate (oxalate)",
+    "ranges": [
+     [
+      1310,
+      1370
+     ],
+     [
+      1620,
+      1720
+     ]
+    ],
+    "note": "symmetric and antisymmetric stretching of oxalate anions"
+   },
+   {
+    "bond": "COO- carboxylate (formate, acetate)",
+    "ranges": [
+     [
+      1310,
+      1450
+     ],
+     [
+      1600,
+      1650
+     ]
+    ],
+    "note": "symmetric and antisymmetric stretching of formate and acetate"
+   },
+   {
+    "bond": "BO3(3-) isolated borate",
+    "ranges": [
+     [
+      1190,
+      1360
+     ]
+    ],
+    "note": "isolated BO3(3-) anion"
+   },
+   {
+    "bond": "BO2.25 orthoborate",
+    "ranges": [
+     [
+      1190,
+      1190
+     ]
+    ],
+    "note": "orthoborate group with oxygen vacancies"
+   },
+   {
+    "bond": "B(OH)4- tetrahedral borate",
+    "ranges": [
+     [
+      950,
+      1000
+     ]
+    ],
+    "note": "B(OH)4- anion"
+   },
+   {
+    "bond": "SO4(2-) sulphate",
+    "ranges": [
+     [
+      930,
+      990
+     ]
+    ],
+    "note": "SO3(2-) often a doublet (Table 1.3 lists 930-990 for SO3)"
+   },
+   {
+    "bond": "PO4(3-) orthophosphate",
+    "ranges": [
+     [
+      860,
+      1170
+     ]
+    ],
+    "note": "acid orthophosphates; numerous bands in this region"
+   },
+   {
+    "bond": "PO4(3-) polyphosphate",
+    "ranges": [
+     [
+      900,
+      1350
+     ]
+    ],
+    "note": "polyphosphates; numerous bands in this region"
+   },
+   {
+    "bond": "SiO4 silicate",
+    "ranges": [
+     [
+      670,
+      890
+     ]
+    ],
+    "note": "octahedra with 2 edges shared per SiO6 octahedron (stishovite)"
+   },
+   {
+    "bond": "SiO4 silicate, tetrahedral",
+    "ranges": [
+     [
+      720,
+      860
+     ]
+    ],
+    "note": "tetrahedron; the frequency depends on the degree of polymerisation"
+   },
+   {
+    "bond": "AlO4 tetrahedron",
+    "ranges": [
+     [
+      720,
+      860
+     ]
+    ],
+    "note": "tetrahedron; the frequency depends on the degree of polymerisation"
+   },
+   {
+    "bond": "BeO4 tetrahedron",
+    "ranges": [
+     [
+      700,
+      805
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "UO2 uranyl",
+    "ranges": [
+     [
+      850,
+      1000
+     ]
+    ],
+    "note": "uranyl group"
+   },
+   {
+    "bond": "V5+-O",
+    "ranges": [
+     [
+      950,
+      1000
+     ]
+    ],
+    "note": "vanadium(V) oxide"
+   },
+   {
+    "bond": "SnO6 octahedron",
+    "ranges": [
+     [
+      530,
+      534
+     ]
+    ],
+    "note": "the octahedron Sn(OH)6(2-); additional bands at 1150-1175 and 3125-3260"
+   },
+   {
+    "bond": "Al(OH)6 octahedron",
+    "ranges": [
+     [
+      550,
+      640
+     ]
+    ],
+    "note": "[Al(OH)6](3-); the O-Al-O bending is at 410-420"
+   },
+   {
+    "bond": "Sb(OH)6 octahedron",
+    "ranges": [
+     [
+      590,
+      605
+     ]
+    ],
+    "note": "additional bands at 1030-1070 and 3320-3360"
+   },
+   {
+    "bond": "AsO3(3-)",
+    "ranges": [
+     [
+      500,
+      610
+     ]
+    ],
+    "note": "arsenite"
+   },
+   {
+    "bond": "HAsO3(2-)",
+    "ranges": [
+     [
+      510,
+      600
+     ]
+    ],
+    "note": "hydrogen arsenite"
+   },
+   {
+    "bond": "NH4+ ammonium",
+    "ranges": [
+     [
+      2800,
+      3400
+     ]
+    ],
+    "note": "NH4+ cations and amine groups"
+   },
+   {
+    "bond": "NH3 ligand",
+    "ranges": [
+     [
+      3240,
+      3330
+     ]
+    ],
+    "note": "NH3 as a ligand in ammine complexes"
+   },
+   {
+    "bond": "[Cu(NH3)4](2+)",
+    "ranges": [
+     [
+      3420,
+      3500
+     ]
+    ],
+    "note": "tetrammine copper(II)"
+   },
+   {
+    "bond": "OH- and H2O",
+    "ranges": [
+     [
+      2500,
+      3750
+     ]
+    ],
+    "note": "OH- anions and H2O molecules; H2O adds an H-O-H bending band"
+   },
+   {
+    "bond": "acid OH (C-OH, P-OH, S-OH, Si-OH, V-OH, As-OH)",
+    "ranges": [
+     [
+      1700,
+      3000
+     ]
+    ],
+    "note": "multiple, rather broad bands"
+   }
+  ],
+  "metal_oxygen": [
+   {
+    "bond": "IV Li-O",
+    "ranges": [
+     [
+      490,
+      610
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "IV Be-O",
+    "ranges": [
+     [
+      700,
+      805
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "IV Al-O",
+    "ranges": [
+     [
+      500,
+      560
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "VI Al-O",
+    "ranges": [
+     [
+      500,
+      560
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "VI Al-O",
+    "ranges": [
+     [
+      550,
+      630
+     ]
+    ],
+    "note": "Al(OH)6 in ettringite-group minerals; O-Al-O bending at 410-420"
+   },
+   {
+    "bond": "VI Al-O",
+    "ranges": [
+     [
+      550,
+      640
+     ]
+    ],
+    "note": "[Al(OH)6](3-)"
+   },
+   {
+    "bond": "V Mg-O",
+    "ranges": [
+     [
+      430,
+      460
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Mn2+-O",
+    "ranges": [
+     [
+      400,
+      440
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Fe2+-O",
+    "ranges": [
+     [
+      410,
+      440
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Fe3+-O",
+    "ranges": [
+     [
+      450,
+      500
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      430,
+      500
+     ]
+    ],
+    "note": "5 edges shared per MnO6"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      470,
+      480
+     ]
+    ],
+    "note": "6 edges shared per MnO6"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      480,
+      530
+     ]
+    ],
+    "note": "4 edges shared per MnO6"
+   },
+   {
+    "bond": "V Mn4+-O",
+    "ranges": [
+     [
+      600,
+      650
+     ]
+    ],
+    "note": "2 edges shared per MnO6"
+   },
+   {
+    "bond": "IV Zn-O",
+    "ranges": [
+     [
+      530,
+      580
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "IV Zr-O",
+    "ranges": [
+     [
+      530,
+      531
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Zr-O",
+    "ranges": [
+     [
+      510,
+      510
+     ]
+    ],
+    "note": "baddeleyite"
+   },
+   {
+    "bond": "VI Zr-O",
+    "ranges": [
+     [
+      610,
+      620
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "VI Sn-O",
+    "ranges": [
+     [
+      500,
+      670
+     ]
+    ],
+    "note": "2 edges shared per SnO6 (cassiterite)"
+   },
+   {
+    "bond": "VI Sn-O",
+    "ranges": [
+     [
+      530,
+      534
+     ]
+    ],
+    "note": "octahedron Sn(OH)6(2-)"
+   },
+   {
+    "bond": "VI Te6+-O",
+    "ranges": [
+     [
+      500,
+      730
+     ]
+    ],
+    "note": "octahedron; the band is usually split into several components"
+   },
+   {
+    "bond": "VI W6+-O",
+    "ranges": [
+     [
+      615,
+      815
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "IV Ti-O",
+    "ranges": [
+     [
+      540,
+      544
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "VI Ti-O",
+    "ranges": [
+     [
+      540,
+      570
+     ]
+    ],
+    "note": "isolated octahedron"
+   },
+   {
+    "bond": "V Ti-O",
+    "ranges": [
+     [
+      549,
+      627
+     ]
+    ],
+    "note": "tetragonal pyramid"
+   },
+   {
+    "bond": "IV Ta-O",
+    "ranges": [
+     [
+      534,
+      534
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Nb-O",
+    "ranges": [
+     [
+      551,
+      555
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Fe2+-O",
+    "ranges": [
+     [
+      540,
+      544
+     ]
+    ],
+    "note": "flat square"
+   },
+   {
+    "bond": "IV Fe3+-O",
+    "ranges": [
+     [
+      610,
+      660
+     ]
+    ],
+    "note": "tetrahedron"
+   },
+   {
+    "bond": "III As3+-O",
+    "ranges": [
+     [
+      500,
+      610
+     ]
+    ],
+    "note": "AsO3(3-)"
+   },
+   {
+    "bond": "III As3+-O",
+    "ranges": [
+     [
+      510,
+      600
+     ]
+    ],
+    "note": "HAsO3(2-)"
+   },
+   {
+    "bond": "III Sb3+-O",
+    "ranges": [
+     [
+      460,
+      560
+     ]
+    ],
+    "note": "valentinite"
+   },
+   {
+    "bond": "V Sb5+-O",
+    "ranges": [
+     [
+      680,
+      740
+     ]
+    ],
+    "note": "octahedron"
+   },
+   {
+    "bond": "VI (Ti, Nb)-O",
+    "ranges": [
+     [
+      510,
+      600
+     ]
+    ],
+    "note": "octahedral framework"
+   },
+   {
+    "bond": "VI Si-O",
+    "ranges": [
+     [
+      670,
+      890
+     ]
+    ],
+    "note": "2 edges shared per SiO6 (stishovite)"
+   },
+   {
+    "bond": "VI Si-O",
+    "ranges": [
+     [
+      720,
+      760
+     ]
+    ],
+    "note": "octahedron Si(OH)6"
+   },
+   {
+    "bond": "V (Mn2+, Fe2+)-O",
+    "ranges": [
+     [
+      518,
+      529
+     ]
+    ],
+    "note": "tetragonal pyramid"
+   },
+   {
+    "bond": "V Fe3+-O",
+    "ranges": [
+     [
+      529,
+      533
+     ]
+    ],
+    "note": "tetragonal pyramid"
+   },
+   {
+    "bond": "VI Sn-O",
+    "ranges": [
+     [
+      660,
+      700
+     ]
+    ],
+    "note": "chain of vertex-sharing octahedra"
+   }
+  ],
+  "lattice_modes": {
+   "source": "Chukanov et al., 'IR Spectra of Minerals and Related Compounds'",
+   "note": "Below about 420 cm^-1 a mineral spectrum is dominated by metal-oxygen lattice vibrations and two-phonon features rather than by group frequencies. Mayo Ch. 11 says the same for inorganic materials: the bands are lattice vibrations (phonons). Individual bands here are NOT group frequencies and cannot identify a group on their own.",
+   "regions": [
+    {
+     "lo": 420,
+     "hi": 200,
+     "label": "metal-oxygen lattice vibration / two-phonon band",
+     "note": "not a group frequency; use the anion signature bands above 600 cm^-1"
+    }
+   ]
+  }
+ },
+ "_nuisance_groups": [
+  "si"
+ ]
+};
+const MINERAL_CLASSIFIER = {
+ "carbonate": {
+  "name": "carbonate anion CO3(2-)",
+  "n_minerals": 124,
+  "title_pattern": "CO3|HCO3|carbonate",
+  "log_likelihood_ratio": {
+   "1030": -0.1478,
+   "520": -0.3326,
+   "1550": 1.1449,
+   "1040": 0.2824,
+   "530": -0.2251,
+   "1560": 1.2613,
+   "1050": 0.4587,
+   "540": -0.5448,
+   "1060": 0.5377,
+   "550": -0.6319,
+   "1070": 0.4272,
+   "560": -0.1153,
+   "1590": 0.8521,
+   "1080": 0.3569,
+   "570": -0.0445,
+   "1600": 0.806,
+   "1090": 0.333,
+   "580": -0.2596,
+   "1610": 0.5489,
+   "1100": 0.1369,
+   "590": -0.1524,
+   "1620": 0.2702,
+   "1110": 0.1219,
+   "600": -0.1492,
+   "1630": 0.3413,
+   "1120": -0.094,
+   "610": -0.1872,
+   "1640": -0.0009,
+   "1130": -0.4374,
+   "620": -0.5894,
+   "1650": 0.0013,
+   "1140": -0.574,
+   "630": -0.4594,
+   "1660": -0.0216,
+   "1150": -0.0021,
+   "640": -0.4675,
+   "1670": 0.2751,
+   "1160": -0.1456,
+   "650": -0.2366,
+   "1680": 0.0147,
+   "1170": -0.4037,
+   "660": 0.2593,
+   "1180": -1.0809,
+   "670": 0.4479,
+   "1190": -0.9453,
+   "680": 0.5397,
+   "1200": -0.986,
+   "690": 0.7888,
+   "1210": -0.5201,
+   "700": 0.8416,
+   "1220": -1.1079,
+   "710": 0.7745,
+   "200": -1.6523,
+   "1740": 1.4327,
+   "1230": -0.3806,
+   "720": 0.7863,
+   "210": -1.2403,
+   "1240": -0.3022,
+   "730": 0.8276,
+   "220": -1.1003,
+   "1250": -0.3326,
+   "740": 0.6609,
+   "230": -1.0711,
+   "1260": -0.1274,
+   "750": 0.5819,
+   "240": -0.7793,
+   "760": 0.2029,
+   "250": -0.8996,
+   "770": -0.353,
+   "260": -0.8418,
+   "1290": -1.251,
+   "780": -0.1702,
+   "270": -0.4291,
+   "790": 0.2086,
+   "280": -0.2816,
+   "800": -0.0073,
+   "290": -0.3888,
+   "1320": 0.0733,
+   "810": -0.0478,
+   "300": -0.4791,
+   "1330": 0.0483,
+   "820": -0.1155,
+   "310": -0.2191,
+   "1340": 0.629,
+   "830": 0.386,
+   "320": -0.373,
+   "1350": 0.9897,
+   "840": 0.8192,
+   "330": -0.4761,
+   "1360": 1.2949,
+   "850": 1.0106,
+   "340": -0.6278,
+   "1370": 1.4333,
+   "860": 0.9727,
+   "350": -0.8745,
+   "1380": 1.1257,
+   "870": 0.8388,
+   "360": -0.7771,
+   "1390": 1.0071,
+   "880": 0.7323,
+   "370": -0.4917,
+   "1400": 1.018,
+   "890": 0.1891,
+   "380": -0.506,
+   "1410": 1.2223,
+   "900": -0.0447,
+   "390": -0.4526,
+   "1420": 1.2583,
+   "910": -0.1331,
+   "400": -0.2466,
+   "1430": 1.1738,
+   "920": -0.4493,
+   "410": -0.4421,
+   "1440": 1.0893,
+   "930": -0.4675,
+   "420": -0.2558,
+   "1450": 1.1248,
+   "940": -0.308,
+   "430": -0.353,
+   "1460": 1.1976,
+   "950": -0.3106,
+   "440": -0.5366,
+   "1470": 1.2702,
+   "960": -0.1632,
+   "450": -0.6084,
+   "1480": 1.4339,
+   "970": -0.5,
+   "460": -0.353,
+   "1490": 1.6148,
+   "980": -0.3351,
+   "470": -0.3791,
+   "1500": 1.6957,
+   "990": -0.3202,
+   "480": -0.3873,
+   "1510": 1.6654,
+   "1000": -0.4007,
+   "490": -0.7208,
+   "1520": 1.5108,
+   "1010": -0.6904,
+   "500": -0.5612,
+   "1020": -0.3244,
+   "510": -0.4119
+  },
+  "top_bands": [
+   {
+    "wn": 1500,
+    "fraction": 0.266,
+    "llr": 1.6957
+   },
+   {
+    "wn": 1510,
+    "fraction": 0.258,
+    "llr": 1.6654
+   },
+   {
+    "wn": 1490,
+    "fraction": 0.266,
+    "llr": 1.6148
+   },
+   {
+    "wn": 1520,
+    "fraction": 0.202,
+    "llr": 1.5108
+   },
+   {
+    "wn": 1480,
+    "fraction": 0.226,
+    "llr": 1.4339
+   },
+   {
+    "wn": 1370,
+    "fraction": 0.331,
+    "llr": 1.4333
+   },
+   {
+    "wn": 1740,
+    "fraction": 0.177,
+    "llr": 1.4327
+   },
+   {
+    "wn": 1360,
+    "fraction": 0.306,
+    "llr": 1.2949
+   }
+  ]
+ },
+ "borate": {
+  "name": "borate anion",
+  "n_minerals": 69,
+  "title_pattern": "BO\\d|B\\dO|Borat",
+  "log_likelihood_ratio": {
+   "1030": -0.164,
+   "520": 0.3323,
+   "1550": -1.8862,
+   "1040": 0.1557,
+   "530": 0.2345,
+   "1560": -1.7698,
+   "1050": 0.0066,
+   "540": 0.1239,
+   "1060": -0.1214,
+   "550": 0.3952,
+   "1070": -0.1337,
+   "560": 0.3967,
+   "1590": -0.2545,
+   "1080": -0.2286,
+   "570": 0.4698,
+   "1600": -0.4387,
+   "1090": -0.2085,
+   "580": 0.547,
+   "1610": -0.3876,
+   "1100": -0.2985,
+   "590": 0.4587,
+   "1620": -0.3337,
+   "1110": -0.6082,
+   "600": 0.0597,
+   "1630": -0.4249,
+   "1120": -0.4199,
+   "610": 0.3017,
+   "1640": -0.094,
+   "1130": -0.247,
+   "620": 0.4178,
+   "1650": -0.2492,
+   "1140": -0.1685,
+   "630": 0.5878,
+   "1660": -0.101,
+   "1150": 0.1838,
+   "640": 0.4561,
+   "1670": -0.3347,
+   "1160": 0.305,
+   "650": 0.5894,
+   "1680": -0.361,
+   "1170": 0.4274,
+   "660": 0.6788,
+   "1180": 0.3462,
+   "670": 0.5961,
+   "1190": 0.8046,
+   "680": 0.6152,
+   "1200": 1.0152,
+   "690": 0.5518,
+   "1210": 0.907,
+   "700": 0.6742,
+   "1220": 0.8069,
+   "710": 0.6694,
+   "200": -0.2252,
+   "1740": 0.1517,
+   "1230": 0.6788,
+   "720": 0.6648,
+   "210": -0.4092,
+   "1240": 0.9243,
+   "730": 0.495,
+   "220": 0.2268,
+   "1250": 0.758,
+   "740": 0.3995,
+   "230": 0.5303,
+   "1260": 1.0884,
+   "750": 0.501,
+   "240": 0.5314,
+   "760": 0.6255,
+   "250": 0.5493,
+   "770": 0.554,
+   "260": 0.5853,
+   "1290": 1.1747,
+   "780": 0.166,
+   "270": 0.6788,
+   "790": 0.6729,
+   "280": 0.3649,
+   "800": 0.8748,
+   "290": 0.3395,
+   "1320": 1.1997,
+   "810": 0.825,
+   "300": 0.3992,
+   "1330": 1.4491,
+   "820": 0.5098,
+   "310": 0.2893,
+   "1340": 1.4239,
+   "830": 0.5667,
+   "320": 0.2782,
+   "1350": 1.0152,
+   "840": 0.0833,
+   "330": 0.3189,
+   "1360": 0.8982,
+   "850": 0.2113,
+   "340": 0.313,
+   "1370": 0.8131,
+   "860": 0.3288,
+   "350": 0.5857,
+   "1380": 0.6903,
+   "870": 0.4771,
+   "360": 0.5194,
+   "1390": 0.7728,
+   "880": 0.4274,
+   "370": 0.3052,
+   "1400": 0.8094,
+   "890": 0.5122,
+   "380": 0.4691,
+   "1410": 0.7036,
+   "900": 0.5351,
+   "390": 0.2943,
+   "1420": 0.3989,
+   "910": 0.5549,
+   "400": 0.5339,
+   "1430": 0.2442,
+   "920": 0.5959,
+   "410": 0.3945,
+   "1440": 0.4392,
+   "930": 0.6232,
+   "420": 0.4968,
+   "1450": 0.2993,
+   "940": 0.6255,
+   "430": 0.1378,
+   "1460": 0.4674,
+   "950": 0.2104,
+   "440": 0.1935,
+   "1470": 0.4447,
+   "960": -0.078,
+   "450": 0.527,
+   "1480": -0.0834,
+   "970": 0.2567,
+   "460": 0.4612,
+   "1490": -0.4006,
+   "980": 0.2447,
+   "470": 0.5108,
+   "1500": -1.9292,
+   "990": -0.2512,
+   "480": 0.4533,
+   "1510": -1.9292,
+   "1000": 0.1291,
+   "490": 0.2768,
+   "1520": -1.8412,
+   "1010": 0.2833,
+   "500": 0.1857,
+   "1020": 0.0041,
+   "510": 0.3962
+  },
+  "top_bands": [
+   {
+    "wn": 1330,
+    "fraction": 0.174,
+    "llr": 1.4491
+   },
+   {
+    "wn": 1340,
+    "fraction": 0.217,
+    "llr": 1.4239
+   },
+   {
+    "wn": 1320,
+    "fraction": 0.13,
+    "llr": 1.1997
+   },
+   {
+    "wn": 1290,
+    "fraction": 0.13,
+    "llr": 1.1747
+   },
+   {
+    "wn": 1260,
+    "fraction": 0.116,
+    "llr": 1.0884
+   },
+   {
+    "wn": 1200,
+    "fraction": 0.203,
+    "llr": 1.0152
+   },
+   {
+    "wn": 1350,
+    "fraction": 0.188,
+    "llr": 1.0152
+   },
+   {
+    "wn": 1240,
+    "fraction": 0.145,
+    "llr": 0.9243
+   }
+  ]
+ },
+ "sulphate": {
+  "name": "sulphate anion SO4(2-)",
+  "n_minerals": 108,
+  "title_pattern": "SO4|sulphate|sulfate",
+  "log_likelihood_ratio": {
+   "1030": 0.2405,
+   "520": 0.005,
+   "1550": 0.6154,
+   "1040": 0.0337,
+   "530": -0.4475,
+   "1560": 0.4954,
+   "1050": 0.0616,
+   "540": -0.5055,
+   "1060": 0.0793,
+   "550": -0.662,
+   "1070": 0.3589,
+   "560": -0.9537,
+   "1590": -0.6974,
+   "1080": 0.5359,
+   "570": -0.7548,
+   "1600": 0.3422,
+   "1090": 0.5764,
+   "580": -0.1596,
+   "1610": 0.3396,
+   "1100": 0.7847,
+   "590": 0.0158,
+   "1620": 0.3221,
+   "1110": 0.9279,
+   "600": 0.5208,
+   "1630": 0.5317,
+   "1120": 0.8468,
+   "610": 0.6357,
+   "1640": 0.7102,
+   "1130": 0.9384,
+   "620": 0.6161,
+   "1650": 0.8185,
+   "1140": 0.998,
+   "630": 0.4426,
+   "1660": 1.0108,
+   "1150": 0.7925,
+   "640": 0.4486,
+   "1670": 1.2084,
+   "1160": 0.8123,
+   "650": 0.5336,
+   "1680": 1.0207,
+   "1170": 0.8319,
+   "660": 0.3193,
+   "1180": 0.7906,
+   "670": 0.3276,
+   "1190": 0.8011,
+   "680": 0.1391,
+   "1200": 0.7604,
+   "690": -0.3787,
+   "1210": 0.8536,
+   "700": -0.3008,
+   "1220": 0.7869,
+   "710": -0.0776,
+   "200": -2.614,
+   "1740": -0.0398,
+   "1230": 0.8023,
+   "720": 0.0429,
+   "210": -1.4399,
+   "1240": 0.8709,
+   "730": -0.0295,
+   "220": -1.5511,
+   "1250": 0.9744,
+   "740": -0.18,
+   "230": -2.0328,
+   "1260": 0.7568,
+   "750": -0.2955,
+   "240": -1.5978,
+   "760": -0.0039,
+   "250": -1.1303,
+   "770": 0.2818,
+   "260": -1.2157,
+   "1290": -0.6032,
+   "780": 0.3631,
+   "270": -1.8182,
+   "790": 0.2301,
+   "280": -1.3147,
+   "800": -0.0885,
+   "290": -0.7626,
+   "1320": 0.0096,
+   "810": -0.0474,
+   "300": -0.5332,
+   "1330": -0.2667,
+   "820": 0.1104,
+   "310": -1.2522,
+   "1340": -1.3543,
+   "830": 0.1609,
+   "320": -1.3347,
+   "1350": -1.114,
+   "840": -0.0494,
+   "330": -1.1601,
+   "1360": -1.3025,
+   "850": -0.2904,
+   "340": -1.0614,
+   "1370": -0.9027,
+   "860": -0.3098,
+   "350": -1.3735,
+   "1380": -0.2634,
+   "870": -0.0028,
+   "360": -1.4874,
+   "1390": -0.1808,
+   "880": 0.221,
+   "370": -1.1432,
+   "1400": -0.1443,
+   "890": 0.1625,
+   "380": -0.7301,
+   "1410": -0.1592,
+   "900": -0.0221,
+   "390": -0.5933,
+   "1420": 0.0394,
+   "910": -0.3326,
+   "400": -0.4823,
+   "1430": 0.1909,
+   "920": -0.3123,
+   "410": -0.3051,
+   "1440": -0.0036,
+   "930": 0.1349,
+   "420": -0.1974,
+   "1450": 0.2359,
+   "940": 0.3028,
+   "430": 0.0769,
+   "1460": 0.2359,
+   "950": 0.1628,
+   "440": 0.2236,
+   "1470": 0.1449,
+   "960": 0.1104,
+   "450": 0.2637,
+   "1480": -0.5262,
+   "970": 0.246,
+   "460": 0.1041,
+   "1490": -0.507,
+   "980": 0.7034,
+   "470": 0.2164,
+   "1500": -0.4262,
+   "990": 0.7196,
+   "480": 0.217,
+   "1510": -0.4262,
+   "1000": 0.5974,
+   "490": 0.0907,
+   "1520": -0.0869,
+   "1010": 0.2536,
+   "500": 0.1901,
+   "1020": 0.2964,
+   "510": 0.2359
+  },
+  "top_bands": [
+   {
+    "wn": 1670,
+    "fraction": 0.231,
+    "llr": 1.2084
+   },
+   {
+    "wn": 1680,
+    "fraction": 0.139,
+    "llr": 1.0207
+   },
+   {
+    "wn": 1660,
+    "fraction": 0.324,
+    "llr": 1.0108
+   },
+   {
+    "wn": 1140,
+    "fraction": 0.481,
+    "llr": 0.998
+   },
+   {
+    "wn": 1250,
+    "fraction": 0.13,
+    "llr": 0.9744
+   },
+   {
+    "wn": 1130,
+    "fraction": 0.491,
+    "llr": 0.9384
+   },
+   {
+    "wn": 1110,
+    "fraction": 0.565,
+    "llr": 0.9279
+   },
+   {
+    "wn": 1240,
+    "fraction": 0.139,
+    "llr": 0.8709
+   }
+  ]
+ },
+ "phosphate": {
+  "name": "phosphate anion PO4(3-)",
+  "n_minerals": 186,
+  "title_pattern": "PO4|phosphate",
+  "log_likelihood_ratio": {
+   "1030": 0.7887,
+   "520": 0.2537,
+   "1550": 0.2667,
+   "1040": 0.692,
+   "530": 0.4707,
+   "1560": 0.0808,
+   "1050": 0.6837,
+   "540": 0.7336,
+   "1060": 0.6494,
+   "550": 0.7441,
+   "1070": 0.5796,
+   "560": 0.6022,
+   "1590": 0.3723,
+   "1080": 0.4387,
+   "570": 0.597,
+   "1600": 0.4657,
+   "1090": 0.432,
+   "580": 0.6236,
+   "1610": 0.3244,
+   "1100": 0.5305,
+   "590": 0.4197,
+   "1620": 0.3701,
+   "1110": 0.6449,
+   "600": 0.3386,
+   "1630": 0.2828,
+   "1120": 0.7093,
+   "610": 0.3292,
+   "1640": 0.3959,
+   "1130": 0.6311,
+   "620": 0.3428,
+   "1650": 0.3776,
+   "1140": 0.5493,
+   "630": 0.1629,
+   "1660": 0.471,
+   "1150": 0.449,
+   "640": -0.023,
+   "1670": 0.2921,
+   "1160": 0.3739,
+   "650": -0.1101,
+   "1680": 0.2658,
+   "1170": 0.4117,
+   "660": -0.0721,
+   "1180": 0.4299,
+   "670": -0.2392,
+   "1190": 0.01,
+   "680": -0.2441,
+   "1200": 0.2207,
+   "690": -0.1044,
+   "1210": 0.4352,
+   "700": -0.2771,
+   "1220": 0.4908,
+   "710": -0.4538,
+   "200": 0.6529,
+   "1740": -0.2118,
+   "1230": 0.4583,
+   "720": -0.3178,
+   "210": 0.5218,
+   "1240": 0.4525,
+   "730": -0.025,
+   "220": 0.1499,
+   "1250": 0.6227,
+   "740": -0.0388,
+   "230": 0.1355,
+   "1260": 0.5684,
+   "750": -0.1886,
+   "240": 0.1848,
+   "760": -0.1999,
+   "250": 0.3953,
+   "770": -0.079,
+   "260": 0.1249,
+   "1290": 1.0978,
+   "780": 0.1335,
+   "270": -0.2062,
+   "790": -0.1584,
+   "280": -0.2015,
+   "800": -0.0792,
+   "290": 0.0671,
+   "1320": 0.3171,
+   "810": -0.1264,
+   "300": -0.0856,
+   "1330": 0.0808,
+   "820": -0.3877,
+   "310": 0.0182,
+   "1340": -0.2846,
+   "830": -0.3432,
+   "320": -0.4081,
+   "1350": -0.5552,
+   "840": -0.3183,
+   "330": -0.5424,
+   "1360": -1.0538,
+   "850": -0.4348,
+   "340": -0.3159,
+   "1370": -0.8234,
+   "860": -0.2264,
+   "350": -0.3039,
+   "1380": -0.1439,
+   "870": -0.094,
+   "360": -0.5108,
+   "1390": -0.0039,
+   "880": 0.311,
+   "370": -0.3135,
+   "1400": -0.065,
+   "890": 0.3269,
+   "380": -0.2944,
+   "1410": -0.1208,
+   "900": 0.3111,
+   "390": -0.0344,
+   "1420": -0.1083,
+   "910": 0.4413,
+   "400": -0.0866,
+   "1430": 0.0238,
+   "920": 0.5795,
+   "410": 0.0955,
+   "1440": 0.2257,
+   "930": 0.5961,
+   "420": 0.1502,
+   "1450": 0.0475,
+   "940": 0.5201,
+   "430": 0.1731,
+   "1460": -0.0525,
+   "950": 0.6657,
+   "440": 0.0844,
+   "1470": -0.0584,
+   "960": 0.6692,
+   "450": -0.0339,
+   "1480": -0.1787,
+   "970": 0.626,
+   "460": 0.1938,
+   "1490": -0.2846,
+   "980": 0.5389,
+   "470": 0.2541,
+   "1500": -0.3469,
+   "990": 0.5763,
+   "480": 0.2798,
+   "1510": -0.2038,
+   "1000": 0.6815,
+   "490": 0.1957,
+   "1520": -0.1158,
+   "1010": 0.738,
+   "500": 0.3837,
+   "1020": 0.7185,
+   "510": 0.2667
+  },
+  "top_bands": [
+   {
+    "wn": 1290,
+    "fraction": 0.124,
+    "llr": 1.0978
+   },
+   {
+    "wn": 1030,
+    "fraction": 0.5,
+    "llr": 0.7887
+   },
+   {
+    "wn": 550,
+    "fraction": 0.618,
+    "llr": 0.7441
+   },
+   {
+    "wn": 1010,
+    "fraction": 0.484,
+    "llr": 0.738
+   },
+   {
+    "wn": 540,
+    "fraction": 0.618,
+    "llr": 0.7336
+   },
+   {
+    "wn": 1020,
+    "fraction": 0.511,
+    "llr": 0.7185
+   },
+   {
+    "wn": 1120,
+    "fraction": 0.419,
+    "llr": 0.7093
+   },
+   {
+    "wn": 1040,
+    "fraction": 0.452,
+    "llr": 0.692
+   }
+  ]
+ },
+ "nitrate": {
+  "name": "nitrate anion NO3(-)",
+  "n_minerals": 10,
+  "title_pattern": "NO3|nitrate",
+  "log_likelihood_ratio": {
+   "1030": -1.6092,
+   "520": 0.237,
+   "1550": -0.0356,
+   "1040": 0.5926,
+   "530": -0.6664,
+   "1560": 0.0808,
+   "1050": 1.1312,
+   "540": -0.2662,
+   "1060": 0.8602,
+   "550": 0.0808,
+   "1070": 0.2288,
+   "560": 0.1502,
+   "1590": -0.0134,
+   "1080": -0.1359,
+   "570": -0.6586,
+   "1600": 0.9011,
+   "1090": -0.1158,
+   "580": -1.8365,
+   "1610": 0.3644,
+   "1100": -0.5682,
+   "590": -0.7665,
+   "1620": -0.0925,
+   "1110": -0.4922,
+   "600": -0.0356,
+   "1630": 0.4272,
+   "1120": 0.4322,
+   "610": -0.045,
+   "1640": 0.9356,
+   "1130": 0.505,
+   "620": -0.0198,
+   "1650": 0.9654,
+   "1140": 0.247,
+   "630": -0.2697,
+   "1660": 0.1402,
+   "1150": 0.613,
+   "640": 0.4966,
+   "1670": -0.43,
+   "1160": 0.9855,
+   "650": 0.3785,
+   "1680": -0.1199,
+   "1170": 1.1794,
+   "660": -0.0953,
+   "1180": 0.2509,
+   "670": 0.2495,
+   "1190": 0.8973,
+   "680": -0.5464,
+   "1200": 1.108,
+   "690": -0.542,
+   "1210": 1.3225,
+   "700": -0.5197,
+   "1220": 0.8117,
+   "710": 0.0186,
+   "200": -0.3205,
+   "1740": 0.0564,
+   "1230": -0.5152,
+   "720": 0.3504,
+   "210": -0.7558,
+   "1240": -0.2697,
+   "730": 0.3597,
+   "220": -0.8671,
+   "1250": -0.0994,
+   "740": 0.5971,
+   "230": -0.8379,
+   "1260": 0.1058,
+   "750": 0.1109,
+   "240": -0.9138,
+   "760": 0.5719,
+   "250": -1.0341,
+   "770": 0.2528,
+   "260": -1.1194,
+   "1290": 0.0808,
+   "780": -0.2521,
+   "270": -1.1342,
+   "790": -0.2697,
+   "280": -1.2185,
+   "800": -0.4101,
+   "290": -1.1772,
+   "1320": 0.1058,
+   "810": 0.4784,
+   "300": -1.1842,
+   "1330": 1.1794,
+   "820": 1.4981,
+   "310": -1.1559,
+   "1340": 1.7864,
+   "830": 1.155,
+   "320": -1.2385,
+   "1350": 1.9679,
+   "840": 0.8353,
+   "330": -1.2645,
+   "1360": 1.7794,
+   "850": 0.116,
+   "340": -1.3329,
+   "1370": 1.6421,
+   "860": -0.5287,
+   "350": -1.2773,
+   "1380": 1.8869,
+   "870": -1.6796,
+   "360": -1.3912,
+   "1390": 1.633,
+   "880": -0.43,
+   "370": -0.4592,
+   "1400": 0.7141,
+   "890": -0.2521,
+   "380": -0.4735,
+   "1410": 1.5638,
+   "900": -1.2252,
+   "390": -0.4201,
+   "1420": 1.6789,
+   "910": -1.2581,
+   "400": -0.5242,
+   "1430": 1.6153,
+   "920": 0.2947,
+   "410": -0.6266,
+   "1440": 0.444,
+   "930": 0.613,
+   "420": -0.1863,
+   "1450": -0.4151,
+   "940": 0.2354,
+   "430": -0.1633,
+   "1460": -0.5152,
+   "950": -0.3369,
+   "440": -0.1077,
+   "1470": -0.2697,
+   "960": -0.3477,
+   "450": -0.1239,
+   "1480": -0.1787,
+   "970": 0.1058,
+   "460": 0.505,
+   "1490": 0.9392,
+   "980": 0.3276,
+   "470": 0.2412,
+   "1500": 1.02,
+   "990": 0.2495,
+   "480": -0.7084,
+   "1510": 1.02,
+   "1000": 0.2621,
+   "490": 0.0232,
+   "1520": 0.0094,
+   "1010": -1.6273,
+   "500": 0.3186,
+   "1020": -1.7006,
+   "510": 0.3009
+  },
+  "top_bands": [
+   {
+    "wn": 1350,
+    "fraction": 0.5,
+    "llr": 1.9679
+   },
+   {
+    "wn": 1380,
+    "fraction": 0.6,
+    "llr": 1.8869
+   },
+   {
+    "wn": 1340,
+    "fraction": 0.3,
+    "llr": 1.7864
+   },
+   {
+    "wn": 1360,
+    "fraction": 0.5,
+    "llr": 1.7794
+   },
+   {
+    "wn": 1420,
+    "fraction": 0.6,
+    "llr": 1.6789
+   },
+   {
+    "wn": 1370,
+    "fraction": 0.4,
+    "llr": 1.6421
+   },
+   {
+    "wn": 1390,
+    "fraction": 0.6,
+    "llr": 1.633
+   },
+   {
+    "wn": 1430,
+    "fraction": 0.6,
+    "llr": 1.6153
+   }
+  ]
+ },
+ "vanadate": {
+  "name": "vanadate anion VO4(3-)",
+  "n_minerals": 35,
+  "title_pattern": "VO4|vanadate|V2O5",
+  "log_likelihood_ratio": {
+   "1030": -0.397,
+   "520": 0.241,
+   "1550": -1.2212,
+   "1040": -1.6917,
+   "530": -0.3857,
+   "1560": -1.1048,
+   "1050": -2.7624,
+   "540": -0.228,
+   "1060": -2.8904,
+   "550": -0.2175,
+   "1070": -2.9027,
+   "560": -0.4164,
+   "1590": 0.4104,
+   "1080": -2.9309,
+   "570": -0.9969,
+   "1600": 0.2263,
+   "1090": -2.9109,
+   "580": -0.4571,
+   "1610": 0.0261,
+   "1100": -2.8524,
+   "590": -0.1063,
+   "1620": -0.4309,
+   "1110": -2.7765,
+   "600": -0.2227,
+   "1630": -0.7584,
+   "1120": -2.6993,
+   "610": -0.7786,
+   "1640": -0.702,
+   "1130": -2.6266,
+   "620": -0.9541,
+   "1650": -0.808,
+   "1140": -1.4495,
+   "630": -0.6668,
+   "1660": -1.0455,
+   "1150": -1.4199,
+   "640": -0.3213,
+   "1670": -0.0062,
+   "1160": -1.2987,
+   "650": -0.8071,
+   "1680": 0.6404,
+   "1170": -2.2034,
+   "660": -0.3254,
+   "1180": -2.0334,
+   "670": -0.174,
+   "1190": -1.8977,
+   "680": 0.0026,
+   "1200": -1.6871,
+   "690": -0.1182,
+   "1210": -1.4725,
+   "700": 0.0293,
+   "1220": -1.4725,
+   "710": -0.2115,
+   "200": -0.4075,
+   "1740": -1.1292,
+   "1230": -1.7008,
+   "720": 0.2634,
+   "210": 0.2558,
+   "1240": -1.4553,
+   "730": 0.4471,
+   "220": 0.3452,
+   "1250": -1.2851,
+   "740": 0.8252,
+   "230": 0.1737,
+   "1260": -1.0798,
+   "750": 0.8712,
+   "240": 0.0978,
+   "760": 0.6592,
+   "250": 0.3452,
+   "770": 0.0227,
+   "260": 0.0928,
+   "1290": -1.1048,
+   "780": -0.3391,
+   "270": -0.1226,
+   "790": 0.1542,
+   "280": -0.2069,
+   "800": 0.6015,
+   "290": 0.2021,
+   "1320": -1.0798,
+   "810": 0.9578,
+   "300": 0.3382,
+   "1330": -1.1048,
+   "820": 0.9234,
+   "310": 0.4916,
+   "1340": -1.3451,
+   "830": 0.8723,
+   "320": 0.284,
+   "1350": -1.6156,
+   "840": 0.6858,
+   "330": -0.2529,
+   "1360": -1.8041,
+   "850": 0.8174,
+   "340": 0.3147,
+   "1370": -1.7408,
+   "860": 0.8506,
+   "350": 0.5816,
+   "1380": -1.8636,
+   "870": 0.5688,
+   "360": 0.2564,
+   "1390": -2.1175,
+   "880": 0.2302,
+   "370": 0.3921,
+   "1400": -0.9824,
+   "890": 1.019,
+   "380": 0.5381,
+   "1410": -1.0882,
+   "900": 1.1445,
+   "390": 0.4312,
+   "1420": -2.0716,
+   "910": 0.6918,
+   "400": 0.3271,
+   "1430": -2.1353,
+   "920": 0.4441,
+   "410": 0.385,
+   "1440": -0.7416,
+   "930": 0.3147,
+   "420": 0.1542,
+   "1450": -0.5021,
+   "940": 0.2735,
+   "430": 0.0861,
+   "1460": -1.7008,
+   "950": 0.4234,
+   "440": 0.2328,
+   "1470": -1.4553,
+   "960": 0.5869,
+   "450": 0.2999,
+   "1480": -0.2657,
+   "970": 0.4463,
+   "460": -0.3705,
+   "1490": -0.2465,
+   "980": 0.3316,
+   "470": -0.0972,
+   "1500": -1.2642,
+   "990": 0.2534,
+   "480": 0.3032,
+   "1510": -1.2642,
+   "1000": -1.26,
+   "490": 0.3637,
+   "1520": -1.1763,
+   "1010": -0.6157,
+   "500": 0.0203,
+   "1020": -0.689,
+   "510": 0.3048
+  },
+  "top_bands": [
+   {
+    "wn": 900,
+    "fraction": 0.486,
+    "llr": 1.1445
+   },
+   {
+    "wn": 890,
+    "fraction": 0.486,
+    "llr": 1.019
+   },
+   {
+    "wn": 810,
+    "fraction": 0.514,
+    "llr": 0.9578
+   },
+   {
+    "wn": 820,
+    "fraction": 0.486,
+    "llr": 0.9234
+   },
+   {
+    "wn": 830,
+    "fraction": 0.514,
+    "llr": 0.8723
+   },
+   {
+    "wn": 750,
+    "fraction": 0.486,
+    "llr": 0.8712
+   },
+   {
+    "wn": 860,
+    "fraction": 0.543,
+    "llr": 0.8506
+   },
+   {
+    "wn": 740,
+    "fraction": 0.514,
+    "llr": 0.8252
+   }
+  ]
+ },
+ "fluoride": {
+  "name": "fluoride",
+  "n_minerals": 32,
+  "title_pattern": "F\\d|fluoride",
+  "log_likelihood_ratio": {
+   "1030": 0.2366,
+   "520": -0.4096,
+   "1550": 0.4752,
+   "1040": 0.2412,
+   "530": -0.4657,
+   "1560": 0.0808,
+   "1050": -0.2775,
+   "540": -0.141,
+   "1060": -0.8575,
+   "550": -0.2557,
+   "1070": -0.2508,
+   "560": -0.1863,
+   "1590": -0.0134,
+   "1080": 0.1005,
+   "570": -0.9099,
+   "1600": -0.1976,
+   "1090": 0.0094,
+   "580": -1.3256,
+   "1610": -0.7342,
+   "1100": -0.0573,
+   "590": -1.0178,
+   "1620": -0.3439,
+   "1110": -0.4922,
+   "600": -0.8829,
+   "1630": -0.6714,
+   "1120": -1.5137,
+   "610": -0.6916,
+   "1640": -0.9514,
+   "1130": -0.9301,
+   "620": -0.8671,
+   "1650": -0.721,
+   "1140": -0.2638,
+   "630": -0.5798,
+   "1660": -0.1112,
+   "1150": -0.0336,
+   "640": -0.4013,
+   "1670": 0.0808,
+   "1160": 0.2546,
+   "650": -1.0565,
+   "1680": -0.1199,
+   "1170": 0.2815,
+   "660": -1.1939,
+   "1180": -0.3369,
+   "670": -1.1856,
+   "1190": -0.7121,
+   "680": -1.1342,
+   "1200": -0.5015,
+   "690": -0.7933,
+   "1210": -0.2869,
+   "700": -0.771,
+   "1220": -0.2869,
+   "710": -0.4922,
+   "200": -1.4191,
+   "1740": -1.0422,
+   "1230": -0.0043,
+   "720": -0.2962,
+   "210": -0.7558,
+   "1240": -0.2697,
+   "730": -1.0754,
+   "220": -0.8671,
+   "1250": -1.1981,
+   "740": -0.5015,
+   "230": 0.0094,
+   "1260": 0.1058,
+   "750": -0.3999,
+   "240": 0.1848,
+   "760": 0.0923,
+   "250": 0.0645,
+   "770": 0.1097,
+   "260": -1.1194,
+   "1290": 0.5916,
+   "780": 0.1156,
+   "270": -1.1342,
+   "790": 0.2412,
+   "280": -0.3712,
+   "800": 0.1008,
+   "290": 0.2891,
+   "1320": 0.6166,
+   "810": -0.1682,
+   "300": 0.2821,
+   "1330": 0.0808,
+   "820": -0.9355,
+   "310": -0.0573,
+   "1340": -0.1595,
+   "830": -1.553,
+   "320": -2.3371,
+   "1350": -1.5286,
+   "840": -0.2633,
+   "330": -0.1659,
+   "1360": -0.6185,
+   "850": -0.0271,
+   "340": -0.2343,
+   "1370": -0.5552,
+   "860": -0.161,
+   "350": 0.022,
+   "1380": -1.7766,
+   "870": -0.581,
+   "360": -0.0919,
+   "1390": -0.4211,
+   "880": -0.2293,
+   "370": -0.0915,
+   "1400": -0.3845,
+   "890": -0.5034,
+   "380": -0.4735,
+   "1410": -0.1539,
+   "900": -1.2252,
+   "390": -0.2194,
+   "1420": 0.4133,
+   "910": -0.7472,
+   "400": -0.1565,
+   "1430": 0.5167,
+   "920": -0.8039,
+   "410": -0.6266,
+   "1440": 0.444,
+   "930": -1.3329,
+   "420": -0.6971,
+   "1450": 0.0957,
+   "940": -1.3741,
+   "430": -0.4735,
+   "1460": -0.5152,
+   "950": -1.4355,
+   "440": -0.4178,
+   "1470": -0.2697,
+   "960": -1.4463,
+   "450": -0.886,
+   "1480": 0.3321,
+   "970": -1.5036,
+   "460": -0.7943,
+   "1490": 0.3514,
+   "980": -2.7169,
+   "470": -0.3466,
+   "1500": -1.1772,
+   "990": -2.795,
+   "480": -0.3407,
+   "1510": -0.0786,
+   "1000": -0.8365,
+   "490": -0.1199,
+   "1520": 0.0094,
+   "1010": -0.5287,
+   "500": -1.1165,
+   "1020": 0.034,
+   "510": -0.3457
+  },
+  "top_bands": [
+   {
+    "wn": 1320,
+    "fraction": 0.062,
+    "llr": 0.6166
+   },
+   {
+    "wn": 1290,
+    "fraction": 0.062,
+    "llr": 0.5916
+   },
+   {
+    "wn": 1430,
+    "fraction": 0.188,
+    "llr": 0.5167
+   },
+   {
+    "wn": 1550,
+    "fraction": 0.062,
+    "llr": 0.4752
+   },
+   {
+    "wn": 1440,
+    "fraction": 0.125,
+    "llr": 0.444
+   },
+   {
+    "wn": 1420,
+    "fraction": 0.156,
+    "llr": 0.4133
+   },
+   {
+    "wn": 1490,
+    "fraction": 0.062,
+    "llr": 0.3514
+   },
+   {
+    "wn": 1480,
+    "fraction": 0.062,
+    "llr": 0.3321
+   }
+  ]
+ },
+ "chloride": {
+  "name": "chloride",
+  "n_minerals": 11,
+  "title_pattern": "Cl\\d|chloride",
+  "log_likelihood_ratio": {
+   "1030": -0.0868,
+   "520": -0.1865,
+   "1550": 1.4868,
+   "1040": -0.0822,
+   "530": -0.2426,
+   "1560": 1.6032,
+   "1050": 0.7341,
+   "540": -0.3532,
+   "1060": 0.6061,
+   "550": -0.3427,
+   "1070": -0.7055,
+   "560": -0.7841,
+   "1590": -0.1004,
+   "1080": 0.3649,
+   "570": -1.8442,
+   "1600": 0.814,
+   "1090": 0.5856,
+   "580": -1.9235,
+   "1610": 0.7882,
+   "1100": 0.1921,
+   "590": -0.3427,
+   "1620": -0.1796,
+   "1110": -0.5792,
+   "600": 0.1287,
+   "1630": 0.5915,
+   "1120": 0.5965,
+   "610": 0.1193,
+   "1640": 0.6479,
+   "1130": 0.87,
+   "620": -0.9541,
+   "1650": 0.6271,
+   "1140": 0.4964,
+   "630": -0.8675,
+   "1660": 0.564,
+   "1150": 0.978,
+   "640": -0.689,
+   "1670": 0.5816,
+   "1160": 0.6472,
+   "650": -0.0449,
+   "1680": 0.8917,
+   "1170": 0.5046,
+   "660": 0.1542,
+   "1180": 0.1639,
+   "670": 0.4138,
+   "1190": 0.2995,
+   "680": 0.4652,
+   "1200": 0.5101,
+   "690": -0.1182,
+   "1210": -0.3739,
+   "700": -0.0959,
+   "1220": -0.3739,
+   "710": 0.2681,
+   "200": -0.4075,
+   "1740": 1.068,
+   "1230": 0.4964,
+   "720": 0.5147,
+   "210": -0.8429,
+   "1240": 0.7419,
+   "730": 0.2727,
+   "220": -0.9541,
+   "1250": -0.1865,
+   "740": -0.5885,
+   "230": -0.9249,
+   "1260": 0.0188,
+   "750": 0.0239,
+   "240": -1.0008,
+   "760": 0.4848,
+   "250": -1.1211,
+   "770": 0.5023,
+   "260": -0.1078,
+   "1290": 1.6032,
+   "780": 0.7595,
+   "270": -0.1226,
+   "790": 0.9426,
+   "280": -0.2069,
+   "800": 0.6015,
+   "290": -1.2642,
+   "1320": 1.9647,
+   "810": 0.0549,
+   "300": -1.2712,
+   "1330": 2.191,
+   "820": 0.4126,
+   "310": -1.243,
+   "1340": 1.6994,
+   "830": 0.7579,
+   "320": -1.3255,
+   "1350": 1.4289,
+   "840": 0.7483,
+   "330": -1.3515,
+   "1360": 1.2404,
+   "850": 0.3655,
+   "340": -1.4199,
+   "1370": 0.9673,
+   "860": -1.7143,
+   "350": -0.2657,
+   "1380": 1.6329,
+   "870": -0.668,
+   "360": -0.3796,
+   "1390": 1.379,
+   "880": -0.0062,
+   "370": -0.0354,
+   "1400": 0.6271,
+   "890": 0.1717,
+   "380": -0.5605,
+   "1410": 0.8577,
+   "900": 0.2973,
+   "390": 0.0037,
+   "1420": 0.6364,
+   "910": -0.2465,
+   "400": 0.2361,
+   "1430": 0.9092,
+   "920": 0.2077,
+   "410": -0.2028,
+   "1440": 0.8678,
+   "930": -0.3213,
+   "420": -0.7841,
+   "1450": 1.1073,
+   "940": -0.3625,
+   "430": 0.0861,
+   "1460": 0.4964,
+   "950": 0.6747,
+   "440": 0.3931,
+   "1470": 0.7419,
+   "960": 0.6639,
+   "450": 0.1256,
+   "1480": 0.8329,
+   "970": 0.3553,
+   "460": -0.3705,
+   "1490": 1.363,
+   "980": -0.0959,
+   "470": -0.4336,
+   "1500": 0.933,
+   "990": 0.1625,
+   "480": -0.7954,
+   "1510": 1.4438,
+   "1000": 0.6271,
+   "490": -1.6732,
+   "1520": 1.5318,
+   "1010": 0.4829,
+   "500": -0.6157,
+   "1020": 0.1583,
+   "510": -0.1226
+  },
+  "top_bands": [
+   {
+    "wn": 1330,
+    "fraction": 0.364,
+    "llr": 2.191
+   },
+   {
+    "wn": 1320,
+    "fraction": 0.273,
+    "llr": 1.9647
+   },
+   {
+    "wn": 1340,
+    "fraction": 0.273,
+    "llr": 1.6994
+   },
+   {
+    "wn": 1380,
+    "fraction": 0.455,
+    "llr": 1.6329
+   },
+   {
+    "wn": 1560,
+    "fraction": 0.182,
+    "llr": 1.6032
+   },
+   {
+    "wn": 1290,
+    "fraction": 0.182,
+    "llr": 1.6032
+   },
+   {
+    "wn": 1520,
+    "fraction": 0.182,
+    "llr": 1.5318
+   },
+   {
+    "wn": 1550,
+    "fraction": 0.182,
+    "llr": 1.4868
+   }
+  ]
+ },
+ "hydroxide": {
+  "name": "hydroxyl group OH(-)",
+  "n_minerals": 224,
+  "title_pattern": "\\(OH\\)",
+  "log_likelihood_ratio": {
+   "1030": 0.3493,
+   "520": 0.1633,
+   "1550": 0.4427,
+   "1040": 0.3676,
+   "530": 0.2472,
+   "1560": 0.4299,
+   "1050": 0.3678,
+   "540": 0.1235,
+   "1060": 0.281,
+   "550": 0.022,
+   "1070": 0.2135,
+   "560": -0.0348,
+   "1590": 0.5238,
+   "1080": 0.2132,
+   "570": 0.0368,
+   "1600": 0.2807,
+   "1090": 0.1765,
+   "580": 0.1493,
+   "1610": 0.422,
+   "1100": 0.2779,
+   "590": 0.27,
+   "1620": 0.4254,
+   "1110": 0.3814,
+   "600": 0.2098,
+   "1630": 0.4535,
+   "1120": 0.3734,
+   "610": 0.2639,
+   "1640": 0.4683,
+   "1130": 0.2504,
+   "620": 0.1341,
+   "1650": 0.4413,
+   "1140": 0.0138,
+   "630": 0.12,
+   "1660": 0.3138,
+   "1150": 0.264,
+   "640": -0.0648,
+   "1670": 0.2154,
+   "1160": 0.2587,
+   "650": 0.1058,
+   "1680": 0.1578,
+   "1170": 0.3585,
+   "660": 0.3205,
+   "1180": 0.3387,
+   "670": 0.4615,
+   "1190": 0.24,
+   "680": 0.3272,
+   "1200": 0.1439,
+   "690": 0.304,
+   "1210": 0.2502,
+   "700": 0.1426,
+   "1220": 0.3058,
+   "710": 0.1867,
+   "200": -1.7293,
+   "1740": 0.7994,
+   "1230": 0.5775,
+   "720": 0.2305,
+   "210": -1.5768,
+   "1240": 0.5188,
+   "730": 0.3156,
+   "220": -1.3203,
+   "1250": 0.3163,
+   "740": 0.2415,
+   "230": -0.9117,
+   "1260": 0.3065,
+   "750": 0.2954,
+   "240": -0.8875,
+   "760": 0.3869,
+   "250": -0.9168,
+   "770": 0.485,
+   "260": -0.8418,
+   "1290": 0.0071,
+   "780": 0.5798,
+   "270": -1.0169,
+   "790": 0.604,
+   "280": -0.6258,
+   "800": 0.3784,
+   "290": -0.4819,
+   "1320": 0.4549,
+   "810": 0.3101,
+   "300": -0.4412,
+   "1330": 0.4299,
+   "820": 0.2268,
+   "310": -0.5106,
+   "1340": 0.3188,
+   "830": 0.3341,
+   "320": -0.7013,
+   "1350": 0.313,
+   "840": 0.368,
+   "330": -0.5692,
+   "1360": 0.568,
+   "850": 0.3636,
+   "340": -0.5899,
+   "1370": 0.5698,
+   "860": 0.2598,
+   "350": -0.799,
+   "1380": 0.6732,
+   "870": 0.3195,
+   "360": -0.5176,
+   "1390": 0.6038,
+   "880": 0.3435,
+   "370": -0.1816,
+   "1400": 0.4039,
+   "890": 0.3224,
+   "380": -0.1959,
+   "1410": 0.4692,
+   "900": 0.4294,
+   "390": -0.1931,
+   "1420": 0.4652,
+   "910": 0.2984,
+   "400": -0.0459,
+   "1430": 0.5207,
+   "920": 0.412,
+   "410": 0.1007,
+   "1440": 0.6447,
+   "930": 0.4772,
+   "420": 0.0913,
+   "1450": 0.6776,
+   "940": 0.3527,
+   "430": 0.1858,
+   "1460": 0.3985,
+   "950": 0.3084,
+   "440": 0.0769,
+   "1470": 0.4733,
+   "960": 0.4107,
+   "450": 0.0768,
+   "1480": 0.6098,
+   "970": 0.3534,
+   "460": 0.1703,
+   "1490": 0.5359,
+   "980": 0.1757,
+   "470": 0.1674,
+   "1500": 0.4585,
+   "990": 0.0812,
+   "480": 0.1652,
+   "1510": 0.6644,
+   "1000": 0.2608,
+   "490": -0.1158,
+   "1520": 0.7524,
+   "1010": 0.3585,
+   "500": 0.064,
+   "1020": 0.3501,
+   "510": 0.181
+  },
+  "top_bands": [
+   {
+    "wn": 1740,
+    "fraction": 0.094,
+    "llr": 0.7994
+   },
+   {
+    "wn": 1520,
+    "fraction": 0.094,
+    "llr": 0.7524
+   },
+   {
+    "wn": 1450,
+    "fraction": 0.134,
+    "llr": 0.6776
+   },
+   {
+    "wn": 1380,
+    "fraction": 0.174,
+    "llr": 0.6732
+   },
+   {
+    "wn": 1510,
+    "fraction": 0.094,
+    "llr": 0.6644
+   },
+   {
+    "wn": 1440,
+    "fraction": 0.165,
+    "llr": 0.6447
+   },
+   {
+    "wn": 1480,
+    "fraction": 0.098,
+    "llr": 0.6098
+   },
+   {
+    "wn": 790,
+    "fraction": 0.326,
+    "llr": 0.604
+   }
+  ]
+ }
+};
+const MINERAL_PATTERNS = {
+ "carbonate": {
+  "name": "carbonate anion CO3(2-)",
+  "n_minerals": 54,
+  "title_pattern": "CO3",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      670,
+      740
+     ]
+    ],
+    "fraction": 0.815,
+    "other_fraction": 0.151,
+    "margin": 0.522
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      840,
+      900
+     ]
+    ],
+    "fraction": 0.778,
+    "other_fraction": 0.147,
+    "margin": 0.496
+   },
+   {
+    "windows": [
+     [
+      840,
+      900
+     ],
+     [
+      670,
+      740
+     ]
+    ],
+    "fraction": 0.741,
+    "other_fraction": 0.246,
+    "margin": 0.39
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.63,
+    "other_fraction": 0.167,
+    "margin": 0.364
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      670,
+      740
+     ]
+    ],
+    "fraction": 0.63,
+    "other_fraction": 0.244,
+    "margin": 0.304
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 0.481,
+    "other_fraction": 0.111,
+    "margin": 0.292
+   }
+  ]
+ },
+ "borate": {
+  "name": "borate anion",
+  "n_minerals": 6,
+  "title_pattern": "BO\\d|B\\dO",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      740,
+      790
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.125,
+    "margin": 0.4
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      740,
+      790
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.18,
+    "margin": 0.369
+   },
+   {
+    "windows": [
+     [
+      740,
+      790
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.233,
+    "margin": 0.34
+   },
+   {
+    "windows": [
+     [
+      740,
+      790
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.237,
+    "margin": 0.337
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.833,
+    "other_fraction": 0.311,
+    "margin": 0.295
+   },
+   {
+    "windows": [
+     [
+      740,
+      790
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.202,
+    "margin": 0.262
+   }
+  ]
+ },
+ "sulphate": {
+  "name": "sulphate/sulphite anion",
+  "n_minerals": 75,
+  "title_pattern": "SO4|SO3",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.747,
+    "other_fraction": 0.24,
+    "margin": 0.418
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      960,
+      1020
+     ]
+    ],
+    "fraction": 0.72,
+    "other_fraction": 0.23,
+    "margin": 0.405
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.235,
+    "margin": 0.357
+   },
+   {
+    "windows": [
+     [
+      960,
+      1020
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.269,
+    "margin": 0.329
+   },
+   {
+    "windows": [
+     [
+      600,
+      660
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.773,
+    "other_fraction": 0.39,
+    "margin": 0.317
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.547,
+    "other_fraction": 0.243,
+    "margin": 0.251
+   }
+  ]
+ },
+ "phosphate": {
+  "name": "phosphate anion PO4(3-)",
+  "n_minerals": 97,
+  "title_pattern": "PO4",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      960,
+      1020
+     ]
+    ],
+    "fraction": 0.722,
+    "other_fraction": 0.233,
+    "margin": 0.418
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.742,
+    "other_fraction": 0.267,
+    "margin": 0.406
+   },
+   {
+    "windows": [
+     [
+      1100,
+      1160
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.608,
+    "other_fraction": 0.215,
+    "margin": 0.335
+   },
+   {
+    "windows": [
+     [
+      960,
+      1020
+     ],
+     [
+      530,
+      600
+     ]
+    ],
+    "fraction": 0.67,
+    "other_fraction": 0.279,
+    "margin": 0.334
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      440,
+      530
+     ]
+    ],
+    "fraction": 0.66,
+    "other_fraction": 0.275,
+    "margin": 0.328
+   },
+   {
+    "windows": [
+     [
+      1030,
+      1090
+     ],
+     [
+      600,
+      660
+     ]
+    ],
+    "fraction": 0.629,
+    "other_fraction": 0.259,
+    "margin": 0.316
+   }
+  ]
+ },
+ "nitrate": {
+  "name": "nitrate anion NO3(-)",
+  "n_minerals": 5,
+  "title_pattern": "NO3",
+  "patterns": [
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1330,
+      1385
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.058,
+    "margin": 0.523
+   },
+   {
+    "windows": [
+     [
+      1330,
+      1385
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.082,
+    "margin": 0.51
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1330,
+      1385
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.094,
+    "margin": 0.503
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 1.0,
+    "other_fraction": 0.127,
+    "margin": 0.485
+   },
+   {
+    "windows": [
+     [
+      1330,
+      1385
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.8,
+    "other_fraction": 0.102,
+    "margin": 0.388
+   },
+   {
+    "windows": [
+     [
+      1390,
+      1520
+     ],
+     [
+      1030,
+      1090
+     ]
+    ],
+    "fraction": 0.8,
+    "other_fraction": 0.19,
+    "margin": 0.339
+   }
+  ]
+ },
+ "vanadate": {
+  "name": "vanadate anion VO4(3-)",
+  "n_minerals": 12,
+  "title_pattern": "VO4",
+  "patterns": [
+   {
+    "windows": [
+     [
+      840,
+      900
+     ],
+     [
+      790,
+      840
+     ]
+    ],
+    "fraction": 0.667,
+    "other_fraction": 0.2,
+    "margin": 0.287
+   }
+  ]
+ }
+};
+const MINERAL_FAMILIES = {
+ "carbonate": {
+  "name": "carbonate anion CO3(2-)",
+  "n_minerals": 124,
+  "title_pattern": "CO3|HCO3|carbonate",
+  "characteristic_bands": [
+   {
+    "wn": 690,
+    "fraction": 0.516,
+    "other_fraction": 0.406,
+    "margin": 0.11,
+    "weight": 0.272
+   },
+   {
+    "wn": 730,
+    "fraction": 0.508,
+    "other_fraction": 0.362,
+    "margin": 0.146,
+    "weight": 0.402
+   },
+   {
+    "wn": 840,
+    "fraction": 0.492,
+    "other_fraction": 0.5,
+    "margin": -0.008,
+    "weight": -0.016
+   },
+   {
+    "wn": 870,
+    "fraction": 0.565,
+    "other_fraction": 0.429,
+    "margin": 0.136,
+    "weight": 0.317
+   },
+   {
+    "wn": 1070,
+    "fraction": 0.387,
+    "other_fraction": 0.452,
+    "margin": -0.065,
+    "weight": -0.143
+   },
+   {
+    "wn": 1410,
+    "fraction": 0.419,
+    "other_fraction": 0.6,
+    "margin": -0.181,
+    "weight": -0.301
+   }
+  ]
+ },
+ "borate": {
+  "name": "borate anion",
+  "n_minerals": 69,
+  "title_pattern": "BO\\d|B\\dO|Borat",
+  "characteristic_bands": [
+   {
+    "wn": 400,
+    "fraction": 0.391,
+    "other_fraction": 0.314,
+    "margin": 0.077,
+    "weight": 0.245
+   },
+   {
+    "wn": 470,
+    "fraction": 0.536,
+    "other_fraction": 0.414,
+    "margin": 0.122,
+    "weight": 0.295
+   },
+   {
+    "wn": 560,
+    "fraction": 0.406,
+    "other_fraction": 0.5,
+    "margin": -0.094,
+    "weight": -0.188
+   },
+   {
+    "wn": 590,
+    "fraction": 0.464,
+    "other_fraction": 0.446,
+    "margin": 0.018,
+    "weight": 0.039
+   },
+   {
+    "wn": 630,
+    "fraction": 0.536,
+    "other_fraction": 0.463,
+    "margin": 0.073,
+    "weight": 0.158
+   },
+   {
+    "wn": 660,
+    "fraction": 0.493,
+    "other_fraction": 0.344,
+    "margin": 0.149,
+    "weight": 0.433
+   },
+   {
+    "wn": 710,
+    "fraction": 0.435,
+    "other_fraction": 0.484,
+    "margin": -0.049,
+    "weight": -0.101
+   },
+   {
+    "wn": 800,
+    "fraction": 0.493,
+    "other_fraction": 0.371,
+    "margin": 0.121,
+    "weight": 0.327
+   },
+   {
+    "wn": 830,
+    "fraction": 0.377,
+    "other_fraction": 0.7,
+    "margin": -0.323,
+    "weight": -0.462
+   },
+   {
+    "wn": 870,
+    "fraction": 0.391,
+    "other_fraction": 0.565,
+    "margin": -0.173,
+    "weight": -0.307
+   }
+  ]
+ },
+ "sulphate": {
+  "name": "sulphate anion SO4(2-)",
+  "n_minerals": 108,
+  "title_pattern": "SO4|sulphate|sulfate",
+  "characteristic_bands": [
+   {
+    "wn": 470,
+    "fraction": 0.398,
+    "other_fraction": 0.536,
+    "margin": -0.138,
+    "weight": -0.258
+   },
+   {
+    "wn": 620,
+    "fraction": 0.602,
+    "other_fraction": 0.493,
+    "margin": 0.109,
+    "weight": 0.221
+   },
+   {
+    "wn": 650,
+    "fraction": 0.37,
+    "other_fraction": 0.391,
+    "margin": -0.021,
+    "weight": -0.053
+   },
+   {
+    "wn": 980,
+    "fraction": 0.463,
+    "other_fraction": 0.392,
+    "margin": 0.07,
+    "weight": 0.18
+   },
+   {
+    "wn": 1080,
+    "fraction": 0.444,
+    "other_fraction": 0.444,
+    "margin": 0.0,
+    "weight": 0.0
+   },
+   {
+    "wn": 1110,
+    "fraction": 0.565,
+    "other_fraction": 0.425,
+    "margin": 0.14,
+    "weight": 0.33
+   },
+   {
+    "wn": 1140,
+    "fraction": 0.481,
+    "other_fraction": 0.306,
+    "margin": 0.175,
+    "weight": 0.571
+   },
+   {
+    "wn": 1630,
+    "fraction": 0.352,
+    "other_fraction": 0.364,
+    "margin": -0.012,
+    "weight": -0.032
+   }
+  ]
+ },
+ "phosphate": {
+  "name": "phosphate anion PO4(3-)",
+  "n_minerals": 186,
+  "title_pattern": "PO4|phosphate",
+  "characteristic_bands": [
+   {
+    "wn": 480,
+    "fraction": 0.366,
+    "other_fraction": 0.444,
+    "margin": -0.079,
+    "weight": -0.177
+   },
+   {
+    "wn": 540,
+    "fraction": 0.618,
+    "other_fraction": 0.335,
+    "margin": 0.283,
+    "weight": 0.847
+   },
+   {
+    "wn": 580,
+    "fraction": 0.532,
+    "other_fraction": 0.493,
+    "margin": 0.04,
+    "weight": 0.08
+   },
+   {
+    "wn": 620,
+    "fraction": 0.457,
+    "other_fraction": 0.602,
+    "margin": -0.145,
+    "weight": -0.241
+   },
+   {
+    "wn": 970,
+    "fraction": 0.382,
+    "other_fraction": 0.314,
+    "margin": 0.067,
+    "weight": 0.215
+   },
+   {
+    "wn": 1000,
+    "fraction": 0.484,
+    "other_fraction": 0.455,
+    "margin": 0.029,
+    "weight": 0.065
+   },
+   {
+    "wn": 1030,
+    "fraction": 0.5,
+    "other_fraction": 0.321,
+    "margin": 0.179,
+    "weight": 0.556
+   },
+   {
+    "wn": 1070,
+    "fraction": 0.452,
+    "other_fraction": 0.444,
+    "margin": 0.007,
+    "weight": 0.016
+   },
+   {
+    "wn": 1120,
+    "fraction": 0.419,
+    "other_fraction": 0.481,
+    "margin": -0.062,
+    "weight": -0.129
+   }
+  ]
+ },
+ "nitrate": {
+  "name": "nitrate anion NO3(-)",
+  "n_minerals": 10,
+  "title_pattern": "NO3|nitrate",
+  "characteristic_bands": [
+   {
+    "wn": 460,
+    "fraction": 0.5,
+    "other_fraction": 0.478,
+    "margin": 0.022,
+    "weight": 0.045
+   },
+   {
+    "wn": 640,
+    "fraction": 0.4,
+    "other_fraction": 0.391,
+    "margin": 0.009,
+    "weight": 0.022
+   },
+   {
+    "wn": 740,
+    "fraction": 0.4,
+    "other_fraction": 0.514,
+    "margin": -0.114,
+    "weight": -0.222
+   },
+   {
+    "wn": 820,
+    "fraction": 0.9,
+    "other_fraction": 0.486,
+    "margin": 0.414,
+    "weight": 0.853
+   },
+   {
+    "wn": 1050,
+    "fraction": 0.7,
+    "other_fraction": 0.455,
+    "margin": 0.245,
+    "weight": 0.54
+   },
+   {
+    "wn": 1170,
+    "fraction": 0.4,
+    "other_fraction": 0.287,
+    "margin": 0.113,
+    "weight": 0.394
+   },
+   {
+    "wn": 1350,
+    "fraction": 0.5,
+    "other_fraction": 0.273,
+    "margin": 0.227,
+    "weight": 0.833
+   },
+   {
+    "wn": 1380,
+    "fraction": 0.6,
+    "other_fraction": 0.455,
+    "margin": 0.145,
+    "weight": 0.32
+   },
+   {
+    "wn": 1430,
+    "fraction": 0.6,
+    "other_fraction": 0.379,
+    "margin": 0.221,
+    "weight": 0.583
+   },
+   {
+    "wn": 1640,
+    "fraction": 0.5,
+    "other_fraction": 0.398,
+    "margin": 0.102,
+    "weight": 0.256
+   }
+  ]
+ },
+ "vanadate": {
+  "name": "vanadate anion VO4(3-)",
+  "n_minerals": 35,
+  "title_pattern": "VO4|vanadate|V2O5",
+  "characteristic_bands": [
+   {
+    "wn": 380,
+    "fraction": 0.371,
+    "other_fraction": 0.348,
+    "margin": 0.024,
+    "weight": 0.068
+   },
+   {
+    "wn": 410,
+    "fraction": 0.371,
+    "other_fraction": 0.377,
+    "margin": -0.005,
+    "weight": -0.014
+   },
+   {
+    "wn": 480,
+    "fraction": 0.371,
+    "other_fraction": 0.444,
+    "margin": -0.073,
+    "weight": -0.164
+   },
+   {
+    "wn": 750,
+    "fraction": 0.486,
+    "other_fraction": 0.363,
+    "margin": 0.123,
+    "weight": 0.338
+   },
+   {
+    "wn": 810,
+    "fraction": 0.514,
+    "other_fraction": 0.449,
+    "margin": 0.065,
+    "weight": 0.145
+   },
+   {
+    "wn": 860,
+    "fraction": 0.543,
+    "other_fraction": 0.613,
+    "margin": -0.07,
+    "weight": -0.114
+   },
+   {
+    "wn": 900,
+    "fraction": 0.486,
+    "other_fraction": 0.261,
+    "margin": 0.225,
+    "weight": 0.862
+   }
+  ]
+ },
+ "silicate": {
+  "name": "silicate anion SiO4",
+  "n_minerals": 9,
+  "title_pattern": "SiO|silicate",
+  "characteristic_bands": [
+   {
+    "wn": 430,
+    "fraction": 0.556,
+    "other_fraction": 0.321,
+    "margin": 0.234,
+    "weight": 0.728
+   },
+   {
+    "wn": 480,
+    "fraction": 0.444,
+    "other_fraction": 0.435,
+    "margin": 0.01,
+    "weight": 0.022
+   },
+   {
+    "wn": 570,
+    "fraction": 0.556,
+    "other_fraction": 0.478,
+    "margin": 0.077,
+    "weight": 0.161
+   },
+   {
+    "wn": 610,
+    "fraction": 0.556,
+    "other_fraction": 0.63,
+    "margin": -0.074,
+    "weight": -0.118
+   },
+   {
+    "wn": 840,
+    "fraction": 0.444,
+    "other_fraction": 0.5,
+    "margin": -0.056,
+    "weight": -0.111
+   },
+   {
+    "wn": 1080,
+    "fraction": 0.444,
+    "other_fraction": 0.444,
+    "margin": 0.0,
+    "weight": 0.0
+   }
+  ]
+ },
+ "hydroxide": {
+  "name": "hydroxyl group OH(-)",
+  "n_minerals": 224,
+  "title_pattern": "\\(OH\\)",
+  "characteristic_bands": [
+   {
+    "wn": 460,
+    "fraction": 0.357,
+    "other_fraction": 0.5,
+    "margin": -0.143,
+    "weight": -0.286
+   },
+   {
+    "wn": 590,
+    "fraction": 0.384,
+    "other_fraction": 0.464,
+    "margin": -0.08,
+    "weight": -0.172
+   },
+   {
+    "wn": 620,
+    "fraction": 0.371,
+    "other_fraction": 0.602,
+    "margin": -0.231,
+    "weight": -0.384
+   },
+   {
+    "wn": 670,
+    "fraction": 0.393,
+    "other_fraction": 0.449,
+    "margin": -0.056,
+    "weight": -0.126
+   },
+   {
+    "wn": 1020,
+    "fraction": 0.353,
+    "other_fraction": 0.511,
+    "margin": -0.158,
+    "weight": -0.309
+   }
+  ]
+ },
+ "fluoride": {
+  "name": "fluoride",
+  "n_minerals": 32,
+  "title_pattern": "F\\d|fluoride",
+  "characteristic_bands": []
+ },
+ "chloride": {
+  "name": "chloride",
+  "n_minerals": 11,
+  "title_pattern": "Cl\\d|chloride",
+  "characteristic_bands": [
+   {
+    "wn": 440,
+    "fraction": 0.364,
+    "other_fraction": 0.315,
+    "margin": 0.049,
+    "weight": 0.155
+   },
+   {
+    "wn": 680,
+    "fraction": 0.364,
+    "other_fraction": 0.435,
+    "margin": -0.071,
+    "weight": -0.164
+   },
+   {
+    "wn": 720,
+    "fraction": 0.364,
+    "other_fraction": 0.492,
+    "margin": -0.128,
+    "weight": -0.261
+   },
+   {
+    "wn": 790,
+    "fraction": 0.455,
+    "other_fraction": 0.348,
+    "margin": 0.107,
+    "weight": 0.307
+   },
+   {
+    "wn": 840,
+    "fraction": 0.455,
+    "other_fraction": 0.5,
+    "margin": -0.045,
+    "weight": -0.091
+   },
+   {
+    "wn": 950,
+    "fraction": 0.364,
+    "other_fraction": 0.371,
+    "margin": -0.007,
+    "weight": -0.02
+   },
+   {
+    "wn": 1000,
+    "fraction": 0.455,
+    "other_fraction": 0.484,
+    "margin": -0.029,
+    "weight": -0.061
+   },
+   {
+    "wn": 1090,
+    "fraction": 0.455,
+    "other_fraction": 0.454,
+    "margin": 0.001,
+    "weight": 0.002
+   },
+   {
+    "wn": 1120,
+    "fraction": 0.364,
+    "other_fraction": 0.481,
+    "margin": -0.118,
+    "weight": -0.245
+   },
+   {
+    "wn": 1150,
+    "fraction": 0.455,
+    "other_fraction": 0.38,
+    "margin": 0.075,
+    "weight": 0.197
+   },
+   {
+    "wn": 1330,
+    "fraction": 0.364,
+    "other_fraction": 0.174,
+    "margin": 0.19,
+    "weight": 1.091
+   },
+   {
+    "wn": 1630,
+    "fraction": 0.364,
+    "other_fraction": 0.352,
+    "margin": 0.012,
+    "weight": 0.033
+   }
+  ]
+ }
+};
+const UNRELIABLE = {
+ "arom_sumtone": "use the pattern, not the exact peak positions (Ch. 5)",
+ "cbr": "not a good group frequency; broad range (Ch. 9)",
+ "ccl": "not a good group frequency; broad range, confusable with aromatic out-of-plane bands (Ch. 9)",
+ "cf": "wide range; confirm by elemental analysis",
+ "ci": "not a good group frequency; broad range (Ch. 9)",
+ "cs": "not particularly useful in the IR; use the Raman spectrum (Ch. 9)",
+ "nh2_wag": "broad; useful only as supporting evidence",
+ "oop_cis": "not a good group frequency (Ch. 3); weak and broad, sensitive to substituents",
+ "peroxide": "very difficult to identify from IR or Raman (Ch. 8); of little use",
+ "po": "cannot be used without other indication that P is present (Ch. 9)",
+ "si": "Si-O-Si is extremely intense; watch for silicone grease contamination",
+ "so": "insensitive to conjugation; fingerprint region (Ch. 9)",
+ "so2_asym": "fingerprint region; less useful as a group frequency (Ch. 9)",
+ "so2_sym": "fingerprint region; less useful as a group frequency (Ch. 9)",
+ "ss": "vw and not useful in IR; use the Raman spectrum (Ch. 9)"
+};
+const NUISANCE = [
+ "si"
+];
+
+const INTENSITY_ORDER = ["vw","w","m-w","m","m-s","s","vs","vvs"];
+function intensityRank(name) {
+  if (!name) return null;
+  const s = String(name).trim().toLowerCase();
+  for (let i = 0; i < INTENSITY_ORDER.length; i++)
+    if (s.startsWith(INTENSITY_ORDER[i])) return i;
+  return null;
+}
+
+/* ---- candidate lookup: which groups cover this wavenumber? ---- */
+function lookup(wn, spectrum) {
+  spectrum = spectrum || "ir";
+  const out = [];
+  for (const g of KB.groups) {
+    for (const r of g.ranges) {
+      let lo = r.lo, hi = r.hi;
+      if (lo > hi) { const t = lo; lo = hi; hi = t; }
+      const tol = r.tolerance || 0;
+      let hit = false;
+      if (lo <= hi) {
+        if (wn >= lo - tol && wn <= hi + tol) hit = true;
+      } else {
+        if (wn >= lo - tol || wn <= hi + tol) hit = true;
+      }
+      if (!hit) continue;
+      const centre = (lo + hi) / 2;
+      out.push({
+        group: g, range: r,
+        distance: Math.abs(wn - centre),
+        specificity: (hi - lo) + 2 * tol
+      });
+      break;                      /* one range per group, as in the Python tool */
+    }
+  }
+  for (const d of out) {
+    const r = d.range;
+    let lo = r.lo, hi = r.hi;
+    if (lo > hi) { const t = lo; lo = hi; hi = t; }
+    const tol = r.tolerance || 0;
+    const elo = lo - tol, ehi = hi + tol;
+    const width = Math.max(1, ehi - elo);
+    const half = width / 2;
+    let centrality = 1 - Math.min(1, d.distance / half);
+    centrality = centrality * centrality;
+    const narrow = 1 / (1 + width / 60);
+    d.score = (1 - 0.55 * centrality) * (1 / narrow) * 100;
+  }
+  for (const d of out) {
+    if (UNRELIABLE[d.group.id]) d.score *= 100;
+    else if (NUISANCE.indexOf(d.group.id) >= 0) d.score *= 10;
+    const r = d.range;
+    let lo = r.lo, hi = r.hi;
+    if (lo > hi) { const t = lo; lo = hi; hi = t; }
+    const tol = r.tolerance || 0;
+    if ((hi - lo) > 150) { d.score *= 100; d.regionOnly = true; }
+  }
+  /* the C#C / C#N ambiguity, resolved by the Raman effect (Table 12.1) */
+  const hasNitrile = out.some(d => d.group.id === "nitrile");
+  for (const d of out) {
+    if (d.group.id === "cc_triple" && (d.range.tolerance || 0) >= 30) {
+      d.ramanPreferred = (spectrum === "raman" && !hasNitrile);
+      if (d.ramanPreferred) d.score *= 0.4;
+    } else if (d.group.id === "nitrile") {
+      d.ramanPreferred = true;
+      d.score *= 0.4;
+    }
+  }
+  /* the same sort as the Python engine: score, then distance, then the
+     strongest stated intensity first */
+  out.sort((a, b) => {
+    if (a.score !== b.score) return a.score - b.score;
+    if (a.distance !== b.distance) return a.distance - b.distance;
+    const ia = intensityRank(a.range.intensity);
+    const ib = intensityRank(b.range.intensity);
+    const na = ia === null ? -1 : ia, nb = ib === null ? -1 : ib;
+    return nb - na;
+  });
+  return out;
+}
+
+/* ---- is this candidate only a POSSIBLE match? ---- */
+function isBroad(hit) {
+  const g = hit.group;
+  if (UNRELIABLE[g.id]) return true;
+  const r = hit.range;
+  let lo = r.lo, hi = r.hi;
+  if (lo > hi) { const t = lo; lo = hi; hi = t; }
+  const tol = r.tolerance || 0;
+  const width = (hi - lo) + 2 * tol;
+  if (width <= 120) return false;
+  const centre = ((lo - tol) + (hi + tol)) / 2;
+  const half = Math.max(1, width / 2);
+  const offset = Math.abs(hit.distance) + Math.abs((lo + hi) / 2 - centre);
+  return offset / half > 0.34;
+}
+
+/* ---- the mineral anion / metal-oxygen groups (Chukanov et al., Table 1.3) ---- */
+function mineralHits(wn) {
+  const out = [];
+  const mg = KB.mineral_groups;
+  if (!mg) return out;
+  const push = (section, kind) => {
+    for (const g of (mg[section] || [])) {
+      for (let r of g.ranges) {
+        let lo = r[0], hi = r[1];
+        if (lo > hi) { const t = lo; lo = hi; hi = t; }
+        if (wn >= lo - 15 && wn <= hi + 15) {
+          out.push({
+            id: kind + "_" + g.bond.slice(0, 20).replace(/\s+/g, "_"),
+            name: kind + ": " + g.bond,
+            range: lo + "-" + hi,
+            note: g.note || "",
+            source: "Chukanov et al., Table 1.3",
+            specificity: hi - lo,
+            mineral: true
+          });
+          break;
+        }
+      }
+    }
+  };
+  push("anion_stretching", "anion");
+  push("metal_oxygen", "metal-oxygen");
+  return out;
+}
+
+/* ---- assign every band ---- */
+function assignBands(peaks, spectrum) {
+  spectrum = spectrum || "ir";
+  return peaks.map(p => {
+    const hits = lookup(p.wavenumber, spectrum);
+    const candidates = [];
+    for (const h of hits) {
+      const c = {
+        groupId: h.group.id,
+        name: h.group.name,
+        category: h.group.category || "",
+        range: h.range.lo + "-" + h.range.hi,
+        tolerance: h.range.tolerance || 0,
+        statedIntensity: h.range.intensity || "",
+        note: h.range.note || "",
+        source: h.group.source || "",
+        measured: strengthLabel(p.relative, h.range.intensity),
+        specificity: h.specificity,
+        broad: isBroad(h)
+      };
+      if (UNRELIABLE[h.group.id]) {
+        c.caution = UNRELIABLE[h.group.id];
+        c.unreliable = true;
+      }
+      if (h.group.rules) c.rules = h.group.rules;
+      candidates.push(c);
+    }
+    for (const m of mineralHits(p.wavenumber)) {
+      candidates.push({
+        groupId: m.id, name: m.name, category: "mineral",
+        range: m.range, tolerance: 0, statedIntensity: "", note: m.note,
+        source: m.source, measured: strengthLabel(p.relative, ""),
+        specificity: m.specificity, broad: true, mineral: true,
+        caution: "a mineral anion group; it competes with the organic groups only if the sample is inorganic"
+      });
+    }
+    const lat = latticeNote(p.wavenumber);
+    if (lat && !candidates.length) {
+      candidates.push({
+        groupId: "lattice_mode", name: lat.label, category: "mineral",
+        range: Math.min(lat.lo, lat.hi) + "-" + Math.max(lat.lo, lat.hi),
+        tolerance: 0, statedIntensity: "", note: lat.note,
+        source: "Chukanov et al.; Mayo Ch. 11",
+        measured: strengthLabel(p.relative, ""),
+        specificity: 0, broad: true,
+        caution: "not a group frequency; cannot identify a group on its own"
+      });
+    }
+    return { wavenumber: p.wavenumber, relative: p.relative, candidates: candidates };
+  });
+}
+
+function latticeNote(wn) {
+  const lg = KB.mineral_groups && KB.mineral_groups.lattice_modes;
+  if (!lg) return null;
+  for (const r of lg.regions) {
+    const lo = Math.min(r.lo, r.hi), hi = Math.max(r.lo, r.hi);
+    if (wn >= lo && wn <= hi)
+      return { label: r.label, note: r.note, lo: r.lo, hi: r.hi };
+  }
+  return null;
+}
+
+function strengthLabel(rel, hint) {
+  let m;
+  if (rel >= 0.55) m = "strong";
+  else if (rel >= 0.25) m = "medium";
+  else m = "weak";
+  const s = String(hint || "").trim().toLowerCase();
+  const best = intensityRank(s);
+  if (best !== null) {
+    if (best >= 5 && m === "weak") return "weak (expected strong)";
+    if (best <= 1 && m === "strong") return "strong (expected weak)";
+  }
+  return m;
+}
+
+</script>
+<script>
+/* =====================================================================
+   IRANA - browser runtime
+   Peak finding, structural reasoning and the mineral classifier.
+   Translated from irana/peakfind.py and irana/interpret.py so the browser
+   and the command line tool agree.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   Reading a spectrum
+   --------------------------------------------------------------------- */
+function parseSpectrum(text, fileName) {
+  const lines = text.split(/\r?\n/);
+  const xs = [], ys = [];
+  let jcamp = false, mode = null;
+  for (let line of lines) {
+    const s = line.trim();
+    if (!s) continue;
+    if (s.startsWith("##")) {
+      const head = s.slice(2).trim().toUpperCase();
+      if (head.startsWith("XYDATA") || head.startsWith("XY")) { mode = "xy"; jcamp = true; }
+      else if (head.startsWith("Y(") || head.startsWith("Y ")) { mode = "y"; jcamp = true; }
+      continue;
+    }
+    if (s.startsWith("$$")) break;
+    if (mode === "xy" || mode === "y") {
+      const m = s.match(/^\s*([0-9.eE+-]+)\s*,\s*([0-9.eE+-]+)\s*$/);
+      if (m) {
+        if (mode === "xy") { xs.push(parseFloat(m[1])); ys.push(parseFloat(m[2])); }
+        else ys.push(parseFloat(m[1]));
+      }
+      continue;
+    }
+    if (jcamp) continue;
+    /* a two-column text line */
+    const parts = s.split(/[,;\s]+/).filter(p => p.length);
+    if (parts.length < 2) continue;
+    const a = parseFloat(parts[0]), b = parseFloat(parts[1]);
+    if (!isNaN(a) && !isNaN(b)) { xs.push(a); ys.push(b); }
+  }
+  if (!xs.length && ys.length) {
+    for (let i = 0; i < ys.length; i++) xs.push(ys.length - i);
+  }
+  if (!xs.length) throw new Error("no numeric data found in " + (fileName || "the file"));
+  /* sort by decreasing wavenumber */
+  const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
+  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]) };
+}
+
+/* ---------------------------------------------------------------------
+   Orientation: absorbance bands point up, %T bands point down
+   --------------------------------------------------------------------- */
+function detectOrientation(y) {
+  if (y.length < 10) return "absorbance";
+  const sorted = y.slice().sort((a, b) => a - b);
+  const lo = sorted[Math.floor(sorted.length * 0.05)];
+  const hi = sorted[Math.floor(sorted.length * 0.95)];
+  if (hi <= lo) return "absorbance";
+  const mid = lo + 0.5 * (hi - lo);
+  let above = 0, below = 0;
+  for (const v of y) { if (v > mid) above++; else below++; }
+  return above <= below ? "absorbance" : "transmittance";
+}
+
+/* ---------------------------------------------------------------------
+   Peak finding
+   --------------------------------------------------------------------- */
+function estimateNoise(y) {
+  if (y.length < 10) return 0;
+  const d = [];
+  for (let i = 1; i < y.length; i++) d.push(Math.abs(y[i] - y[i - 1]));
+  d.sort((a, b) => a - b);
+  const mad = d[Math.floor(d.length / 2)];
+  return mad > 0 ? mad * 1.4826 : 0;
+}
+
+/* A local maximum, with the prominence measured against the deeper of the
+   two surrounding minima. This is a small, dependency-free stand-in for
+   scipy.signal.find_peaks. */
+function findPeakIndices(y, minHeight, minProminence, minDistance) {
+  const n = y.length;
+  const cand = [];
+  for (let i = 1; i < n - 1; i++) {
+    if (y[i] < minHeight) continue;
+    if (!(y[i] >= y[i - 1] && y[i] > y[i + 1])) continue;
+    /* walk left and right to the local minima */
+    let l = i; while (l > 0 && y[l] > y[l - 1]) l--;
+    let r = i; while (r < n - 1 && y[r] > y[r + 1]) r++;
+    const base = Math.min(y[l], y[r]);
+    const prom = y[i] - base;
+    if (prom < minProminence) continue;
+    cand.push({ i: i, prom: prom });
+  }
+  cand.sort((a, b) => b.prom - a.prom);
+  const chosen = [];
+  for (const c of cand) {
+    if (chosen.every(k => Math.abs(k.i - c.i) >= minDistance)) chosen.push(c);
+  }
+  return chosen.sort((a, b) => a.i - b.i).map(c => c.i);
+}
+
+function findPeaks(x, y, spectrum) {
+  spectrum = spectrum || "ir";
+  const orientation = detectOrientation(y);
+  const yp = orientation === "transmittance" ? y.map(v => -v) : y.slice();
+  let lo = Infinity, hi = -Infinity;
+  for (const v of yp) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const span = (hi - lo) || 1;
+  const noise = estimateNoise(yp);
+  const minHeight = Math.max(2.5 * noise, 0.015 * span);
+  const minProm = Math.max(2.0 * noise, 0.02 * span);
+  let step = 1;
+  for (let i = 1; i < x.length; i++) step = Math.max(step, Math.abs(x[i] - x[i - 1]));
+  const minDist = Math.max(1, Math.round(3 / step));
+
+  let idx = findPeakIndices(yp, minHeight, minProm, minDist);
+  if (!idx.length) {
+    /* fall back to the strongest local features */
+    idx = findPeakIndices(yp, -Infinity, 0, minDist);
+  }
+  const out = [];
+  for (const i of idx) {
+    out.push({
+      wavenumber: x[i],
+      intensity: yp[i],
+      relative: (yp[i] - lo) / span,
+      index: i
+    });
+  }
+  out.sort((a, b) => b.wavenumber - a.wavenumber);
+  return { peaks: out, orientation: orientation };
+}
+
+/* ---------------------------------------------------------------------
+   Band shape: Ning Ch. 5.5.1.1 - an alkyne gives a sharp band, an
+   alcohol a blunt one, a primary amine a blunt and branched one.
+   --------------------------------------------------------------------- */
+function measureShape(x, y, wavenumber) {
+  if (x.length < 10) return { width: null, asymmetry: null, shape: "unknown" };
+  const idx = x.reduce((best, v, i) =>
+    Math.abs(v - wavenumber) < Math.abs(x[best] - wavenumber) ? i : best, 0);
+  const span = Math.max(10, Math.round(12 * Math.abs(x[1] - x[0])));
+  const a = Math.max(0, idx - span), b = Math.min(x.length - 1, idx + span);
+  const segY = y.slice(a, b + 1), segX = x.slice(a, b + 1);
+  if (segY.length < 5) return { width: null, asymmetry: null, shape: "unknown" };
+  const sorted = segY.slice().sort((p, q) => p - q);
+  const base = sorted[Math.floor(sorted.length * 0.1)];
+  const peak = Math.max.apply(null, segY);
+  if (peak - base <= 0) return { width: null, asymmetry: null, shape: "unknown" };
+  const half = base + 0.5 * (peak - base);
+  let left = null, right = null;
+  for (let k = 0; k < segY.length; k++) {
+    if (segY[k] >= half) { if (left === null) left = segX[k]; right = segX[k]; }
+  }
+  if (left === null) return { width: null, asymmetry: null, shape: "unknown" };
+  const width = Math.abs(right - left);
+  const centre = x[idx];
+  const asym = width ? ((centre - left) - (right - centre)) / width : 0;
+  const shape = width < 22 ? "sharp" : (width < 55 ? "blunt" : "broad");
+  return { width: width, asymmetry: asym, shape: shape };
+}
+
+/* ---------------------------------------------------------------------
+   Structural reasoning - the rules from the books
+   --------------------------------------------------------------------- */
+function bandMatches(peaks, lo, hi, tol) {
+  tol = tol === undefined ? 8 : tol;
+  if (lo > hi) { const t = lo; lo = hi; hi = t; }
+  return peaks.filter(p => p.wavenumber >= lo - tol && p.wavenumber <= hi + tol);
+}
+function hasBand(peaks, lo, hi, tol) {
+  return bandMatches(peaks, lo, hi, tol).length > 0;
+}
+
+/* does a rule match? */
+function ruleMatches(rule, peaks, tol) {
+  tol = tol === undefined ? 8 : tol;
+  const rtol = rule.tolerance !== undefined ? rule.tolerance : tol;
+  const matched = [];
+  if (rule.bands) {
+    if (rule.count !== undefined) {
+      /* N distinct bands must fall inside the one window */
+      const w = rule.bands[0];
+      const lo = Math.min(w[0], w[1]), hi = Math.max(w[0], w[1]);
+      const hits = bandMatches(peaks, lo, hi, rtol);
+      if (hits.length < rule.count) return null;
+      matched.push(hits);
+    } else if (rule.strong_fraction !== undefined) {
+      /* most of the window's peaks must be strong (a whole region of strong
+         absorption, e.g. the C-F bands of Ning Ex. 5.3) */
+      const w = rule.bands[0];
+      const lo = Math.min(w[0], w[1]), hi = Math.max(w[0], w[1]);
+      const hits = bandMatches(peaks, lo, hi, rtol);
+      if (!hits.length) return null;
+      const floor = rule.min_relative !== undefined ? rule.min_relative : 0.6;
+      const strong = hits.filter(b => b.relative >= floor);
+      if (strong.length / hits.length < rule.strong_fraction) return null;
+      matched.push(hits);
+    } else if (rule.max_relative !== undefined) {
+      /* the band must exist AND be no stronger than the limit */
+      const w = rule.bands[0];
+      const lo = Math.min(w[0], w[1]), hi = Math.max(w[0], w[1]);
+      const hits = bandMatches(peaks, lo, hi, rtol)
+        .filter(b => b.relative <= rule.max_relative);
+      if (!hits.length) return null;
+      matched.push(hits);
+    } else {
+      for (const w of rule.bands) {
+        const hits = bandMatches(peaks, w[0], w[1], rtol);
+        if (!hits.length) return null;
+        matched.push(hits);
+      }
+    }
+    /* a "support" window is corroborating evidence: with bands present it must
+       be there too, unless the rule marks it optional */
+    if (rule.support && !rule.support_optional) {
+      for (const w of rule.support) {
+        const hits = bandMatches(peaks, w[0], w[1], rtol);
+        if (!hits.length) return null;
+        matched.push(hits);
+      }
+    }
+  }
+  if (rule.strong_band) {
+    let best = null;
+    for (const w of rule.strong_band) {
+      const hits = bandMatches(peaks, w[0], w[1], rtol);
+      if (hits.length) {
+        const h = hits.reduce((m, p) => p.relative > m.relative ? p : m, hits[0]);
+        if (!best || h.relative > best.relative) best = h;
+      }
+    }
+    if (!best) return null;
+    matched.push([best]);
+    if (rule.support) {
+      for (const w of rule.support) {
+        const hits = bandMatches(peaks, w[0], w[1], rtol);
+        if (hits.length) matched.push(hits);
+      }
+    }
+    if (rule.min_relative !== undefined && best.relative < rule.min_relative)
+      return null;
+    return matched;
+  }
+  if (rule.exclude) {
+    for (const w of rule.exclude)
+      if (bandMatches(peaks, w[0], w[1], rtol).length) return null;
+  }
+  if (rule.min_relative !== undefined) {
+    for (const g of matched)
+      if (!g.some(b => b.relative >= rule.min_relative)) return null;
+  }
+  if (rule.dominant) {
+    /* the matched band must be the strongest one in its own window */
+    for (let i = 0; i < matched.length; i++) {
+      const w = rule.bands[i];
+      const lo = Math.min(w[0], w[1]), hi = Math.max(w[0], w[1]);
+      const inWin = bandMatches(peaks, lo, hi, rtol);
+      if (!inWin.length) continue;
+      const best = inWin.reduce((m, p) => p.relative > m.relative ? p : m, inWin[0]);
+      const mine = matched[i].reduce((m, p) => p.relative > m.relative ? p : m, matched[i][0]);
+      if (best.relative > mine.relative) return null;
+    }
+  }
+  if (rule.exclude_carbonate) {
+    if (familyOfPeaks(peaks) === "carbonate") return null;
+  }
+  if (rule.no_carbonyl) {
+    for (const cat of ["carbonyl_type", "carbonyl_below_1700"]) {
+      const blk = KB.structural_diagnostics[cat];
+      if (!blk) continue;
+      for (const r of blk.rules)
+        if (ruleMatches(r, peaks, tol)) return null;
+    }
+  }
+  if (rule.no_olefin_oop) {
+    for (const w of [[885, 895], [905, 915], [960, 970], [985, 995]])
+      if (bandMatches(peaks, w[0], w[1], rtol).length) return null;
+  }
+  if (rule.require_c_c) {
+    if (!bandMatches(peaks, 1630, 1680, rtol).length) return null;
+  }
+  if (rule.single_nh) {
+    if (bandMatches(peaks, 3200, 3500, rtol).length !== 1) return null;
+  }
+  return matched;
+}
+
+function inferStructure(peaks, assignments) {
+  const findings = [];
+  const seen = new Set();
+  const add = (topic, conclusion, confidence) => {
+    const key = topic + "||" + conclusion;
+    if (seen.has(key)) return;
+    seen.add(key);
+    findings.push({ topic: topic, conclusion: conclusion, confidence: confidence });
+  };
+  const tol = 8;
+
+  /* the structured rules from the books */
+  /* A confirmed amide suppresses the nitro and carboxylate readings: the book
+     says a 1550 band is shared by three groups and that "there is no chance of
+     confusing the secondary amide with either carboxylate or nitro groups"
+     because each has a second characteristic band (Ch. 8 I.D.2b). */
+  const amideConfirmed = (KB.structural_diagnostics.carbonyl_type.rules || [])
+    .some(r => /amide/i.test(r.then || "") && ruleMatches(r, peaks, tol));
+
+  for (const cat of Object.keys(KB.structural_diagnostics)) {
+    const blk = KB.structural_diagnostics[cat];
+    if (cat === "aromatic_substitution") continue;   /* handled below */
+    if (amideConfirmed &&
+        (cat === "nitrogen_oxygen" || cat === "carboxylate_nitro")) continue;
+    for (const rule of (blk.rules || [])) {
+      const m = ruleMatches(rule, peaks, tol);
+      if (!m) continue;
+      const wns = [];
+      for (const g of m) for (const b of g) wns.push(b.wavenumber);
+      wns.sort((a, b) => a - b);
+      let conclusion = rule.then;
+      if (wns.length > 1)
+        conclusion += "  (bands at " + wns.map(w => Math.round(w)).join(", ") + " cm^-1)";
+      add(cat.replace(/_/g, " "), conclusion, wns.length > 1 ? "high" : "medium");
+    }
+  }
+
+  /* the aromatic procedure yields ONE pattern (Ch. 5 p.125) */
+  let aromBest = null;
+  for (const rule of (KB.structural_diagnostics.aromatic_substitution.rules || [])) {
+    const m = ruleMatches(rule, peaks, tol);
+    if (!m) continue;
+    const primary = m[0].reduce((a, b) => b.relative > a.relative ? b : a, m[0][0]);
+    const score = [primary.relative, m.length];
+    if (!aromBest || score[0] > aromBest.score[0] ||
+        (score[0] === aromBest.score[0] && score[1] > aromBest.score[1]))
+      aromBest = { score: score, rule: rule, matched: m };
+  }
+  if (aromBest) {
+    const wns = [];
+    for (const g of aromBest.matched) for (const b of g) wns.push(b.wavenumber);
+    wns.sort((a, b) => a - b);
+    let conclusion = aromBest.rule.then;
+    if (wns.length > 1)
+      conclusion += "  (bands at " + wns.map(w => Math.round(w)).join(", ") + " cm^-1)";
+    add("aromatic substitution", conclusion, "high");
+  }
+
+  /* the 3000 cm^-1 divide */
+  const above = bandMatches(peaks, 3001, 3100).map(p => p.wavenumber);
+  const below = bandMatches(peaks, 2800, 2999).map(p => p.wavenumber);
+  if (above.length && below.length) {
+    add("hybridisation",
+      "Bands above 3000 (" + above.map(Math.round).join(", ") +
+      " cm^-1) and below 3000 (" + below.map(Math.round).join(", ") +
+      " cm^-1) show both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line " +
+      "(Ch. 2, Ch. 3 I.A).", "high");
+  }
+
+  /* the vinyl / vinylidene overtone confirmation (Ch. 3 III.B) */
+  for (const pair of [[910, "=CH2 wag of a vinyl", 1820],
+                      [890, "=CH2 wag of a vinylidene", 1780]]) {
+    if (hasBand(peaks, pair[0] - 8, pair[0] + 8)) {
+      const over = bandMatches(peaks, pair[2] - 25, pair[2] + 25);
+      if (over.length) {
+        add("overtone check",
+          "The band near " + Math.round(over[0].wavenumber) +
+          " cm^-1 confirms the " + pair[1] + " at " + pair[0] +
+          " cm^-1 (2 x " + pair[0] + " = " + pair[2] +
+          "); the overtone appears at or slightly above the calculated value, " +
+          "which the book calls negative anharmonicity and uses as confirmation " +
+          "(Ch. 3 III.B).", "high");
+      }
+    }
+  }
+
+  /* a lone band above 1800: an anhydride or an acid halide */
+  if (hasBand(peaks, 1800, 1860) && !hasBand(peaks, 1770, 1835)) {
+    if (hasBand(peaks, 1000, 1150)) {
+      add("carbonyl",
+        "A C=O band at 1810-1855 cm^-1 with a C-O band near 1050-1100: an " +
+        "anhydride, whose two carbonyls are coupled into a doublet " +
+        "(Ch. 7 III.D).", "medium");
+    } else {
+      add("carbonyl",
+        "A single C=O above 1800 cm^-1: an acid halide (Table 7.7). Check " +
+        "that it is not the overtone of a strong out-of-plane band near 900 " +
+        "(2 x 910 = 1820).", "low");
+    }
+  }
+
+  /* the methyl position (Table 2.4) */
+  for (const p of bandMatches(peaks, 1355, 1400, 10)) {
+    const hits = methylHeteroatom(p.wavenumber, 10);
+    if (hits.length) {
+      add("methyl position",
+        "The CH3 symmetric (umbrella) deformation at " + Math.round(p.wavenumber) +
+        " cm^-1 is consistent with a methyl on " +
+        hits.map(h => h[0] + " (CH3-X near " + h[1] + ")").join(", ") +
+        " (Table 2.4).", "medium");
+    }
+  }
+
+  /* the secondary-amide contour (Ch. 8 I.D.2c) */
+  if (hasBand(peaks, 1640, 1660) && hasBand(peaks, 1530, 1570)) {
+    add("secondary amide",
+      "The Amide I / Amide II contour near 1650 and 1550 cm^-1 is unique to " +
+      "secondary amides and should be committed to memory (Ch. 8 I.D.2c). Note " +
+      "that 1550 cm^-1 occurs only for trans secondary amides; lactams never " +
+      "show it (Ch. 8 I.D.2c).", "high");
+  }
+
+  /* the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b).
+     Only worth stating when the partner band is actually near 1350-1360
+     and the amide reading has not already settled the question. */
+  if (hasBand(peaks, 1530, 1570) && hasBand(peaks, 1330, 1380) && !amideConfirmed) {
+    add("1550 cm^-1 discrimination",
+      "A band near 1550 with a second band near 1360 is a carboxylate ion; with " +
+      "a second band near 1350 it is a nitro group; the secondary amide needs " +
+      "Amide I near 1650 (Ch. 8 I.D.2b).", "medium");
+  }
+
+  /* the alkene substitution class (Ch. 3 II.A).
+     A C=C conclusion requires that the 1630-1680 band is NOT better explained
+     as a carbonyl: Ning Ex. 5.1 reads a 1649 band as an amide carbonyl, and
+     Mayo Ch. 8 puts the amide C=O at 1650. */
+  const carbonylWindows = [[1690, 1700], [1650, 1665], [1640, 1660],
+                            [1755, 1735], [1725, 1700], [1700, 1675]];
+  let carbonylEstablished = false;
+  for (const cat of ["carbonyl_type", "carbonyl_below_1700"]) {
+    const blk = KB.structural_diagnostics[cat];
+    if (!blk) continue;
+    for (const r of blk.rules)
+      if (ruleMatches(r, peaks, tol)) { carbonylEstablished = true; break; }
+    if (carbonylEstablished) break;
+  }
+  const olefinBands = bandMatches(peaks, 1630, 1680).filter(p =>
+    !(carbonylEstablished && carbonylWindows.some(w =>
+      p.wavenumber >= w[0] && p.wavenumber <= w[1])));
+  const strongOlefin = olefinBands.filter(p => p.relative >= 0.25);
+  const weakOlefin = olefinBands.filter(p => p.relative < 0.25);
+  if (strongOlefin.length) {
+    add("alkene",
+      "C=C present; the medium-to-strong band at " +
+      strongOlefin.map(p => Math.round(p.wavenumber)).join(", ") +
+      " cm^-1 points to a vinyl, cis or vinylidene olefin (Ch. 3 II.A).", "high");
+  } else if (weakOlefin.length) {
+    add("alkene",
+      "C=C present; the weak band at " +
+      weakOlefin.map(p => Math.round(p.wavenumber)).join(", ") +
+      " cm^-1 points to a trans, trisubstituted or tetrasubstituted olefin " +
+      "(Ch. 3 II.A).", "medium");
+  }
+
+  /* the mineral family -- but only for an inorganic sample.
+     The reliable discriminator is the CH bending PAIR: an organic compound
+     shows the methyl umbrella near 1375 together with the CH2/CH3 deformation
+     near 1450-1465. Only 4 % of the 965 reference mineral spectra have that
+     pair, while every organic compound does. */
+  const wns = peaks.map(p => p.wavenumber);
+  function anyIn(lo, hi) { return wns.some(w => w >= lo && w <= hi); }
+  const hasChPair = (anyIn(1370, 1390) && anyIn(1445, 1475)) ||
+                     (anyIn(1360, 1400) && anyIn(1435, 1480));
+  const hasChStretch = peaks.filter(p =>
+      p.wavenumber >= 2800 && p.wavenumber <= 3000 && p.relative >= 0.35).length >= 2;
+  /* an S-H stretch at 2565 is a characteristic organic band (a thiol or
+     thiophenol), so its presence also means the sample is not a mineral */
+  const hasSH = anyIn(2540, 2590);
+  const isOrganic = hasChPair || hasChStretch || hasSH;
+
+  const fam = isOrganic ? [] : identifyMineral(peaks);
+  if (fam.length) {
+    const f = fam[0];
+    const bands = f.hits.slice(0, 6).map(h => h.wn).join(", ");
+    add("mineral family",
+      "The band set at " + bands + " cm^-1 matches the " + f.name +
+      " signature (log-likelihood " + (f.llr >= 0 ? "+" : "") + f.llr.toFixed(2) +
+      ", " + f.hits.length + " of the family's characteristic bands present). " +
+      "A mineral anion is identified by a SET of fingerprint-region bands, " +
+      "never by a single band: the carbonate nu3 near 1410 cm^-1, for instance, " +
+      "occurs in 42 % of carbonates but 60 % of all other minerals " +
+      "(Chukanov et al.).",
+      f.combined >= 0.8 ? "high" : "medium");
+  }
+
+  return findings;
+}
+
+function methylHeteroatom(wn, tol) {
+  const out = [];
+  const map = KB.methyl_heteroatom.map || {};
+  for (const el of Object.keys(map))
+    if (Math.abs(map[el] - wn) <= tol) out.push([el, map[el]]);
+  return out;
+}
+
+/* ---------------------------------------------------------------------
+   The mineral family classifier (Chukanov et al.)
+   --------------------------------------------------------------------- */
+function scoreMineralFamily(peaks, family, tol) {
+  tol = tol === undefined ? 12 : tol;
+  const spec = MINERAL_CLASSIFIER[family];
+  if (!spec) return null;
+  const hits = [];
+  let sum = 0;
+  for (const w of Object.keys(spec.log_likelihood_ratio)) {
+    const v = spec.log_likelihood_ratio[w];
+    if (!peaks.some(p => Math.abs(p.wavenumber - parseFloat(w)) <= tol)) continue;
+    sum += v;
+    hits.push({ wn: parseFloat(w), llr: v });
+  }
+  if (!hits.length) return { family: family, name: spec.name, hits: hits, llr: 0, n_hits: 0 };
+  hits.sort((a, b) => b.llr - a.llr);
+  const best = Math.max.apply(null, hits.map(h => h.llr));
+  const llr = sum;
+  /* a family with a matching band-set pattern outranks one without */
+  const pats = MINERAL_PATTERNS[family];
+  let margin = 0;
+  if (pats) {
+    for (const pat of pats.patterns) {
+      const ok = pat.windows.every(w =>
+        peaks.some(p => p.wavenumber >= w[0] && p.wavenumber <= w[1]));
+      if (ok) margin = Math.max(margin, pat.margin);
+    }
+  }
+  const combined = margin * 2 + llr / Math.max(1, hits.length);
+  return { family: family, name: spec.name, hits: hits, llr: llr,
+           n_hits: hits.length, pattern_margin: margin, combined: combined };
+}
+
+function identifyMineral(peaks, tol) {
+  const out = [];
+  for (const family of Object.keys(MINERAL_CLASSIFIER)) {
+    const s = scoreMineralFamily(peaks, family, tol);
+    if (!s) continue;
+    if (s.n_hits >= 2 && s.llr >= 1.5) out.push(s);
+  }
+  out.sort((a, b) => (b.combined - a.combined) || (b.llr - a.llr));
+  return out.slice(0, 4);
+}
+
+function familyOfPeaks(peaks, tol) {
+  const r = identifyMineral(peaks, tol);
+  return r.length ? r[0].family : null;
+}
+
+/* ---------------------------------------------------------------------
+   The region walkthrough (Ning Ch. 5.5.2)
+   --------------------------------------------------------------------- */
+function regionWalkthrough(peaks, assignments) {
+  const out = [];
+  for (const region of (KB.regions ? KB.regions.list : [])) {
+    const lo = Math.min(region.lo, region.hi), hi = Math.max(region.lo, region.hi);
+    const inRegion = peaks.filter(p => p.wavenumber >= lo && p.wavenumber <= hi);
+    const bands = [];
+    for (const p of inRegion) {
+      const a = assignments.find(x => x.wavenumber === p.wavenumber);
+      const prim = a ? a.candidates.filter(c => !c.broad).map(c => c.name) : [];
+      bands.push({ wavenumber: p.wavenumber, relative: p.relative,
+                   assignments: prim, shape: a && a.shape ? a.shape.shape : "" });
+    }
+    let summary = "no bands in this region";
+    if (inRegion.length) {
+      const strong = inRegion.reduce((m, p) => p.relative > m.relative ? p : m, inRegion[0]);
+      summary = inRegion.length + " band(s); strongest at " +
+        Math.round(strong.wavenumber) + " cm^-1 (relative " + strong.relative.toFixed(2) + ")";
+    }
+    out.push({ region: region.lo + "-" + region.hi + " cm^-1", name: region.name,
+               content: region.content, read: region.read, bands: bands, summary: summary });
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------------
+   The full analysis
+   --------------------------------------------------------------------- */
+function analyzeSpectrum(x, y, spectrum) {
+  spectrum = spectrum || "ir";
+  const fp = findPeaks(x, y, spectrum);
+  const assignments = assignBands(fp.peaks, spectrum);
+  for (const a of assignments) a.shape = measureShape(x, y, a.wavenumber);
+  const findings = inferStructure(fp.peaks, assignments);
+  const walkthrough = regionWalkthrough(fp.peaks, assignments);
+  return {
+    n_peaks: fp.peaks.length,
+    peaks: fp.peaks,
+    assignments: assignments,
+    findings: findings,
+    walkthrough: walkthrough,
+    orientation: fp.orientation,
+    spectrumX: x,
+    spectrumY: y
+  };
+}
+
+</script>
+<script>
+/* =====================================================================
+   IR-Interpretation - user interface
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { ir: null, raman: null, result: null };
+
+  /* ---------------- file input ---------------- */
+  var drop = $("drop"), fileInput = $("file");
+  drop.onclick = function () { fileInput.click(); };
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
+  fileInput.onchange = function (e) { handleFiles(e.target.files); };
+
+  function handleFiles(list) {
+    var files = [];
+    for (var i = 0; i < list.length; i++) files.push(list[i]);
+    if (!files.length) return;
+    if ($("secondRole").value === "raman" && files.length > 1) {
+      state.ir = files[0]; state.raman = files[1];
+    } else {
+      state.ir = files[0]; state.raman = files.length > 1 ? files[1] : null;
+    }
+    $("files").innerHTML = "IR: <b>" + state.ir.name + "</b>" +
+      (state.raman ? " &nbsp; Raman: <b>" + state.raman.name + "</b>" : "");
+    $("err").textContent = "";
+    analyzeFiles();
+  }
+
+  function readFile(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () { cb(String(fr.result)); };
+    fr.onerror = function () { $("err").textContent = "could not read " + file.name; };
+    fr.readAsText(file);
+  }
+
+  function analyzeFiles() {
+    readFile(state.ir, function (irText) {
+      var ir;
+      try {
+        ir = parseSpectrum(irText, state.ir.name);
+      } catch (e) {
+        $("err").textContent = e.message;
+        return;
+      }
+      if (state.raman) {
+        readFile(state.raman, function (ramText) {
+          var ram;
+          try {
+            ram = parseSpectrum(ramText, state.raman.name);
+          } catch (e) {
+            $("err").textContent = e.message;
+            return;
+          }
+          run(ir, ram);
+        });
+      } else {
+        run(ir, null);
+      }
+    });
+  }
+
+  function run(ir, ram) {
+    var tol = parseFloat($("tol").value) || 6;
+    try {
+      state.result = analyzeSpectrum(ir.x, ir.y, "ir");
+      if (ram) {
+        /* the Raman spectrum is used to cross-check, per Table 12.1 */
+        var ramRes = analyzeSpectrum(ram.x, ram.y, "raman");
+        state.result.raman = ramRes;
+        state.result.ramanNotes = ramanNotes(ir, ram);
+      }
+    } catch (e) {
+      $("err").textContent = "analysis failed: " + e.message;
+      return;
+    }
+    render();
+  }
+
+  /* the complementarity of the two effects (Mayo Table 12.1) */
+  function ramanNotes(ir, ram) {
+    var notes = [];
+    var comp = KB.ir_raman_complementarity;
+    var irPeaks = ir.x;
+    function near(list, w, tol) {
+      return list.some(function (v) { return Math.abs(v - w) <= tol; });
+    }
+    if (near(ram.x, 1647, 30))
+      notes.push("A Raman line near 1647 cm^-1 supports a C=C group that may be " +
+                 "weak or symmetry-forbidden in the IR (Table 12.1).");
+    if (ram.x.some(function (v) { return v > 2100 && v < 2260; }))
+      notes.push("A Raman line between 2100 and 2260 cm^-1 supports a C#C or C#N " +
+                 "group, which is weak in the IR but always strong in the Raman " +
+                 "(Table 12.1).");
+    if (ram.x.some(function (v) { return v > 2550 && v < 2620; }))
+      notes.push("A Raman line near 2565 cm^-1 supports an S-H group, which may not " +
+                 "be seen in the IR at all (Table 12.1).");
+    return notes;
+  }
+
+  /* ---------------- chart ---------------- */
+  function drawChart(spec, peaks) {
+    var cv = $("chart"), ctx = cv.getContext("2d");
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var xs = spec.x, ys = spec.y;
+    var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+    var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+    var L = 46, R = 14, T = 14, B = 34;
+    var X = function (v) { return L + (xmax - v) / (xmax - xmin) * (w - L - R); };
+    var Y = function (v) { return h - B - (v - ymin) / ((ymax - ymin) || 1) * (h - T - B); };
+
+    ctx.strokeStyle = "#d8d3e0"; ctx.fillStyle = "#6b7280";
+    ctx.lineWidth = 1; ctx.font = "11px ui-monospace, Menlo, monospace";
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+    for (var v = 4000; v >= 400; v -= 400) {
+      if (v > xmax || v < xmin) continue;
+      var x = X(v);
+      ctx.beginPath(); ctx.moveTo(x, h - B); ctx.lineTo(x, h - B + 4); ctx.stroke();
+      ctx.fillText(String(v), x - 14, h - B + 16);
+    }
+    ctx.fillText("wavenumber / cm-1", w - 150, h - 4);
+
+    ctx.strokeStyle = "#7e22ce"; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (var i = 0; i < xs.length; i++) {
+      var px = X(xs[i]), py = Y(ys[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = "#e74c3c";
+    for (var k = 0; k < peaks.length; k++) {
+      ctx.beginPath();
+      ctx.arc(X(peaks[k].wavenumber), Y(peaks[k].intensity), 3, 0, 6.3);
+      ctx.fill();
+    }
+  }
+
+  /* ---------------- rendering ---------------- */
+  function render() {
+    var res = state.result;
+    $("chartCard").classList.remove("hidden");
+    $("findCard").classList.remove("hidden");
+    $("assignCard").classList.remove("hidden");
+    $("walkCard").classList.remove("hidden");
+
+    drawChart({ x: res.spectrumX, y: res.spectrumY }, res.peaks);
+    $("chartNote").textContent = res.n_peaks + " peaks detected in " +
+      res.spectrumX.length + " points" +
+      (res.raman ? "; a Raman spectrum was also supplied for cross-checking" : "");
+
+    /* findings */
+    var f = $("findings");
+    if (!res.findings.length) {
+      f.innerHTML = '<div class="none">No structural conclusions from the bands found.</div>';
+    } else {
+      f.innerHTML = res.findings.map(function (x) {
+        var cls = x.confidence === "high" ? "" : (x.confidence === "low" ? "low" : "warn");
+        return '<div class="finding ' + cls + '"><div class="topic">' + x.topic +
+          ' <span class="conf">(' + x.confidence + ' confidence)</span></div><p>' +
+          x.conclusion + "</p></div>";
+      }).join("");
+    }
+    if (res.ramanNotes && res.ramanNotes.length) {
+      f.innerHTML += res.ramanNotes.map(function (n) {
+        return '<div class="finding warn"><div class="topic">Raman cross-check ' +
+          '<span class="conf">(Table 12.1)</span></div><p>' + n + "</p></div>";
+      }).join("");
+    }
+
+    /* assignments */
+    var rowsPrimary = "", rowsPossible = "";
+    res.assignments.forEach(function (a) {
+      var prim = a.candidates.filter(function (c) { return !c.broad; });
+      var poss = a.candidates.filter(function (c) { return c.broad; });
+      var shape = a.shape && a.shape.shape && a.shape.shape !== "unknown"
+        ? '<span class="meta">' + a.shape.shape + " band (FWHM " +
+          (a.shape.width === null ? "?" : a.shape.width) + " cm-1)</span>" : "";
+      function cell(c) {
+        return '<div><strong style="color:#660874">' + c.name + "</strong>" +
+          '<span class="meta">' + c.range + " cm-1 &middot; stated " +
+          (c.statedIntensity || "?") + " &middot; measured " + c.measured + "</span>" +
+          (c.note ? '<span class="meta">' + c.note + "</span>" : "") +
+          (c.caution ? '<span class="caution">&#9888; ' + c.caution + "</span>" : "") +
+          (c.source ? '<span class="src">source: ' + c.source + "</span>" : "") +
+          "</div>";
+      }
+      var p = '<tr><td class="wn">' + a.wavenumber.toFixed(1) + "</td><td class=\"cand\">";
+      if (prim.length) {
+        p += prim.map(cell).join("") + shape;
+      } else {
+        p += '<span class="none">no reliable assignment</span>' + shape;
+      }
+      p += "</td></tr>";
+      rowsPrimary += p;
+
+      var q = '<tr><td class="wn">' + a.wavenumber.toFixed(1) + "</td><td class=\"cand\">";
+      if (poss.length) q += poss.map(cell).join("");
+      else q += '<span class="none">-</span>';
+      q += "</td></tr>";
+      rowsPossible += q;
+    });
+    $("tabPrimary").innerHTML =
+      '<table><thead><tr><th style="width:90px">cm-1</th><th>Assignment</th></tr></thead><tbody>' +
+      rowsPrimary + "</tbody></table>";
+    $("tabPossible").innerHTML =
+      '<table><thead><tr><th style="width:90px">cm-1</th><th>' +
+      "Also possible &mdash; these are broad ranges, or bands the books say cannot " +
+      "be identified from the IR alone</th></tr></thead><tbody>" +
+      rowsPossible + "</tbody></table>";
+
+    /* walkthrough */
+    $("walkthrough").innerHTML = res.walkthrough.map(function (r) {
+      var rows = r.bands.length ? r.bands.map(function (b) {
+        return '<tr><td class="wn">' + b.wavenumber.toFixed(0) + "</td><td>" +
+          b.relative.toFixed(2) + "</td><td>" + (b.shape || "") + "</td><td class=\"cand\">" +
+          (b.assignments.length ? b.assignments.join(", ") : '<span class="none">unassigned</span>') +
+          "</td></tr>";
+      }).join("") :
+        '<tr><td colspan="4" class="none">no bands in this region</td></tr>';
+      return '<div class="region"><span class="rt">' + r.region + "</span>" +
+        '<span class="rn">' + r.name + "</span>" +
+        '<div class="rc">' + r.content + "</div>" +
+        '<div class="rr">' + r.read + "</div>" +
+        '<div class="rr"><strong>' + r.summary + '</strong></div>' +
+        '<table><thead><tr><th>cm-1</th><th>rel</th><th>shape</th><th>assignment</th></tr></thead><tbody>' +
+        rows + "</tbody></table></div>";
+    }).join("");
+  }
+
+  /* tabs */
+  var tabs = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].onclick = function () {
+      for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove("on");
+      this.classList.add("on");
+      $("tabPrimary").classList.toggle("hidden", this.dataset.tab !== "primary");
+      $("tabPossible").classList.toggle("hidden", this.dataset.tab !== "possible");
+    };
+  }
+
+  $("reset").onclick = function () {
+    state.ir = state.raman = null; state.result = null;
+    $("files").textContent = ""; $("err").textContent = "";
+    fileInput.value = "";
+    ["chartCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
+      $(id).classList.add("hidden");
+    });
+  };
+
+  /* ---------------- a built-in demo spectrum ---------------- */
+  $("demo").onclick = function () {
+    /* 1-hexene: the vinyl out-of-plane pair and the C=C, as in the book's
+       worked answer for Ch. 15 Exercise 1 */
+    var bands = [[3084, .45], [3000, .2], [1825, .1], [1647, .7], [1463, .85],
+                 [1443, .6], [1385, .45], [994, .75], [910, .8]];
+    var xs = [], ys = [];
+    for (var w = 4000; w >= 400; w -= 1) {
+      var v = 0.02;
+      for (var b = 0; b < bands.length; b++) {
+        var d = w - bands[b][0];
+        v += bands[b][1] * (36 / (d * d + 36));
+      }
+      xs.push(w); ys.push(v);
+    }
+    state.ir = { name: "demo: 1-hexene" };
+    state.raman = null;
+    $("files").innerHTML = "IR: <b>demo: 1-hexene (synthetic)</b>";
+    run({ x: xs, y: ys }, null);
+  };
+
+  window.addEventListener("resize", function () {
+    if (state.result) drawChart({ x: state.result.spectrumX, y: state.result.spectrumY },
+                               state.result.peaks);
+  });
+})();
+</script>
+</body>
+</html>

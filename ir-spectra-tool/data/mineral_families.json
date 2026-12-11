@@ -1,0 +1,582 @@
+{
+ "carbonate": {
+  "name": "carbonate anion CO3(2-)",
+  "n_minerals": 124,
+  "title_pattern": "CO3|HCO3|carbonate",
+  "characteristic_bands": [
+   {
+    "wn": 690,
+    "fraction": 0.516,
+    "other_fraction": 0.406,
+    "margin": 0.11,
+    "weight": 0.272
+   },
+   {
+    "wn": 730,
+    "fraction": 0.508,
+    "other_fraction": 0.362,
+    "margin": 0.146,
+    "weight": 0.402
+   },
+   {
+    "wn": 840,
+    "fraction": 0.492,
+    "other_fraction": 0.5,
+    "margin": -0.008,
+    "weight": -0.016
+   },
+   {
+    "wn": 870,
+    "fraction": 0.565,
+    "other_fraction": 0.429,
+    "margin": 0.136,
+    "weight": 0.317
+   },
+   {
+    "wn": 1070,
+    "fraction": 0.387,
+    "other_fraction": 0.452,
+    "margin": -0.065,
+    "weight": -0.143
+   },
+   {
+    "wn": 1410,
+    "fraction": 0.419,
+    "other_fraction": 0.6,
+    "margin": -0.181,
+    "weight": -0.301
+   }
+  ]
+ },
+ "borate": {
+  "name": "borate anion",
+  "n_minerals": 69,
+  "title_pattern": "BO\\d|B\\dO|Borat",
+  "characteristic_bands": [
+   {
+    "wn": 400,
+    "fraction": 0.391,
+    "other_fraction": 0.314,
+    "margin": 0.077,
+    "weight": 0.245
+   },
+   {
+    "wn": 470,
+    "fraction": 0.536,
+    "other_fraction": 0.414,
+    "margin": 0.122,
+    "weight": 0.295
+   },
+   {
+    "wn": 560,
+    "fraction": 0.406,
+    "other_fraction": 0.5,
+    "margin": -0.094,
+    "weight": -0.188
+   },
+   {
+    "wn": 590,
+    "fraction": 0.464,
+    "other_fraction": 0.446,
+    "margin": 0.018,
+    "weight": 0.039
+   },
+   {
+    "wn": 630,
+    "fraction": 0.536,
+    "other_fraction": 0.463,
+    "margin": 0.073,
+    "weight": 0.158
+   },
+   {
+    "wn": 660,
+    "fraction": 0.493,
+    "other_fraction": 0.344,
+    "margin": 0.149,
+    "weight": 0.433
+   },
+   {
+    "wn": 710,
+    "fraction": 0.435,
+    "other_fraction": 0.484,
+    "margin": -0.049,
+    "weight": -0.101
+   },
+   {
+    "wn": 800,
+    "fraction": 0.493,
+    "other_fraction": 0.371,
+    "margin": 0.121,
+    "weight": 0.327
+   },
+   {
+    "wn": 830,
+    "fraction": 0.377,
+    "other_fraction": 0.7,
+    "margin": -0.323,
+    "weight": -0.462
+   },
+   {
+    "wn": 870,
+    "fraction": 0.391,
+    "other_fraction": 0.565,
+    "margin": -0.173,
+    "weight": -0.307
+   }
+  ]
+ },
+ "sulphate": {
+  "name": "sulphate anion SO4(2-)",
+  "n_minerals": 108,
+  "title_pattern": "SO4|sulphate|sulfate",
+  "characteristic_bands": [
+   {
+    "wn": 470,
+    "fraction": 0.398,
+    "other_fraction": 0.536,
+    "margin": -0.138,
+    "weight": -0.258
+   },
+   {
+    "wn": 620,
+    "fraction": 0.602,
+    "other_fraction": 0.493,
+    "margin": 0.109,
+    "weight": 0.221
+   },
+   {
+    "wn": 650,
+    "fraction": 0.37,
+    "other_fraction": 0.391,
+    "margin": -0.021,
+    "weight": -0.053
+   },
+   {
+    "wn": 980,
+    "fraction": 0.463,
+    "other_fraction": 0.392,
+    "margin": 0.07,
+    "weight": 0.18
+   },
+   {
+    "wn": 1080,
+    "fraction": 0.444,
+    "other_fraction": 0.444,
+    "margin": 0.0,
+    "weight": 0.0
+   },
+   {
+    "wn": 1110,
+    "fraction": 0.565,
+    "other_fraction": 0.425,
+    "margin": 0.14,
+    "weight": 0.33
+   },
+   {
+    "wn": 1140,
+    "fraction": 0.481,
+    "other_fraction": 0.306,
+    "margin": 0.175,
+    "weight": 0.571
+   },
+   {
+    "wn": 1630,
+    "fraction": 0.352,
+    "other_fraction": 0.364,
+    "margin": -0.012,
+    "weight": -0.032
+   }
+  ]
+ },
+ "phosphate": {
+  "name": "phosphate anion PO4(3-)",
+  "n_minerals": 186,
+  "title_pattern": "PO4|phosphate",
+  "characteristic_bands": [
+   {
+    "wn": 480,
+    "fraction": 0.366,
+    "other_fraction": 0.444,
+    "margin": -0.079,
+    "weight": -0.177
+   },
+   {
+    "wn": 540,
+    "fraction": 0.618,
+    "other_fraction": 0.335,
+    "margin": 0.283,
+    "weight": 0.847
+   },
+   {
+    "wn": 580,
+    "fraction": 0.532,
+    "other_fraction": 0.493,
+    "margin": 0.04,
+    "weight": 0.08
+   },
+   {
+    "wn": 620,
+    "fraction": 0.457,
+    "other_fraction": 0.602,
+    "margin": -0.145,
+    "weight": -0.241
+   },
+   {
+    "wn": 970,
+    "fraction": 0.382,
+    "other_fraction": 0.314,
+    "margin": 0.067,
+    "weight": 0.215
+   },
+   {
+    "wn": 1000,
+    "fraction": 0.484,
+    "other_fraction": 0.455,
+    "margin": 0.029,
+    "weight": 0.065
+   },
+   {
+    "wn": 1030,
+    "fraction": 0.5,
+    "other_fraction": 0.321,
+    "margin": 0.179,
+    "weight": 0.556
+   },
+   {
+    "wn": 1070,
+    "fraction": 0.452,
+    "other_fraction": 0.444,
+    "margin": 0.007,
+    "weight": 0.016
+   },
+   {
+    "wn": 1120,
+    "fraction": 0.419,
+    "other_fraction": 0.481,
+    "margin": -0.062,
+    "weight": -0.129
+   }
+  ]
+ },
+ "nitrate": {
+  "name": "nitrate anion NO3(-)",
+  "n_minerals": 10,
+  "title_pattern": "NO3|nitrate",
+  "characteristic_bands": [
+   {
+    "wn": 460,
+    "fraction": 0.5,
+    "other_fraction": 0.478,
+    "margin": 0.022,
+    "weight": 0.045
+   },
+   {
+    "wn": 640,
+    "fraction": 0.4,
+    "other_fraction": 0.391,
+    "margin": 0.009,
+    "weight": 0.022
+   },
+   {
+    "wn": 740,
+    "fraction": 0.4,
+    "other_fraction": 0.514,
+    "margin": -0.114,
+    "weight": -0.222
+   },
+   {
+    "wn": 820,
+    "fraction": 0.9,
+    "other_fraction": 0.486,
+    "margin": 0.414,
+    "weight": 0.853
+   },
+   {
+    "wn": 1050,
+    "fraction": 0.7,
+    "other_fraction": 0.455,
+    "margin": 0.245,
+    "weight": 0.54
+   },
+   {
+    "wn": 1170,
+    "fraction": 0.4,
+    "other_fraction": 0.287,
+    "margin": 0.113,
+    "weight": 0.394
+   },
+   {
+    "wn": 1350,
+    "fraction": 0.5,
+    "other_fraction": 0.273,
+    "margin": 0.227,
+    "weight": 0.833
+   },
+   {
+    "wn": 1380,
+    "fraction": 0.6,
+    "other_fraction": 0.455,
+    "margin": 0.145,
+    "weight": 0.32
+   },
+   {
+    "wn": 1430,
+    "fraction": 0.6,
+    "other_fraction": 0.379,
+    "margin": 0.221,
+    "weight": 0.583
+   },
+   {
+    "wn": 1640,
+    "fraction": 0.5,
+    "other_fraction": 0.398,
+    "margin": 0.102,
+    "weight": 0.256
+   }
+  ]
+ },
+ "vanadate": {
+  "name": "vanadate anion VO4(3-)",
+  "n_minerals": 35,
+  "title_pattern": "VO4|vanadate|V2O5",
+  "characteristic_bands": [
+   {
+    "wn": 380,
+    "fraction": 0.371,
+    "other_fraction": 0.348,
+    "margin": 0.024,
+    "weight": 0.068
+   },
+   {
+    "wn": 410,
+    "fraction": 0.371,
+    "other_fraction": 0.377,
+    "margin": -0.005,
+    "weight": -0.014
+   },
+   {
+    "wn": 480,
+    "fraction": 0.371,
+    "other_fraction": 0.444,
+    "margin": -0.073,
+    "weight": -0.164
+   },
+   {
+    "wn": 750,
+    "fraction": 0.486,
+    "other_fraction": 0.363,
+    "margin": 0.123,
+    "weight": 0.338
+   },
+   {
+    "wn": 810,
+    "fraction": 0.514,
+    "other_fraction": 0.449,
+    "margin": 0.065,
+    "weight": 0.145
+   },
+   {
+    "wn": 860,
+    "fraction": 0.543,
+    "other_fraction": 0.613,
+    "margin": -0.07,
+    "weight": -0.114
+   },
+   {
+    "wn": 900,
+    "fraction": 0.486,
+    "other_fraction": 0.261,
+    "margin": 0.225,
+    "weight": 0.862
+   }
+  ]
+ },
+ "silicate": {
+  "name": "silicate anion SiO4",
+  "n_minerals": 9,
+  "title_pattern": "SiO|silicate",
+  "characteristic_bands": [
+   {
+    "wn": 430,
+    "fraction": 0.556,
+    "other_fraction": 0.321,
+    "margin": 0.234,
+    "weight": 0.728
+   },
+   {
+    "wn": 480,
+    "fraction": 0.444,
+    "other_fraction": 0.435,
+    "margin": 0.01,
+    "weight": 0.022
+   },
+   {
+    "wn": 570,
+    "fraction": 0.556,
+    "other_fraction": 0.478,
+    "margin": 0.077,
+    "weight": 0.161
+   },
+   {
+    "wn": 610,
+    "fraction": 0.556,
+    "other_fraction": 0.63,
+    "margin": -0.074,
+    "weight": -0.118
+   },
+   {
+    "wn": 840,
+    "fraction": 0.444,
+    "other_fraction": 0.5,
+    "margin": -0.056,
+    "weight": -0.111
+   },
+   {
+    "wn": 1080,
+    "fraction": 0.444,
+    "other_fraction": 0.444,
+    "margin": 0.0,
+    "weight": 0.0
+   }
+  ]
+ },
+ "hydroxide": {
+  "name": "hydroxyl group OH(-)",
+  "n_minerals": 224,
+  "title_pattern": "\\(OH\\)",
+  "characteristic_bands": [
+   {
+    "wn": 460,
+    "fraction": 0.357,
+    "other_fraction": 0.5,
+    "margin": -0.143,
+    "weight": -0.286
+   },
+   {
+    "wn": 590,
+    "fraction": 0.384,
+    "other_fraction": 0.464,
+    "margin": -0.08,
+    "weight": -0.172
+   },
+   {
+    "wn": 620,
+    "fraction": 0.371,
+    "other_fraction": 0.602,
+    "margin": -0.231,
+    "weight": -0.384
+   },
+   {
+    "wn": 670,
+    "fraction": 0.393,
+    "other_fraction": 0.449,
+    "margin": -0.056,
+    "weight": -0.126
+   },
+   {
+    "wn": 1020,
+    "fraction": 0.353,
+    "other_fraction": 0.511,
+    "margin": -0.158,
+    "weight": -0.309
+   }
+  ]
+ },
+ "fluoride": {
+  "name": "fluoride",
+  "n_minerals": 32,
+  "title_pattern": "F\\d|fluoride",
+  "characteristic_bands": []
+ },
+ "chloride": {
+  "name": "chloride",
+  "n_minerals": 11,
+  "title_pattern": "Cl\\d|chloride",
+  "characteristic_bands": [
+   {
+    "wn": 440,
+    "fraction": 0.364,
+    "other_fraction": 0.315,
+    "margin": 0.049,
+    "weight": 0.155
+   },
+   {
+    "wn": 680,
+    "fraction": 0.364,
+    "other_fraction": 0.435,
+    "margin": -0.071,
+    "weight": -0.164
+   },
+   {
+    "wn": 720,
+    "fraction": 0.364,
+    "other_fraction": 0.492,
+    "margin": -0.128,
+    "weight": -0.261
+   },
+   {
+    "wn": 790,
+    "fraction": 0.455,
+    "other_fraction": 0.348,
+    "margin": 0.107,
+    "weight": 0.307
+   },
+   {
+    "wn": 840,
+    "fraction": 0.455,
+    "other_fraction": 0.5,
+    "margin": -0.045,
+    "weight": -0.091
+   },
+   {
+    "wn": 950,
+    "fraction": 0.364,
+    "other_fraction": 0.371,
+    "margin": -0.007,
+    "weight": -0.02
+   },
+   {
+    "wn": 1000,
+    "fraction": 0.455,
+    "other_fraction": 0.484,
+    "margin": -0.029,
+    "weight": -0.061
+   },
+   {
+    "wn": 1090,
+    "fraction": 0.455,
+    "other_fraction": 0.454,
+    "margin": 0.001,
+    "weight": 0.002
+   },
+   {
+    "wn": 1120,
+    "fraction": 0.364,
+    "other_fraction": 0.481,
+    "margin": -0.118,
+    "weight": -0.245
+   },
+   {
+    "wn": 1150,
+    "fraction": 0.455,
+    "other_fraction": 0.38,
+    "margin": 0.075,
+    "weight": 0.197
+   },
+   {
+    "wn": 1330,
+    "fraction": 0.364,
+    "other_fraction": 0.174,
+    "margin": 0.19,
+    "weight": 1.091
+   },
+   {
+    "wn": 1630,
+    "fraction": 0.364,
+    "other_fraction": 0.352,
+    "margin": 0.012,
+    "weight": 0.033
+   }
+  ]
+ }
+}

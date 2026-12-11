@@ -1,0 +1,128 @@
+[
+ {
+  "file": "natrite.dx",
+  "title": "Natrice Na2(CO3) (Chukanov et al., C225)",
+  "code": "C225",
+  "expect": "carbonate",
+  "bands": [
+   2968,
+   2862,
+   2507,
+   2495,
+   1778,
+   1455,
+   1449,
+   1420,
+   880,
+   870,
+   702,
+   695
+  ]
+ },
+ {
+  "file": "kainite.dx",
+  "title": "Kainite KMg(SO4)Cl.3H2O (Chukanov et al., S324)",
+  "code": "S324",
+  "expect": "sulphate",
+  "bands": [
+   3500,
+   3360,
+   1620,
+   1450,
+   1105,
+   1080,
+   990,
+   620,
+   415,
+   371
+  ]
+ },
+ {
+  "file": "hydroxyapatite.dx",
+  "title": "Hydroxyapatite Ca5(PO4)3OH (Chukanov et al.)",
+  "code": "P-family",
+  "expect": "phosphate",
+  "bands": [
+   3570,
+   3490,
+   1620,
+   1460,
+   1420,
+   1150,
+   1100,
+   1050,
+   1020,
+   960,
+   600,
+   565,
+   540,
+   470
+  ]
+ },
+ {
+  "file": "hydrocerussite.dx",
+  "title": "Hydrocerussite Pb3(CO3)2(OH)2 (Chukanov et al., C227)",
+  "code": "C227",
+  "expect": "carbonate",
+  "bands": [
+   3530,
+   3510,
+   3318,
+   1735,
+   1654,
+   1430,
+   1365,
+   1165,
+   1110,
+   1044,
+   1027,
+   849,
+   834,
+   802,
+   682,
+   500,
+   470,
+   420,
+   404
+  ]
+ },
+ {
+  "file": "celestine.dx",
+  "title": "Celestine Sr(SO4) (Chukanov et al., S312)",
+  "code": "S312",
+  "expect": "sulphate",
+  "bands": [
+   2086,
+   2070,
+   1984,
+   1242,
+   1197,
+   1128,
+   1092,
+   992,
+   642,
+   611
+  ]
+ },
+ {
+  "file": "kieserite.dx",
+  "title": "Kieserite Mg(SO4).H2O (Chukanov et al., S402)",
+  "code": "S402",
+  "expect": "sulphate",
+  "bands": [
+   1658,
+   1559,
+   1535,
+   1153,
+   1119,
+   1047,
+   925,
+   870,
+   668,
+   641,
+   613,
+   540,
+   494
+  ]
+ }
+]
