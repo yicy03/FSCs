@@ -786,21 +786,41 @@
      "hi": 700,
      "tolerance": 45,
      "intensity": "m",
-     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, ~700 +/- 50 cm^-1 in a liquid or solid (Ch. 6 III.C)"
-    },
-    {
-     "lo": 939,
-     "hi": 939,
-     "tolerance": 20,
-     "intensity": "m",
-     "note": "C-O-H out-of-plane band of a free alcohol, 939 cm^-1 (Thompson Ch. 2.11)",
-     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, ~700 +/- 50 cm^-1 in a liquid or solid (Mayo Ch. 6 III.C.2)"
     }
    ],
    "source": "Ch. 6 III.C, IV.B",
    "rules": [
-    "In a liquid or solid the C-O-H torsion of an alcohol is a broad band near 700 +/- 50 cm^-1 and is of little diagnostic value (Ch. 6 III.C).",
-    "For a free (non-hydrogen-bonded) alcohol it is a sharp band at 939 cm^-1 (Thompson Ch. 2.11)."
+    "Mayo Ch. 6 III.C.2: 'All liquid and solid alcohols have a broad band at 700 +/- 50 cm^-1 (m, b) due to this. It is not a useful group frequency.'"
+   ],
+   "unreliable": "broad torsion band near 700 cm^-1; of little diagnostic value on its own (Mayo Ch. 6 III.C.2)"
+  },
+  {
+   "id": "acid_oh_oop",
+   "name": "carboxylic acid dimer O-H out-of-plane bend (dimer band)",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 939,
+     "hi": 939,
+     "tolerance": 25,
+     "intensity": "m",
+     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer, 939 cm^-1 in stearic acid; the carboxylic-acid O-H bend appears between 950 and 910 cm^-1 as a broad and medium absorption (Thompson Fig. 2.26 and the acid section). Mayo calls it the 'dimer band', 950 cm^-1, w, broad, and notes 'The band occurs only for the dimer' (Mayo Ch. 6 IV.B).",
+     "requires": [
+      [
+       1680,
+       1740
+      ]
+     ],
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018), Fig. 2.26 (stearic acid); Mayo Ch. 6 IV.B"
+    }
+   ],
+   "source": "Thompson Fig. 2.26 (stearic acid, 939 cm^-1); Mayo Ch. 6 IV.B (the 'dimer band', 950 cm^-1)",
+   "commonness": 0.6,
+   "rules": [
+    "Mayo Ch. 6 IV.B: 'The dimer band, 950 cm^-1, w, broad. This is the out-of-plane motion of the two hydrogens in the dimer ring in which both hydrogens move up out of the plane in unison. The band occurs only for the dimer.'",
+    "Mayo Ch. 6 III.C.3: 'In -COOH dimers, the -O-H out-of-plane bend is ~950 cm^-1, m, broad. Useful for confirming an acid.'",
+    "The band is useless without the acid carbonyl: the dimer band belongs to the same structure as the ~1710 cm^-1 C=O and the broad O-H near 3000 cm^-1."
    ]
   },
   {
@@ -1553,26 +1573,26 @@
   },
   {
    "id": "po",
-   "name": "P-O stretch",
+   "name": "P=O (phosphoryl) stretch",
    "category": "phosphorus",
    "ranges": [
     {
      "lo": 1350,
      "hi": 1250,
      "intensity": "s",
-     "note": "free P-O stretch"
+     "note": "free P=O phosphoryl double-bond stretch, 1350-1250 cm^-1 (s) (Mayo Ch. 9 IV.B: 'Free P-O stretch (as in dilute solution of P acids), 1350-1250 cm^-1 (s)'). Mayo contrasts this phosphoryl band with the carbonyl: it is unaffected by conjugation because the bonds around P are not planar."
     },
     {
      "lo": 1240,
      "hi": 1190,
      "intensity": "vs",
-     "note": "aromatic P-O-C"
+     "note": "aromatic P-O-C stretch"
     },
     {
      "lo": 1050,
      "hi": 990,
      "intensity": "vs",
-     "note": "aliphatic P-O-C"
+     "note": "aliphatic P-O-C stretch"
     },
     {
      "lo": 1025,
@@ -1583,7 +1603,12 @@
    ],
    "source": "Ch. 9 IV, V, VI",
    "commonness": 0.3,
-   "unreliable": "cannot be used without other indication that P is present (Ch. 9)"
+   "unreliable": "cannot be used without other indication that P is present (Ch. 9)",
+   "rules": [
+    "The 1350-1250 cm^-1 band is the free P=O phosphoryl stretch (Mayo Ch. 9 IV.B).",
+    "Mayo Ch. 9 IV.C: 'Because these bands occur in the fingerprint region, they cannot be used without some other indication that P is present, because C-O and O-H groups can also absorb strongly in these ranges.'",
+    "Mayo Ch. 9 IV.D: the phosphoryl band, unlike a carbonyl, is NOT lowered by conjugation, because the bonds around P are not planar."
+   ]
   },
   {
    "id": "sh",
@@ -1648,7 +1673,7 @@
   },
   {
    "id": "so",
-   "name": "S-O stretch",
+   "name": "S=O stretch (sulfoxide / sulfinate / sulfite)",
    "category": "sulfur",
    "ranges": [
     {
@@ -1656,26 +1681,30 @@
      "hi": 1050,
      "tolerance": 20,
      "intensity": "s",
-     "note": "sulfoxide"
+     "note": "sulfoxide S=O double-bond stretch, 1050 +/- 20 cm^-1 (s in IR, m in Raman) (Mayo Ch. 9 III.C.1)"
     },
     {
      "lo": 1130,
      "hi": 1130,
      "tolerance": 10,
      "intensity": "s",
-     "note": "sulfinic ester"
+     "note": "sulfinic ester S=O double-bond stretch, 1130 +/- 10 cm^-1 (s in IR, vs in Raman) (Mayo Ch. 9 III.C.1)"
     },
     {
      "lo": 1210,
      "hi": 1210,
      "tolerance": 30,
      "intensity": "vs",
-     "note": "sulfite"
+     "note": "sulfite S=O double-bond stretch, 1210 +/- 30 cm^-1 (vs in IR, m-w in Raman) (Mayo Ch. 9 III.C.1)"
     }
    ],
    "source": "Ch. 9 III.C",
    "commonness": 0.3,
-   "unreliable": "insensitive to conjugation; fingerprint region (Ch. 9)"
+   "unreliable": "insensitive to conjugation; fingerprint region (Ch. 9)",
+   "rules": [
+    "Mayo Ch. 9 III.C.2: 'the S=O stretch rises as additional single-bonded oxygen atoms are attached to S' - 1050 (sulfoxide), 1130 (sulfinic ester), 1210 (sulfite).",
+    "Mayo Ch. 9 III.C.1.b: the sulfite also shows an antisymmetric O-S-O stretch near 690 and a symmetric one near 733 cm^-1."
+   ]
   },
   {
    "id": "so2_asym",
@@ -2018,20 +2047,19 @@
      "hi": 1630,
      "tolerance": 12,
      "intensity": "m",
-     "note": "isolated water; hydroxyl groups do NOT have this band (Ning Ch. 5)"
+     "note": "H-O-H bending vibration of isolated water; an alcohol or phenol does NOT have this band (Ning Ch. 5.4.1.1)"
     },
     {
      "lo": 3300,
      "hi": 3300,
      "tolerance": 60,
      "intensity": "m",
-     "note": "trace moisture in a KBr disk or a small amount of water (Ning Ch. 5)"
+     "note": "O-H stretching fundamental of trace moisture in a KBr disk, or the 2 x 1630 cm^-1 H-O-H bending overtone: isolated water shows 1630 cm^-1 and an overtone at about 3300 cm^-1, which can interfere with the detection of hydroxyls (Ning Ch. 5.3.1.1)"
     }
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
    "rules": [
-    "Water shows an absorption band at about 1630 cm^-1 with an overtone near 3300 cm^-1, which can interfere with hydroxyl detection (Ning Ch. 5).",
-    "A hydroxyl group is distinguished from a small quantity of water by the C-O absorption in the 1250-1050 cm^-1 region (Ning Ch. 5)."
+    "Ning Ch. 5.4.1.1: a hydroxyl group can be differentiated from a small quantity of water by the absorption of the C-O bond in the region of 1250-1050 cm^-1."
    ],
    "secondary_source": "Ning Ch. 5.4.1.1"
   },
@@ -2362,6 +2390,200 @@
     }
    ],
    "source": "Mayo Ch. 1 XIV.B.2, Ch. 5 III.C"
+  },
+  {
+   "id": "m_co_terminal",
+   "name": "terminal metal carbonyl M-C#O stretch",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.6,
+   "ranges": [
+    {
+     "lo": 1933,
+     "hi": 1998,
+     "tolerance": 10,
+     "intensity": "vs",
+     "note": "terminal CO stretch. Nakamoto Part B Sec. 2.7.1 gives, for Fe2(Cp)2(CO)4, the cis-isomer terminal bands at 1975 and 1933 cm^-1 and the trans-isomer terminal bands at 1956 and 1935 cm^-1; in solution the cis form gives 1998 and 1954 cm^-1. The frequency rises with the metal oxidation state (V-I < Cr0 < Mn+I < Fe+II) because a higher oxidation state means less M->CO pi-backbonding, so a terminal CO lies ABOVE the bridging CO band of the same cluster.",
+     "requires": [
+      [
+       1755,
+       1810
+      ]
+     ],
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B (Wiley, 2009), Sec. 2.7.1"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.7.1",
+   "rules": [
+    "Nakamoto Sec. 2.7.1: 'In M(Cp)(CO)3-type compounds the CO stretching frequencies increase in the order V-I < Cr0 < Mn+I < Fe+II. This indicates that the higher the oxidation state of the metal, the less the M->C pi-backbonding and the higher the CO stretching frequency.'",
+    "A terminal CO band is identified by pairing it with a lower-frequency bridging CO band of the same cluster."
+   ]
+  },
+  {
+   "id": "m_co_bridging",
+   "name": "bridging metal carbonyl M-(u-CO)-M stretch",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.5,
+   "ranges": [
+    {
+     "lo": 1755,
+     "hi": 1810,
+     "tolerance": 10,
+     "intensity": "vs",
+     "note": "bridging CO stretch. Nakamoto Part B Sec. 2.7.1 gives, for Fe2(Cp)2(CO)4, the cis-isomer bridging bands at 1801 and 1766 cm^-1 and the trans-isomer bridging bands at 1769 and 1755 cm^-1; in solution the cis form gives 1810 and 1777 cm^-1 and the trans form 1781 cm^-1. A bridging CO always lies BELOW a terminal CO of the same cluster.",
+     "requires": [
+      [
+       1933,
+       1998
+      ]
+     ],
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B (Wiley, 2009), Sec. 2.7.1"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.7.1",
+   "rules": [
+    "Nakamoto Sec. 2.7.1: 'The cis-isomer exhibits two terminal (1975 and 1933 cm^-1) and two bridging (1801 and 1766 cm^-1) bands.'",
+    "The bridging CO requires a terminal CO partner in the same cluster; a lone band in this window is not proof of a bridging carbonyl."
+   ]
+  },
+  {
+   "id": "m_h_stretch",
+   "name": "metal-hydride M-H stretch",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.3,
+   "ranges": [
+    {
+     "lo": 1700,
+     "hi": 2250,
+     "intensity": "m-s",
+     "note": "M-H stretching vibration. Nakamoto Part B Ch. 2 prints the metal-alkyl and metal-halogen stretching frequencies (Table 2.7) and the Cp ring modes (Table 2.12) but does not tabulate a generic M-H range, so this window is the conventional organometallic region for a terminal M-H stretch and is offered as a POSSIBLE assignment only.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Ch. 2 (no generic M-H table; conventional organometallic window)",
+   "unreliable": "no generic M-H range is tabulated in the cited source; treat a band here as possible only"
+  },
+  {
+   "id": "m_olefin_pi",
+   "name": "pi-bonded olefin C=C stretch (metal complex)",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.4,
+   "ranges": [
+    {
+     "lo": 1410,
+     "hi": 1540,
+     "intensity": "m",
+     "note": "C=C stretch of a pi-bonded olefin. Nakamoto Part B Sec. 2.5 (p-bonded complexes of olefins, acetylenes and related ligands) describes the coordination of an olefin to a metal, which weakens the C=C and lowers its stretching frequency below the free-alkene value of 1623 cm^-1; the Rh-olefin stretching vibrations are assigned in the range 490-385 cm^-1 in the same section.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.5",
+   "rules": [
+    "Nakamoto Sec. 2.5: the metal-to-olefin pi-backbonding weakens the C=C bond, so the C=C stretch of a coordinated olefin lies below the free-alkene value near 1623 cm^-1.",
+    "A C=C band of a pi-complex is supported by the metal-olefin stretching vibrations near 490-385 cm^-1."
+   ]
+  },
+  {
+   "id": "m_cp_ring",
+   "name": "cyclopentadienyl (eta5-Cp) ring mode",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.5,
+   "ranges": [
+    {
+     "lo": 3041,
+     "hi": 3108,
+     "intensity": "m",
+     "note": "Cp n(CH) ring C-H stretch (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 1095,
+     "hi": 1116,
+     "intensity": "s",
+     "note": "Cp n(CC) ring C-C stretch (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 1400,
+     "hi": 1430,
+     "intensity": "m-s",
+     "note": "Cp d(CH) in-plane C-H deformation (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 773,
+     "hi": 1017,
+     "intensity": "m",
+     "note": "Cp p(CH) out-of-plane C-H bend and ring tilt (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 805,
+     "hi": 860,
+     "intensity": "s",
+     "note": "Cp ring tilt (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 345,
+     "hi": 501,
+     "intensity": "m",
+     "note": "Cp n(M-Cp) metal-to-ring stretching vibration (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.12 (centrally pi-bonded MCp2-type compounds: FeCp2, RuCp2, OsCp2, CoCp2, NiCp2, FeCp2+, CoCp2+, IrCp2+)",
+   "rules": [
+    "Nakamoto Table 2.12 lists the observed IR frequencies of centrally pi-bonded MCp2-type compounds.",
+    "Nakamoto Sec. 2.6: the n(M-Cp) stretching force constant decreases in the order Os > Fe > Ru > Cr > Co > V > Ni > Zn."
+   ]
+  },
+  {
+   "id": "m_c_stretch",
+   "name": "metal-carbon M-C stretch (organometallic)",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.4,
+   "ranges": [
+    {
+     "lo": 200,
+     "hi": 760,
+     "intensity": "m-s",
+     "note": "M-C stretching vibration. Nakamoto Part B Table 2.7 lists the per-compound M-C values of organometal halogeno compounds, e.g. Si(CH3)3Cl 704, Sn(CH3)3Cl 548, Sb(CH3)3Cl2 577, Cd(CH3)Cl 476, Al(CH3)2Cl 603, Tl(C6H5)Cl2 273-382 and Bi(C6H5)3Cl2 195-253 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.7",
+   "unreliable": "low-frequency skeletal region; the cited source gives per-compound values, not one group frequency, so a band here is a possibility until the metal is known independently"
+  },
+  {
+   "id": "m_x_stretch",
+   "name": "metal-halogen M-X stretch (organometallic)",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.3,
+   "ranges": [
+    {
+     "lo": 140,
+     "hi": 898,
+     "intensity": "s",
+     "note": "M-X stretching vibration. Nakamoto Part B Table 2.7 lists the per-compound M-X values of organometal halogeno compounds, e.g. Si(CH3)3F 898 and 635, Si(CH3)3Cl 472 and 635, Sn(CH3)3Cl 318 and 518, Sb(CH3)3Cl2 282, Tl(C6H5)F2 525 and 500, Tl(C6H5)Cl2 382 and 332, Bi(C6H5)3F2 445 and Tl(C6H5)Br2 270 and 258 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.7",
+   "unreliable": "wide low-frequency range; the cited source gives per-compound values, so a band here is a possibility until the metal is known independently"
   }
  ],
  "tables": {
@@ -3798,14 +4020,24 @@
     "note": "B(OH)4- anion"
    },
    {
-    "bond": "SO4(2-) sulphate",
+    "bond": "SO3(2-) sulphite",
     "ranges": [
      [
       930,
       990
      ]
     ],
-    "note": "SO3(2-) often a doublet (Table 1.3 lists 930-990 for SO3)"
+    "note": "SO3(2-) often a doublet (Chukanov et al., Table 1.3)"
+   },
+   {
+    "bond": "SO4(2-) sulphate",
+    "ranges": [
+     [
+      1080,
+      1160
+     ]
+    ],
+    "note": "antisymmetric S-O stretch of the sulphate anion; the bending mode lies near 610-680 cm^-1"
    },
    {
     "bond": "PO4(3-) orthophosphate",
@@ -4411,6 +4643,10 @@
    "min_bands": 2,
    "min_minerals": 40,
    "tol": 12
+  },
+  "organometallic": {
+   "default_enabled": false,
+   "note": "The metal-carbonyl, metal-hydride, pi-olefin, Cp, M-C and M-X groups are a separate library (Nakamoto Part B Ch. 2). They are OFF by default: their windows are wide and they overlap the fingerprint region, so they must only be offered when the user has asked for them."
   }
  }
 }

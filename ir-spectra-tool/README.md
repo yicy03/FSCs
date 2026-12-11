@@ -36,9 +36,20 @@ Two independent textbooks were distilled and used as cross-validation sets:
      chosen to illustrate;
    * **Appendix 1**: 15 Aldrich FT-IR / Raman reference spectra with a printed
      table of IR peak positions per compound — a direct IR ground truth.
+5. **Nakamoto, K.** *Infrared and Raman Spectra of Inorganic and Coordination
+   Compounds, Part B: Applications in Coordination, Organometallic, and
+   Bioinorganic Chemistry*, Wiley 2009 — the source of the **organometallic
+   group library** (metal carbonyl, metal hydride, pi-bonded olefin,
+   cyclopentadienyl ring modes, M-C and M-X). It is **off by default** and is
+   checked by its own suite, `tests/test_nakamoto.py`.
+6. **Wartewig, S.** *IR and Raman Spectroscopy: Fundamental Processing*,
+   Wiley-VCH 2003, Ch. 10 — the source of the **preprocessing** options:
+   the rubberband baseline correction (Sec. 10.1), the transmittance to
+   absorbance conversion (Sec. 10.3), and the ATR penetration-depth
+   correction (Sec. 10.9.3-10.9.4, eq. 10.13-10.15).
 
-Every number is checked back against its source PDF, and the four books agree
-on every point that more than one of them covers.
+Every number is checked back against its source PDF, and the books agree on
+every point that more than one of them covers.
 
 ---
 
@@ -66,6 +77,19 @@ Input formats: JCAMP-DX (`.dx`, `.jdx`) and any two-column CSV / whitespace
 delimited text (wavenumber, intensity). Absorbance and %T conventions are
 detected automatically.
 
+Preprocessing (Wartewig Ch. 10):
+
+| switch | what it does | default |
+|---|---|---|
+| *(none)* | %T is converted to absorbance, `A = -log10 T` (Sec. 10.3) | on |
+| `--no-auto-abs` | keep the spectrum as %T | off |
+| `--baseline` | subtract the rubberband baseline, 64 points (Sec. 10.1) | off |
+| `--atr` | ATR penetration-depth correction, `A * wn/1000` (eq. 10.14) | off |
+| `--organometallic` | add the Nakamoto organometallic groups (Part B Ch. 2) | off |
+
+The same four switches are checkboxes in the browser app and in the web
+interface.
+
 ### Query the knowledge base
 
 ```bash
@@ -92,6 +116,9 @@ $PY tests/cross_check_ning.py          # 62 checks vs Ning (2011)
 $PY tests/test_minerals.py             # 72 checks vs Chukanov et al. (Springer)
 $PY tests/test_sadtler.py              # 11 checks vs Lin-Vien et al. (1991)
 $PY tests/test_appendix1.py            # 18 checks vs Lin-Vien Appendix 1
+$PY tests/test_nakamoto.py             # 34 checks vs Nakamoto Part B (2009)
+$PY tests/test_preprocessing_and_shape.py  # 31 checks: preprocessing, band shape, new groups
+$PY tests/test_web_server.py           # 12 checks: the local web interface end to end
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores
@@ -228,13 +255,15 @@ not an elemental analysis or a guarantee about mixtures.
 | Carbonyls | full Table 7.7 summary, ring-size effects (Table 7.1), electronegativity (7.2), conjugation (7.3), **C=O below 1700 ⇒ amide**, **two C=O below 1700 ⇒ imide** |
 | Amides | Amide I/II/III for primary, secondary and tertiary; the 1550 cm⁻¹ contour |
 | Carboxylate | 1580 and 1360 bands |
-| X–H | O–H free and H-bonded, alcohol, carboxylic acid dimer, N–H primary/secondary/tertiary, amine salts |
+| X–H | O–H free and H-bonded, alcohol, carboxylic acid dimer (**dimer band 950–910**, Thompson Fig. 2.26), N–H primary/secondary/tertiary, amine salts |
 | C–O single bonds | ethers, epoxides, esters, anhydrides, peroxides, ethylene-oxide adducts (1110/940) |
 | N–O | nitro, nitroso, nitrite, nitrosoamine, nitrate |
-| Si / P / S / halogens | Si–H, Si–CH₃, siloxane, P–H, P–O, S–H, C–S, S–S, S=O, SO₂, C–F, C–Cl, C–Br, C–I |
+| Si / P / S / halogens | Si–H, Si–CH₃, siloxane, P–H, **P=O phosphoryl** (1350–1250), S–H, C–S, S–S, **S=O** (sulfoxide 1050, sulfinic ester 1130, sulfite 1210), SO₂, C–F, C–Cl, C–Br, C–I |
+| **Organometallic** (off by default) | terminal M–CO (1933–1998) and bridging M–(μ-CO)–M (1755–1810), M–H, π-bonded olefin C=C (1410–1540), η⁵-Cp ring modes (Table 2.12), M–C and M–X (Table 2.7) — Nakamoto Part B Ch. 2 |
 | Correlation tables | IR vs Raman complementarity (Table 12.1), methyl bending vs electronegativity (Table 2.4) |
 | **Artifacts** | CO₂ background (2365/2335), KBr moisture and isolated water (1630 + 3300) |
-| **Spectrum-level** | **region walkthrough** (six regions, high→low), **band shape** (FWHM, asymmetry: sharp/blunt/broad), weak-1700-is-an-impurity, organic-vs-inorganic test |
+| **Spectrum-level** | **region walkthrough** (six regions, high→low), **band shape** (FWHM, asymmetry: sharp/blunt/broad) **used in the structural reasoning** (Ning Ch. 5.5.1.1: a sharp 3300 = alkyne, a blunt one = O–H or secondary N–H, two bands = primary –NH₂), weak-1700-is-an-impurity, organic-vs-inorganic test |
+| **Preprocessing** (Wartewig Ch. 10) | **%T → absorbance** (A = –log₁₀ T, on by default), **rubberband baseline** (64 points), **ATR depth correction** (A · ν/1000) |
 | **Minerals** | 26 anion groups + 39 metal–oxygen groups from Table 1.3, **band-set family classifier** (carbonate, borate, sulphate, phosphate, nitrate, vanadate, silicate, arsenate, chromate, tungstate, fluoride, chloride, hydroxide), lattice-vibration region below 420 cm⁻¹ |
 
 ## Design rules that come from the book

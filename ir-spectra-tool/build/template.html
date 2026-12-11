@@ -88,6 +88,12 @@
           background: var(--thu-pale); border-left: 3px solid var(--thu-light);
           padding: 9px 12px; border-radius: 0 8px 8px 0; line-height: 1.6; }
   .note b { color: var(--thu); }
+  .opts {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px;
+    padding: 9px 12px; border-radius: 8px; background: #faf8fc; border: 1px solid var(--line);
+  }
+  .opts label { font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opts input[type=checkbox] { accent-color: var(--thu); cursor: pointer; }
   .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
   .files b { color: var(--thu); font-weight: 600; }
   .err { color: var(--bad); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-top: 10px; }
@@ -175,13 +181,27 @@
       <button id="demo">load a demo spectrum</button>
       <button class="ghost" id="reset">reset</button>
     </div>
+    <div class="opts">
+      <label title="Convert %T to absorbance A = -log10(T) before the bands are measured (Wartewig Sec. 10.3)">
+        <input type="checkbox" id="optAutoAbs" checked> Auto %T &rarr; Absorbance
+      </label>
+      <label title="Subtract the rubberband baseline (64 baseline points) to remove a tilted background (Wartewig Sec. 10.1)">
+        <input type="checkbox" id="optBaseline"> Rubberband baseline
+      </label>
+      <label title="Compensate the ATR evanescent depth of penetration: A * wn/1000 (Wartewig eq. 10.14)">
+        <input type="checkbox" id="optAtr"> ATR depth correction
+      </label>
+      <label title="Include the metal-carbonyl, M-H, pi-olefin, Cp, M-C and M-X groups (Nakamoto Part B Ch. 2). Off by default: their windows are wide.">
+        <input type="checkbox" id="optOrganomet"> Organometallic groups (Nakamoto)
+      </label>
+    </div>
     <div class="note" id="demoNote" style="display:none"></div>
     <div class="files" id="files"></div>
     <div class="err" id="err"></div>
   </div>
 
   <div class="card hidden" id="chartCard">
-    <h2>Absorbance spectrum</h2>
+    <h2 id="chartTitle">Absorbance spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
     <div class="chart-note" id="chartNote"></div>
   </div>
@@ -228,7 +248,18 @@
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { ir: null, raman: null, result: null };
+  var state = { ir: null, raman: null, result: null, rawIr: null, rawRam: null };
+
+  /* the preprocessing switches (Wartewig Ch. 10) and the organometallic
+     library switch (Nakamoto Part B Ch. 2) */
+  function getOpts() {
+    return {
+      auto_abs: $("optAutoAbs").checked,
+      baseline: $("optBaseline").checked,
+      atr: $("optAtr").checked,
+      organometallic: $("optOrganomet").checked
+    };
+  }
 
   /* ---------------- file input ---------------- */
   var drop = $("drop"), fileInput = $("file");
@@ -292,9 +323,11 @@
 
   function run(ir, ram) {
     var tol = parseFloat($("tol").value) || 6;
+    var opts = getOpts();
+    state.rawIr = ir; state.rawRam = ram;
     try {
-      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol) : null;
-      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks);
+      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol, null, opts) : null;
+      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
       if (ramRes) state.result.raman = ramRes;
     } catch (e) {
       $("err").textContent = "analysis failed: " + e.message;
@@ -302,6 +335,13 @@
     }
     render();
   }
+
+  /* a change of any switch re-runs the analysis on the spectrum already loaded */
+  ["optAutoAbs", "optBaseline", "optAtr", "optOrganomet", "tol"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      if (state.rawIr) run(state.rawIr, state.rawRam);
+    });
+  });
 
   /* ---------------- chart ---------------- */
   function drawChart(spec, peaks) {
@@ -338,10 +378,17 @@
     }
     ctx.stroke();
 
+    /* Mark each peak where the curve really is: use the peak's index into
+       the plotted spectrum, not its wavenumber and not its intensity. The
+       intensity is the value of the ORIGINAL spectrum, which is not on this
+       axis after a %T -> absorbance conversion or a baseline subtraction,
+       so a marker placed with it can fall outside the canvas. */
     ctx.fillStyle = "#e74c3c";
     for (var k = 0; k < peaks.length; k++) {
+      var idx = peaks[k].index;
+      if (idx === undefined || idx < 0 || idx >= xs.length) continue;
       ctx.beginPath();
-      ctx.arc(X(peaks[k].wavenumber), Y(peaks[k].intensity), 3, 0, 6.3);
+      ctx.arc(X(xs[idx]), Y(ys[idx]), 3, 0, 6.3);
       ctx.fill();
     }
   }
@@ -354,9 +401,12 @@
     $("assignCard").classList.remove("hidden");
     $("walkCard").classList.remove("hidden");
 
+    $("chartTitle").textContent = res.orientation === "transmittance"
+      ? "Transmittance spectrum (%T)" : "Absorbance spectrum";
     drawChart({ x: res.spectrumX, y: res.spectrumY }, res.peaks);
     $("chartNote").textContent = res.n_peaks + " peaks detected in " +
       res.spectrumX.length + " points" +
+      (res.prepNotes && res.prepNotes.length ? " (" + res.prepNotes.join("; ") + ")" : "") +
       (res.raman ? "; a Raman spectrum was also supplied for cross-checking" : "");
 
     /* findings */
@@ -453,7 +503,8 @@
   }
 
   $("reset").onclick = function () {
-    state.ir = state.raman = null; state.result = null;
+    state.ir = state.raman = state.result = null;
+    state.rawIr = state.rawRam = null;
     $("files").textContent = ""; $("err").textContent = "";
     $("demoNote").style.display = "none";
     fileInput.value = "";
@@ -465,10 +516,20 @@
   /* ---------------- a built-in demo spectrum ----------------
      1-Hexene, from the book's own worked answer for Chapter 15, Exercise 1,
      curve 9C (Mayo/Miller/Hannah). The band positions below are that book's,
-     and the comment on each is the assignment IT gives. */
+     and the comment on each is the assignment IT gives.
+
+     The book's answer lists the sp3 C-H stretch as the RANGE 2980-2850 cm^-1
+     ("sp3 C-H stretch, CH2 and CH3"), so the demo carries the four individual
+     alkane stretches of Table 2.1 - 2960 and 2870 (CH3), 2925 and 2850 (CH2) -
+     which is what makes the 3000 cm^-1 hybridisation rule fire: the spectrum
+     then has bands on BOTH sides of the division line. */
   var DEMO = [
     [3084, .45, "sp2 C-H stretch, vinyl or vinylidene"],
     [3000, .20, "sp2 C-H stretch, vinyl (overlapped by the strong aliphatic C-H)"],
+    [2960, .55, "sp3 C-H stretch, CH3 antisymmetric (Table 2.1)"],
+    [2925, .70, "sp3 C-H stretch, CH2 antisymmetric (Table 2.1)"],
+    [2870, .45, "sp3 C-H stretch, CH3 symmetric (Table 2.1)"],
+    [2850, .55, "sp3 C-H stretch, CH2 symmetric (Table 2.1)"],
     [1825, .10, "overtone, 2 times 910"],
     [1647, .70, "C=C stretch, vinyl, vinylidene or cis"],
     [1463, .85, "CH3 antisymmetric deformation"],
@@ -499,7 +560,10 @@
       "The tool should reach the same reading: a terminal vinyl group " +
       "(C=C at 1647 with the 910/994 cm-1 out-of-plane pair) on a normal " +
       "alkyl chain, and the 1825 cm-1 band is the OVERTONE of the 910 cm-1 " +
-      "=CH2 wag, not a carbonyl.";
+      "=CH2 wag, not a carbonyl. The book's answer gives the sp3 C-H stretch " +
+      "as the range 2980-2850 cm-1; the demo uses the four individual alkane " +
+      "stretches of Table 2.1 (2960, 2925, 2870, 2850), so the spectrum has " +
+      "bands on both sides of the 3000 cm-1 division.";
     run({ x: xs, y: ys }, null);
   };
 

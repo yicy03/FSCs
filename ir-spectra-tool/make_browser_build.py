@@ -31,6 +31,7 @@ const MINERAL_PATTERNS = __MINPAT__;
 const MINERAL_POLICY = KB._policy.mineral;
 const MAX_GROUP_WIDTH = KB._policy.max_group_width;
 const INTENSITY_ORDER = KB._policy.intensity_order;
+const ORGANOMETALLIC_DEFAULT = (KB._policy.organometallic || {}).default_enabled ?? false;
 function intensityRank(name) {
   const value = String(name || "").trim().toLowerCase();
   for (let index = INTENSITY_ORDER.length - 1; index >= 0; index--)
@@ -48,10 +49,15 @@ function distinctMatches(options, index = 0, used = new Set()) {
   return null;
 }
 
-function lookup(wn, spectrum = "ir", wavenumbers = [], category) {
+function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
   const out = [];
   const others = [...new Set(wavenumbers)].filter(other => other !== wn);
+  /* The metal-carbonyl / M-H / pi-olefin / Cp / M-C / M-X library (Nakamoto
+     Part B Ch. 2) is OFF by default: its windows are wide and they overlap
+     the fingerprint region, so it is offered only when asked for. */
+  const includeOrgMet = opts.organometallic ?? ORGANOMETALLIC_DEFAULT;
   for (const group of KB.groups) {
+    if (group.organometallic && !includeOrgMet) continue;
     if (category && category !== group.category) continue;
     for (const range of group.ranges) {
       const low = Math.min(range.lo, range.hi), high = Math.max(range.lo, range.hi);
@@ -148,11 +154,11 @@ function mineralHits(wn) {
 }
 
 /* ---- assign every band ---- */
-function assignBands(peaks, spectrum, ramanPeaks, tol = 6) {
+function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
   spectrum = spectrum || "ir";
   const allWns = peaks.map(p => p.wavenumber);
   return peaks.map(p => {
-    const hits = lookup(p.wavenumber, spectrum, allWns);
+    const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
     for (const h of hits) {

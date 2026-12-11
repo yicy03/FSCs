@@ -88,6 +88,12 @@
           background: var(--thu-pale); border-left: 3px solid var(--thu-light);
           padding: 9px 12px; border-radius: 0 8px 8px 0; line-height: 1.6; }
   .note b { color: var(--thu); }
+  .opts {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px;
+    padding: 9px 12px; border-radius: 8px; background: #faf8fc; border: 1px solid var(--line);
+  }
+  .opts label { font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opts input[type=checkbox] { accent-color: var(--thu); cursor: pointer; }
   .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
   .files b { color: var(--thu); font-weight: 600; }
   .err { color: var(--bad); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-top: 10px; }
@@ -175,13 +181,27 @@
       <button id="demo">load a demo spectrum</button>
       <button class="ghost" id="reset">reset</button>
     </div>
+    <div class="opts">
+      <label title="Convert %T to absorbance A = -log10(T) before the bands are measured (Wartewig Sec. 10.3)">
+        <input type="checkbox" id="optAutoAbs" checked> Auto %T &rarr; Absorbance
+      </label>
+      <label title="Subtract the rubberband baseline (64 baseline points) to remove a tilted background (Wartewig Sec. 10.1)">
+        <input type="checkbox" id="optBaseline"> Rubberband baseline
+      </label>
+      <label title="Compensate the ATR evanescent depth of penetration: A * wn/1000 (Wartewig eq. 10.14)">
+        <input type="checkbox" id="optAtr"> ATR depth correction
+      </label>
+      <label title="Include the metal-carbonyl, M-H, pi-olefin, Cp, M-C and M-X groups (Nakamoto Part B Ch. 2). Off by default: their windows are wide.">
+        <input type="checkbox" id="optOrganomet"> Organometallic groups (Nakamoto)
+      </label>
+    </div>
     <div class="note" id="demoNote" style="display:none"></div>
     <div class="files" id="files"></div>
     <div class="err" id="err"></div>
   </div>
 
   <div class="card hidden" id="chartCard">
-    <h2>Absorbance spectrum</h2>
+    <h2 id="chartTitle">Absorbance spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
     <div class="chart-note" id="chartNote"></div>
   </div>
@@ -1013,21 +1033,41 @@ const KB = {
      "hi": 700,
      "tolerance": 45,
      "intensity": "m",
-     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, ~700 +/- 50 cm^-1 in a liquid or solid (Ch. 6 III.C)"
-    },
-    {
-     "lo": 939,
-     "hi": 939,
-     "tolerance": 20,
-     "intensity": "m",
-     "note": "C-O-H out-of-plane band of a free alcohol, 939 cm^-1 (Thompson Ch. 2.11)",
-     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+     "note": "C-O-H out-of-plane bend (torsion) of a hydrogen-bonded alcohol, ~700 +/- 50 cm^-1 in a liquid or solid (Mayo Ch. 6 III.C.2)"
     }
    ],
    "source": "Ch. 6 III.C, IV.B",
    "rules": [
-    "In a liquid or solid the C-O-H torsion of an alcohol is a broad band near 700 +/- 50 cm^-1 and is of little diagnostic value (Ch. 6 III.C).",
-    "For a free (non-hydrogen-bonded) alcohol it is a sharp band at 939 cm^-1 (Thompson Ch. 2.11)."
+    "Mayo Ch. 6 III.C.2: 'All liquid and solid alcohols have a broad band at 700 +/- 50 cm^-1 (m, b) due to this. It is not a useful group frequency.'"
+   ],
+   "unreliable": "broad torsion band near 700 cm^-1; of little diagnostic value on its own (Mayo Ch. 6 III.C.2)"
+  },
+  {
+   "id": "acid_oh_oop",
+   "name": "carboxylic acid dimer O-H out-of-plane bend (dimer band)",
+   "category": "X-H",
+   "ranges": [
+    {
+     "lo": 939,
+     "hi": 939,
+     "tolerance": 25,
+     "intensity": "m",
+     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer, 939 cm^-1 in stearic acid; the carboxylic-acid O-H bend appears between 950 and 910 cm^-1 as a broad and medium absorption (Thompson Fig. 2.26 and the acid section). Mayo calls it the 'dimer band', 950 cm^-1, w, broad, and notes 'The band occurs only for the dimer' (Mayo Ch. 6 IV.B).",
+     "requires": [
+      [
+       1680,
+       1740
+      ]
+     ],
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018), Fig. 2.26 (stearic acid); Mayo Ch. 6 IV.B"
+    }
+   ],
+   "source": "Thompson Fig. 2.26 (stearic acid, 939 cm^-1); Mayo Ch. 6 IV.B (the 'dimer band', 950 cm^-1)",
+   "commonness": 0.6,
+   "rules": [
+    "Mayo Ch. 6 IV.B: 'The dimer band, 950 cm^-1, w, broad. This is the out-of-plane motion of the two hydrogens in the dimer ring in which both hydrogens move up out of the plane in unison. The band occurs only for the dimer.'",
+    "Mayo Ch. 6 III.C.3: 'In -COOH dimers, the -O-H out-of-plane bend is ~950 cm^-1, m, broad. Useful for confirming an acid.'",
+    "The band is useless without the acid carbonyl: the dimer band belongs to the same structure as the ~1710 cm^-1 C=O and the broad O-H near 3000 cm^-1."
    ]
   },
   {
@@ -1780,26 +1820,26 @@ const KB = {
   },
   {
    "id": "po",
-   "name": "P-O stretch",
+   "name": "P=O (phosphoryl) stretch",
    "category": "phosphorus",
    "ranges": [
     {
      "lo": 1350,
      "hi": 1250,
      "intensity": "s",
-     "note": "free P-O stretch"
+     "note": "free P=O phosphoryl double-bond stretch, 1350-1250 cm^-1 (s) (Mayo Ch. 9 IV.B: 'Free P-O stretch (as in dilute solution of P acids), 1350-1250 cm^-1 (s)'). Mayo contrasts this phosphoryl band with the carbonyl: it is unaffected by conjugation because the bonds around P are not planar."
     },
     {
      "lo": 1240,
      "hi": 1190,
      "intensity": "vs",
-     "note": "aromatic P-O-C"
+     "note": "aromatic P-O-C stretch"
     },
     {
      "lo": 1050,
      "hi": 990,
      "intensity": "vs",
-     "note": "aliphatic P-O-C"
+     "note": "aliphatic P-O-C stretch"
     },
     {
      "lo": 1025,
@@ -1810,7 +1850,12 @@ const KB = {
    ],
    "source": "Ch. 9 IV, V, VI",
    "commonness": 0.3,
-   "unreliable": "cannot be used without other indication that P is present (Ch. 9)"
+   "unreliable": "cannot be used without other indication that P is present (Ch. 9)",
+   "rules": [
+    "The 1350-1250 cm^-1 band is the free P=O phosphoryl stretch (Mayo Ch. 9 IV.B).",
+    "Mayo Ch. 9 IV.C: 'Because these bands occur in the fingerprint region, they cannot be used without some other indication that P is present, because C-O and O-H groups can also absorb strongly in these ranges.'",
+    "Mayo Ch. 9 IV.D: the phosphoryl band, unlike a carbonyl, is NOT lowered by conjugation, because the bonds around P are not planar."
+   ]
   },
   {
    "id": "sh",
@@ -1875,7 +1920,7 @@ const KB = {
   },
   {
    "id": "so",
-   "name": "S-O stretch",
+   "name": "S=O stretch (sulfoxide / sulfinate / sulfite)",
    "category": "sulfur",
    "ranges": [
     {
@@ -1883,26 +1928,30 @@ const KB = {
      "hi": 1050,
      "tolerance": 20,
      "intensity": "s",
-     "note": "sulfoxide"
+     "note": "sulfoxide S=O double-bond stretch, 1050 +/- 20 cm^-1 (s in IR, m in Raman) (Mayo Ch. 9 III.C.1)"
     },
     {
      "lo": 1130,
      "hi": 1130,
      "tolerance": 10,
      "intensity": "s",
-     "note": "sulfinic ester"
+     "note": "sulfinic ester S=O double-bond stretch, 1130 +/- 10 cm^-1 (s in IR, vs in Raman) (Mayo Ch. 9 III.C.1)"
     },
     {
      "lo": 1210,
      "hi": 1210,
      "tolerance": 30,
      "intensity": "vs",
-     "note": "sulfite"
+     "note": "sulfite S=O double-bond stretch, 1210 +/- 30 cm^-1 (vs in IR, m-w in Raman) (Mayo Ch. 9 III.C.1)"
     }
    ],
    "source": "Ch. 9 III.C",
    "commonness": 0.3,
-   "unreliable": "insensitive to conjugation; fingerprint region (Ch. 9)"
+   "unreliable": "insensitive to conjugation; fingerprint region (Ch. 9)",
+   "rules": [
+    "Mayo Ch. 9 III.C.2: 'the S=O stretch rises as additional single-bonded oxygen atoms are attached to S' - 1050 (sulfoxide), 1130 (sulfinic ester), 1210 (sulfite).",
+    "Mayo Ch. 9 III.C.1.b: the sulfite also shows an antisymmetric O-S-O stretch near 690 and a symmetric one near 733 cm^-1."
+   ]
   },
   {
    "id": "so2_asym",
@@ -2245,20 +2294,19 @@ const KB = {
      "hi": 1630,
      "tolerance": 12,
      "intensity": "m",
-     "note": "isolated water; hydroxyl groups do NOT have this band (Ning Ch. 5)"
+     "note": "H-O-H bending vibration of isolated water; an alcohol or phenol does NOT have this band (Ning Ch. 5.4.1.1)"
     },
     {
      "lo": 3300,
      "hi": 3300,
      "tolerance": 60,
      "intensity": "m",
-     "note": "trace moisture in a KBr disk or a small amount of water (Ning Ch. 5)"
+     "note": "O-H stretching fundamental of trace moisture in a KBr disk, or the 2 x 1630 cm^-1 H-O-H bending overtone: isolated water shows 1630 cm^-1 and an overtone at about 3300 cm^-1, which can interfere with the detection of hydroxyls (Ning Ch. 5.3.1.1)"
     }
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
    "rules": [
-    "Water shows an absorption band at about 1630 cm^-1 with an overtone near 3300 cm^-1, which can interfere with hydroxyl detection (Ning Ch. 5).",
-    "A hydroxyl group is distinguished from a small quantity of water by the C-O absorption in the 1250-1050 cm^-1 region (Ning Ch. 5)."
+    "Ning Ch. 5.4.1.1: a hydroxyl group can be differentiated from a small quantity of water by the absorption of the C-O bond in the region of 1250-1050 cm^-1."
    ],
    "secondary_source": "Ning Ch. 5.4.1.1"
   },
@@ -2589,6 +2637,200 @@ const KB = {
     }
    ],
    "source": "Mayo Ch. 1 XIV.B.2, Ch. 5 III.C"
+  },
+  {
+   "id": "m_co_terminal",
+   "name": "terminal metal carbonyl M-C#O stretch",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.6,
+   "ranges": [
+    {
+     "lo": 1933,
+     "hi": 1998,
+     "tolerance": 10,
+     "intensity": "vs",
+     "note": "terminal CO stretch. Nakamoto Part B Sec. 2.7.1 gives, for Fe2(Cp)2(CO)4, the cis-isomer terminal bands at 1975 and 1933 cm^-1 and the trans-isomer terminal bands at 1956 and 1935 cm^-1; in solution the cis form gives 1998 and 1954 cm^-1. The frequency rises with the metal oxidation state (V-I < Cr0 < Mn+I < Fe+II) because a higher oxidation state means less M->CO pi-backbonding, so a terminal CO lies ABOVE the bridging CO band of the same cluster.",
+     "requires": [
+      [
+       1755,
+       1810
+      ]
+     ],
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B (Wiley, 2009), Sec. 2.7.1"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.7.1",
+   "rules": [
+    "Nakamoto Sec. 2.7.1: 'In M(Cp)(CO)3-type compounds the CO stretching frequencies increase in the order V-I < Cr0 < Mn+I < Fe+II. This indicates that the higher the oxidation state of the metal, the less the M->C pi-backbonding and the higher the CO stretching frequency.'",
+    "A terminal CO band is identified by pairing it with a lower-frequency bridging CO band of the same cluster."
+   ]
+  },
+  {
+   "id": "m_co_bridging",
+   "name": "bridging metal carbonyl M-(u-CO)-M stretch",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.5,
+   "ranges": [
+    {
+     "lo": 1755,
+     "hi": 1810,
+     "tolerance": 10,
+     "intensity": "vs",
+     "note": "bridging CO stretch. Nakamoto Part B Sec. 2.7.1 gives, for Fe2(Cp)2(CO)4, the cis-isomer bridging bands at 1801 and 1766 cm^-1 and the trans-isomer bridging bands at 1769 and 1755 cm^-1; in solution the cis form gives 1810 and 1777 cm^-1 and the trans form 1781 cm^-1. A bridging CO always lies BELOW a terminal CO of the same cluster.",
+     "requires": [
+      [
+       1933,
+       1998
+      ]
+     ],
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B (Wiley, 2009), Sec. 2.7.1"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.7.1",
+   "rules": [
+    "Nakamoto Sec. 2.7.1: 'The cis-isomer exhibits two terminal (1975 and 1933 cm^-1) and two bridging (1801 and 1766 cm^-1) bands.'",
+    "The bridging CO requires a terminal CO partner in the same cluster; a lone band in this window is not proof of a bridging carbonyl."
+   ]
+  },
+  {
+   "id": "m_h_stretch",
+   "name": "metal-hydride M-H stretch",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.3,
+   "ranges": [
+    {
+     "lo": 1700,
+     "hi": 2250,
+     "intensity": "m-s",
+     "note": "M-H stretching vibration. Nakamoto Part B Ch. 2 prints the metal-alkyl and metal-halogen stretching frequencies (Table 2.7) and the Cp ring modes (Table 2.12) but does not tabulate a generic M-H range, so this window is the conventional organometallic region for a terminal M-H stretch and is offered as a POSSIBLE assignment only.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Ch. 2 (no generic M-H table; conventional organometallic window)",
+   "unreliable": "no generic M-H range is tabulated in the cited source; treat a band here as possible only"
+  },
+  {
+   "id": "m_olefin_pi",
+   "name": "pi-bonded olefin C=C stretch (metal complex)",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.4,
+   "ranges": [
+    {
+     "lo": 1410,
+     "hi": 1540,
+     "intensity": "m",
+     "note": "C=C stretch of a pi-bonded olefin. Nakamoto Part B Sec. 2.5 (p-bonded complexes of olefins, acetylenes and related ligands) describes the coordination of an olefin to a metal, which weakens the C=C and lowers its stretching frequency below the free-alkene value of 1623 cm^-1; the Rh-olefin stretching vibrations are assigned in the range 490-385 cm^-1 in the same section.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Sec. 2.5",
+   "rules": [
+    "Nakamoto Sec. 2.5: the metal-to-olefin pi-backbonding weakens the C=C bond, so the C=C stretch of a coordinated olefin lies below the free-alkene value near 1623 cm^-1.",
+    "A C=C band of a pi-complex is supported by the metal-olefin stretching vibrations near 490-385 cm^-1."
+   ]
+  },
+  {
+   "id": "m_cp_ring",
+   "name": "cyclopentadienyl (eta5-Cp) ring mode",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.5,
+   "ranges": [
+    {
+     "lo": 3041,
+     "hi": 3108,
+     "intensity": "m",
+     "note": "Cp n(CH) ring C-H stretch (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 1095,
+     "hi": 1116,
+     "intensity": "s",
+     "note": "Cp n(CC) ring C-C stretch (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 1400,
+     "hi": 1430,
+     "intensity": "m-s",
+     "note": "Cp d(CH) in-plane C-H deformation (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 773,
+     "hi": 1017,
+     "intensity": "m",
+     "note": "Cp p(CH) out-of-plane C-H bend and ring tilt (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 805,
+     "hi": 860,
+     "intensity": "s",
+     "note": "Cp ring tilt (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    },
+    {
+     "lo": 345,
+     "hi": 501,
+     "intensity": "m",
+     "note": "Cp n(M-Cp) metal-to-ring stretching vibration (Nakamoto Part B Table 2.12)",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.12 (centrally pi-bonded MCp2-type compounds: FeCp2, RuCp2, OsCp2, CoCp2, NiCp2, FeCp2+, CoCp2+, IrCp2+)",
+   "rules": [
+    "Nakamoto Table 2.12 lists the observed IR frequencies of centrally pi-bonded MCp2-type compounds.",
+    "Nakamoto Sec. 2.6: the n(M-Cp) stretching force constant decreases in the order Os > Fe > Ru > Cr > Co > V > Ni > Zn."
+   ]
+  },
+  {
+   "id": "m_c_stretch",
+   "name": "metal-carbon M-C stretch (organometallic)",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.4,
+   "ranges": [
+    {
+     "lo": 200,
+     "hi": 760,
+     "intensity": "m-s",
+     "note": "M-C stretching vibration. Nakamoto Part B Table 2.7 lists the per-compound M-C values of organometal halogeno compounds, e.g. Si(CH3)3Cl 704, Sn(CH3)3Cl 548, Sb(CH3)3Cl2 577, Cd(CH3)Cl 476, Al(CH3)2Cl 603, Tl(C6H5)Cl2 273-382 and Bi(C6H5)3Cl2 195-253 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.7",
+   "unreliable": "low-frequency skeletal region; the cited source gives per-compound values, not one group frequency, so a band here is a possibility until the metal is known independently"
+  },
+  {
+   "id": "m_x_stretch",
+   "name": "metal-halogen M-X stretch (organometallic)",
+   "category": "organometallic",
+   "organometallic": true,
+   "default_off": true,
+   "commonness": 0.3,
+   "ranges": [
+    {
+     "lo": 140,
+     "hi": 898,
+     "intensity": "s",
+     "note": "M-X stretching vibration. Nakamoto Part B Table 2.7 lists the per-compound M-X values of organometal halogeno compounds, e.g. Si(CH3)3F 898 and 635, Si(CH3)3Cl 472 and 635, Sn(CH3)3Cl 318 and 518, Sb(CH3)3Cl2 282, Tl(C6H5)F2 525 and 500, Tl(C6H5)Cl2 382 and 332, Bi(C6H5)3F2 445 and Tl(C6H5)Br2 270 and 258 cm^-1.",
+     "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009)"
+    }
+   ],
+   "source": "Nakamoto, 'Infrared and Raman Spectra of Inorganic and Coordination Compounds', Part B: Applications in Coordination, Organometallic, and Bioinorganic Chemistry (Wiley, 2009) Table 2.7",
+   "unreliable": "wide low-frequency range; the cited source gives per-compound values, so a band here is a possibility until the metal is known independently"
   }
  ],
  "tables": {
@@ -4025,14 +4267,24 @@ const KB = {
     "note": "B(OH)4- anion"
    },
    {
-    "bond": "SO4(2-) sulphate",
+    "bond": "SO3(2-) sulphite",
     "ranges": [
      [
       930,
       990
      ]
     ],
-    "note": "SO3(2-) often a doublet (Table 1.3 lists 930-990 for SO3)"
+    "note": "SO3(2-) often a doublet (Chukanov et al., Table 1.3)"
+   },
+   {
+    "bond": "SO4(2-) sulphate",
+    "ranges": [
+     [
+      1080,
+      1160
+     ]
+    ],
+    "note": "antisymmetric S-O stretch of the sulphate anion; the bending mode lies near 610-680 cm^-1"
    },
    {
     "bond": "PO4(3-) orthophosphate",
@@ -4638,6 +4890,10 @@ const KB = {
    "min_bands": 2,
    "min_minerals": 40,
    "tol": 12
+  },
+  "organometallic": {
+   "default_enabled": false,
+   "note": "The metal-carbonyl, metal-hydride, pi-olefin, Cp, M-C and M-X groups are a separate library (Nakamoto Part B Ch. 2). They are OFF by default: their windows are wide and they overlap the fingerprint region, so they must only be offered when the user has asked for them."
   }
  }
 };
@@ -6882,6 +7138,7 @@ const MINERAL_PATTERNS = {
 const MINERAL_POLICY = KB._policy.mineral;
 const MAX_GROUP_WIDTH = KB._policy.max_group_width;
 const INTENSITY_ORDER = KB._policy.intensity_order;
+const ORGANOMETALLIC_DEFAULT = (KB._policy.organometallic || {}).default_enabled ?? false;
 function intensityRank(name) {
   const value = String(name || "").trim().toLowerCase();
   for (let index = INTENSITY_ORDER.length - 1; index >= 0; index--)
@@ -6899,10 +7156,15 @@ function distinctMatches(options, index = 0, used = new Set()) {
   return null;
 }
 
-function lookup(wn, spectrum = "ir", wavenumbers = [], category) {
+function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
   const out = [];
   const others = [...new Set(wavenumbers)].filter(other => other !== wn);
+  /* The metal-carbonyl / M-H / pi-olefin / Cp / M-C / M-X library (Nakamoto
+     Part B Ch. 2) is OFF by default: its windows are wide and they overlap
+     the fingerprint region, so it is offered only when asked for. */
+  const includeOrgMet = opts.organometallic ?? ORGANOMETALLIC_DEFAULT;
   for (const group of KB.groups) {
+    if (group.organometallic && !includeOrgMet) continue;
     if (category && category !== group.category) continue;
     for (const range of group.ranges) {
       const low = Math.min(range.lo, range.hi), high = Math.max(range.lo, range.hi);
@@ -6999,11 +7261,11 @@ function mineralHits(wn) {
 }
 
 /* ---- assign every band ---- */
-function assignBands(peaks, spectrum, ramanPeaks, tol = 6) {
+function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
   spectrum = spectrum || "ir";
   const allWns = peaks.map(p => p.wavenumber);
   return peaks.map(p => {
-    const hits = lookup(p.wavenumber, spectrum, allWns);
+    const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
     for (const h of hits) {
@@ -7238,6 +7500,88 @@ function measureShape(x, y, wavenumber, orientation = detectOrientation(y)) {
 }
 
 /* ---------------------------------------------------------------------
+   Preprocessing (Wartewig Ch. 10, 2003)
+
+   10.1  rubberband baseline: the spectrum is divided into n equal ranges
+          (n = the number of baseline points, default 64); the minimum of
+          each range is taken; the minima are joined with straight lines;
+          "starting from 'below', a rubber band is stretched over this
+          curve. The rubber band is the baseline."
+   10.3  transmittance -> absorbance: A = -log10(T). "Transmittance values
+          below 10^-5 are set to 5 absorbance units."
+   10.9.3/10.9.4  ATR: "the depth of penetration is inversely proportional
+          to the wavenumber", so ATR = AB * x/1000 (eq. 10.14) and
+          AB = ATR * 1000/x (eq. 10.15), x the wavenumber in cm^-1.
+   --------------------------------------------------------------------- */
+const MIN_TRANSMITTANCE = 1e-5;
+
+function toAbsorbance(y, scale) {
+  const maxY = Math.max(...y);
+  const s = scale === undefined ? (maxY > 2 ? 100 : 1) : scale;
+  return y.map(v => -Math.log10(Math.max(MIN_TRANSMITTANCE, Math.min(1, v / s))));
+}
+
+function rubberbandBaseline(x, y, nPoints = 64) {
+  const n = x.length;
+  const baseline = new Array(n).fill(0);
+  if (n < 10) return y.slice();
+  const step = Math.max(1, Math.floor(n / nPoints));
+  const points = [];
+  for (let start = 0; start < n; start += step) {
+    const stop = Math.min(n, start + step);
+    if (stop <= start) continue;
+    let minIdx = start, minVal = y[start];
+    for (let j = start + 1; j < stop; j++)
+      if (y[j] < minVal) { minVal = y[j]; minIdx = j; }
+    points.push({i: minIdx, y: minVal});
+  }
+  if (!points.length || points[points.length - 1].i !== n - 1)
+    points.push({i: n - 1, y: y[n - 1]});
+  /* lower convex hull in index space (the axis is monotonic, so a hull edge
+     in index space is a straight line in wavenumber space too) */
+  const hull = [];
+  for (const p of points) {
+    while (hull.length >= 2) {
+      const a = hull[hull.length - 2], b = hull[hull.length - 1];
+      const cross = (b.i - a.i) * (p.y - a.y) - (b.y - a.y) * (p.i - a.i);
+      if (cross <= 0) hull.pop(); else break;
+    }
+    hull.push(p);
+  }
+  let h = 0;
+  for (let i = 0; i < n; i++) {
+    while (h + 1 < hull.length - 1 && hull[h + 1].i < i) h++;
+    const a = hull[h], b = hull[Math.min(h + 1, hull.length - 1)];
+    baseline[i] = (b.i === a.i) ? a.y : a.y + (b.y - a.y) * (i - a.i) / (b.i - a.i);
+  }
+  return baseline;
+}
+
+function preprocessSpectrum(x, y, opts = {}) {
+  const notes = [];
+  let orientation = detectOrientation(y);
+  let procY = y.slice();
+  /* 1. transmittance -> absorbance (Wartewig 10.3) */
+  if (orientation === "transmittance" && (opts.auto_abs ?? true)) {
+    procY = toAbsorbance(procY);
+    orientation = "absorbance";
+    notes.push("converted %T to absorbance (A = -log10 T, Wartewig Sec. 10.3)");
+  }
+  /* 2. rubberband baseline (Wartewig 10.1) */
+  if (opts.baseline && orientation === "absorbance") {
+    const base = rubberbandBaseline(x, procY, opts.baseline_points ?? 64);
+    procY = procY.map((v, i) => v - base[i]);
+    notes.push("rubberband baseline subtracted (64 baseline points, Wartewig Sec. 10.1)");
+  }
+  /* 3. ATR penetration depth (Wartewig 10.9.3-10.9.4, eq. 10.14) */
+  if (opts.atr && orientation === "absorbance") {
+    procY = procY.map((v, i) => v * (x[i] / 1000));
+    notes.push("ATR penetration-depth corrected (A * wn/1000, Wartewig eq. 10.14)");
+  }
+  return {x: x, y: procY, orientation: orientation, notes: notes};
+}
+
+/* ---------------------------------------------------------------------
    Structural reasoning - the rules from the books
    --------------------------------------------------------------------- */
 function bandMatches(peaks, lo, hi, tol) {
@@ -7301,7 +7645,7 @@ function irDemotions(peak, tol) {
     .map(rule => [rule.demote_ir, rule.then]));
 }
 
-function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
+function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}) {
   const findings = [], seen = new Set();
   function add(topic, conclusion, confidence) {
     const key = topic + "||" + conclusion;
@@ -7319,7 +7663,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
   for (const assignment of assignments || []) assignment.structureNotes = [];
   const positions = peaks.map(p => p.wavenumber), overtones = new Map();
   for (const wn of positions) {
-    const hit = lookup(wn, "ir", positions, "overtone").find(h => h.group.id === "oop_overtone" && h.supported);
+    const hit = lookup(wn, "ir", positions, "overtone", opts).find(h => h.group.id === "oop_overtone" && h.supported);
     if (hit) overtones.set(wn, hit.range);
   }
   const carbonylPeaks = peaks.filter(p => spectrum !== "ir" || !irDemotions(p, tol).carbonyl);
@@ -7353,10 +7697,45 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
     }
   }
   if (aromatic) record("aromatic substitution", aromatic.rule, aromatic.matched);
-  const terminalTriple = positions.some(wn => lookup(wn, "ir", [], "C#C").some(
+  /* ---- the 3300 cm^-1 band SHAPE (Ning Ch. 5.5.1.1) -------------------
+     "an alkyne group, a hydroxyl group, or a primary amine group produces
+     an absorption band at about 3300 cm^-1. However, they can be recognized
+     from their band shapes. The alkyne group shows a sharp band, while the
+     hydroxyl group a blunt band, and the primary amine group a blunt and
+     branched band." (Ning Ch. 5.5.1.1)
+     Ning Ch. 5.4.1.1: "If two blunt bands formed in a saddle shape appear at
+     about 3300 cm^-1, the conclusion that a primary amino group exist can be
+     drawn immediately." */
+  const xh = (assignments || []).filter(a =>
+    a.wavenumber >= 3200 && a.wavenumber <= 3500 && (a.relative ?? 1) >= 0.15);
+  if (xh.length >= 2) {
+    add("3300 cm^-1 band shape",
+      "Two bands in 3200-3500 cm^-1 (" + xh.map(a => Math.trunc(a.wavenumber)).join(", ") +
+      " cm^-1) form the doublet of a primary -NH2 group: the two N-H bonds give a " +
+      "symmetric and an antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
+  } else if (xh.length === 1) {
+    const band = xh[0];
+    const shape = band.shape ? band.shape.shape : null;
+    const width = band.shape ? band.shape.width : null;
+    const wn = band.wavenumber;
+    if (shape === "sharp" && wn >= 3260 && wn <= 3350) {
+      add("3300 cm^-1 band shape",
+        "A sharp single band at " + Math.trunc(wn) + " cm^-1 (FWHM " + width +
+        " cm^-1) points to a terminal alkyne =C-H stretch, which is sharper than the O-H " +
+        "and N-H bands near here; look for the C#C partner near 2100-2260 cm^-1 " +
+        "(Ning Ch. 5.5.1.1).", "medium");
+    } else if (shape === "blunt" || shape === "broad") {
+      add("3300 cm^-1 band shape",
+        "A single " + shape + " band at " + Math.trunc(wn) + " cm^-1 (FWHM " + width +
+        " cm^-1) points to an associated O-H (confirm with the C-O band in 1050-1250 " +
+        "cm^-1) or to a secondary N-H (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
+    }
+  }
+
+  const terminalTriple = positions.some(wn => lookup(wn, "ir", [], "C#C", opts).some(
     hit => hit.group.id === "cc_triple" && hit.range.terminal));
   const above = positions.filter(wn => wn > 3000 && (wn <= 3100 || (terminalTriple &&
-    lookup(wn, "ir", [], "C-H stretch").some(hit => hit.group.id === "ch_sp"))));
+    lookup(wn, "ir", [], "C-H stretch", opts).some(hit => hit.group.id === "ch_sp"))));
   const below = positions.filter(wn => wn >= 2800 && wn < 3000);
   if (above.length && below.length) {
     add("hybridisation",
@@ -7538,12 +7917,18 @@ function regionWalkthrough(peaks, assignments) {
 /* ---------------------------------------------------------------------
    The full analysis
    --------------------------------------------------------------------- */
-function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks) {
+function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   spectrum = spectrum || "ir";
-  const fp = findPeaks(x, y, spectrum);
-  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol);
-  for (const a of assignments) a.shape = measureShape(x, y, a.wavenumber, fp.orientation);
-  const findings = inferStructure(fp.peaks, assignments, tol, spectrum);
+  /* the preprocessing switches (Wartewig Ch. 10) apply to the IR spectrum */
+  const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)
+                                      : {x: x, y: y, orientation: detectOrientation(y), notes: []};
+  const px = processed.x, py = processed.y;
+  const fp = findPeaks(px, py, spectrum);
+  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, opts);
+  /* Ning Ch. 5.5.1.1: the shape is measured BEFORE the structural reasoning,
+     because that reasoning reads it (the 3300 cm^-1 discrimination). */
+  for (const a of assignments) a.shape = measureShape(px, py, a.wavenumber, fp.orientation);
+  const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts);
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
   return {
     n_peaks: fp.peaks.length,
@@ -7553,8 +7938,9 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks) {
     findings: findings,
     walkthrough: walkthrough,
     orientation: fp.orientation,
-    spectrumX: x,
-    spectrumY: y
+    prepNotes: processed.notes,
+    spectrumX: px,
+    spectrumY: py
   };
 }
 
@@ -7581,7 +7967,18 @@ function ramanNotes(peaks) {
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { ir: null, raman: null, result: null };
+  var state = { ir: null, raman: null, result: null, rawIr: null, rawRam: null };
+
+  /* the preprocessing switches (Wartewig Ch. 10) and the organometallic
+     library switch (Nakamoto Part B Ch. 2) */
+  function getOpts() {
+    return {
+      auto_abs: $("optAutoAbs").checked,
+      baseline: $("optBaseline").checked,
+      atr: $("optAtr").checked,
+      organometallic: $("optOrganomet").checked
+    };
+  }
 
   /* ---------------- file input ---------------- */
   var drop = $("drop"), fileInput = $("file");
@@ -7645,9 +8042,11 @@ function ramanNotes(peaks) {
 
   function run(ir, ram) {
     var tol = parseFloat($("tol").value) || 6;
+    var opts = getOpts();
+    state.rawIr = ir; state.rawRam = ram;
     try {
-      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol) : null;
-      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks);
+      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol, null, opts) : null;
+      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
       if (ramRes) state.result.raman = ramRes;
     } catch (e) {
       $("err").textContent = "analysis failed: " + e.message;
@@ -7655,6 +8054,13 @@ function ramanNotes(peaks) {
     }
     render();
   }
+
+  /* a change of any switch re-runs the analysis on the spectrum already loaded */
+  ["optAutoAbs", "optBaseline", "optAtr", "optOrganomet", "tol"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      if (state.rawIr) run(state.rawIr, state.rawRam);
+    });
+  });
 
   /* ---------------- chart ---------------- */
   function drawChart(spec, peaks) {
@@ -7691,10 +8097,17 @@ function ramanNotes(peaks) {
     }
     ctx.stroke();
 
+    /* Mark each peak where the curve really is: use the peak's index into
+       the plotted spectrum, not its wavenumber and not its intensity. The
+       intensity is the value of the ORIGINAL spectrum, which is not on this
+       axis after a %T -> absorbance conversion or a baseline subtraction,
+       so a marker placed with it can fall outside the canvas. */
     ctx.fillStyle = "#e74c3c";
     for (var k = 0; k < peaks.length; k++) {
+      var idx = peaks[k].index;
+      if (idx === undefined || idx < 0 || idx >= xs.length) continue;
       ctx.beginPath();
-      ctx.arc(X(peaks[k].wavenumber), Y(peaks[k].intensity), 3, 0, 6.3);
+      ctx.arc(X(xs[idx]), Y(ys[idx]), 3, 0, 6.3);
       ctx.fill();
     }
   }
@@ -7707,9 +8120,12 @@ function ramanNotes(peaks) {
     $("assignCard").classList.remove("hidden");
     $("walkCard").classList.remove("hidden");
 
+    $("chartTitle").textContent = res.orientation === "transmittance"
+      ? "Transmittance spectrum (%T)" : "Absorbance spectrum";
     drawChart({ x: res.spectrumX, y: res.spectrumY }, res.peaks);
     $("chartNote").textContent = res.n_peaks + " peaks detected in " +
       res.spectrumX.length + " points" +
+      (res.prepNotes && res.prepNotes.length ? " (" + res.prepNotes.join("; ") + ")" : "") +
       (res.raman ? "; a Raman spectrum was also supplied for cross-checking" : "");
 
     /* findings */
@@ -7806,7 +8222,8 @@ function ramanNotes(peaks) {
   }
 
   $("reset").onclick = function () {
-    state.ir = state.raman = null; state.result = null;
+    state.ir = state.raman = state.result = null;
+    state.rawIr = state.rawRam = null;
     $("files").textContent = ""; $("err").textContent = "";
     $("demoNote").style.display = "none";
     fileInput.value = "";
@@ -7818,10 +8235,20 @@ function ramanNotes(peaks) {
   /* ---------------- a built-in demo spectrum ----------------
      1-Hexene, from the book's own worked answer for Chapter 15, Exercise 1,
      curve 9C (Mayo/Miller/Hannah). The band positions below are that book's,
-     and the comment on each is the assignment IT gives. */
+     and the comment on each is the assignment IT gives.
+
+     The book's answer lists the sp3 C-H stretch as the RANGE 2980-2850 cm^-1
+     ("sp3 C-H stretch, CH2 and CH3"), so the demo carries the four individual
+     alkane stretches of Table 2.1 - 2960 and 2870 (CH3), 2925 and 2850 (CH2) -
+     which is what makes the 3000 cm^-1 hybridisation rule fire: the spectrum
+     then has bands on BOTH sides of the division line. */
   var DEMO = [
     [3084, .45, "sp2 C-H stretch, vinyl or vinylidene"],
     [3000, .20, "sp2 C-H stretch, vinyl (overlapped by the strong aliphatic C-H)"],
+    [2960, .55, "sp3 C-H stretch, CH3 antisymmetric (Table 2.1)"],
+    [2925, .70, "sp3 C-H stretch, CH2 antisymmetric (Table 2.1)"],
+    [2870, .45, "sp3 C-H stretch, CH3 symmetric (Table 2.1)"],
+    [2850, .55, "sp3 C-H stretch, CH2 symmetric (Table 2.1)"],
     [1825, .10, "overtone, 2 times 910"],
     [1647, .70, "C=C stretch, vinyl, vinylidene or cis"],
     [1463, .85, "CH3 antisymmetric deformation"],
@@ -7852,7 +8279,10 @@ function ramanNotes(peaks) {
       "The tool should reach the same reading: a terminal vinyl group " +
       "(C=C at 1647 with the 910/994 cm-1 out-of-plane pair) on a normal " +
       "alkyl chain, and the 1825 cm-1 band is the OVERTONE of the 910 cm-1 " +
-      "=CH2 wag, not a carbonyl.";
+      "=CH2 wag, not a carbonyl. The book's answer gives the sp3 C-H stretch " +
+      "as the range 2980-2850 cm-1; the demo uses the four individual alkane " +
+      "stretches of Table 2.1 (2960, 2925, 2870, 2850), so the spectrum has " +
+      "bands on both sides of the 3000 cm-1 division.";
     run({ x: xs, y: ys }, null);
   };
 

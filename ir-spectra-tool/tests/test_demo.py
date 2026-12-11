@@ -26,6 +26,10 @@ from irana import interpret              # noqa: E402
 DEMO = [
     (3084, .45, "terminal =CH2 antisymmetric stretch"),
     (3000, .20, "sp2 C-H stretch (olefinic / aromatic)"),
+    (2960, .55, "sp3 C-H stretch (alkane)"),
+    (2925, .70, "sp3 C-H stretch (alkane)"),
+    (2870, .45, "sp3 C-H stretch (alkane)"),
+    (2850, .55, "sp3 C-H stretch (alkane)"),
     (1825, .10, "overtone of an olefin C-H out-of-plane bend"),
     (1647, .70, "C=C stretch (olefin)"),
     (1463, .85, "sp3 C-H deformation"),
@@ -77,6 +81,16 @@ def main():
               "" if not bad else "(got %s)" % bad)
 
     print()
+    print("2b. THE sp3 C-H BANDS READ AS ALKANES")
+    for a in res:
+        wn = int(a["wavenumber"])
+        if wn in (2960, 2925, 2870, 2850):
+            prim = [c["name"] for c in a["candidates"] if not c["broad"]]
+            check(any("sp3 C-H" in n for n in prim),
+                  "%5d cm^-1 reads as the sp3 C-H stretch" % wn,
+                  "(got %s)" % prim)
+
+    print()
     print("3. AT MOST ONE RELIABLE ASSIGNMENT PER BAND")
     for a in res:
         wn = int(a["wavenumber"])
@@ -94,6 +108,12 @@ def main():
           "(got %s)" % topics)
     check(sum(1 for t in topics if t == "alkene substitution") >= 2,
           "the vinyl out-of-plane wags are reported",
+          "(got %s)" % topics)
+    # the book's answer lists the sp3 C-H stretch as the range 2980-2850, and
+    # the demo carries the four individual stretches of Table 2.1, so the
+    # spectrum has bands on both sides of the 3000 cm^-1 division
+    check("hybridisation" in topics,
+          "the 3000 cm^-1 hybridisation rule fires (sp2 above, sp3 below)",
           "(got %s)" % topics)
 
     print()

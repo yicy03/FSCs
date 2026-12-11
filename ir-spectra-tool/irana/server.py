@@ -86,12 +86,18 @@ class Handler(BaseHTTPRequestHandler):
             tol = None
 
         tol = 6.0
+        opts = {"auto_abs": True, "baseline": False, "atr": False,
+                "organometallic": False}
         for part in msg.iter_parts():
-            if part.get_param("name", header="content-disposition") == "tolerance" and not part.get_filename():
+            name = part.get_param("name", header="content-disposition")
+            if name == "tolerance" and not part.get_filename():
                 try:
                     tol = float(part.get_content())
                 except (TypeError, ValueError):
                     tol = 6.0
+            elif name in opts and not part.get_filename():
+                value = (part.get_content() or "").strip().lower()
+                opts[name] = value in ("1", "true", "on", "yes")
 
         try:
             spec = paths.get("spectrum")
@@ -101,11 +107,15 @@ class Handler(BaseHTTPRequestHandler):
             rx = ry = None
             if "raman" in paths:
                 rx, ry = peakfind.load_spectrum(paths["raman"])
-            res = interpret.analyze(x, y, rx, ry, tol=tol)
+            res = interpret.analyze(x, y, rx, ry, tol=tol, opts=opts)
 
-            # downsample the plotted curve so the browser stays responsive
-            step = max(1, len(x) // 4000)
-            curve = [[float(a), float(b)] for a, b in zip(x[::step], y[::step])]
+            # downsample the plotted curve so the browser stays responsive.
+            # The PLOTTED curve must be the PROCESSED one, or the chart and
+            # the peak positions would not agree.
+            px = res.pop("spectrum_x", x)
+            py = res.pop("spectrum_y", y)
+            step = max(1, len(px) // 4000)
+            curve = [[float(a), float(b)] for a, b in zip(px[::step], py[::step])]
             res["spectrum"] = curve
             res["raman_points"] = len(rx) if rx is not None else None
             return self._json(res)

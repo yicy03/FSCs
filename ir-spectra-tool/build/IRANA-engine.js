@@ -133,6 +133,88 @@ function measureShape(x, y, wavenumber, orientation = detectOrientation(y)) {
 }
 
 /* ---------------------------------------------------------------------
+   Preprocessing (Wartewig Ch. 10, 2003)
+
+   10.1  rubberband baseline: the spectrum is divided into n equal ranges
+          (n = the number of baseline points, default 64); the minimum of
+          each range is taken; the minima are joined with straight lines;
+          "starting from 'below', a rubber band is stretched over this
+          curve. The rubber band is the baseline."
+   10.3  transmittance -> absorbance: A = -log10(T). "Transmittance values
+          below 10^-5 are set to 5 absorbance units."
+   10.9.3/10.9.4  ATR: "the depth of penetration is inversely proportional
+          to the wavenumber", so ATR = AB * x/1000 (eq. 10.14) and
+          AB = ATR * 1000/x (eq. 10.15), x the wavenumber in cm^-1.
+   --------------------------------------------------------------------- */
+const MIN_TRANSMITTANCE = 1e-5;
+
+function toAbsorbance(y, scale) {
+  const maxY = Math.max(...y);
+  const s = scale === undefined ? (maxY > 2 ? 100 : 1) : scale;
+  return y.map(v => -Math.log10(Math.max(MIN_TRANSMITTANCE, Math.min(1, v / s))));
+}
+
+function rubberbandBaseline(x, y, nPoints = 64) {
+  const n = x.length;
+  const baseline = new Array(n).fill(0);
+  if (n < 10) return y.slice();
+  const step = Math.max(1, Math.floor(n / nPoints));
+  const points = [];
+  for (let start = 0; start < n; start += step) {
+    const stop = Math.min(n, start + step);
+    if (stop <= start) continue;
+    let minIdx = start, minVal = y[start];
+    for (let j = start + 1; j < stop; j++)
+      if (y[j] < minVal) { minVal = y[j]; minIdx = j; }
+    points.push({i: minIdx, y: minVal});
+  }
+  if (!points.length || points[points.length - 1].i !== n - 1)
+    points.push({i: n - 1, y: y[n - 1]});
+  /* lower convex hull in index space (the axis is monotonic, so a hull edge
+     in index space is a straight line in wavenumber space too) */
+  const hull = [];
+  for (const p of points) {
+    while (hull.length >= 2) {
+      const a = hull[hull.length - 2], b = hull[hull.length - 1];
+      const cross = (b.i - a.i) * (p.y - a.y) - (b.y - a.y) * (p.i - a.i);
+      if (cross <= 0) hull.pop(); else break;
+    }
+    hull.push(p);
+  }
+  let h = 0;
+  for (let i = 0; i < n; i++) {
+    while (h + 1 < hull.length - 1 && hull[h + 1].i < i) h++;
+    const a = hull[h], b = hull[Math.min(h + 1, hull.length - 1)];
+    baseline[i] = (b.i === a.i) ? a.y : a.y + (b.y - a.y) * (i - a.i) / (b.i - a.i);
+  }
+  return baseline;
+}
+
+function preprocessSpectrum(x, y, opts = {}) {
+  const notes = [];
+  let orientation = detectOrientation(y);
+  let procY = y.slice();
+  /* 1. transmittance -> absorbance (Wartewig 10.3) */
+  if (orientation === "transmittance" && (opts.auto_abs ?? true)) {
+    procY = toAbsorbance(procY);
+    orientation = "absorbance";
+    notes.push("converted %T to absorbance (A = -log10 T, Wartewig Sec. 10.3)");
+  }
+  /* 2. rubberband baseline (Wartewig 10.1) */
+  if (opts.baseline && orientation === "absorbance") {
+    const base = rubberbandBaseline(x, procY, opts.baseline_points ?? 64);
+    procY = procY.map((v, i) => v - base[i]);
+    notes.push("rubberband baseline subtracted (64 baseline points, Wartewig Sec. 10.1)");
+  }
+  /* 3. ATR penetration depth (Wartewig 10.9.3-10.9.4, eq. 10.14) */
+  if (opts.atr && orientation === "absorbance") {
+    procY = procY.map((v, i) => v * (x[i] / 1000));
+    notes.push("ATR penetration-depth corrected (A * wn/1000, Wartewig eq. 10.14)");
+  }
+  return {x: x, y: procY, orientation: orientation, notes: notes};
+}
+
+/* ---------------------------------------------------------------------
    Structural reasoning - the rules from the books
    --------------------------------------------------------------------- */
 function bandMatches(peaks, lo, hi, tol) {
@@ -196,7 +278,7 @@ function irDemotions(peak, tol) {
     .map(rule => [rule.demote_ir, rule.then]));
 }
 
-function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
+function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}) {
   const findings = [], seen = new Set();
   function add(topic, conclusion, confidence) {
     const key = topic + "||" + conclusion;
@@ -214,7 +296,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
   for (const assignment of assignments || []) assignment.structureNotes = [];
   const positions = peaks.map(p => p.wavenumber), overtones = new Map();
   for (const wn of positions) {
-    const hit = lookup(wn, "ir", positions, "overtone").find(h => h.group.id === "oop_overtone" && h.supported);
+    const hit = lookup(wn, "ir", positions, "overtone", opts).find(h => h.group.id === "oop_overtone" && h.supported);
     if (hit) overtones.set(wn, hit.range);
   }
   const carbonylPeaks = peaks.filter(p => spectrum !== "ir" || !irDemotions(p, tol).carbonyl);
@@ -248,10 +330,45 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir") {
     }
   }
   if (aromatic) record("aromatic substitution", aromatic.rule, aromatic.matched);
-  const terminalTriple = positions.some(wn => lookup(wn, "ir", [], "C#C").some(
+  /* ---- the 3300 cm^-1 band SHAPE (Ning Ch. 5.5.1.1) -------------------
+     "an alkyne group, a hydroxyl group, or a primary amine group produces
+     an absorption band at about 3300 cm^-1. However, they can be recognized
+     from their band shapes. The alkyne group shows a sharp band, while the
+     hydroxyl group a blunt band, and the primary amine group a blunt and
+     branched band." (Ning Ch. 5.5.1.1)
+     Ning Ch. 5.4.1.1: "If two blunt bands formed in a saddle shape appear at
+     about 3300 cm^-1, the conclusion that a primary amino group exist can be
+     drawn immediately." */
+  const xh = (assignments || []).filter(a =>
+    a.wavenumber >= 3200 && a.wavenumber <= 3500 && (a.relative ?? 1) >= 0.15);
+  if (xh.length >= 2) {
+    add("3300 cm^-1 band shape",
+      "Two bands in 3200-3500 cm^-1 (" + xh.map(a => Math.trunc(a.wavenumber)).join(", ") +
+      " cm^-1) form the doublet of a primary -NH2 group: the two N-H bonds give a " +
+      "symmetric and an antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
+  } else if (xh.length === 1) {
+    const band = xh[0];
+    const shape = band.shape ? band.shape.shape : null;
+    const width = band.shape ? band.shape.width : null;
+    const wn = band.wavenumber;
+    if (shape === "sharp" && wn >= 3260 && wn <= 3350) {
+      add("3300 cm^-1 band shape",
+        "A sharp single band at " + Math.trunc(wn) + " cm^-1 (FWHM " + width +
+        " cm^-1) points to a terminal alkyne =C-H stretch, which is sharper than the O-H " +
+        "and N-H bands near here; look for the C#C partner near 2100-2260 cm^-1 " +
+        "(Ning Ch. 5.5.1.1).", "medium");
+    } else if (shape === "blunt" || shape === "broad") {
+      add("3300 cm^-1 band shape",
+        "A single " + shape + " band at " + Math.trunc(wn) + " cm^-1 (FWHM " + width +
+        " cm^-1) points to an associated O-H (confirm with the C-O band in 1050-1250 " +
+        "cm^-1) or to a secondary N-H (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
+    }
+  }
+
+  const terminalTriple = positions.some(wn => lookup(wn, "ir", [], "C#C", opts).some(
     hit => hit.group.id === "cc_triple" && hit.range.terminal));
   const above = positions.filter(wn => wn > 3000 && (wn <= 3100 || (terminalTriple &&
-    lookup(wn, "ir", [], "C-H stretch").some(hit => hit.group.id === "ch_sp"))));
+    lookup(wn, "ir", [], "C-H stretch", opts).some(hit => hit.group.id === "ch_sp"))));
   const below = positions.filter(wn => wn >= 2800 && wn < 3000);
   if (above.length && below.length) {
     add("hybridisation",
@@ -433,12 +550,18 @@ function regionWalkthrough(peaks, assignments) {
 /* ---------------------------------------------------------------------
    The full analysis
    --------------------------------------------------------------------- */
-function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks) {
+function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   spectrum = spectrum || "ir";
-  const fp = findPeaks(x, y, spectrum);
-  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol);
-  for (const a of assignments) a.shape = measureShape(x, y, a.wavenumber, fp.orientation);
-  const findings = inferStructure(fp.peaks, assignments, tol, spectrum);
+  /* the preprocessing switches (Wartewig Ch. 10) apply to the IR spectrum */
+  const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)
+                                      : {x: x, y: y, orientation: detectOrientation(y), notes: []};
+  const px = processed.x, py = processed.y;
+  const fp = findPeaks(px, py, spectrum);
+  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, opts);
+  /* Ning Ch. 5.5.1.1: the shape is measured BEFORE the structural reasoning,
+     because that reasoning reads it (the 3300 cm^-1 discrimination). */
+  for (const a of assignments) a.shape = measureShape(px, py, a.wavenumber, fp.orientation);
+  const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts);
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
   return {
     n_peaks: fp.peaks.length,
@@ -448,8 +571,9 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks) {
     findings: findings,
     walkthrough: walkthrough,
     orientation: fp.orientation,
-    spectrumX: x,
-    spectrumY: y
+    prepNotes: processed.notes,
+    spectrumX: px,
+    spectrumY: py
   };
 }
 

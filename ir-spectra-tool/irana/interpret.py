@@ -5,6 +5,7 @@ table or chapter is carried in each result so the reasoning stays auditable.
 """
 from . import minerals as mineral_mod
 from . import knowledge as kb
+from . import preprocess as prep
 from .peakfind import find_peaks, detect_orientation
 
 import numpy as np
@@ -127,19 +128,23 @@ def _demote_all_but_best(candidates):
     return candidates
 
 
-def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir"):
+def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None):
     """Assign each observed band to candidate groups.
 
     `spectrum` says which spectrum is being read, "ir" or "raman". It decides
     between groups that share a region: the book's Table 12.1 says a C#N is
     strong in BOTH effects while a disubstituted C#C is very weak in the IR
     but strong in the Raman.
+
+    `opts` may carry {"organometallic": True} to include the Nakamoto
+    organometallic library; it is off by default.
     """
+    opts = opts or {}
     assignments = []
     all_wns = [p["wavenumber"] for p in peaks]
     for p in peaks:
         hits = kb.lookup(p["wavenumber"], spectrum=spectrum,
-                         wavenumbers=all_wns)
+                         wavenumbers=all_wns, opts=opts)
         entry = {
             "wavenumber": p["wavenumber"],
             "relative": p["relative"],
@@ -290,8 +295,9 @@ def _lattice_note(wn):
     return None
 
 
-def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
+def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
     """Structural conclusions following the book's diagnostic logic."""
+    opts = opts or {}
     findings = []
     seen = set()
 
@@ -320,7 +326,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
     positions = [p["wavenumber"] for p in peaks]
     overtones = {}
     for wn in positions:
-        for hit in kb.lookup(wn, category="overtone", wavenumbers=positions):
+        for hit in kb.lookup(wn, category="overtone", wavenumbers=positions, opts=opts):
             if hit["group"]["id"] == "oop_overtone" and hit["supported"]:
                 overtones[wn] = hit["range"]
     carbonyl_peaks = [p for p in peaks if spectrum != "ir" or "carbonyl" not in _ir_demotions(p, tol)]
@@ -360,10 +366,49 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir"):
     if aromatic:
         record("aromatic substitution", aromatic[1], aromatic[2])
 
+    # ---- the 3300 cm^-1 band SHAPE (Ning Ch. 5.5.1.1) -------------------
+    # "an alkyne group, a hydroxyl group, or a primary amine group produces
+    # an absorption band at about 3300 cm^-1. However, they can be recognized
+    # from their band shapes. The alkyne group shows a sharp band, while the
+    # hydroxyl group a blunt band, and the primary amine group a blunt and
+    # branched band." (Ning Ch. 5.5.1.1)
+    #
+    # Ning Ch. 5.4.1.1: "If two blunt bands formed in a saddle shape appear at
+    # about 3300 cm^-1, the conclusion that a primary amino group exist can be
+    # drawn immediately."  Two bands => primary amine / primary amide.
+    # One blunt band => hydroxyl or secondary amine.
+    xh = [a for a in (assignments or [])
+          if 3200 <= a["wavenumber"] <= 3500 and a.get("relative", 1) >= 0.15]
+    if len(xh) >= 2:
+        add("3300 cm^-1 band shape",
+            "Two bands in 3200-3500 cm^-1 (%s cm^-1) form the doublet of a "
+            "primary -NH2 group: the two N-H bonds give a symmetric and an "
+            "antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1)."
+            % ", ".join(_wn_text(a["wavenumber"]) for a in xh), "medium")
+    elif len(xh) == 1:
+        band = xh[0]
+        shape = (band.get("shape") or {}).get("shape")
+        width = (band.get("shape") or {}).get("width")
+        wn = band["wavenumber"]
+        if shape == "sharp" and 3260 <= wn <= 3350:
+            add("3300 cm^-1 band shape",
+                "A sharp single band at %s cm^-1 (FWHM %s cm^-1) points to a "
+                "terminal alkyne =C-H stretch, which is sharper than the O-H "
+                "and N-H bands near here; look for the C#C partner near "
+                "2100-2260 cm^-1 (Ning Ch. 5.5.1.1)." % (_wn_text(wn), width),
+                "medium")
+        elif shape in ("blunt", "broad"):
+            add("3300 cm^-1 band shape",
+                "A single %s band at %s cm^-1 (FWHM %s cm^-1) points to an "
+                "associated O-H (confirm with the C-O band in 1050-1250 "
+                "cm^-1) or to a secondary N-H (Ning Ch. 5.5.1.1, Ch. 5.4.1.1)."
+                % (shape, _wn_text(wn), width), "medium")
+
     terminal_triple = any(hit["group"]["id"] == "cc_triple" and hit["range"].get("terminal")
-                          for wn in positions for hit in kb.lookup(wn, category="C#C"))
+                          for wn in positions for hit in kb.lookup(wn, category="C#C", opts=opts))
     above = [wn for wn in positions if 3000 < wn <= 3100 or (terminal_triple and wn > 3000 and
-             any(hit["group"]["id"] == "ch_sp" for hit in kb.lookup(wn, category="C-H stretch")))]
+             any(hit["group"]["id"] == "ch_sp"
+                 for hit in kb.lookup(wn, category="C-H stretch", opts=opts)))]
     below = [wn for wn in positions if 2800 <= wn < 3000]
     if above and below:
         add("hybridisation",
@@ -569,25 +614,46 @@ def raman_notes(peaks):
 
 
 def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
-            spectrum="ir"):
+            spectrum="ir", opts=None):
     """Full analysis of a spectrum (optionally with a Raman spectrum).
 
     `spectrum` is "ir" or "raman": it says which spectrum is being read, which
     decides the C#C / C#N reading (see assign_bands).
+
+    `opts` carries the preprocessing switches (Wartewig Ch. 10) and the
+    organometallic-library switch:
+      auto_abs      %T -> absorbance (default on)
+      baseline      rubberband baseline correction
+      atr           ATR penetration-depth correction
+      organometallic  include the Nakamoto organometallic groups
     """
-    orientation = detect_orientation(y)
+    opts = opts or {}
+    if spectrum == "ir":
+        processed = prep.preprocess(x, y, opts)
+        x, y = processed["x"], processed["y"]
+        orientation = processed["orientation"]
+        prep_notes = processed["notes"]
+    else:
+        orientation = detect_orientation(y)
+        prep_notes = []
+
     peaks = find_peaks(x, y, orientation=orientation, prominence=prominence)
     raman_peaks = None
     if raman_x is not None:
         raman_orientation = detect_orientation(raman_y)
         raman_peaks = find_peaks(raman_x, raman_y, orientation=raman_orientation,
                                  prominence=prominence)
-    assignments = assign_bands(peaks, raman_peaks, tol=tol, spectrum=spectrum)
-    findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum)
+    assignments = assign_bands(peaks, raman_peaks, tol=tol, spectrum=spectrum,
+                               opts=opts)
 
     # Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all agree.
+    # The shape is measured BEFORE the structural reasoning, because that
+    # reasoning reads it (the 3300 cm^-1 discrimination).
     for a in assignments:
         a["shape"] = measure_shape(x, y, a["wavenumber"], orientation=orientation)
+
+    findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
+                                opts=opts)
 
     # Ning Ch. 5.5.2: walk the spectrum from the high wavenumber edge down,
     # region by region.
@@ -602,4 +668,7 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         "raman_peaks": raman_peaks,
         "raman_notes": raman_notes(raman_peaks or []),
         "orientation": orientation,
+        "prep_notes": prep_notes,
+        "spectrum_x": x,
+        "spectrum_y": y,
     }

@@ -20,7 +20,12 @@ def cmd_analyze(args):
     rx = ry = None
     if args.raman:
         rx, ry = peakfind.load_spectrum(args.raman)
-    res = interpret.analyze(x, y, rx, ry, tol=args.tolerance, prominence=args.prominence)
+    opts = {"auto_abs": not args.no_auto_abs,
+            "baseline": args.baseline,
+            "atr": args.atr,
+            "organometallic": args.organometallic}
+    res = interpret.analyze(x, y, rx, ry, tol=args.tolerance,
+                            prominence=args.prominence, opts=opts)
 
     if args.json:
         print(json.dumps(res, indent=2))
@@ -31,6 +36,9 @@ def cmd_analyze(args):
     if args.raman:
         print("raman: %s" % args.raman)
     print("points: %d   peaks found: %d" % (len(x), res["n_peaks"]))
+    if res.get("prep_notes"):
+        for note in res["prep_notes"]:
+            print("preprocessing: %s" % note)
     print()
 
     print("=" * 78)
@@ -225,6 +233,18 @@ def main(argv=None):
     a.add_argument("--prominence", type=float, default=None,
                    help="minimum prominence above the local baseline")
     a.add_argument("--json", action="store_true")
+    a.add_argument("--no-auto-abs", action="store_true",
+                   help="do not convert a %%T spectrum to absorbance "
+                        "(Wartewig Sec. 10.3; on by default)")
+    a.add_argument("--baseline", action="store_true",
+                   help="subtract the rubberband baseline "
+                        "(Wartewig Sec. 10.1)")
+    a.add_argument("--atr", action="store_true",
+                   help="apply the ATR penetration-depth correction "
+                        "(Wartewig eq. 10.14)")
+    a.add_argument("--organometallic", action="store_true",
+                   help="include the metal-carbonyl, M-H, pi-olefin, Cp, M-C "
+                        "and M-X groups (Nakamoto Part B Ch. 2; off by default)")
     a.set_defaults(func=cmd_analyze)
 
     a = sub.add_parser("lookup", help="what group frequencies sit at a wavenumber")

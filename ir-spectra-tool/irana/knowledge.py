@@ -23,6 +23,12 @@ MAX_GROUP_WIDTH = KB["_policy"]["max_group_width"]
 INTENSITY_ORDER = KB["_policy"]["intensity_order"]
 INTENSITY_RANK = {name: i for i, name in enumerate(INTENSITY_ORDER)}
 
+# The metal-carbonyl / metal-hydride / pi-olefin / Cp / M-C / M-X library
+# (Nakamoto Part B Ch. 2) is OFF by default: its windows are wide and they
+# overlap the fingerprint region, so it is offered only when asked for.
+ORGANOMETALLIC_POLICY = KB["_policy"].get("organometallic", {})
+ORGANOMETALLIC_DEFAULT = ORGANOMETALLIC_POLICY.get("default_enabled", False)
+
 
 def intensity_rank(name):
     """Rough ordering of IR band strengths; None if unknown."""
@@ -71,7 +77,7 @@ def groups():
 
 
 def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
-           wavenumbers=None):
+           wavenumbers=None, opts=None):
     """Groups whose stated range covers `wavenumber`.
 
     A range covers a wavenumber when:
@@ -82,10 +88,18 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
     to resolve the C#C / C#N ambiguity, which the book resolves with the
     Raman effect (Table 12.1): a C#N is strong in both effects, a
     disubstituted C#C is very weak in the IR but strong in the Raman.
+
+    `opts` may carry {"organometallic": True} to include the metal-carbonyl /
+    M-H / pi-olefin / Cp / M-C / M-X library (Nakamoto Part B Ch. 2). It is
+    excluded unless asked for, because those windows are wide and overlap the
+    fingerprint region.
     """
     out = []
     others = set(() if wavenumbers is None else wavenumbers) - {wavenumber}
+    include_org_met = (opts or {}).get("organometallic", ORGANOMETALLIC_DEFAULT)
     for group in GROUPS:
+        if group.get("organometallic") and not include_org_met:
+            continue
         if category and group.get("category") != category:
             continue
         for band in group["ranges"]:

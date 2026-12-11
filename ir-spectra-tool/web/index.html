@@ -65,6 +65,13 @@
   .note { color:var(--muted); font-size:12px; margin-top:10px; }
   .err { color:var(--bad); font-family:var(--mono); font-size:12.5px; }
   code { font-family:var(--mono); background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+  .opts {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px;
+    padding: 9px 12px; border-radius: 8px; background: #faf8fc; border: 1px solid var(--line);
+  }
+  .opts label { font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .opts input[type=checkbox] { accent-color: var(--thu); cursor: pointer; }
+  .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -91,12 +98,26 @@
       </label>
       <button id="reset" class="ghost">reset</button>
     </div>
+    <div class="opts">
+      <label title="Convert %T to absorbance A = -log10(T) before the bands are measured (Wartewig Sec. 10.3)">
+        <input type="checkbox" id="optAutoAbs" checked> Auto %T &rarr; Absorbance
+      </label>
+      <label title="Subtract the rubberband baseline (64 baseline points) (Wartewig Sec. 10.1)">
+        <input type="checkbox" id="optBaseline"> Rubberband baseline
+      </label>
+      <label title="Compensate the ATR evanescent depth of penetration: A * wn/1000 (Wartewig eq. 10.14)">
+        <input type="checkbox" id="optAtr"> ATR depth correction
+      </label>
+      <label title="Include the metal-carbonyl, M-H, pi-olefin, Cp, M-C and M-X groups (Nakamoto Part B Ch. 2)">
+        <input type="checkbox" id="optOrganomet"> Organometallic groups (Nakamoto)
+      </label>
+    </div>
     <div class="files" id="files"></div>
     <div id="err" class="err" style="margin-top:10px"></div>
   </div>
 
   <div class="card" id="plotCard" style="display:none">
-    <h2>Absorbance spectrum</h2>
+    <h2 id="plotTitle">Absorbance spectrum</h2>
     <canvas id="plot"></canvas>
     <div class="note" id="plotNote"></div>
   </div>
@@ -154,6 +175,10 @@ function handleFiles(list) {
   analyze();
 }
 
+["optAutoAbs","optBaseline","optAtr","optOrganomet"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => { if (irFile) analyze(); });
+});
+
 document.getElementById("reset").onclick = () => {
   irFile = ramanFile = null; fileInput.value = ""; filesDiv.innerHTML = "";
   ["plotCard","findCard","assignCard"].forEach(id => document.getElementById(id).style.display="none");
@@ -167,6 +192,10 @@ async function analyze() {
   fd.append("spectrum", irFile);
   if (ramanFile) fd.append("raman", ramanFile);
   fd.append("tolerance", document.getElementById("tol").value || "6");
+  fd.append("auto_abs", document.getElementById("optAutoAbs").checked ? "1" : "0");
+  fd.append("baseline", document.getElementById("optBaseline").checked ? "1" : "0");
+  fd.append("atr", document.getElementById("optAtr").checked ? "1" : "0");
+  fd.append("organometallic", document.getElementById("optOrganomet").checked ? "1" : "0");
   try {
     const r = await fetch(API, { method: "POST", body: fd });
     const j = await r.json();
@@ -178,6 +207,8 @@ async function analyze() {
 }
 
 function render(res) {
+  document.getElementById("plotTitle").textContent =
+    res.orientation === "transmittance" ? "Transmittance spectrum (%T)" : "Absorbance spectrum";
   document.getElementById("plotCard").style.display = "";
   document.getElementById("walkCard").style.display = "";
   document.getElementById("findCard").style.display = "";
@@ -222,7 +253,13 @@ function render(res) {
   // peak markers
   ctx.fillStyle = "#7ee0b8";
   res.peaks.forEach(p => {
-    ctx.beginPath(); ctx.arc(X(p.wavenumber), Y(p.intensity), 3, 0, 7); ctx.fill();
+    /* mark the peak where the PLOTTED curve is: the intensity belongs to
+       the original spectrum, which is not on this axis once the spectrum
+       has been converted or baseline-corrected */
+    const idx = p.index;
+    const px = (idx !== undefined && idx < xs.length) ? xs[idx] : p.wavenumber;
+    const py = (idx !== undefined && idx < ys.length) ? ys[idx] : p.intensity;
+    ctx.beginPath(); ctx.arc(X(px), Y(py), 3, 0, 7); ctx.fill();
   });
   document.getElementById("plotNote").textContent =
     `${res.n_peaks} peaks detected in ${res.spectrum.length} points` +
