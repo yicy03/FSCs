@@ -169,7 +169,7 @@
           <option value="ir">another IR spectrum</option>
         </select>
       </label>
-      <label>match tolerance
+      <label>structural-rule tolerance
         <input type="number" id="tol" value="6" min="1" max="30"> cm⁻¹
       </label>
       <button id="demo">load a demo spectrum</button>
@@ -293,39 +293,14 @@
   function run(ir, ram) {
     var tol = parseFloat($("tol").value) || 6;
     try {
-      state.result = analyzeSpectrum(ir.x, ir.y, "ir");
-      if (ram) {
-        /* the Raman spectrum is used to cross-check, per Table 12.1 */
-        var ramRes = analyzeSpectrum(ram.x, ram.y, "raman");
-        state.result.raman = ramRes;
-        state.result.ramanNotes = ramanNotes(ir, ram);
-      }
+      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol) : null;
+      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks);
+      if (ramRes) state.result.raman = ramRes;
     } catch (e) {
       $("err").textContent = "analysis failed: " + e.message;
       return;
     }
     render();
-  }
-
-  /* the complementarity of the two effects (Mayo Table 12.1) */
-  function ramanNotes(ir, ram) {
-    var notes = [];
-    var comp = KB.ir_raman_complementarity;
-    var irPeaks = ir.x;
-    function near(list, w, tol) {
-      return list.some(function (v) { return Math.abs(v - w) <= tol; });
-    }
-    if (near(ram.x, 1647, 30))
-      notes.push("A Raman line near 1647 cm^-1 supports a C=C group that may be " +
-                 "weak or symmetry-forbidden in the IR (Table 12.1).");
-    if (ram.x.some(function (v) { return v > 2100 && v < 2260; }))
-      notes.push("A Raman line between 2100 and 2260 cm^-1 supports a C#C or C#N " +
-                 "group, which is weak in the IR but always strong in the Raman " +
-                 "(Table 12.1).");
-    if (ram.x.some(function (v) { return v > 2550 && v < 2620; }))
-      notes.push("A Raman line near 2565 cm^-1 supports an S-H group, which may not " +
-                 "be seen in the IR at all (Table 12.1).");
-    return notes;
   }
 
   /* ---------------- chart ---------------- */
@@ -416,6 +391,9 @@
           '<span class="meta">' + c.range + " cm-1 &middot; stated " +
           (c.statedIntensity || "?") + " &middot; measured " + c.measured + "</span>" +
           (c.note ? '<span class="meta">' + c.note + "</span>" : "") +
+          (c.needsAlso ? '<span class="caution">Needs a distinct partner in each window: ' +
+            c.needsAlso.map(w => w.join("–")).join(", ") + ' cm-1</span>' : "") +
+          (c.ramanConfirmed ? '<span class="meta">Matching Raman line (Table 12.1)</span>' : "") +
           (c.caution ? '<span class="caution">&#9888; ' + c.caution + "</span>" : "") +
           (c.source ? '<span class="src">source: ' + c.source + "</span>" : "") +
           "</div>";
