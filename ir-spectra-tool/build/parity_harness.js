@@ -14,7 +14,8 @@ function load(f) {
 load("build/IRANA-KB.js");
 load("build/IRANA-engine.js");
 
-const CASES = __CASES__;
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const CASES = input.cases;
 const out = [];
 for (const [name, bands] of CASES) {
   const peaks = bands.map((b, i) => ({
@@ -30,7 +31,17 @@ for (const [name, bands] of CASES) {
   out.push({
     name: name,
     top: top,
-    topics: findings.map(f => f.topic).sort()
+    topics: findings.map(f => f.topic).sort(), findings, assignments: res,
+    minerals: identifyMineral(peaks)
   });
 }
-process.stdout.write(JSON.stringify(out));
+const raw = input.samples.map(sample => {
+  const {x, y} = parseSpectrum(sample.text, sample.name);
+  const result = analyzeSpectrum(x, y, "ir", sample.tol, sample.raman);
+  delete result.spectrumX;
+  delete result.spectrumY;
+  return result;
+});
+const lookups = input.lookups.map(([wn, spectrum, others]) => lookup(wn, spectrum, others).map(hit =>
+  [hit.group.id, hit.range, hit.score, hit.specificity, hit.broad, hit.supported]));
+process.stdout.write(JSON.stringify({cases: out, raw, lookups}));
