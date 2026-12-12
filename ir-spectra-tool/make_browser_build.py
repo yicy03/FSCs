@@ -137,11 +137,12 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       let partnerOptions = (range.requires || []).map(pair =>
         others.filter(value => value >= Math.min(...pair) && value <= Math.max(...pair)
                                && !blocked.has(value)));
-      if (partnerFloor && relatives) {
-        partnerOptions = partnerOptions.map(row => row.filter(value => {
-          const rel = relatives[value];
-          return rel === undefined || rel >= partnerFloor;
-        }));
+      if (relatives) {
+        const floors = range.partner_floors || [];
+        partnerOptions = partnerOptions.map((row, i) => {
+          const floor = floors[i] ?? partnerFloor ?? 0;
+          return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
+        });
       }
       const supported = distinctMatches(partnerOptions) !== null;
       /* the band is TOO STRONG for this range's group, so this range
@@ -353,6 +354,10 @@ function mineralHits(wn) {
 function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {}, shapes = {}) {
   spectrum = spectrum || "ir";
   const allWns = peaks.map(p => p.wavenumber);
+  /* the groups the user said the sample contains; a candidate carries the tag
+     so the reading can be followed, but the tag never changes the scoring -
+     the expectation is checked against the evidence, not assumed */
+  const expected = expectedGroups(opts.expect);
   /* the relative height of every observed band, so a rule can insist that
      its PARTNER band is a real absorption and not a weak band that merely
      falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
@@ -369,6 +374,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         groupId: h.group.id,
         name: h.group.name,
         category: h.group.category || "",
+        vibration: h.group.vibration || "",
+        expected: expected.has(h.group.id),
         range: h.range.lo + "-" + h.range.hi,
         tolerance: h.range.tolerance || 0,
         statedIntensity: h.range[spectrum] || h.range.intensity || "",
@@ -444,7 +451,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
     }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({
-        groupId: m.id, name: m.name, category: "mineral",
+        groupId: m.id, name: m.name, category: "mineral", expected: false,
         range: m.range, tolerance: 0, statedIntensity: "", note: m.note,
         source: m.source, measured: strengthLabel(p.relative, ""),
         specificity: m.specificity, broad: true, mineral: true,
@@ -454,7 +461,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
     const lat = latticeNote(p.wavenumber);
     if (lat && !candidates.length) {
       candidates.push({
-        groupId: "lattice_mode", name: lat.label, category: "mineral",
+        groupId: "lattice_mode", name: lat.label, category: "mineral", expected: false,
         range: Math.min(lat.lo, lat.hi) + "-" + Math.max(lat.lo, lat.hi),
         tolerance: 0, statedIntensity: "", note: lat.note,
         source: "Chukanov et al.; Mayo Ch. 11",
@@ -498,6 +505,130 @@ function strengthLabel(rel, hint) {
     if (best <= 1 && m === "strong") return "strong (expected weak)";
   }
   return m;
+}
+
+/* The quick-reference view of the knowledge base: one row per group, in the
+   shape the teaching charts print (group / vibration / range / intensity
+   key). Rows run from the high wavenumber end down. Nothing here is a new
+   rule - every row is the same range the engine uses. */
+const KEY_MAP = {"vvs": "S", "vs": "S", "s": "S", "m-s": "S", "s-m": "S",
+                 "m": "M",
+                 "m-w": "W", "w-m": "W", "w": "W", "vw": "W", "w-vw": "W",
+                 "b": "B"};
+
+function rangeText(r) {
+  const lo = Math.min(r.lo, r.hi), hi = Math.max(r.lo, r.hi);
+  let text = lo === hi ? String(lo) : lo + "-" + hi;
+  const tol = r.tolerance || 0;
+  if (tol) text += " +/- " + tol;
+  return text;
+}
+
+function referenceTable(spectrum = "ir") {
+  const rows = [];
+  for (const g of KB.groups) {
+    if ((g.spectrum ?? "ir") !== spectrum) continue;
+    const ranges = g.ranges.map(r => {
+      const lo = Math.min(r.lo, r.hi), hi = Math.max(r.lo, r.hi);
+      const stated = r[spectrum] || r.intensity || "";
+      return {
+        text: rangeText(r), lo: lo, hi: hi, tolerance: r.tolerance || 0,
+        stated_intensity: stated, key: KEY_MAP[stated] || "",
+        shape: r.require_shape || "", region: (hi - lo) > MAX_GROUP_WIDTH,
+        requires: r.requires || [], note: r.note || "",
+        source: r.source || g.source || ""
+      };
+    });
+    rows.push({id: g.id, name: g.name, category: g.category || "",
+               vibration: g.vibration || "", source: g.source || "",
+               organometallic: Boolean(g.organometallic), ranges: ranges});
+  }
+  const top = row => Math.max(...row.ranges.map(r => r.hi));
+  rows.sort((a, b) => top(b) - top(a));
+  return rows;
+}
+
+/* The functional-group classes a user may name for a sample, and the check
+   that compares them with the evidence. The expectation never changes what
+   the spectrum says: every verdict is read off the findings and the band
+   candidates the tool already produced. */
+function expectedClasses() {
+  const out = {};
+  for (const key of Object.keys(KB.expected_classes || {}))
+    if (!key.startsWith("_")) out[key] = KB.expected_classes[key];
+  return out;
+}
+
+function expectedGroups(expect) {
+  const known = expectedClasses(), out = new Set();
+  for (const key of expect || []) {
+    const spec = known[key];
+    if (spec) for (const id of spec.groups) out.add(id);
+  }
+  return out;
+}
+
+function classesOf(finding) {
+  const topic = finding.topic || "";
+  const text = String(finding.conclusion || "").toLowerCase();
+  const out = [];
+  for (const [key, spec] of Object.entries(expectedClasses())) {
+    for (const [wantTopic, keyword] of spec.asserts || []) {
+      if (topic === wantTopic && text.includes(String(keyword).toLowerCase())) {
+        out.push(key);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+function checkExpected(assignments, findings, expect) {
+  const known = expectedClasses();
+  const wanted = (expect || []).filter(key => Object.hasOwn(known, key));
+  const out = [];
+  for (const key of wanted) {
+    const spec = known[key];
+    const asserted = findings.filter(f => classesOf(f).includes(key));
+    const strong = asserted.filter(f => f.confidence === "high" || f.confidence === "medium");
+    const evidence = [], overlapped = [], missing = [], seen = new Set();
+    for (const a of assignments || []) {
+      for (const c of a.candidates) {
+        if (!spec.groups.includes(c.groupId)) continue;
+        const mark = a.wavenumber + "|" + c.name;
+        if (seen.has(mark)) continue;
+        seen.add(mark);
+        const needs = c.needsAlso || [];
+        const row = {wavenumber: a.wavenumber, name: c.name,
+                     relative: a.relative === undefined ? 0 : a.relative,
+                     needs_also: needs};
+        (c.broad ? overlapped : evidence).push(row);
+        for (const w of needs) missing.push(Math.min(...w) + "-" + Math.max(...w));
+      }
+    }
+    const order = (x, y) => y.relative - x.relative;
+    evidence.sort(order);
+    overlapped.sort(order);
+    let status;
+    if (strong.length) status = "found";
+    else if (asserted.length) status = "possible";
+    else if (evidence.length) status = "band";
+    else if (overlapped.length) status = "overlapped";
+    else status = "missing";
+    const competing = [];
+    if (status !== "found") {
+      for (const f of findings) {
+        if (f.confidence !== "high" && f.confidence !== "medium") continue;
+        const classes = classesOf(f);
+        if (classes.length && !classes.includes(key)) competing.push(f.conclusion);
+      }
+    }
+    out.push({class: key, label: spec.label, status: status,
+              evidence: evidence.slice(0, 8), overlapped: overlapped.slice(0, 8),
+              missing: [...new Set(missing)].sort(), needs: spec.needs,
+              findings: asserted.map(f => f.conclusion), competing: competing});
+  }
+  return out;
 }
 '''
 

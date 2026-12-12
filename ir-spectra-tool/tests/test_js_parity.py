@@ -102,6 +102,8 @@ def main():
     py = python_side()
     samples = []
     expected_raw = []
+    expected_opt = []
+    EXPECT = ["alcohol", "aromatic", "ester", "nitrile"]
     # the built-in demo spectrum, built the same way the browser builds it
     demo_bands = [(3084, .45), (3000, .20), (2960, .55), (2925, .70),
                   (2870, .45), (2850, .55), (1825, .10), (1647, .70),
@@ -117,18 +119,22 @@ def main():
     samples.append({"name": "demo-1-hexene.csv",
                     "text": "\n".join("%d,%.6f" % (a, b) for a, b in zip(demo_x, demo_y))})
     expected_raw.append(interpret.analyze(np.asarray(demo_x), np.asarray(demo_y)))
+    expected_opt.append(interpret.analyze(np.asarray(demo_x), np.asarray(demo_y),
+                                          opts={"expect": EXPECT}))
     for path in sorted((Path(HERE) / "samples").iterdir()):
         if path.suffix not in (".csv", ".dx"):
             continue
         x, y = peakfind.load_spectrum(path)
         samples.append({"name": path.name, "text": path.read_text()})
         expected_raw.append(interpret.analyze(x, y))
+        expected_opt.append(interpret.analyze(x, y, opts={"expect": EXPECT}))
     x = list(range(2300, 1599, -1))
     y = [99 - max(0, 20 - abs(wn - 1647)) - max(0, 4 - abs(wn - 1658)) for wn in x]
     raman_peaks = [{"wavenumber": 1647, "relative": 1}]
     samples.append({"name": "transmittance.csv", "text": "\n".join(f"{wn},{val}" for wn, val in zip(x,y)),
                     "raman": raman_peaks, "tol": 2})
     expected_raw.append(interpret.analyze(x, y, x, y, tol=2))
+    expected_opt.append(interpret.analyze(x, y, x, y, tol=2, opts={"expect": EXPECT}))
     for name, axis, signal in (
             ("dense.csv", list(range(2000)), [int(idx % 7 in (3, 4)) for idx in range(2000)]),
             ("plateau.csv", [1000 + idx / 2 for idx in range(71)],
@@ -136,6 +142,8 @@ def main():
         samples.append({"name": name, "text": "123oops,4\n" + "\n".join(
             f"{wn},{val}" for wn, val in zip(axis, signal))})
         expected_raw.append(interpret.analyze(axis[::-1], signal[::-1]))
+        expected_opt.append(interpret.analyze(axis[::-1], signal[::-1],
+                                              opts={"expect": EXPECT}))
     lookups = []
     for wn in sorted({val for group in knowledge.GROUPS for band in group["ranges"] for val in
                       (band["lo"], band["hi"], (band["lo"] + band["hi"]) / 2,
@@ -198,6 +206,35 @@ def main():
         if actual != expected:
             mismatches.append((wn, mode))
     check(not mismatches, "%d full ranked IR/Raman lookups" % len(lookups), str(mismatches[:5]))
+
+    # the expectation check must be identical too, and it must not change what
+    # the spectrum says: the findings carry only the extra class tags
+    for source, expected, actual in zip(samples, expected_opt, browser["expected"], strict=True):
+        for field in ("findings", "expected_check"):
+            check(expected[field] == normalize(actual)[field],
+                  "%s: %s with an expectation" % (source["name"], field))
+        plain = [{k: v for k, v in f.items() if k not in ("classes", "expected")}
+                 for f in expected_raw[samples.index(source)]["findings"]]
+        stripped = [{k: v for k, v in f.items() if k not in ("classes", "expected")}
+                    for f in expected["findings"]]
+        check(plain == stripped,
+              "%s: the expectation does not change the findings" % source["name"])
+
+    # the quick-reference table is projected from the same knowledge base in
+    # both engines, so it must come out identical
+    py_reference = knowledge.reference_table("ir")
+    js_reference = browser.get("reference") or []
+    detail = ""
+    if py_reference != js_reference:
+        for i, (a, b) in enumerate(zip(py_reference, js_reference)):
+            if a != b:
+                detail = "row %d: python=%s js=%s" % (i, json.dumps(a)[:150],
+                                                      json.dumps(b)[:150])
+                break
+        else:
+            detail = "%d rows against %d" % (len(py_reference), len(js_reference))
+    check(py_reference == js_reference,
+          "the quick-reference table (%d rows)" % len(py_reference), detail)
 
     print()
     print("=" * 74)

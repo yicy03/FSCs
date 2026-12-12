@@ -157,7 +157,7 @@ function parseJcamp(text, fileName) {
     xs = xs.map(v => 10000 / v);
   }
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
-  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]) };
+  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]), yUnits: head.YUNITS || "" };
 }
 
 /* ---------------------------------------------------------------------
@@ -229,8 +229,7 @@ function noiseBucket(ratio) {
   return Math.pow(2, Math.round(Math.log2(ratio)));
 }
 
-function findPeaks(x, y) {
-  const orientation = detectOrientation(y);
+function findPeaks(x, y, orientation = detectOrientation(y), prominencePercent = 0) {
   const signal = orientation === "transmittance" ? y.map(v => -v) : y;
   let low = Infinity, high = -Infinity;
   for (const value of signal) { low = Math.min(low, value); high = Math.max(high, value); }
@@ -242,7 +241,7 @@ function findPeaks(x, y) {
      at 1.07e-4, a hundredth of the span, so the whole ring disappeared.
      The floors were chosen by MEASUREMENT (tests/experiment_floors2.py). */
   const minHeight = low + Math.max(4.0 * noise, 0.004 * span);
-  const minProm = Math.max(4.0 * noise, 0.004 * span);
+  const minProm = Math.max(4.0 * noise, 0.004 * span, span * prominencePercent / 100);
   const spacing = x.length > 1 ? quantile(steps(x), 0.5) : 1;
   const distance = Math.max(1, roundEven(3 / (spacing || 1)));
   const maxima = [];
@@ -482,6 +481,8 @@ function hasBand(peaks, lo, hi, tol) {
 /* does a rule match? */
 function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map()) {
   tol = rule.tolerance ?? tol;
+  if ((rule.exclude_significant || []).some(([lo, hi, floor]) =>
+    bandMatches(peaks, lo, hi, tol).some(p => p.relative >= floor))) return null;
   if ((rule.exclude || []).some(w => hasBand(peaks, ...w, tol))) return null;
   if (rule.nh_count && new Set(bandMatches(peaks, 3200, 3500, tol).map(p => p.wavenumber)).size !== rule.nh_count) return null;
   if (rule.no_olefin_oop && [[885, 895], [905, 915], [960, 970], [985, 995]].some(
@@ -576,23 +577,44 @@ function irDemotions(peak, tol) {
 
 function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}) {
   const findings = [], seen = new Set();
+  /* the classes the user said the sample contains (unknown keys are dropped) */
+  const expect = (opts.expect || []).filter(key => Object.hasOwn(expectedClasses(), key));
   function add(topic, conclusion, confidence) {
     const key = topic + "||" + conclusion;
-    if (!seen.has(key)) { seen.add(key); findings.push({topic, conclusion, confidence}); }
+    if (seen.has(key)) return;
+    seen.add(key);
+    const finding = {topic: topic, conclusion: conclusion, confidence: confidence};
+    /* which functional-group class this finding asserts, and whether the user
+       said the sample contains it. An advisory finding asserts no class, and
+       with no expectation there is nothing to compare against, so `expected`
+       is null in both cases. */
+    const classes = classesOf(finding);
+    finding.classes = classes;
+    finding.expected = null;
+    if (expect.length && classes.length)
+      finding.expected = classes.some(name => expect.includes(name));
+    findings.push(finding);
   }
-  function record(category, rule, matched) {
+  function record(category, rule, matched, ambiguous = false) {
     const wns = [...new Set(matched.flat().map(p => p.wavenumber))].sort((a,b) => a-b);
     let conclusion = rule.then;
     if (wns.length > 1) conclusion += "  (bands at " + wns.join(", ") + " cm^-1)";
     else if (!/^(possible|a weak band)/i.test(conclusion)) conclusion = "Possible interpretation: " + conclusion;
-    add(category.replace(/_/g, " "), conclusion, wns.length > 1 ? "high" : "low");
+    if (ambiguous) conclusion = "Alternative substitution pattern (shared C=C band): " + conclusion;
+    add(category.replace(/_/g, " "), conclusion, wns.length > 1 && !ambiguous ? (rule.confidence || "high") : "low");
     for (const assignment of assignments || []) if (wns.includes(assignment.wavenumber))
       assignment.structureNotes.push({then: conclusion, bands: wns});
   }
   for (const assignment of assignments || []) assignment.structureNotes = [];
   const positions = peaks.map(p => p.wavenumber), overtones = new Map();
+  /* The overtone lookup must see the band heights: the overtone range carries
+     a floor on its PARTNER band (requires_min_relative), and without the
+     heights that floor is silently ignored. */
+  const relatives = {};
+  for (const p of peaks) relatives[p.wavenumber] = p.relative === undefined ? 1 : p.relative;
   for (const wn of positions) {
-    const hit = lookup(wn, "ir", positions, "overtone", opts).find(h => h.group.id === "oop_overtone" && h.supported);
+    const hit = lookup(wn, "ir", positions, "overtone", opts, relatives)
+      .find(h => h.group.id === "oop_overtone" && h.supported);
     if (hit) overtones.set(wn, hit.range);
   }
   const carbonylPeaks = peaks.filter(p => spectrum !== "ir" || !irDemotions(p, tol).carbonyl);
@@ -608,6 +630,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
     }
   }
   let aromatic = null;
+  const olefinPatterns = new Map();
+  const ringBands = [...bandMatches(peaks, 1570, 1610, tol), ...bandMatches(peaks, 1490, 1510, tol)];
+  const ringSupported = ringBands.some(p => p.relative >= 0.08) ||
+    (ringBands.length && hasBand(peaks, 3010, 3110, tol));
   for (const [category, block] of Object.entries(KB.structural_diagnostics)) {
     for (const rule of block.rules) {
       let available = ["nitrogen_oxygen", "carboxylate_nitro", "amine_type"].includes(category)
@@ -617,13 +643,21 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
       const matched = ruleMatches(rule, available, tol, carbonyl, overtones);
       if (!matched) continue;
       if (category === "aromatic_substitution") {
-        if (!hasBand(peaks, 1570, 1610, tol) && !hasBand(peaks, 1490, 1510, tol)) continue;
+        if (!ringSupported) continue;
         const strength = matched[0][0].relative;
         if (!aromatic || strength > aromatic.strength ||
             (strength === aromatic.strength && matched.length > aromatic.matched.length))
           aromatic = {strength, matched, rule};
+      } else if (rule.alkene_pattern) {
+        const witness = matched[1][0].wavenumber;
+        if (!olefinPatterns.has(witness)) olefinPatterns.set(witness, []);
+        olefinPatterns.get(witness).push({rule, matched});
       } else record(category, rule, matched);
     }
+  }
+  for (const patterns of olefinPatterns.values()) {
+    const ambiguous = new Set(patterns.map(p => p.rule.alkene_pattern)).size > 1;
+    for (const p of patterns) record("alkene_substitution", p.rule, p.matched, ambiguous);
   }
   if (aromatic) record("aromatic substitution", aromatic.rule, aromatic.matched);
   /* ---- the 3300 cm^-1 band SHAPE (Ning Ch. 5.5.1.1) -------------------
@@ -677,8 +711,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
   for (const [wn, band] of overtones)
     add("overtone check", "Band at " + wn + " cm^-1: " + band.note, "high");
 
-  /* the methyl position (Table 2.4) */
+  /* the methyl position (Table 2.4) - the reading rests on ONE band, so the
+     policy floor applies: a band at or under the noise cannot establish a
+     group on its own */
+  const methylFloor = (KB._policy && KB._policy.min_relative_for_reliable) || 0;
   for (const p of bandMatches(peaks, 1355, 1400, 10)) {
+    if (methylFloor && (p.relative === undefined ? 1 : p.relative) < methylFloor && !p.aboveNoise) continue;
     const hits = methylHeteroatom(p.wavenumber, 10);
     if (hits.length) {
       add("methyl position",
@@ -846,7 +884,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
   /* the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b).
      Only worth stating when the partner band is actually near 1350-1360
      and the amide reading has not already settled the question. */
-  if (hasBand(peaks, 1530, 1570) && hasBand(peaks, 1330, 1380) && !amidePartners.size) {
+  const strongPartners = peaks.filter(p => p.relative >= 0.25);
+  if (hasBand(strongPartners, 1530, 1570) && hasBand(strongPartners, 1330, 1380) && !amidePartners.size) {
     add("1550 cm^-1 discrimination",
       "A band near 1550 with a second band near 1360 is a carboxylate ion; with " +
       "a second band near 1350 it is a nitro group; the secondary amide needs " +
@@ -866,11 +905,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
       strongOlefin.map(p => Math.trunc(p.wavenumber)).join(", ") +
       " cm^-1 points to a vinyl, cis or vinylidene olefin (Ch. 3 II.A).", "medium");
   } else if (weakOlefin.length) {
+    const oop = peaks.filter(p => p.relative >= 0.08);
+    const paired = weakOlefin.some(p => p.relative >= 0.04) &&
+      (hasBand(oop, 885, 915, tol) || hasBand(oop, 960, 995, tol));
     add("alkene",
-      "Possible C=C stretch; the weak band at " +
-      weakOlefin.map(p => Math.trunc(p.wavenumber)).join(", ") +
-      " cm^-1 points to a trans, trisubstituted or tetrasubstituted olefin " +
-      "(Ch. 3 II.A).", "medium");
+      "Possible C=C stretch at " + weakOlefin.map(p => Math.trunc(p.wavenumber)).join(", ") +
+      " cm^-1. A weak stretch alone does not resolve substitution (Ch. 3 II.A).", paired ? "medium" : "low");
   }
 
   return findings;
@@ -975,7 +1015,7 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)
                                       : {x: x, y: y, orientation: detectOrientation(y), notes: []};
   const px = processed.x, py = processed.y;
-  const fp = findPeaks(px, py, spectrum);
+  const fp = findPeaks(px, py, processed.orientation, opts.prominence_percent || 0);
   /* Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all agree.
      The shape is measured BEFORE the assignment, because the assignment
      reads it: the width is what separates an isocyanate from a nitrile,
@@ -990,12 +1030,15 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   for (const a of assignments) a.shape = shapes[a.wavenumber] || measureShape(px, py, a.wavenumber, fp.orientation);
   const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts);
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
+  /* what the user said the sample contains, checked against the evidence */
+  const expectedCheck = checkExpected(assignments, findings, opts.expect);
   return {
     n_peaks: fp.peaks.length,
     ramanNotes: ramanNotes(ramanPeaks || []),
     peaks: fp.peaks,
     assignments: assignments,
     findings: findings,
+    expected_check: expectedCheck,
     walkthrough: walkthrough,
     orientation: fp.orientation,
     prepNotes: processed.notes,

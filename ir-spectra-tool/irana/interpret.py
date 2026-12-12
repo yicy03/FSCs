@@ -52,6 +52,9 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
     tol = rule.get("tolerance", tol)
     if any(_band_matches(peaks, *window, tol) for window in rule.get("exclude", [])):
         return False, []
+    for lo, hi, floor in rule.get("exclude_significant", []):
+        if any(p["relative"] >= floor for p in _band_matches(peaks, lo, hi, tol)):
+            return False, []
     if "nh_count" in rule and len({p["wavenumber"] for p in _band_matches(peaks, 3200, 3500, tol)}) != rule["nh_count"]:
         return False, []
     if rule.get("no_olefin_oop") and any(_band_matches(peaks, *window, tol) for window in
@@ -147,6 +150,105 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
     return True, matched
 
 
+def expected_classes():
+    """The functional-group classes a user may name for a sample."""
+    return {k: v for k, v in kb.KB.get("expected_classes", {}).items()
+            if not k.startswith("_")}
+
+
+def expected_groups(expect):
+    """The knowledge-base groups whose bands belong to an expected class."""
+    known = expected_classes()
+    out = set()
+    for key in expect or []:
+        spec = known.get(key)
+        if spec:
+            out.update(spec["groups"])
+    return out
+
+
+def classes_of(finding):
+    """Which expected classes a whole-spectrum finding asserts (may be several)."""
+    topic = finding.get("topic", "")
+    text = (finding.get("conclusion") or "").lower()
+    out = []
+    for key, spec in expected_classes().items():
+        for want_topic, keyword in spec["asserts"]:
+            if topic == want_topic and keyword.lower() in text:
+                out.append(key)
+                break
+    return out
+
+
+def check_expected(assignments, findings, expect):
+    """Check each expected class against the evidence.
+
+    The expectation never changes what the spectrum says. Every verdict is
+    read off the findings and the band candidates the tool already produced,
+    so a class the spectrum does not support comes back as "band" (a band is
+    read as that class, but no whole-spectrum rule confirms it), "overlapped"
+    (bands fall in the class's windows but are read as another group) or
+    "missing" - never as a confirmation.
+    """
+    known = expected_classes()
+    expect = [key for key in (expect or []) if key in known]
+    out = []
+    for key in expect:
+        spec = known[key]
+        asserted = [f for f in findings if key in classes_of(f)]
+        strong = [f for f in asserted if f.get("confidence") in ("high", "medium")]
+        evidence, overlapped, missing, seen_bands = [], [], [], set()
+        for a in assignments or []:
+            for c in a["candidates"]:
+                if c["group_id"] not in spec["groups"]:
+                    continue
+                mark = (a["wavenumber"], c["name"])
+                if mark in seen_bands:
+                    continue
+                seen_bands.add(mark)
+                needs = c.get("needs_also") or []
+                row = {"wavenumber": a["wavenumber"], "name": c["name"],
+                       "relative": a.get("relative", 0.0), "needs_also": needs}
+                (evidence if not c.get("broad") else overlapped).append(row)
+                for window in needs:
+                    missing.append("%d-%d" % (min(window), max(window)))
+        # the strongest bands first, and only as many as a reader can use
+        order = lambda row: -row["relative"]
+        evidence.sort(key=order)
+        overlapped.sort(key=order)
+        if strong:
+            status = "found"
+        elif asserted:
+            status = "possible"
+        elif evidence:
+            status = "band"
+        elif overlapped:
+            status = "overlapped"
+        else:
+            status = "missing"
+        # what the spectrum supports INSTEAD, when the expected class is not found
+        competing = []
+        if status != "found":
+            for f in findings:
+                if f.get("confidence") not in ("high", "medium"):
+                    continue
+                classes = classes_of(f)
+                if classes and key not in classes:
+                    competing.append(f["conclusion"])
+        out.append({
+            "class": key,
+            "label": spec["label"],
+            "status": status,
+            "evidence": evidence[:8],
+            "overlapped": overlapped[:8],
+            "missing": sorted(set(missing)),
+            "needs": spec["needs"],
+            "findings": [f["conclusion"] for f in asserted],
+            "competing": competing,
+        })
+    return out
+
+
 def _ir_demotions(peak, tol):
     return {rule["demote_ir"]: rule["then"] for rule in kb.DIAG.get("strength_and_shape", {}).get("rules", [])
             if "demote_ir" in rule and _rule_matches(rule, [peak], tol)[0]}
@@ -194,6 +296,10 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
     widths = widths or {}
     shapes = shapes or {}
     assignments = []
+    # the groups the user said the sample contains; a candidate carries the
+    # tag so the reading can be followed, but the tag never changes the
+    # scoring - the expectation is checked against the evidence, not assumed
+    expected = expected_groups(opts.get("expect"))
     all_wns = [p["wavenumber"] for p in peaks]
     # the relative height of every observed band, so a rule can insist that
     # its PARTNER band is a real absorption and not a weak band that merely
@@ -227,6 +333,8 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
                 "group_id": g["id"],
                 "name": g["name"],
                 "category": g.get("category", ""),
+                "vibration": g.get("vibration", ""),
+                "expected": g["id"] in expected,
                 "range": "%d-%d" % (r["lo"], r["hi"]),
                 "tolerance": r.get("tolerance", 0),
                 "stated_intensity": stated,
@@ -320,6 +428,7 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
                 "group_id": m["id"],
                 "name": m["name"],
                 "category": "mineral",
+                "expected": False,
                 "range": m["range"],
                 "tolerance": 0,
                 "stated_intensity": "",
@@ -341,6 +450,7 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
                 "group_id": "lattice_mode",
                 "name": lat["label"],
                 "category": "mineral",
+                "expected": False,
                 "range": "%d-%d" % (min(lat["lo"], lat["hi"]),
                                     max(lat["lo"], lat["hi"])),
                 "tolerance": 0,
@@ -412,23 +522,38 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
     opts = opts or {}
     findings = []
     seen = set()
+    # the classes the user said the sample contains (unknown keys are dropped)
+    expect = [key for key in (opts.get("expect") or [])
+              if key in expected_classes()]
 
     def add(topic, conclusion, confidence):
         key = (topic, conclusion)
         if key in seen:
             return
         seen.add(key)
-        findings.append({"topic": topic, "conclusion": conclusion,
-                         "confidence": confidence})
+        finding = {"topic": topic, "conclusion": conclusion, "confidence": confidence}
+        # which functional-group class this finding asserts, and whether the
+        # user said the sample contains it. An advisory finding asserts no
+        # class, and with no expectation there is nothing to compare against,
+        # so `expected` is null in both cases.
+        classes = classes_of(finding)
+        finding["classes"] = classes
+        finding["expected"] = None
+        if expect and classes:
+            finding["expected"] = any(name in expect for name in classes)
+        findings.append(finding)
 
-    def record(category, rule, matched):
+    def record(category, rule, matched, ambiguous=False):
         wns = sorted({band["wavenumber"] for group in matched for band in group})
         conclusion = rule["then"]
         if len(wns) > 1:
             conclusion += "  (bands at %s cm^-1)" % ", ".join(_wn_text(wn) for wn in wns)
         elif not conclusion.lower().startswith(("possible", "a weak band")):
             conclusion = "Possible interpretation: " + conclusion
-        add(category.replace("_", " "), conclusion, "high" if len(wns) > 1 else "low")
+        if ambiguous:
+            conclusion = "Alternative substitution pattern (shared C=C band): " + conclusion
+        add(category.replace("_", " "), conclusion,
+            rule.get("confidence", "high") if len(wns) > 1 and not ambiguous else "low")
         for assignment in assignments or []:
             if assignment["wavenumber"] in wns:
                 assignment["structure_notes"].append({"then": conclusion, "bands": wns})
@@ -436,9 +561,17 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
     for assignment in assignments or []:
         assignment["structure_notes"] = []
     positions = [p["wavenumber"] for p in peaks]
+    # The overtone lookup must see the band heights. The overtone range
+    # carries a floor on its PARTNER band (requires_min_relative: the vinyl
+    # wag is one of the strongest bands in a spectrum), and without the
+    # heights that floor is silently ignored - which is how the carbonyl
+    # envelope of a ketone came to be read as the overtone of a noise band
+    # near 900 cm^-1 (the case the knowledge base itself documents).
+    relatives = {p["wavenumber"]: p.get("relative", 1.0) for p in peaks}
     overtones = {}
     for wn in positions:
-        for hit in kb.lookup(wn, category="overtone", wavenumbers=positions, opts=opts):
+        for hit in kb.lookup(wn, category="overtone", wavenumbers=positions, opts=opts,
+                             relatives=relatives):
             if hit["group"]["id"] == "oop_overtone" and hit["supported"]:
                 overtones[wn] = hit["range"]
     carbonyl_peaks = [p for p in peaks if spectrum != "ir" or "carbonyl" not in _ir_demotions(p, tol)]
@@ -456,6 +589,12 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
                 if rule.get("amide_pair"):
                     amide_partners.update(p["wavenumber"] for p in matched[1])
     aromatic = None
+    olefin_patterns = {}
+    # An out-of-plane band alone is nonspecific. A weak ring stretch can
+    # corroborate it if an aromatic C-H stretch is also resolved.
+    ring_bands = _band_matches(peaks, 1570, 1610, tol) + _band_matches(peaks, 1490, 1510, tol)
+    ring_supported = (any(p["relative"] >= 0.08 for p in ring_bands)
+                      or (ring_bands and _has(peaks, 3010, 3110, tol)))
     for category, block in kb.DIAG.items():
         for rule in block["rules"]:
             available = peaks if category not in ("nitrogen_oxygen", "carboxylate_nitro", "amine_type") else [
@@ -468,13 +607,20 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
             if not ok:
                 continue
             if category == "aromatic_substitution":
-                if not (_has(peaks, 1570, 1610, tol) or _has(peaks, 1490, 1510, tol)):
+                if not ring_supported:
                     continue
                 score = (matched[0][0]["relative"], len(matched))
                 if aromatic is None or score > aromatic[0]:
                     aromatic = (score, rule, matched)
+            elif rule.get("alkene_pattern"):
+                witness = matched[1][0]["wavenumber"]
+                olefin_patterns.setdefault(witness, []).append((rule, matched))
             else:
                 record(category, rule, matched)
+    for patterns in olefin_patterns.values():
+        ambiguous = len({rule["alkene_pattern"] for rule, _ in patterns}) > 1
+        for rule, matched in patterns:
+            record("alkene_substitution", rule, matched, ambiguous)
     if aromatic:
         record("aromatic substitution", aromatic[1], aromatic[2])
 
@@ -536,7 +682,12 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
     # ---- methyl on a heteroatom (Table 2.4) ----
     # The CH3 umbrella deformation is the reference band; other C-H bends in
     # the same region must not be read as evidence of a heteroatom.
+    # This reading rests on ONE band, so the policy floor applies: a band at
+    # or under the noise cannot establish a group on its own.
+    floor = kb.KB["_policy"].get("min_relative_for_reliable", 0)
     for p in _band_matches(peaks, 1355, 1400, tol=10):
+        if floor and p.get("relative", 1.0) < floor and not p.get("above_noise"):
+            continue
         hits = kb.methyl_heteroatom(p["wavenumber"], tol=10)
         if hits:
             els = ", ".join("%s (CH3-X near %d)" % (e, v) for e, v in hits)
@@ -702,7 +853,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
     # ---- the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b) ----
     # Only worth stating when the partner band is actually near 1350-1360
     # and the amide reading has not already settled the question.
-    if _has(peaks, 1530, 1570) and _has(peaks, 1330, 1380) and not amide_partners:
+    strong_partners = [p for p in peaks if p["relative"] >= 0.25]
+    if _has(strong_partners, 1530, 1570) and _has(strong_partners, 1330, 1380) and not amide_partners:
         add("1550 cm^-1 discrimination",
             "A band near 1550 with a second band near 1360 is a carboxylate ion; with a "
             "second band near 1350 it is a nitro group; the secondary amide needs Amide I "
@@ -723,10 +875,12 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
             "vinylidene olefin (Ch. 3 II.A)."
             % ", ".join(str(int(b["wavenumber"])) for b in strong_olefin), "medium")
     elif weak_olefin:
+        oop = [p for p in peaks if p["relative"] >= 0.08]
+        paired = (any(p["relative"] >= 0.04 for p in weak_olefin)
+                  and (_has(oop, 885, 915, tol) or _has(oop, 960, 995, tol)))
         add("alkene",
-            "Possible C=C stretch; the weak band at %s cm^-1 points to a trans, trisubstituted or "
-            "tetrasubstituted olefin (Ch. 3 II.A)."
-            % ", ".join(str(int(b["wavenumber"])) for b in weak_olefin), "medium")
+            "Possible C=C stretch at %s cm^-1. A weak stretch alone does not resolve substitution (Ch. 3 II.A)."
+            % ", ".join(str(int(b["wavenumber"])) for b in weak_olefin), "medium" if paired else "low")
 
     return findings
 
@@ -869,7 +1023,8 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         orientation = detect_orientation(y)
         prep_notes = []
 
-    peaks = find_peaks(x, y, orientation=orientation, prominence=prominence)
+    peaks = find_peaks(x, y, orientation=orientation, prominence=prominence,
+                       prominence_percent=opts.get("prominence_percent", 0.0))
     raman_peaks = None
     if raman_x is not None:
         raman_orientation = detect_orientation(raman_y)
@@ -895,6 +1050,9 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
     findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
                                 opts=opts)
 
+    # what the user said the sample contains, checked against the evidence
+    expected_check = check_expected(assignments, findings, opts.get("expect"))
+
     # Ning Ch. 5.5.2: walk the spectrum from the high wavenumber edge down,
     # region by region.
     walkthrough = region_walkthrough(peaks, assignments)
@@ -904,6 +1062,7 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         "peaks": peaks,
         "assignments": assignments,
         "findings": findings,
+        "expected_check": expected_check,
         "walkthrough": walkthrough,
         "raman_peaks": raman_peaks,
         "raman_notes": raman_notes(raman_peaks or []),

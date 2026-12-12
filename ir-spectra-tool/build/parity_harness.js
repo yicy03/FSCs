@@ -44,4 +44,13 @@ const raw = input.samples.map(sample => {
 });
 const lookups = input.lookups.map(([wn, spectrum, others]) => lookup(wn, spectrum, others).map(hit =>
   [hit.group.id, hit.range, hit.score, hit.specificity, hit.broad, hit.supported]));
-process.stdout.write(JSON.stringify({cases: out, raw, lookups}));
+/* the same spectra again, with a fixed expectation, so the expectation check
+   is compared between the two engines too */
+const EXPECT = ["alcohol", "aromatic", "ester", "nitrile"];
+const expected = input.samples.map(sample => {
+  const {x, y} = parseSpectrum(sample.text, sample.name);
+  const result = analyzeSpectrum(x, y, "ir", sample.tol, sample.raman, {expect: EXPECT});
+  return {findings: result.findings, expected_check: result.expected_check};
+});
+process.stdout.write(JSON.stringify({cases: out, raw, lookups, expected,
+  reference: referenceTable("ir")}));

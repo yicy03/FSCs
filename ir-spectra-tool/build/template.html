@@ -19,6 +19,7 @@
     --ok: #2ecc71;
     --warn: #f39c12;
     --bad: #e74c3c;
+    --good: #1a7f37;
     --info: #3498db;
     --radius: 14px;
     --shadow: 0 10px 26px rgba(102, 8, 116, .10);
@@ -94,6 +95,10 @@
   }
   .opts label { font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .opts input[type=checkbox] { accent-color: var(--thu); cursor: pointer; }
+  .expectgrid { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+  .expectgrid label { font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .expectgrid input[type=checkbox] { accent-color: var(--thu); cursor: pointer; }
+  details.expect > summary { cursor: pointer; font-size: 13px; color: var(--text); }
   .files { margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
   .files b { color: var(--thu); font-weight: 600; }
   .err { color: var(--bad); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; margin-top: 10px; }
@@ -165,14 +170,14 @@
     <div class="drop" id="drop">
       <b>Drop an IR spectrum here</b><br>
       JCAMP-DX (.dx / .jdx) or two-column CSV / text (wavenumber, intensity)<br>
-      <span style="font-size:11.5px">The Raman spectrum of the same sample may be added as a second file</span>
+      <span style="font-size:11.5px">Choose the second-file role below for paired Raman or multiple IR spectra</span>
     </div>
     <input type="file" id="file" multiple>
     <div class="row">
       <label>second file is
         <select id="secondRole">
           <option value="raman">the Raman spectrum</option>
-          <option value="ir">another IR spectrum</option>
+          <option value="ir">compare IR spectra</option>
         </select>
       </label>
       <label>structural-rule tolerance
@@ -182,6 +187,9 @@
       <button class="ghost" id="reset">reset</button>
     </div>
     <div class="opts">
+      <label>Minimum IR peak prominence (% of signal span)
+        <input id="promPct" type="number" value="0" min="0" max="100" step="0.1" title="0 uses the automatic noise-based threshold">
+      </label>
       <label title="Convert %T to absorbance A = -log10(T) before the bands are measured (Wartewig Sec. 10.3)">
         <input type="checkbox" id="optAutoAbs" checked> Auto %T &rarr; Absorbance
       </label>
@@ -195,6 +203,13 @@
         <input type="checkbox" id="optOrganomet"> Organometallic groups (Nakamoto)
       </label>
     </div>
+    <details class="expect" id="expectDetails">
+      <summary>Expected functional groups (optional) &mdash; what the sample is known to contain</summary>
+      <div class="note">Tick what the sample contains. The tool <b>checks</b> each tick against
+        the evidence; it never assumes a ticked group is there, and every conclusion outside
+        the ticks is flagged for review.</div>
+      <div id="expectBoxes" class="expectgrid"></div>
+    </details>
     <div class="note" id="demoNote" style="display:none"></div>
     <div class="files" id="files"></div>
     <div class="err" id="err"></div>
@@ -204,6 +219,17 @@
     <h2 id="chartTitle">Absorbance spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
     <div class="chart-note" id="chartNote"></div>
+    <div id="compareTools" hidden>
+      <label>Inspect IR spectrum <select id="sampleSelect"></select></label>
+      <h3>IR comparison · each trace scaled to 0–1</h3>
+      <div class="chart-box"><canvas id="overlay" aria-label="IR spectra overlaid on a common wavenumber axis"></canvas></div>
+      <div id="legend"></div><div class="chart-note">Wavenumber in cm⁻¹. Compare positions and shapes; each trace has its own intensity scale.</div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="expectCard">
+    <h2>Expected functional groups &mdash; checked against the evidence</h2>
+    <div id="expectCheck"></div>
   </div>
 
   <div class="card hidden" id="findCard">
@@ -213,6 +239,10 @@
 
   <div class="card hidden" id="assignCard">
     <h2>Band assignments</h2>
+    <div class="row"><label>Review peak <select id="reviewBand"></select></label>
+      <label>Analyst annotation <input id="reviewText" type="text" maxlength="400"></label>
+      <button id="saveReview">Save annotation</button><button id="exportPeaks">Export peak CSV</button></div>
+    <div class="chart-note" id="suggestions"></div><div id="reviewStatus" role="status"></div>
     <div class="tabs">
       <div class="tab on" data-tab="primary">Primary assignments</div>
       <div class="tab" data-tab="possible">Also possible</div>
@@ -224,6 +254,15 @@
   <div class="card hidden" id="walkCard">
     <h2>Region walkthrough (high → low wavenumber)</h2>
     <div id="walkthrough"></div>
+  </div>
+
+  <div class="card" id="refCard">
+    <h2>Quick reference &mdash; every band range in the knowledge base</h2>
+    <details id="refDetails">
+      <summary>Show the table (group &middot; vibration &middot; range &middot; intensity key)</summary>
+      <div id="refNote"></div>
+      <div id="refTable" style="max-height:460px;overflow:auto"></div>
+    </details>
   </div>
 
   <div class="foot">
@@ -257,9 +296,58 @@
       auto_abs: $("optAutoAbs").checked,
       baseline: $("optBaseline").checked,
       atr: $("optAtr").checked,
-      organometallic: $("optOrganomet").checked
+      prominence_percent: Math.max(0, Math.min(100, Number($("promPct").value) || 0)),
+      organometallic: $("optOrganomet").checked,
+      /* the functional-group classes the user ticked; the engine checks them
+         against the evidence, it never assumes them */
+      expect: Array.prototype.map.call(
+        document.querySelectorAll("#expectBoxes input:checked"),
+        function (el) { return el.value; })
     };
   }
+
+  /* ---------------- expected functional groups ---------------- */
+  var STATUS_TEXT = {
+    found: "found",
+    possible: "possible (low confidence only)",
+    band: "a band is read as this class, but no rule confirms it",
+    overlapped: "bands in the window are read as another group",
+    missing: "not found"
+  };
+  function renderExpected(c) {
+    var cls = c.status === "found" ? "" : (c.status === "possible" ? "warn" : "low");
+    var html = '<div class="finding ' + cls + '"><div class="topic">' + c.label +
+      ' <span class="conf">(' + (STATUS_TEXT[c.status] || c.status) + ")</span></div>" +
+      '<p class="meta">needs: ' + c.needs + "</p>";
+    c.findings.forEach(function (t) {
+      html += '<p class="meta">finding: ' + t + "</p>";
+    });
+    c.evidence.forEach(function (e) {
+      html += '<p class="meta">band read as this class: ' + e.wavenumber.toFixed(1) +
+        " cm-1, " + e.name + "</p>";
+    });
+    if (c.status !== "found" && c.status !== "possible") {
+      c.overlapped.forEach(function (e) {
+        html += '<p class="meta">in the window, read as another group: ' +
+          e.wavenumber.toFixed(1) + " cm-1, " + e.name + "</p>";
+      });
+    }
+    if (c.missing.length) {
+      html += '<p class="meta">partner band still needed: ' + c.missing.join(", ") + " cm-1</p>";
+    }
+    c.competing.forEach(function (t) {
+      html += '<p class="meta">the spectrum supports instead: ' + t + "</p>";
+    });
+    return html + "</div>";
+  }
+  function renderExpectBoxes() {
+    var classes = expectedClasses();
+    $("expectBoxes").innerHTML = Object.keys(classes).sort().map(function (key) {
+      return '<label title="' + classes[key].needs + '"><input type="checkbox" value="' +
+        key + '"> ' + classes[key].label + "</label>";
+    }).join("");
+  }
+  renderExpectBoxes();
 
   /* ---------------- file input ---------------- */
   var drop = $("drop"), fileInput = $("file");
@@ -273,60 +361,137 @@
   drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
   fileInput.onchange = function (e) { handleFiles(e.target.files); };
 
-  function handleFiles(list) {
-    var files = [];
-    for (var i = 0; i < list.length; i++) files.push(list[i]);
+  let loadVersion = 0;
+  let series = [];
+  let reviews = new Map();
+  const colors = ["#6d28a5", "#087e83", "#ba492e", "#2c65a2", "#a77b0e", "#775675"];
+  async function handleFiles(list) {
+    const files = Array.from(list);
     if (!files.length) return;
-    if ($("secondRole").value === "raman" && files.length > 1) {
-      state.ir = files[0]; state.raman = files[1];
-    } else {
-      state.ir = files[0]; state.raman = files.length > 1 ? files[1] : null;
+    const ticket = ++loadVersion;
+    const compare = $("secondRole").value === "ir";
+    if (!compare && files.length > 2) {
+      $("err").textContent = "For three or more IR spectra select ‘compare IR spectra’, then open the files again.";
+      return;
     }
-    $("files").innerHTML = "IR: <b>" + state.ir.name + "</b>" +
-      (state.raman ? " &nbsp; Raman: <b>" + state.raman.name + "</b>" : "");
     $("err").textContent = "";
-    analyzeFiles();
+    try {
+      // Install a new batch only after every selected file parses successfully.
+      const loaded = await Promise.all(files.map(async file => {
+        const raw = parseSpectrum(await file.text(), file.name);
+        if (raw.x.length < 3) throw new Error(file.name + ": at least three data points are required.");
+        return {file, raw, reviews: new Map()};
+      }));
+      if (ticket !== loadVersion) return;
+      series = compare ? loaded : loaded.slice(0, 1);
+      state.raman = compare || !loaded[1] ? null : loaded[1].file;
+      state.rawRam = state.raman ? loaded[1].raw : null;
+      $("sampleSelect").replaceChildren(...series.map((item, i) => new Option(item.file.name, i)));
+      $("compareTools").hidden = series.length < 2;
+      $("demoNote").style.display = "none";
+      selectSample(0);
+    } catch (e) {
+      if (ticket === loadVersion) $("err").textContent = e.message;
+    }
   }
-
-  function readFile(file, cb) {
-    var fr = new FileReader();
-    fr.onload = function () { cb(String(fr.result)); };
-    fr.onerror = function () { $("err").textContent = "could not read " + file.name; };
-    fr.readAsText(file);
+  function selectSample(index) {
+    const sample = series[index];
+    state.ir = sample.file;
+    reviews = sample.reviews;
+    $("files").textContent = "IR: " + state.ir.name + (state.raman ? "   Raman: " + state.raman.name : "");
+    run(sample.raw, state.rawRam);
   }
-
-  function analyzeFiles() {
-    readFile(state.ir, function (irText) {
-      var ir;
-      try {
-        ir = parseSpectrum(irText, state.ir.name);
-      } catch (e) {
-        $("err").textContent = e.message;
-        return;
-      }
-      if (state.raman) {
-        readFile(state.raman, function (ramText) {
-          var ram;
-          try {
-            ram = parseSpectrum(ramText, state.raman.name);
-          } catch (e) {
-            $("err").textContent = e.message;
-            return;
-          }
-          run(ir, ram);
-        });
-      } else {
-        run(ir, null);
-      }
+  $("sampleSelect").onchange = function () { selectSample(Number(this.value)); };
+  function limits(values) {
+    let lo = Infinity, hi = -Infinity;
+    for (const value of values) { lo = Math.min(lo, value); hi = Math.max(hi, value); }
+    return [lo, hi];
+  }
+  function drawComparison() {
+    if (series.length < 2) return;
+    const traces = series.map(item => preprocessSpectrum(item.raw.x, item.raw.y, getOpts()));
+    const bounds = traces.map(trace => limits(trace.x));
+    const lo = Math.min(...bounds.map(r => r[0])), hi = Math.max(...bounds.map(r => r[1]));
+    const canvas = $("overlay"), ctx = canvas.getContext("2d");
+    const w = canvas.clientWidth, h = canvas.clientHeight, scale = window.devicePixelRatio || 1;
+    canvas.width = w * scale; canvas.height = h * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const X = x => 45 + (hi - x) * (w - 60) / (hi - lo || 1);
+    const Y = y => h - 32 - y * (h - 48);
+    ctx.fillStyle = "#555"; ctx.strokeStyle = "#aaa"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(45, 12); ctx.lineTo(45, h-32); ctx.lineTo(w-15, h-32); ctx.stroke();
+    ctx.font = "11px sans-serif"; ctx.fillText("1.0", 17, 18); ctx.fillText("0", 24, h-30);
+    for (let i = 0; i <= 5; i++) {
+      const value = hi - (hi - lo) * i / 5;
+      ctx.fillText(Math.round(value), X(value) - 12, h - 15);
+    }
+    traces.forEach((trace, i) => {
+      const [min, max] = limits(trace.y);
+      ctx.beginPath(); ctx.strokeStyle = colors[i % colors.length]; ctx.lineWidth = 1.3;
+      trace.x.forEach((x, j) => {
+        const intensity = (trace.y[j] - min) / (max - min || 1);
+        if (j === 0) ctx.moveTo(X(x), Y(intensity)); else ctx.lineTo(X(x), Y(intensity));
+      });
+      ctx.stroke();
     });
+    $("legend").replaceChildren(...series.map((item, i) => {
+      const label = document.createElement("span");
+      label.style.color = colors[i % colors.length];
+      label.textContent = "━ " + item.file.name + "  ";
+      return label;
+    }));
   }
+
+  function showReview() {
+    const box = $("reviewBand");
+    box.replaceChildren(...state.result.assignments.map(a => new Option(a.wavenumber.toFixed(2) + " cm⁻¹", a.wavenumber)));
+    $("saveReview").disabled = box.options.length === 0;
+    readReview();
+  }
+  function readReview() {
+    const wn = Number($("reviewBand").value);
+    const a = state.result.assignments.find(item => item.wavenumber === wn);
+    $("suggestions").textContent = a ? a.candidates.filter(c => !c.broad).map(c => c.name).join(" / ") || "No primary suggestion" : "";
+    $("reviewText").value = reviews.get(wn) || "";
+    $("reviewStatus").textContent = "";
+  }
+  $("reviewBand").onchange = readReview;
+  $("saveReview").onclick = function () {
+    const wn = Number($("reviewBand").value), note = $("reviewText").value.trim();
+    if (note) reviews.set(wn, note); else reviews.delete(wn);
+    $("reviewStatus").textContent = note ? "Annotation recorded for this peak." : "Annotation cleared.";
+  };
+  function exportPeaks() {
+    const opts = getOpts();
+    const rows = [["sample","original_y_unit","wavenumber_cm-1","relative_height","FWHM_cm-1","primary_candidates","sources","alternative_candidates","alternative_sources","band_pattern_evidence","review_note","rule_tolerance_cm-1","prominence_floor_pct","auto_abs","rubberband","atr","organometallic","primary_vibrations","alternative_vibrations"]];
+    for (const a of state.result.assignments) {
+      const primary = a.candidates.filter(c => !c.broad);
+      const alternatives = a.candidates.filter(c => c.broad);
+      rows.push([state.ir.name,state.rawIr.yUnits || "",a.wavenumber,a.relative,a.shape.width,primary.map(c=>c.name).join(" | "),
+        primary.map(c=>c.source).join(" | "), alternatives.map(c=>c.name).join(" | "),
+        alternatives.map(c=>c.source).join(" | "),a.structureNotes.map(n=>n.then).join(" | "),reviews.get(a.wavenumber) || "",
+        $("tol").value,opts.prominence_percent,opts.auto_abs,opts.baseline,opts.atr,opts.organometallic,
+        primary.map(c=>c.vibration || "").join(" | "), alternatives.map(c=>c.vibration || "").join(" | ")]);
+    }
+    function csvCell(value) {
+      let s = String(value ?? "");
+      if (typeof value === "string" && /^[=+@\-\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url; link.download = state.ir.name + ".peaks.csv"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $("exportPeaks").onclick = exportPeaks;
 
   function run(ir, ram) {
     var tol = parseFloat($("tol").value) || 6;
     var opts = getOpts();
     state.rawIr = ir; state.rawRam = ram;
     try {
-      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol, null, opts) : null;
+      var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol, null, {...opts, prominence_percent: 0}) : null;
       state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
       if (ramRes) state.result.raman = ramRes;
     } catch (e) {
@@ -337,10 +502,14 @@
   }
 
   /* a change of any switch re-runs the analysis on the spectrum already loaded */
-  ["optAutoAbs", "optBaseline", "optAtr", "optOrganomet", "tol"].forEach(function (id) {
+  ["optAutoAbs", "optBaseline", "optAtr", "optOrganomet", "tol", "promPct"].forEach(function (id) {
     $(id).addEventListener("change", function () {
       if (state.rawIr) run(state.rawIr, state.rawRam);
     });
+  });
+  /* the expectation boxes are created at run time, so listen on the container */
+  $("expectBoxes").addEventListener("change", function () {
+    if (state.rawIr) run(state.rawIr, state.rawRam);
   });
 
   /* ---------------- chart ---------------- */
@@ -353,8 +522,8 @@
     ctx.clearRect(0, 0, w, h);
 
     var xs = spec.x, ys = spec.y;
-    var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
-    var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+    var [xmin, xmax] = limits(xs);
+    var [ymin, ymax] = limits(ys);
     var L = 46, R = 14, T = 14, B = 34;
     var X = function (v) { return L + (xmax - v) / (xmax - xmin) * (w - L - R); };
     var Y = function (v) { return h - B - (v - ymin) / ((ymax - ymin) || 1) * (h - T - B); };
@@ -403,11 +572,28 @@
 
     $("chartTitle").textContent = res.orientation === "transmittance"
       ? "Transmittance spectrum (%T)" : "Absorbance spectrum";
+    if (state.rawIr.yUnits && !(res.prepNotes || []).some(n => n.startsWith("converted"))) {
+      $("chartTitle").textContent = "IR spectrum · " + state.rawIr.yUnits;
+    }
     drawChart({ x: res.spectrumX, y: res.spectrumY }, res.peaks);
     $("chartNote").textContent = res.n_peaks + " peaks detected in " +
       res.spectrumX.length + " points" +
       (res.prepNotes && res.prepNotes.length ? " (" + res.prepNotes.join("; ") + ")" : "") +
       (res.raman ? "; a Raman spectrum was also supplied for cross-checking" : "");
+
+    drawComparison();
+    showReview();
+    $("reviewStatus").textContent = "";
+
+    /* expected functional groups, checked against the evidence */
+    var ec = $("expectCard"), ecd = $("expectCheck");
+    if (res.expected_check && res.expected_check.length) {
+      ec.classList.remove("hidden");
+      ecd.innerHTML = res.expected_check.map(renderExpected).join("");
+    } else {
+      ec.classList.add("hidden");
+      ecd.innerHTML = "";
+    }
 
     /* findings */
     var f = $("findings");
@@ -416,8 +602,11 @@
     } else {
       f.innerHTML = res.findings.map(function (x) {
         var cls = x.confidence === "high" ? "" : (x.confidence === "low" ? "low" : "warn");
+        var badge = "";
+        if (x.expected === true) badge = ' <span class="conf" style="color:var(--good)">[expected]</span>';
+        else if (x.expected === false) badge = ' <span class="conf" style="color:var(--bad)">[not expected - review]</span>';
         return '<div class="finding ' + cls + '"><div class="topic">' + x.topic +
-          ' <span class="conf">(' + x.confidence + ' confidence)</span></div><p>' +
+          ' <span class="conf">(' + x.confidence + ' confidence)</span>' + badge + '</div><p>' +
           x.conclusion + "</p></div>";
       }).join("");
     }
@@ -438,7 +627,9 @@
           (a.shape.width === null ? "?" : a.shape.width) + " cm-1)</span>" : "";
       function cell(c) {
         return '<div><strong style="color:#660874">' + c.name + "</strong>" +
-          '<span class="meta">' + c.range + " cm-1 &middot; stated " +
+          (c.expected ? ' <span class="meta" style="color:var(--good)">[expected]</span>' : "") +
+          '<span class="meta">' + (c.vibration ? c.vibration + " &middot; " : "") +
+          c.range + " cm-1 &middot; stated " +
           (c.statedIntensity || "?") + " &middot; measured " + c.measured + "</span>" +
           (c.note ? '<span class="meta">' + c.note + "</span>" : "") +
           (c.needsAlso ? '<span class="caution">Needs a distinct partner in each window: ' +
@@ -503,6 +694,7 @@
   }
 
   $("reset").onclick = function () {
+    ++loadVersion; series = []; reviews = new Map(); $("compareTools").hidden = true;
     state.ir = state.raman = state.result = null;
     state.rawIr = state.rawRam = null;
     $("files").textContent = ""; $("err").textContent = "";
@@ -550,6 +742,8 @@
       }
       xs.push(w); ys.push(v);
     }
+    ++loadVersion; series = []; reviews = new Map(); $("compareTools").hidden = true;
+    $("err").textContent = "";
     state.ir = { name: "demo: 1-hexene" };
     state.raman = null;
     $("files").innerHTML = "IR: <b>demo: 1-hexene</b> " +
@@ -567,7 +761,38 @@
     run({ x: xs, y: ys }, null);
   };
 
+  /* quick reference: the same ranges the engine uses, printed the way the
+     teaching charts print them (group / vibration / range / intensity key).
+     The table is generated from the knowledge base, so it cannot drift from
+     the interpretation. */
+  function renderReference() {
+    var rows = referenceTable("ir");
+    $("refNote").innerHTML =
+      '<div class="chart-note">Key: <b>S</b> strong &middot; <b>M</b> medium &middot; ' +
+      "<b>W</b> weak &middot; <b>B</b> broad. A range wider than " + MAX_GROUP_WIDTH +
+      " cm-1 is a REGION, not a band, and cannot establish a group on its own.</div>" +
+      '<div class="chart-note">' + KB.regions.principle + "</div>" +
+      '<div class="chart-note">' + KB.regions.boundary_note + "</div>";
+    var html = '<table><thead><tr><th>Group</th><th>Vibration</th><th>Range cm-1</th>' +
+      "<th>Key</th><th>Source</th></tr></thead><tbody>";
+    rows.forEach(function (row) {
+      row.ranges.forEach(function (r, i) {
+        html += "<tr><td>" +
+          (i ? "" : row.name + (row.organometallic
+            ? ' <span class="meta">(organometallic, off by default)</span>' : "")) +
+          "</td><td>" + (i ? "" : row.vibration) +
+          "</td><td><span style=\"white-space:nowrap\">" + r.text + "</span>" +
+          (r.region ? ' <span class="meta">(region)</span>' : "") +
+          "</td><td>" + (r.key || "&mdash;") +
+          '</td><td class="src">' + r.source + "</td></tr>";
+      });
+    });
+    $("refTable").innerHTML = html + "</tbody></table>";
+  }
+  renderReference();
+
   window.addEventListener("resize", function () {
+    if (state.result) drawComparison();
     if (state.result) drawChart({ x: state.result.spectrumX, y: state.result.spectrumY },
                                state.result.peaks);
   });

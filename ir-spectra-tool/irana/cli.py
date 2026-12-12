@@ -22,8 +22,10 @@ def cmd_analyze(args):
         rx, ry = peakfind.load_spectrum(args.raman)
     opts = {"auto_abs": not args.no_auto_abs,
             "baseline": args.baseline,
+            "prominence_percent": args.prominence_percent,
             "atr": args.atr,
-            "organometallic": args.organometallic}
+            "organometallic": args.organometallic,
+            "expect": [name.strip() for name in (args.expect or "").split(",") if name.strip()]}
     res = interpret.analyze(x, y, rx, ry, tol=args.tolerance,
                             prominence=args.prominence, opts=opts)
 
@@ -95,9 +97,35 @@ def cmd_analyze(args):
     if not res["findings"]:
         print("(none)")
     for f in res["findings"]:
-        print("[%s] (%s confidence)" % (f["topic"].upper(), f["confidence"]))
+        mark = ""
+        if f.get("expected") is True:
+            mark = "  [expected]"
+        elif f.get("expected") is False:
+            mark = "  [NOT expected - please review]"
+        print("[%s] (%s confidence)%s" % (f["topic"].upper(), f["confidence"], mark))
         print("    %s" % f["conclusion"])
         print()
+    if res.get("expected_check"):
+        print("=" * 78)
+        print("EXPECTED FUNCTIONAL GROUPS (checked against the evidence)")
+        print("=" * 78)
+        for c in res["expected_check"]:
+            print("%-34s %s" % (c["label"], c["status"].upper()))
+            print("    needs: %s" % c["needs"])
+            for text in c["findings"]:
+                print("    finding: %s" % text)
+            for e in c["evidence"]:
+                print("    band read as this class: %8.1f cm^-1  %s"
+                      % (e["wavenumber"], e["name"]))
+            if c["status"] not in ("found", "possible"):
+                for e in c["overlapped"]:
+                    print("    band in the window, read as another group: %8.1f cm^-1  %s"
+                          % (e["wavenumber"], e["name"]))
+            if c["missing"]:
+                print("    partner band still needed: %s cm^-1" % ", ".join(c["missing"]))
+            for text in c["competing"]:
+                print("    the spectrum supports instead: %s" % text)
+            print()
     for n in res["raman_notes"]:
         print("[RAMAN] %s" % n)
     return 0
@@ -206,6 +234,35 @@ def cmd_groups(args):
     return 0
 
 
+def cmd_reference(args):
+    """The quick-reference table: one row per band, high wavenumber first."""
+    rows = kb.reference_table(args.spectrum)
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+        return 0
+    print(BANNER)
+    print("%-44s %-22s %-20s %-4s %s"
+          % ("group", "vibration", "range cm^-1", "key", "source"))
+    print("-" * 118)
+    for row in rows:
+        for i, r in enumerate(row["ranges"]):
+            print("%-44s %-22s %-20s %-4s %s"
+                  % (row["name"][:44] if i == 0 else "",
+                     row["vibration"] if i == 0 else "",
+                     r["text"] + (" (region)" if r["region"] else ""),
+                     r["key"] or "-",
+                     r["source"]))
+    print()
+    print("key: S strong, M medium, W weak, B broad. A range wider than %d cm^-1 is a "
+          "REGION, not a band, and cannot establish a group on its own."
+          % kb.MAX_GROUP_WIDTH)
+    print()
+    print(kb.KB["regions"]["principle"])
+    print()
+    print(kb.KB["regions"]["boundary_note"])
+    return 0
+
+
 def cmd_serve(args):
     """Start the web interface.
 
@@ -230,6 +287,8 @@ def main(argv=None):
     a.add_argument("--raman", help="optional Raman spectrum file")
     a.add_argument("--tolerance", type=float, default=6.0,
                    help="wavenumber matching tolerance in cm^-1 (default 6)")
+    a.add_argument("--prominence-percent", type=float, default=0,
+                   help="additional IR prominence floor, percent of processed signal span (0-100)")
     a.add_argument("--prominence", type=float, default=None,
                    help="minimum prominence above the local baseline")
     a.add_argument("--json", action="store_true")
@@ -245,6 +304,10 @@ def main(argv=None):
     a.add_argument("--organometallic", action="store_true",
                    help="include the metal-carbonyl, M-H, pi-olefin, Cp, M-C "
                         "and M-X groups (Nakamoto Part B Ch. 2; off by default)")
+    a.add_argument("--expect", default="",
+                   help="comma-separated functional-group classes the sample is "
+                        "said to contain, e.g. alcohol,aromatic; the tool checks "
+                        "them against the evidence instead of assuming them")
     a.set_defaults(func=cmd_analyze)
 
     a = sub.add_parser("lookup", help="what group frequencies sit at a wavenumber")
@@ -264,6 +327,11 @@ def main(argv=None):
     a.add_argument("spectrum")
     a.add_argument("--limit", type=int, default=4)
     a.set_defaults(func=cmd_minerals)
+
+    a = sub.add_parser("reference", help="quick-reference table of every band range")
+    a.add_argument("--spectrum", default="ir", choices=["ir", "raman"])
+    a.add_argument("--json", action="store_true")
+    a.set_defaults(func=cmd_reference)
 
     a = sub.add_parser("serve", help="serve the browser interface")
     a.add_argument("--port", type=int, default=8765)

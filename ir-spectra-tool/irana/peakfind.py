@@ -311,7 +311,7 @@ def _noise_bucket(ratio):
 
 
 def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
-               min_distance=3.0, max_peaks=150):
+               min_distance=3.0, max_peaks=150, prominence_percent=0.0):
     """Locate absorption bands.
 
     Returns a list of dicts: wavenumber, intensity, relative height, index.
@@ -340,6 +340,10 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
         min_intensity = float(yp.min()) + max(4.0 * noise, 0.004 * span)
     if prominence is None:
         prominence = max(4.0 * noise, 0.004 * span)
+
+    if not 0 <= prominence_percent <= 100:
+        raise ValueError("prominence_percent must lie between 0 and 100")
+    prominence = max(prominence, span * prominence_percent / 100.0)
 
     # wavenumber spacing, for converting min_distance (cm^-1) to points
     step = float(np.median(np.abs(np.diff(x)))) if len(x) > 1 else 1.0

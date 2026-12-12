@@ -53,6 +53,7 @@ const KB = {
    "id": "ch_sp3",
    "name": "sp3 C-H stretch (alkane)",
    "category": "C-H stretch",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2960,
@@ -96,6 +97,7 @@ const KB = {
    "id": "ch_sp2",
    "name": "sp2 C-H stretch (olefinic / aromatic)",
    "category": "C-H stretch",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 3100,
@@ -122,6 +124,7 @@ const KB = {
    "id": "ch_sp",
    "name": "sp C-H stretch (acetylenic)",
    "category": "C-H stretch",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 3287,
@@ -147,6 +150,7 @@ const KB = {
    "id": "ch_olefin_terminal",
    "name": "terminal =CH2 antisymmetric stretch",
    "category": "C-H stretch",
+   "vibration": "asymmetric stretch",
    "ranges": [
     {
      "lo": 3080,
@@ -162,6 +166,7 @@ const KB = {
    "id": "ch_olefin_nonterminal",
    "name": "non-terminal =CH stretch",
    "category": "C-H stretch",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 3030,
@@ -177,6 +182,7 @@ const KB = {
    "id": "ch3_deform",
    "name": "sp3 C-H deformation",
    "category": "C-H bend",
+   "vibration": "bend",
    "ranges": [
     {
      "lo": 1460,
@@ -229,6 +235,7 @@ const KB = {
    "id": "ch2_rock",
    "name": "methylene rocking (all-in-phase)",
    "category": "C-H bend",
+   "vibration": "rock",
    "ranges": [
     {
      "lo": 730,
@@ -247,6 +254,7 @@ const KB = {
    "id": "cc_stretch",
    "name": "C=C stretch (olefin)",
    "category": "C=C",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1680,
@@ -281,6 +289,7 @@ const KB = {
    "id": "oop_vinylidene",
    "name": "=CH2 wag (vinylidene R2C=CH2)",
    "category": "C-H out-of-plane",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 890,
@@ -297,6 +306,7 @@ const KB = {
    "id": "oop_vinyl_terminal",
    "name": "=CH2 wag (vinyl R-CH=CH2)",
    "category": "C-H out-of-plane",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 910,
@@ -313,6 +323,7 @@ const KB = {
    "id": "oop_vinyl_trans",
    "name": "trans C-H wag (vinyl R-CH=CH2 trans component)",
    "category": "C-H out-of-plane",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 990,
@@ -328,6 +339,7 @@ const KB = {
    "id": "oop_trans",
    "name": "trans C-H wag (R-CH=CH-R)",
    "category": "C-H out-of-plane",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 965,
@@ -344,6 +356,7 @@ const KB = {
    "id": "oop_cis",
    "name": "cis C-H wag (R-CH=CH-R)",
    "category": "C-H out-of-plane",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 690,
@@ -361,6 +374,7 @@ const KB = {
    "id": "oop_cis_arom",
    "name": "aromatic C-H out-of-plane bend, 3 adjacent H (meta)",
    "category": "aromatic C-H out-of-plane",
+   "vibration": "out-of-plane bend",
    "ranges": [
     {
      "lo": 810,
@@ -376,6 +390,7 @@ const KB = {
    "id": "arom_ring",
    "name": "aromatic ring C-C stretch",
    "category": "aromatic ring",
+   "vibration": "ring vibration",
    "ranges": [
     {
      "lo": 1600,
@@ -417,6 +432,7 @@ const KB = {
    "id": "arom_pucker",
    "name": "aromatic ring out-of-plane bend (ring puckering)",
    "category": "aromatic ring",
+   "vibration": "out-of-plane bend",
    "ranges": [
     {
      "lo": 690,
@@ -433,6 +449,7 @@ const KB = {
    "id": "arom_sumtone",
    "name": "aromatic C-H out-of-plane bend sum tones",
    "category": "aromatic ring",
+   "vibration": "sum tone",
    "ranges": [
     {
      "lo": 2000,
@@ -449,6 +466,7 @@ const KB = {
    "id": "arom_v6b",
    "name": "v6b ring in-plane deformation",
    "category": "aromatic ring",
+   "vibration": "ring vibration",
    "ranges": [
     {
      "lo": 630,
@@ -473,6 +491,7 @@ const KB = {
    "id": "cc_triple",
    "name": "C#C stretch (acetylene)",
    "category": "C#C",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2120,
@@ -504,6 +523,7 @@ const KB = {
    "id": "cc_triple_bend",
    "name": "C#C-H bend (acetylenic =CH wag)",
    "category": "C#C",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 630,
@@ -544,6 +564,7 @@ const KB = {
    "id": "nitrile",
    "name": "C#N stretch (nitrile)",
    "category": "C#N",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2250,
@@ -574,6 +595,7 @@ const KB = {
    "id": "isonitrile",
    "name": "N#C stretch (isonitrile)",
    "category": "C#N",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2150,
@@ -589,6 +611,7 @@ const KB = {
    "id": "thiocyanate",
    "name": "S-C#N stretch (thiocyanate)",
    "category": "C#N",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2160,
@@ -609,6 +632,7 @@ const KB = {
    "id": "nitrile_oxide",
    "name": "C#N=O stretch (nitrile oxide)",
    "category": "C#N",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2350,
@@ -624,6 +648,7 @@ const KB = {
    "id": "cyanide_ion",
    "name": "C#N stretch (cyanide ion)",
    "category": "C#N",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2080,
@@ -649,6 +674,7 @@ const KB = {
    "id": "allene",
    "name": "cumulated C=C=C out-of-phase stretch",
    "category": "allene",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2000,
@@ -669,6 +695,7 @@ const KB = {
    "id": "ketene",
    "name": "C=C=O stretch (ketene)",
    "category": "cumulated",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2200,
@@ -683,6 +710,7 @@ const KB = {
    "id": "oh_stretch",
    "name": "O-H stretch",
    "category": "X-H",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 3640,
@@ -799,7 +827,11 @@ const KB = {
       ]
      ],
      "require_shape": "blunt",
-     "min_relative": 0.15
+     "min_relative": 0.15,
+     "partner_floors": [
+      0,
+      0.15
+     ]
     },
     {
      "lo": 3200,
@@ -847,6 +879,7 @@ const KB = {
    "id": "oh_bend",
    "name": "O-H in-plane bend (R-O-H)",
    "category": "X-H",
+   "vibration": "bend",
    "ranges": [
     {
      "lo": 1350,
@@ -870,6 +903,7 @@ const KB = {
    "id": "oh_oop",
    "name": "C-O-H out-of-plane bend (alcohol torsion)",
    "category": "X-H",
+   "vibration": "torsion",
    "ranges": [
     {
      "lo": 700,
@@ -889,6 +923,7 @@ const KB = {
    "id": "acid_oh_oop",
    "name": "carboxylic acid dimer O-H out-of-plane bend (dimer band)",
    "category": "X-H",
+   "vibration": "out-of-plane bend",
    "ranges": [
     {
      "lo": 930,
@@ -929,6 +964,7 @@ const KB = {
    "id": "acid_2600",
    "name": "carboxylic acid '2600 cm^-1' sum tones",
    "category": "X-H",
+   "vibration": "sum tone",
    "ranges": [
     {
      "lo": 2600,
@@ -949,6 +985,7 @@ const KB = {
    "id": "nh_stretch",
    "name": "N-H stretch",
    "category": "X-H",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 3500,
@@ -1144,6 +1181,7 @@ const KB = {
    "id": "nh2_scissor",
    "name": "NH2 scissoring (primary amine)",
    "category": "N-H bend",
+   "vibration": "bend",
    "ranges": [
     {
      "lo": 1620,
@@ -1160,6 +1198,7 @@ const KB = {
    "id": "nh2_wag",
    "name": "NH2 wagging (primary amine)",
    "category": "N-H bend",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 800,
@@ -1176,6 +1215,7 @@ const KB = {
    "id": "nh_bend_secondary",
    "name": "N-H bend (secondary amine)",
    "category": "N-H bend",
+   "vibration": "bend",
    "ranges": [
     {
      "lo": 1500,
@@ -1191,6 +1231,7 @@ const KB = {
    "id": "carbonyl",
    "name": "C=O stretch (carbonyl)",
    "category": "C=O",
+   "vibration": "stretch",
    "reference": 1715,
    "reference_note": "acetone, 1715 cm^-1 neat, 1719 CCl4, 1712 CHCl3",
    "ranges": [
@@ -1284,6 +1325,7 @@ const KB = {
    "id": "amide_I",
    "name": "Amide I (C=O stretch of an amide)",
    "category": "amide",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1720,
@@ -1379,6 +1421,7 @@ const KB = {
    "id": "amide_II",
    "name": "Amide II",
    "category": "amide",
+   "vibration": "coupled stretch and bend",
    "ranges": [
     {
      "lo": 1630,
@@ -1417,6 +1460,7 @@ const KB = {
    "id": "carboxylate",
    "name": "carboxylate ion -COO- antisymmetric stretch",
    "category": "carboxylate",
+   "vibration": "asymmetric stretch",
    "ranges": [
     {
      "lo": 1580,
@@ -1439,6 +1483,7 @@ const KB = {
    "id": "carboxylate_sym",
    "name": "carboxylate ion -COO- symmetric stretch",
    "category": "carboxylate",
+   "vibration": "symmetric stretch",
    "ranges": [
     {
      "lo": 1360,
@@ -1461,6 +1506,7 @@ const KB = {
    "id": "ether",
    "name": "C-O-C antisymmetric stretch (ether)",
    "category": "C-O single bond",
+   "vibration": "asymmetric stretch",
    "ranges": [
     {
      "lo": 1100,
@@ -1517,6 +1563,7 @@ const KB = {
    "id": "epoxide",
    "name": "epoxide C-O-C stretch",
    "category": "C-O single bond",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1250,
@@ -1543,6 +1590,7 @@ const KB = {
    "id": "eo_adduct",
    "name": "ethylene oxide / propylene oxide adduct C-O",
    "category": "C-O single bond",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1110,
@@ -1586,6 +1634,7 @@ const KB = {
    "id": "ester_co",
    "name": "ester C-O stretch (acyl-oxygen)",
    "category": "C-O single bond",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1200,
@@ -1628,20 +1677,43 @@ const KB = {
    "id": "anhydride_co",
    "name": "anhydride C-O stretch",
    "category": "C-O single bond",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1250,
      "hi": 1250,
      "tolerance": 50,
      "intensity": "vs",
-     "note": "cyclic anhydride"
+     "note": "cyclic anhydride",
+     "requires": [
+      [
+       1740,
+       1800
+      ],
+      [
+       1805,
+       1870
+      ]
+     ],
+     "requires_min_relative": 0.12
     },
     {
      "lo": 1050,
      "hi": 1050,
      "tolerance": 50,
      "intensity": "vs",
-     "note": "open-chain anhydride"
+     "note": "open-chain anhydride",
+     "requires": [
+      [
+       1740,
+       1800
+      ],
+      [
+       1805,
+       1870
+      ]
+     ],
+     "requires_min_relative": 0.12
     }
    ],
    "source": "Ch. 8 III.D",
@@ -1651,6 +1723,7 @@ const KB = {
    "id": "peroxide",
    "name": "peroxide O-O stretch",
    "category": "C-O single bond",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 890,
@@ -1667,6 +1740,7 @@ const KB = {
    "id": "nitro_asym",
    "name": "nitro NO2 antisymmetric stretch",
    "category": "nitrogen-oxygen",
+   "vibration": "asymmetric stretch",
    "ranges": [
     {
      "lo": 1601,
@@ -1748,6 +1822,7 @@ const KB = {
    "id": "nitro_sym",
    "name": "nitro NO2 symmetric stretch",
    "category": "nitrogen-oxygen",
+   "vibration": "symmetric stretch",
    "ranges": [
     {
      "lo": 1381,
@@ -1825,6 +1900,7 @@ const KB = {
    "id": "nitroso",
    "name": "nitroso N=O stretch",
    "category": "nitrogen-oxygen",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1620,
@@ -1893,6 +1969,7 @@ const KB = {
    "id": "nitrite",
    "name": "nitrite N=O stretch",
    "category": "nitrogen-oxygen",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1680,
@@ -1914,6 +1991,7 @@ const KB = {
    "id": "nitrosoamine",
    "name": "nitrosoamine N=O stretch",
    "category": "nitrogen-oxygen",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1490,
@@ -1986,6 +2064,7 @@ const KB = {
    "id": "silane",
    "name": "Si-H stretch",
    "category": "silicon",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2280,
@@ -2022,6 +2101,7 @@ const KB = {
    "id": "sime_me",
    "name": "Si-CH3 symmetric deformation",
    "category": "silicon",
+   "vibration": "bend",
    "ranges": [
     {
      "lo": 1280,
@@ -2036,6 +2116,7 @@ const KB = {
    "id": "siloxane",
    "name": "Si-O-Si antisymmetric stretch (siloxane)",
    "category": "silicon",
+   "vibration": "asymmetric stretch",
    "ranges": [
     {
      "lo": 1100,
@@ -2051,6 +2132,7 @@ const KB = {
    "id": "ph",
    "name": "P-H stretch",
    "category": "phosphorus",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2505,
@@ -2065,6 +2147,7 @@ const KB = {
    "id": "po",
    "name": "P=O (phosphoryl) stretch",
    "category": "phosphorus",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1350,
@@ -2086,6 +2169,7 @@ const KB = {
    "id": "po_c",
    "name": "P-O-C stretch (alkyl / aryl phosphinate ester)",
    "category": "phosphorus",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1240,
@@ -2114,6 +2198,7 @@ const KB = {
    "id": "po_op",
    "name": "P-O-P out-of-phase stretch (pyrophosphate)",
    "category": "phosphorus",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1025,
@@ -2134,6 +2219,7 @@ const KB = {
    "id": "sh",
    "name": "S-H stretch",
    "category": "sulfur",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2565,
@@ -2157,6 +2243,7 @@ const KB = {
    "id": "cs",
    "name": "C-S stretch",
    "category": "sulfur",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 715,
@@ -2175,6 +2262,7 @@ const KB = {
    "id": "ss",
    "name": "S-S stretch",
    "category": "sulfur",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 530,
@@ -2195,6 +2283,7 @@ const KB = {
    "id": "so",
    "name": "S=O stretch (sulfoxide / sulfinate / sulfite)",
    "category": "sulfur",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1050,
@@ -2230,6 +2319,7 @@ const KB = {
    "id": "so2_asym",
    "name": "S=O antisymmetric stretch (sulfone / sulfonate / sulfonamide)",
    "category": "sulfur",
+   "vibration": "asymmetric stretch",
    "ranges": [
     {
      "lo": 1430,
@@ -2265,6 +2355,7 @@ const KB = {
    "id": "so2_sym",
    "name": "S=O symmetric stretch (sulfone / sulfonate / sulfonamide)",
    "category": "sulfur",
+   "vibration": "symmetric stretch",
    "ranges": [
     {
      "lo": 1200,
@@ -2300,6 +2391,7 @@ const KB = {
    "id": "cf",
    "name": "C-F stretch",
    "category": "halogen",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1400,
@@ -2316,6 +2408,7 @@ const KB = {
    "id": "ccl",
    "name": "C-Cl stretch",
    "category": "halogen",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 760,
@@ -2338,6 +2431,7 @@ const KB = {
    "id": "cbr",
    "name": "C-Br stretch",
    "category": "halogen",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 700,
@@ -2365,6 +2459,7 @@ const KB = {
    "id": "ci",
    "name": "C-I stretch",
    "category": "halogen",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 600,
@@ -2388,6 +2483,7 @@ const KB = {
    "id": "aldehyde_CH",
    "name": "aldehyde C-H stretch (Fermi doublet)",
    "category": "C-H stretch",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2851,
@@ -2399,7 +2495,15 @@ const KB = {
       [
        2730,
        2800
+      ],
+      [
+       1650,
+       1780
       ]
+     ],
+     "partner_floors": [
+      0,
+      0.1
      ]
     },
     {
@@ -2412,7 +2516,15 @@ const KB = {
       [
        2825,
        2875
+      ],
+      [
+       1650,
+       1780
       ]
+     ],
+     "partner_floors": [
+      0,
+      0.1
      ]
     }
    ],
@@ -2427,6 +2539,7 @@ const KB = {
    "id": "co2_background",
    "name": "CO2 background band (atmospheric artifact)",
    "category": "artifact",
+   "vibration": "artifact",
    "ranges": [
     {
      "lo": 2365,
@@ -2453,6 +2566,7 @@ const KB = {
    "id": "imine",
    "name": "C=N stretch (imine)",
    "category": "C=N",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1690,
@@ -2473,6 +2587,7 @@ const KB = {
    "id": "heteroaromatic",
    "name": "heteroaromatic ring stretch (pyridine, furan, pyran)",
    "category": "heteroaromatic",
+   "vibration": "ring vibration",
    "ranges": [
     {
      "lo": 1600,
@@ -2569,6 +2684,7 @@ const KB = {
    "id": "methyl_branch",
    "name": "CH3 symmetric deformation, split (branched alkyl)",
    "category": "C-H bend",
+   "vibration": "bend",
    "ranges": [
     {
      "lo": 1385,
@@ -2606,6 +2722,7 @@ const KB = {
    "id": "water_artifact",
    "name": "water band (moisture or isolated H2O)",
    "category": "artifact",
+   "vibration": "artifact",
    "ranges": [
     {
      "lo": 1630,
@@ -2637,6 +2754,7 @@ const KB = {
    "id": "arom_1H",
    "name": "aromatic C-H out-of-plane bend (1 isolated ring H)",
    "category": "aromatic C-H out-of-plane",
+   "vibration": "out-of-plane bend",
    "ranges": [
     {
      "lo": 900,
@@ -2652,6 +2770,7 @@ const KB = {
    "id": "isocyanate",
    "name": "N=C=O stretch (isocyanate)",
    "category": "cumulated",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2280,
@@ -2679,6 +2798,7 @@ const KB = {
    "id": "isothiocyanate",
    "name": "N=C=S stretch (isothiocyanate)",
    "category": "cumulated",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2300,
@@ -2703,6 +2823,7 @@ const KB = {
    "id": "azide",
    "name": "N3 stretch (azide)",
    "category": "cumulated",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2160,
@@ -2718,6 +2839,7 @@ const KB = {
    "id": "diazo",
    "name": "C=N=N stretch (diazo compound)",
    "category": "cumulated",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2200,
@@ -2733,6 +2855,7 @@ const KB = {
    "id": "carbodiimide",
    "name": "N=C=N stretch (carbodiimide)",
    "category": "cumulated",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2160,
@@ -2748,6 +2871,7 @@ const KB = {
    "id": "ketene_imine",
    "name": "C=C=N stretch (ketene imine)",
    "category": "cumulated",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2060,
@@ -2763,6 +2887,7 @@ const KB = {
    "id": "oop_arom_5H",
    "name": "aromatic C-H out-of-plane bend, 5 adjacent H",
    "category": "aromatic C-H out-of-plane",
+   "vibration": "out-of-plane bend",
    "ranges": [
     {
      "lo": 770,
@@ -2778,6 +2903,7 @@ const KB = {
    "id": "oop_arom_4H",
    "name": "aromatic C-H out-of-plane bend, 4 adjacent H",
    "category": "aromatic C-H out-of-plane",
+   "vibration": "out-of-plane bend",
    "ranges": [
     {
      "lo": 770,
@@ -2793,6 +2919,7 @@ const KB = {
    "id": "oop_arom_2H",
    "name": "aromatic C-H out-of-plane bend, 2 adjacent H",
    "category": "aromatic C-H out-of-plane",
+   "vibration": "out-of-plane bend",
    "ranges": [
     {
      "lo": 860,
@@ -2808,6 +2935,7 @@ const KB = {
    "id": "bh",
    "name": "B-H stretch (borane)",
    "category": "B-H",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2400,
@@ -2826,6 +2954,7 @@ const KB = {
    "id": "alcohol_co",
    "name": "C-O stretch (alcohol / phenol)",
    "category": "C-O single bond",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 1100,
@@ -2869,6 +2998,7 @@ const KB = {
    "id": "oop_overtone",
    "name": "overtone of an olefin C-H out-of-plane bend",
    "category": "overtone",
+   "vibration": "overtone",
    "ranges": [
     {
      "lo": 1820,
@@ -2913,6 +3043,7 @@ const KB = {
    "id": "oop_trisub",
    "name": "C-H out-of-plane wag, trisubstituted alkene (R2C=CHR)",
    "category": "C-H out-of-plane",
+   "vibration": "wag",
    "ranges": [
     {
      "lo": 820,
@@ -2928,6 +3059,7 @@ const KB = {
    "id": "cyclopropyl_ch",
    "name": "cyclopropyl ring CH2 stretch",
    "category": "C-H stretch",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 3085,
@@ -2976,6 +3108,7 @@ const KB = {
    "id": "bohlmann_ch",
    "name": "Bohlmann C-H stretch (C-H trans-diaxial to an O or N lone pair)",
    "category": "C-H stretch",
+   "vibration": "stretch",
    "ranges": [
     {
      "lo": 2837,
@@ -2993,6 +3126,7 @@ const KB = {
    "id": "arom_v12_raman",
    "name": "aromatic ring breathing, in-plane (v12)",
    "category": "aromatic ring",
+   "vibration": "ring vibration",
    "ranges": [
     {
      "lo": 1010,
@@ -3009,6 +3143,7 @@ const KB = {
    "id": "m_co_terminal",
    "name": "terminal metal carbonyl M-C#O stretch",
    "category": "organometallic",
+   "vibration": "stretch",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.6,
@@ -3038,6 +3173,7 @@ const KB = {
    "id": "m_co_bridging",
    "name": "bridging metal carbonyl M-(u-CO)-M stretch",
    "category": "organometallic",
+   "vibration": "stretch",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.5,
@@ -3067,6 +3203,7 @@ const KB = {
    "id": "m_h_stretch",
    "name": "metal-hydride M-H stretch",
    "category": "organometallic",
+   "vibration": "stretch",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.4,
@@ -3104,6 +3241,7 @@ const KB = {
    "id": "m_olefin_pi",
    "name": "pi-bonded olefin C=C stretch (metal complex)",
    "category": "organometallic",
+   "vibration": "stretch",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.4,
@@ -3133,6 +3271,7 @@ const KB = {
    "id": "m_cp_ring",
    "name": "cyclopentadienyl (eta5-Cp) ring mode",
    "category": "organometallic",
+   "vibration": "ring vibration",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.5,
@@ -3213,6 +3352,7 @@ const KB = {
    "id": "m_c_stretch",
    "name": "metal-carbon M-C stretch (organometallic)",
    "category": "organometallic",
+   "vibration": "stretch",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.4,
@@ -3242,6 +3382,7 @@ const KB = {
    "id": "m_x_stretch",
    "name": "metal-halogen M-X stretch (terminal)",
    "category": "organometallic",
+   "vibration": "stretch",
    "organometallic": true,
    "default_off": true,
    "commonness": 0.3,
@@ -3830,7 +3971,9 @@ const KB = {
       ]
      ],
      "require_c_c": true,
-     "then": "=CH2 wag of a vinylidene R2C=CH2 (Ch. 3 III.B.3)"
+     "then": "=CH2 wag of a vinylidene R2C=CH2 (Ch. 3 III.B.3)",
+     "confidence": "medium",
+     "alkene_pattern": "vinylidene"
     },
     {
      "bands": [
@@ -3840,7 +3983,9 @@ const KB = {
       ]
      ],
      "require_c_c": true,
-     "then": "=CH2 wag of a vinyl R-CH=CH2 (Ch. 3 III.B.5)"
+     "then": "=CH2 wag of a vinyl R-CH=CH2 (Ch. 3 III.B.5)",
+     "confidence": "medium",
+     "alkene_pattern": "vinyl"
     },
     {
      "bands": [
@@ -3850,7 +3995,9 @@ const KB = {
       ]
      ],
      "require_c_c": true,
-     "then": "trans wag of a vinyl group (Ch. 3 III.B.5)"
+     "then": "trans wag of a vinyl group (Ch. 3 III.B.5)",
+     "confidence": "medium",
+     "alkene_pattern": "vinyl"
     },
     {
      "bands": [
@@ -3860,7 +4007,9 @@ const KB = {
       ]
      ],
      "require_c_c": true,
-     "then": "trans C-H wag of R-CH=CH-R (Ch. 3 III.B.4)"
+     "then": "trans C-H wag of R-CH=CH-R (Ch. 3 III.B.4)",
+     "confidence": "medium",
+     "alkene_pattern": "trans"
     },
     {
      "bands": [
@@ -3871,7 +4020,9 @@ const KB = {
      ],
      "require_c_c": true,
      "broad": true,
-     "then": "cis C-H wag of R-CH=CH-R; not a good group frequency (Ch. 3 III.B.6)"
+     "then": "cis C-H wag of R-CH=CH-R; not a good group frequency (Ch. 3 III.B.6)",
+     "confidence": "medium",
+     "alkene_pattern": "cis"
     },
     {
      "bands": [
@@ -3881,17 +4032,20 @@ const KB = {
       ]
      ],
      "require_c_c": true,
-     "then": "C-H out-of-plane wag of a trisubstituted alkene R2C=CHR, 820 +/- 20 cm^-1 (Mayo Fig. 3.1, Ch. 3 III.B.7)"
+     "then": "C-H out-of-plane wag of a trisubstituted alkene R2C=CHR, 820 +/- 20 cm^-1 (Mayo Fig. 3.1, Ch. 3 III.B.7)",
+     "confidence": "medium",
+     "alkene_pattern": "trisubstituted"
     }
    ],
    "note": "The C=C stretch rules do not fire when a carbonyl is already established in the same window: Mayo Ch. 8 puts the amide C=O at 1650 and Ning Ex. 5.1 reads 1649 as an amide, not an alkene."
   },
   "aromatic_substitution": {
    "source": "Mayo Ch. 5, Tables 5.2 and 5.3 (p. 125-126)",
-   "note": "Interpret the out-of-plane pattern only after finding ring evidence (Mayo Ch. 5, Tables 5.2-5.3; Ning Ch. 5.3.1.3). Strongly polar substituents can invalidate the substitution test (Ning Ch. 5).",
+   "note": "Interpret the out-of-plane pattern only after finding ring evidence (Mayo Ch. 5, Tables 5.2-5.3; Ning Ch. 5.3.1.3). Strongly polar substituents can invalidate the substitution test (Ning Ch. 5). The pattern is fixed by the strong all-in-phase out-of-plane bend (Mayo Ch. 5), so every rule carries a floor on that band: a band at a tenth of the strongest band in the spectrum does not fix a substitution pattern.",
    "rules": [
     {
      "pattern": "monosubstituted",
+     "min_relative": 0.1,
      "strong_band": [
       [
        770,
@@ -3909,6 +4063,7 @@ const KB = {
     },
     {
      "pattern": "ortho",
+     "min_relative": 0.1,
      "strong_band": [
       [
        770,
@@ -3920,6 +4075,7 @@ const KB = {
     },
     {
      "pattern": "meta",
+     "min_relative": 0.1,
      "strong_band": [
       [
        810,
@@ -3937,6 +4093,7 @@ const KB = {
     },
     {
      "pattern": "para",
+     "min_relative": 0.1,
      "strong_band": [
       [
        860,
@@ -3957,6 +4114,7 @@ const KB = {
     },
     {
      "pattern": "1,2,3-trisubstituted",
+     "min_relative": 0.1,
      "strong_band": [
       [
        810,
@@ -3974,6 +4132,7 @@ const KB = {
     },
     {
      "pattern": "1,2,4-trisubstituted",
+     "min_relative": 0.1,
      "strong_band": [
       [
        860,
@@ -3991,6 +4150,7 @@ const KB = {
     },
     {
      "pattern": "1,3,5-trisubstituted",
+     "min_relative": 0.1,
      "strong_band": [
       [
        900,
@@ -4041,21 +4201,16 @@ const KB = {
       ],
       [
        1000,
-       1200
+       1125
       ]
      ],
-     "then": "aliphatic ester, C=O plus the acyl C-O band (Table 7.7, Ch. 8 III.C)",
+     "then": "Ester candidate: carbonyl and two separated C-O regions (Mayo Ch. 7 Table 7.7, Ch. 8 III.C).",
      "partner_min_relative": [
-      0.25,
+      0.3,
       0.15
      ],
-     "exclude": [
-      [
-       1740,
-       1715
-      ]
-     ],
-     "note_partner_check": "Mayo Ch. 8 III.C.2-3: an ester is a mixed ether, so it has the acyl C-O at 1200 +/- 50 cm^-1 AND a second, weaker C-O band, and 'ketones do not have these bands'. The ketone's own carbonyl window excludes the reading: the NIST acetone vapour's CH3-C(=O) deformation at 1218 cm^-1 falls where the acyl C-O would be, and acetone's C=O at 1739 cm^-1 is in the ketone's window (Mayo Ch. 7 Table 7.7 gives the aliphatic ketone's C=O at 1740-1715 and the aliphatic ester's at 1755-1735)."
+     "note_partner_check": "The acyl C-O window is the book value 1200 +/- 50 cm^-1 (Mayo Ch. 8 III.C.2.a) and the second C-O window is narrowed so two adjacent fine-structure lines cannot fill both windows. A nearby carbonyl shoulder alone does not exclude an ester. The acyl C-O is very strong in the book, so the partner floor is 0.3: a band at a quarter of the strongest band in the spectrum is not an acyl C-O.",
+     "min_relative": 0.25
     },
     {
      "bands": [
@@ -4064,7 +4219,8 @@ const KB = {
        1735
       ]
      ],
-     "then": "Possible aliphatic ester (Table 7.7); confirm with the C-O band near 1200"
+     "then": "Carbonyl in the ester / ketone overlap (Table 7.7); check independent C-O bands and sampling phase before assigning the subtype.",
+     "min_relative": 0.15
     },
     {
      "bands": [
@@ -4107,7 +4263,8 @@ const KB = {
        1675
       ]
      ],
-     "then": "Possible conjugated ketone (Table 7.7)"
+     "then": "Possible conjugated ketone (Table 7.7)",
+     "min_relative": 0.15
     },
     {
      "bands": [
@@ -4122,7 +4279,8 @@ const KB = {
        1735
       ]
      ],
-     "then": "Possible aldehyde (Table 7.7)"
+     "then": "Possible aldehyde (Table 7.7)",
+     "min_relative": 0.15
     },
     {
      "bands": [
@@ -4156,7 +4314,11 @@ const KB = {
      "then": "secondary amide, Amide I plus Amide II (Ch. 8 I.A)",
      "amide_pair": true,
      "contour": true,
-     "note_partner_check": "Amide II (1570-1530) is clear of the aromatic v8a/v8b (1600/1580), so a benzene ring cannot satisfy it."
+     "note_partner_check": "Amide II (1570-1530) is clear of the aromatic v8a/v8b (1600/1580), so a benzene ring cannot satisfy it.",
+     "min_relative": 0.15,
+     "partner_min_relative": [
+      0.05
+     ]
     },
     {
      "bands": [
@@ -4239,7 +4401,11 @@ const KB = {
       ]
      ],
      "then": "primary amine, N-H stretches plus NH2 scissoring near 1620 (Ch. 6 V.E)",
-     "nh_count": 2
+     "nh_count": 2,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.04
+     ]
     },
     {
      "bands": [
@@ -4259,7 +4425,11 @@ const KB = {
       ]
      ],
      "then": "secondary amine, one N-H stretch plus a bend near 1500 (Ch. 6 V.E)",
-     "nh_count": 1
+     "nh_count": 1,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.04
+     ]
     }
    ]
   },
@@ -4277,7 +4447,7 @@ const KB = {
        1250
       ]
      ],
-     "then": "alcohol, broad O-H with a C-O band in 1160-1040 (Ch. 6 IV.A)",
+     "then": "Alcohol candidate: O-H stretch with C-O absorption. Free O-H can be sharp, hydrogen-bonded O-H is generally broad (Mayo Ch. 6 IV.A).",
      "min_relative": 0.1,
      "partner_min_relative": [
       0.2
@@ -4672,7 +4842,7 @@ const KB = {
       ]
      ],
      "max_relative": 0.2,
-     "then": "a weak band near 1700 cm^-1 does not indicate a carbonyl: the carbonyl band is strong, so treat the carbonyl as an impurity (Ning Ch. 5.5.1.1)",
+     "then": "A weak band near 1700 cm^-1 alone gives little evidence about carbonyl or impurity. Assess any separate strong carbonyl-region peak independently (Ning Ch. 5.5.1.1).",
      "demote_ir": "carbonyl"
     },
     {
@@ -4717,6 +4887,63 @@ const KB = {
      ],
      "then": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).",
      "count": 2
+    }
+   ]
+  },
+  "family_evidence": {
+   "rules": [
+    {
+     "bands": [
+      [
+       3010,
+       3100
+      ],
+      [
+       1480,
+       1525
+      ],
+      [
+       680,
+       900
+      ]
+     ],
+     "min_relative": 0.04,
+     "partner_min_relative": [
+      0.08,
+      0.1
+     ],
+     "confidence": "medium",
+     "then": "Aromatic ring candidate: aromatic C-H stretch, ring vibration and out-of-plane C-H bending together (Mayo Ch. 5). Confirm substitution separately."
+    },
+    {
+     "bands": [
+      [
+       1050,
+       1150
+      ],
+      [
+       2850,
+       2995
+      ]
+     ],
+     "min_relative": 0.25,
+     "partner_min_relative": [
+      0.1
+     ],
+     "confidence": "low",
+     "exclude_significant": [
+      [
+       1650,
+       1850,
+       0.15
+      ],
+      [
+       3150,
+       3700,
+       0.1
+      ]
+     ],
+     "then": "Ether candidate: C-O-C region and aliphatic C-H without a substantial carbonyl or O-H stretch. Fingerprint overlap with other groups limits specificity (Mayo Ch. 8 III.B)."
     }
    ]
   }
@@ -4773,9 +5000,334 @@ const KB = {
    }
   ]
  },
+ "expected_classes": {
+  "_note": "The classes a user may say the sample contains. Each names the findings that assert it and the knowledge-base groups whose bands carry it, so the tool checks the expectation against the evidence instead of assuming it. A class is never assumed: the verdict comes from the same rules the tool uses without an expectation, and a class the spectrum does not support comes back as band or missing, not as a confirmation.",
+  "alcohol": {
+   "label": "alcohol / phenol (O-H)",
+   "groups": [
+    "oh_stretch",
+    "alcohol_co",
+    "oh_bend",
+    "oh_oop"
+   ],
+   "asserts": [
+    [
+     "alcohol type",
+     "alcohol candidate"
+    ]
+   ],
+   "needs": "an O-H stretch together with the C-O band (Mayo Ch. 6 IV.A)"
+  },
+  "ether": {
+   "label": "ether (C-O-C)",
+   "groups": [
+    "ether",
+    "epoxide",
+    "eo_adduct"
+   ],
+   "asserts": [
+    [
+     "family evidence",
+     "ether candidate"
+    ]
+   ],
+   "needs": "the C-O-C stretch near 1100 with aliphatic C-H and no substantial carbonyl or O-H (Mayo Ch. 8 III.B)"
+  },
+  "ester": {
+   "label": "ester",
+   "groups": [
+    "carbonyl",
+    "ester_co"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "ester candidate"
+    ],
+    [
+     "carbonyl type",
+     "ester / ketone overlap"
+    ]
+   ],
+   "needs": "the carbonyl near 1735-1755 with two separated C-O regions (Mayo Ch. 7 Table 7.7, Ch. 8 III.C)"
+  },
+  "ketone": {
+   "label": "ketone",
+   "groups": [
+    "carbonyl"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "open-chain ketone"
+    ],
+    [
+     "carbonyl type",
+     "conjugated ketone"
+    ],
+    [
+     "carbonyl type",
+     "ester / ketone overlap"
+    ]
+   ],
+   "needs": "a carbonyl at 1700-1725 (aliphatic) or 1675-1700 (conjugated), with no C-O partner (Mayo Table 7.7)"
+  },
+  "aldehyde": {
+   "label": "aldehyde",
+   "groups": [
+    "carbonyl",
+    "aldehyde_CH"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "possible aldehyde"
+    ]
+   ],
+   "needs": "the carbonyl near 1720-1735 with the aldehyde C-H Fermi doublet (Mayo Ch. 7, Table 7.7)"
+  },
+  "carboxylic_acid": {
+   "label": "carboxylic acid",
+   "groups": [
+    "carbonyl",
+    "acid_2600",
+    "acid_oh_oop"
+   ],
+   "asserts": [
+    [
+     "alcohol type",
+     "carboxylic acid"
+    ]
+   ],
+   "needs": "the carbonyl near 1710-1725 with the broad O-H, the 2600 cm^-1 sum tones and the dimer band near 950 (Mayo Ch. 6 IV.B)"
+  },
+  "amide": {
+   "label": "amide",
+   "groups": [
+    "amide_I",
+    "amide_II",
+    "nh2_scissor",
+    "nh_stretch",
+    "carbonyl"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "amide"
+    ],
+    [
+     "carbonyl below 1700",
+     "amide"
+    ],
+    [
+     "secondary amide",
+     "amide"
+    ]
+   ],
+   "needs": "Amide I plus Amide II, or Amide I plus NH2 scissoring for a primary amide (Mayo Ch. 8 I.A)"
+  },
+  "amine": {
+   "label": "amine",
+   "groups": [
+    "nh_stretch",
+    "nh2_scissor",
+    "nh2_wag",
+    "nh_bend_secondary"
+   ],
+   "asserts": [
+    [
+     "amine type",
+     "amine"
+    ]
+   ],
+   "needs": "N-H stretches plus the NH2 scissoring near 1620 (primary), or one N-H stretch plus a bend near 1500 (secondary) (Mayo Ch. 6 V.E)"
+  },
+  "anhydride": {
+   "label": "anhydride",
+   "groups": [
+    "carbonyl",
+    "anhydride_co"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "anhydride"
+    ]
+   ],
+   "needs": "the coupled C=O doublet, 1810-1855 with 1740-1770 (Mayo Ch. 7 III.D)"
+  },
+  "acid_halide": {
+   "label": "acid halide",
+   "groups": [
+    "carbonyl"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "acid halide"
+    ]
+   ],
+   "needs": "a carbonyl above 1800 (Mayo Table 7.7)"
+  },
+  "nitrile": {
+   "label": "nitrile (C#N)",
+   "groups": [
+    "nitrile",
+    "isonitrile",
+    "thiocyanate",
+    "cyanide_ion"
+   ],
+   "asserts": [],
+   "needs": "a sharp C#N stretch near 2250 (Mayo Ch. 4 II.A.1). The tool has no whole-spectrum rule for it, so it reports the band, not a confirmed group"
+  },
+  "alkyne": {
+   "label": "alkyne (C#C)",
+   "groups": [
+    "cc_triple",
+    "ch_sp",
+    "cc_triple_bend"
+   ],
+   "asserts": [],
+   "needs": "the C#C stretch near 2120-2225 with the acetylenic C-H stretch near 3300 (Mayo Ch. 4 I.A). No whole-spectrum rule, so the band is reported"
+  },
+  "alkene": {
+   "label": "alkene (C=C)",
+   "groups": [
+    "cc_stretch",
+    "ch_sp2",
+    "ch_olefin_terminal",
+    "ch_olefin_nonterminal",
+    "oop_vinylidene",
+    "oop_vinyl_terminal",
+    "oop_vinyl_trans",
+    "oop_trans",
+    "oop_cis",
+    "oop_trisub"
+   ],
+   "asserts": [
+    [
+     "alkene",
+     "c=c stretch"
+    ],
+    [
+     "alkene substitution",
+     "wag"
+    ]
+   ],
+   "needs": "the C=C stretch near 1640-1680 with an out-of-plane C-H wag (Mayo Ch. 3)"
+  },
+  "aromatic": {
+   "label": "aromatic ring",
+   "groups": [
+    "arom_ring",
+    "arom_pucker",
+    "arom_v6b",
+    "arom_1H",
+    "oop_arom_5H",
+    "oop_arom_4H",
+    "oop_arom_2H",
+    "oop_cis_arom",
+    "arom_sumtone"
+   ],
+   "asserts": [
+    [
+     "aromatic ring skeleton",
+     "ring"
+    ],
+    [
+     "family evidence",
+     "aromatic ring candidate"
+    ],
+    [
+     "aromatic substitution",
+     "benzene"
+    ]
+   ],
+   "needs": "aromatic C-H near 3030, the ring vibrations near 1600 and 1500, and the out-of-plane bends (Mayo Ch. 5)"
+  },
+  "nitro": {
+   "label": "nitro (NO2)",
+   "groups": [
+    "nitro_asym",
+    "nitro_sym"
+   ],
+   "asserts": [
+    [
+     "nitrogen oxygen",
+     "nitro"
+    ],
+    [
+     "carboxylate nitro",
+     "nitro"
+    ]
+   ],
+   "needs": "both NO2 stretches, antisymmetric near 1550 and symmetric near 1350 (Mayo Ch. 9 III.B)"
+  },
+  "carboxylate": {
+   "label": "carboxylate ion (-COO-)",
+   "groups": [
+    "carboxylate",
+    "carboxylate_sym"
+   ],
+   "asserts": [
+    [
+     "carboxylate nitro",
+     "carboxylate"
+    ]
+   ],
+   "needs": "the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Mayo Ch. 8 I.D.2b)"
+  },
+  "alkyl_halide": {
+   "label": "alkyl halide (C-X)",
+   "groups": [
+    "ccl",
+    "cbr",
+    "ci",
+    "cf"
+   ],
+   "asserts": [],
+   "needs": "the C-X stretch in the fingerprint region (Mayo Ch. 9 HALOGEN). No whole-spectrum rule, so the band is reported"
+  },
+  "sulfur": {
+   "label": "sulfur group (S-H / C-S / S=O)",
+   "groups": [
+    "sh",
+    "cs",
+    "ss",
+    "so",
+    "so2_asym",
+    "so2_sym"
+   ],
+   "asserts": [],
+   "needs": "S-H near 2550 or S=O near 1050-1350 (Mayo Ch. 9 II). No whole-spectrum rule, so the band is reported"
+  },
+  "phosphorus": {
+   "label": "phosphorus group (P=O / P-O-C)",
+   "groups": [
+    "ph",
+    "po",
+    "po_c",
+    "po_op"
+   ],
+   "asserts": [],
+   "needs": "P=O near 1250 with P-O-C (Mayo Ch. 9 III). No whole-spectrum rule, so the band is reported"
+  },
+  "silicon": {
+   "label": "silicon group (Si-O-Si / Si-H)",
+   "groups": [
+    "silane",
+    "siloxane",
+    "sime_me"
+   ],
+   "asserts": [],
+   "needs": "Si-O-Si near 1050-1100 with Si-CH3 near 1260 (Mayo Ch. 9). No whole-spectrum rule, so the band is reported"
+  }
+ },
  "regions": {
   "source": "Ning Ch. 5.3; the same six regions are used in Mayo Ch. 2-9",
   "note": "The fingerprint region begins below 1300 cm^-1.",
+  "principle": "Ning Ch. 5.1: in the fingerprint region many bands show only an overall characteristic of the compound, like a human fingerprint, so the bands there are used to compare an unknown compound with a known compound. Mayo Ch. 1 II: below 1500 cm^-1 a band may be a group frequency or a fingerprint frequency, and a band at the right frequency does not prove the group is present, because it may be there by chance; a group frequency below 1500 cm^-1 should be characterized by something besides its frequency (very intense, unusually broad, unusually sharp, or a doublet); in the fingerprint region the absence of a group frequency is more reliable evidence than its presence; the best way to use the region is to raise specific questions in the high-wavenumber region and come here to seek the answers.",
+  "boundary_note": "Mayo Ch. 1 II takes 1500 cm^-1 as the dividing point between the group-frequency region and the fingerprint region; Ning Ch. 5.3.2 puts the boundary at 1300 cm^-1, obtained by experiment. The six regions below follow Ning Ch. 5.3, so this walkthrough puts the fingerprint region below 1300 cm^-1.",
   "list": [
    {
     "lo": 4000,
@@ -7886,11 +8438,12 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       let partnerOptions = (range.requires || []).map(pair =>
         others.filter(value => value >= Math.min(...pair) && value <= Math.max(...pair)
                                && !blocked.has(value)));
-      if (partnerFloor && relatives) {
-        partnerOptions = partnerOptions.map(row => row.filter(value => {
-          const rel = relatives[value];
-          return rel === undefined || rel >= partnerFloor;
-        }));
+      if (relatives) {
+        const floors = range.partner_floors || [];
+        partnerOptions = partnerOptions.map((row, i) => {
+          const floor = floors[i] ?? partnerFloor ?? 0;
+          return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
+        });
       }
       const supported = distinctMatches(partnerOptions) !== null;
       /* the band is TOO STRONG for this range's group, so this range
@@ -8102,6 +8655,10 @@ function mineralHits(wn) {
 function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {}, shapes = {}) {
   spectrum = spectrum || "ir";
   const allWns = peaks.map(p => p.wavenumber);
+  /* the groups the user said the sample contains; a candidate carries the tag
+     so the reading can be followed, but the tag never changes the scoring -
+     the expectation is checked against the evidence, not assumed */
+  const expected = expectedGroups(opts.expect);
   /* the relative height of every observed band, so a rule can insist that
      its PARTNER band is a real absorption and not a weak band that merely
      falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
@@ -8118,6 +8675,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         groupId: h.group.id,
         name: h.group.name,
         category: h.group.category || "",
+        vibration: h.group.vibration || "",
+        expected: expected.has(h.group.id),
         range: h.range.lo + "-" + h.range.hi,
         tolerance: h.range.tolerance || 0,
         statedIntensity: h.range[spectrum] || h.range.intensity || "",
@@ -8193,7 +8752,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
     }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({
-        groupId: m.id, name: m.name, category: "mineral",
+        groupId: m.id, name: m.name, category: "mineral", expected: false,
         range: m.range, tolerance: 0, statedIntensity: "", note: m.note,
         source: m.source, measured: strengthLabel(p.relative, ""),
         specificity: m.specificity, broad: true, mineral: true,
@@ -8203,7 +8762,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
     const lat = latticeNote(p.wavenumber);
     if (lat && !candidates.length) {
       candidates.push({
-        groupId: "lattice_mode", name: lat.label, category: "mineral",
+        groupId: "lattice_mode", name: lat.label, category: "mineral", expected: false,
         range: Math.min(lat.lo, lat.hi) + "-" + Math.max(lat.lo, lat.hi),
         tolerance: 0, statedIntensity: "", note: lat.note,
         source: "Chukanov et al.; Mayo Ch. 11",
@@ -8247,4 +8806,128 @@ function strengthLabel(rel, hint) {
     if (best <= 1 && m === "strong") return "strong (expected weak)";
   }
   return m;
+}
+
+/* The quick-reference view of the knowledge base: one row per group, in the
+   shape the teaching charts print (group / vibration / range / intensity
+   key). Rows run from the high wavenumber end down. Nothing here is a new
+   rule - every row is the same range the engine uses. */
+const KEY_MAP = {"vvs": "S", "vs": "S", "s": "S", "m-s": "S", "s-m": "S",
+                 "m": "M",
+                 "m-w": "W", "w-m": "W", "w": "W", "vw": "W", "w-vw": "W",
+                 "b": "B"};
+
+function rangeText(r) {
+  const lo = Math.min(r.lo, r.hi), hi = Math.max(r.lo, r.hi);
+  let text = lo === hi ? String(lo) : lo + "-" + hi;
+  const tol = r.tolerance || 0;
+  if (tol) text += " +/- " + tol;
+  return text;
+}
+
+function referenceTable(spectrum = "ir") {
+  const rows = [];
+  for (const g of KB.groups) {
+    if ((g.spectrum ?? "ir") !== spectrum) continue;
+    const ranges = g.ranges.map(r => {
+      const lo = Math.min(r.lo, r.hi), hi = Math.max(r.lo, r.hi);
+      const stated = r[spectrum] || r.intensity || "";
+      return {
+        text: rangeText(r), lo: lo, hi: hi, tolerance: r.tolerance || 0,
+        stated_intensity: stated, key: KEY_MAP[stated] || "",
+        shape: r.require_shape || "", region: (hi - lo) > MAX_GROUP_WIDTH,
+        requires: r.requires || [], note: r.note || "",
+        source: r.source || g.source || ""
+      };
+    });
+    rows.push({id: g.id, name: g.name, category: g.category || "",
+               vibration: g.vibration || "", source: g.source || "",
+               organometallic: Boolean(g.organometallic), ranges: ranges});
+  }
+  const top = row => Math.max(...row.ranges.map(r => r.hi));
+  rows.sort((a, b) => top(b) - top(a));
+  return rows;
+}
+
+/* The functional-group classes a user may name for a sample, and the check
+   that compares them with the evidence. The expectation never changes what
+   the spectrum says: every verdict is read off the findings and the band
+   candidates the tool already produced. */
+function expectedClasses() {
+  const out = {};
+  for (const key of Object.keys(KB.expected_classes || {}))
+    if (!key.startsWith("_")) out[key] = KB.expected_classes[key];
+  return out;
+}
+
+function expectedGroups(expect) {
+  const known = expectedClasses(), out = new Set();
+  for (const key of expect || []) {
+    const spec = known[key];
+    if (spec) for (const id of spec.groups) out.add(id);
+  }
+  return out;
+}
+
+function classesOf(finding) {
+  const topic = finding.topic || "";
+  const text = String(finding.conclusion || "").toLowerCase();
+  const out = [];
+  for (const [key, spec] of Object.entries(expectedClasses())) {
+    for (const [wantTopic, keyword] of spec.asserts || []) {
+      if (topic === wantTopic && text.includes(String(keyword).toLowerCase())) {
+        out.push(key);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+function checkExpected(assignments, findings, expect) {
+  const known = expectedClasses();
+  const wanted = (expect || []).filter(key => Object.hasOwn(known, key));
+  const out = [];
+  for (const key of wanted) {
+    const spec = known[key];
+    const asserted = findings.filter(f => classesOf(f).includes(key));
+    const strong = asserted.filter(f => f.confidence === "high" || f.confidence === "medium");
+    const evidence = [], overlapped = [], missing = [], seen = new Set();
+    for (const a of assignments || []) {
+      for (const c of a.candidates) {
+        if (!spec.groups.includes(c.groupId)) continue;
+        const mark = a.wavenumber + "|" + c.name;
+        if (seen.has(mark)) continue;
+        seen.add(mark);
+        const needs = c.needsAlso || [];
+        const row = {wavenumber: a.wavenumber, name: c.name,
+                     relative: a.relative === undefined ? 0 : a.relative,
+                     needs_also: needs};
+        (c.broad ? overlapped : evidence).push(row);
+        for (const w of needs) missing.push(Math.min(...w) + "-" + Math.max(...w));
+      }
+    }
+    const order = (x, y) => y.relative - x.relative;
+    evidence.sort(order);
+    overlapped.sort(order);
+    let status;
+    if (strong.length) status = "found";
+    else if (asserted.length) status = "possible";
+    else if (evidence.length) status = "band";
+    else if (overlapped.length) status = "overlapped";
+    else status = "missing";
+    const competing = [];
+    if (status !== "found") {
+      for (const f of findings) {
+        if (f.confidence !== "high" && f.confidence !== "medium") continue;
+        const classes = classesOf(f);
+        if (classes.length && !classes.includes(key)) competing.push(f.conclusion);
+      }
+    }
+    out.push({class: key, label: spec.label, status: status,
+              evidence: evidence.slice(0, 8), overlapped: overlapped.slice(0, 8),
+              missing: [...new Set(missing)].sort(), needs: spec.needs,
+              findings: asserted.map(f => f.conclusion), competing: competing});
+  }
+  return out;
 }

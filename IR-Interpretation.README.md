@@ -12,7 +12,15 @@ interface are all inlined. No server, no build step, no network access, and no
 data ever leaves the page.
 
 Drop an IR spectrum on the page, or press **load a demo spectrum** to try it
-immediately.
+immediately. For a batch of IR files, set **second file is** to **compare
+IR spectra** before loading them. The overlay scales each curve independently.
+Use the sample selector for individual spectra and peak assignments.
+
+Under **Review peak**, select a band and save your annotation. Export the
+peak CSV before closing the page to retain notes, candidates, sources, band
+widths, input units and processing settings. Use **Minimum IR peak prominence**
+to filter weak peaks by a percentage of the processed signal span. The CLI
+accepts the same value through `--prominence-percent`.
 
 ## Input formats
 
@@ -49,7 +57,7 @@ sources:
 5. Thompson, *Infrared Spectroscopy*, Pan Stanford 2018
 
 The command line tool (`irana`, same knowledge base) lives in the repository
-and is verified against those sources by 228 automated checks.
+and is verified against those sources by 535 automated checks.
 
 ## Building it
 

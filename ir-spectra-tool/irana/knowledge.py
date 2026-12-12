@@ -279,11 +279,12 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
             # alone can be satisfied by a weak band that belongs to another
             # group (Mayo Ch. 9 III.A.1: both NO2 stretches are strong).
             partner_floor = band.get("requires_min_relative")
-            if partner_floor and relatives:
-                usable = [[wn for wn in row
-                           if (relatives.get(wn) is None
-                               or relatives.get(wn) >= partner_floor)]
-                          for row in usable]
+            if relatives:
+                floors = band.get("partner_floors") or []
+                for index, row in enumerate(usable):
+                    floor = floors[index] if index < len(floors) else (partner_floor or 0)
+                    usable[index] = [wn for wn in row
+                                     if relatives.get(wn) is None or relatives[wn] >= floor]
             supported = distinct_matches(usable) is not None
             # the band is TOO STRONG for this range's group, so this
             # range cannot claim it at all
@@ -512,6 +513,71 @@ def methyl_heteroatom(wn, tol=8):
         if abs(val - wn) <= tol:
             out.append((el, val))
     return out
+
+
+# The quick-reference view prints the short intensity key of the teaching
+# charts (S / M / W, plus B where the book calls the band broad) so that a
+# table can be read at a glance. The tool itself always carries the full
+# intensity word; this is only a display key.
+KEY_MAP = {"vvs": "S", "vs": "S", "s": "S", "m-s": "S", "s-m": "S",
+           "m": "M",
+           "m-w": "W", "w-m": "W", "w": "W", "vw": "W", "w-vw": "W",
+           "b": "B"}
+
+
+def range_text(r):
+    """A range as it is printed: 2960, 2960 +/- 25 or 2960-3100."""
+    lo, hi = min(r["lo"], r["hi"]), max(r["lo"], r["hi"])
+    text = "%d" % lo if lo == hi else "%d-%d" % (lo, hi)
+    tol = r.get("tolerance", 0)
+    if tol:
+        text += " +/- %d" % tol
+    return text
+
+
+def reference_table(spectrum="ir"):
+    """The quick-reference view of the knowledge base: one row per group.
+
+    The teaching charts print one row per band as
+    group / vibration / wavenumber range / intensity key, so this projects
+    the knowledge base into that shape. Rows run from the high wavenumber end
+    down, which is the order the walkthrough reads a spectrum in.
+
+    Nothing here is a new rule: every row is the same range the engine uses,
+    so the table cannot drift from the interpretation.
+    """
+    rows = []
+    for g in GROUPS:
+        if g.get("spectrum", "ir") != spectrum:
+            continue
+        ranges = []
+        for r in g["ranges"]:
+            lo, hi = min(r["lo"], r["hi"]), max(r["lo"], r["hi"])
+            stated = r.get(spectrum, r.get("intensity", "")) or ""
+            ranges.append({
+                "text": range_text(r),
+                "lo": lo,
+                "hi": hi,
+                "tolerance": r.get("tolerance", 0),
+                "stated_intensity": stated,
+                "key": KEY_MAP.get(stated, ""),
+                "shape": r.get("require_shape") or "",
+                "region": (hi - lo) > MAX_GROUP_WIDTH,
+                "requires": r.get("requires") or [],
+                "note": r.get("note") or "",
+                "source": r.get("source") or g.get("source", ""),
+            })
+        rows.append({
+            "id": g["id"],
+            "name": g["name"],
+            "category": g.get("category", ""),
+            "vibration": g.get("vibration", ""),
+            "source": g.get("source", ""),
+            "organometallic": bool(g.get("organometallic")),
+            "ranges": ranges,
+        })
+    rows.sort(key=lambda row: -max(r["hi"] for r in row["ranges"]))
+    return rows
 
 
 def summary():
