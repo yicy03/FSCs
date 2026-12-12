@@ -1,0 +1,59 @@
+slug	title	cas	state	npts	formula
+acetaldehyde	Acetaldehyde	75-07-0	GAS (100 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	3378	C2 H4 O
+acetamide	ACETAMIDE	60-35-5	SOLID (SPLIT MULL, FLUOROLUBE FOR 3800-1340 AND NUJOL FOR 1340-400 CM ^-^1)	4004	C2 H5 N O
+acetanilide	ACETANILIDE	103-84-4	SOLID (SPLIT MULL)	3845	C8 H9 N O
+acetic_acid	ACETIC ACID	64-19-7	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, 10% IN CCl4 FOR 650-250 CM^-^1) VERSUS SOLVENT	3612	C2 H4 O2
+acetone	Acetone	67-64-1	gas	56419	C H3 C O C H3
+acetonitrile	Acetonitrile	75-05-8	gas	56419	C H3 C N
+acetylene	ACETYLENE	74-86-2	GAS (50 mmHg DILUTED TO A TOTAL PRESSURE OF 600 mmHg WITH N2)	3554	C2 H2
+acrylic_acid	2-PROPENOIC ACID	79-10-7	SOLUTION (5% IN CCl4 FOR 3800-1300, 5% IN CS2 FOR 1300-650, AND 5% IN CCl4 FOR 650-240 CM^-^1) VERSUS SOLVENT	3517	C3 H4 O2
+acrylonitrile	2-Propenenitrile	107-13-1	gas	880	C 3 H 3 N
+aniline	ANILINE	62-53-3	LIQUID (NEAT)	4158	C6 H7 N
+benzaldehyde	BENZALDEHYDE	100-52-7	SOLUTION (2% IN CCl4 FOR 3800-1330, 2% IN CS2 FOR 1330-450 CM^-^1)	3956	C7 H6 O
+benzene	Benzene	71-43-2	gas	56417	C6 H6
+benzoic_acid	Benzoic acid	65-85-0	solid	7154	C 7 H 6 O 2
+benzonitrile	BENZONITRILE	100-47-0	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, 10% IN CCl4 FOR 650-240 CM^-^1) VERSUS SOLVENT	3618	C7 H5 N
+benzyl_alcohol	Benzylalcohol	100-51-6	gas	825	C 7 H 8 O
+bromomethane	Methane, bromo-	74-83-9	gas	880	C H 3 Br
+carbon_tetrachloride	Carbon Tetrachloride	56-23-5	gas	56417	C Cl4
+chloroform	Chloroform	67-66-3	gas	56417	C H Cl3
+cyclohexanol	Cyclohexanol	108-93-0	liquid	15345	C 6 H 12 O
+cyclohexanone	CYCLOHEXANONE	108-94-1	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, AND 10% CCl4 FOR 650-240 CM^-^1) VERSUS SOLVENT	3611	C6 H10 O
+cyclohexene	CYCLOHEXENE	110-83-8	LIQUID (60 mmHg DILUTED TO A TOTAL PRESSURE OF 600 mmHg WITH NITROGEN)	3880	C6 H10
+dichloromethane	Methylene Chloride	75-09-2	gas	880	C H 2 Cl 2
+diethyl_ether	ETHYL ETHER	60-29-7	GAS (50 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	3635	C4 H10 O
+dimethyl_ether	Dimethyl ether	115-10-6	gas	880	C 2 H 6 O
+dimethyl_sulfone	Dimethyl sulfone	67-71-0	gas	880	C 2 H 6 O 2 S
+dimethyl_sulfoxide	DIMETHYL SULFOXIDE	67-68-5	LIQUID (NEAT)	5206	C2 H6 O S
+dimethylamine	METHANAMINE, N-METHYL-	124-40-3	GAS (16 mmHg DILUTED TO A TOTAL PRESSURE OF 600 mmHg WITH N2)	3897	C2 H7 N
+dimethylformamide	FORMAMIDE, N,N-DIMETHYL-	68-12-2	LIQUID (NEAT)	3847	C3 H7 N O
+ethanol	Ethanol	64-17-5	gas	56419	C2 H5 O H
+ethyl_acetate	Ethyl Acetate	141-78-6	gas	56419	C H3 C O2 C H2 C H3
+ethylene_glycol	1,2-ETHANEDIOL	107-21-1	LIQUID (NEAT)	3843	C2 H6 O2
+fluorobenzene	Benzene, fluoro-	462-06-6	GAS (50 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	3395	C6 H5 F
+formaldehyde	FORMALDEHYDE	50-00-0	SOLUTION (UNKNOWN CONCENTRATION IN CCl4) VS. CCl4	3694	C H2 O
+formamide	Formamide	75-12-7	LIQUID (NEAT)	3419	C H3 N O
+formic_acid	FORMIC ACID	64-18-6	GAS (20 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	2461	C H2 O2
+glycerol	Glycerol	56-81-5	gas	825	C 3 H 8 O 3
+hexanal	Hexanal	66-25-1	gas	880	C 6 H 12 O
+hexyl_acetate	Acetic acid, hexyl ester	142-92-7	gas	880	C 8 H 16 O 2
+iodomethane	Methane, iodo-	74-88-4	gas	880	C H 3 I
+isoamyl_acetate	1-Butanol, 3-methyl-, acetate	123-92-2	gas	880	C 7 H 14 O 2
+methyl_acetate	ACETIC ACID, METHYL ESTER	79-20-9	SOLUTION (10% IN CCl4 FOR 3800-1330, 10% IN CS2 FOR 1330-460 CM^-^1)	3913	C3 H6 O2
+methyl_benzoate	BENZOIC ACID, METHYL ESTER	93-58-3	SOLUTION (10% IN CCl4 FOR 3800-1350, 10% IN CS2 FOR 1350-450 CM^-^1)	3915	C8 H8 O2
+methyl_tbutyl_ether	Propane, 2-methoxy-2-methyl-	1634-04-4	gas	880	C 5 H 12 O
+methylamine	Methylamine	74-89-5	gas	880	C H 5 N
+nitrobenzene	Benzene, nitro-	98-95-3	gas	880	C 6 H 5 N O 2
+nitrobenzene_old	Benzene, nitro-	98-95-3	gas	880	C 6 H 5 N O 2
+nitromethane	Methane, nitro-	75-52-5	GAS (20 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	3331	C H3 N O2
+phenol	PHENOL	108-95-2	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, 10% IN CCl4 FOR 650-250 CM^-^1) VERSUS SOLVENT	3604	C6 H6 O
+propanoic_acid	Propanoic acid	79-09-4	gas	880	C 3 H 6 O 2
+propionitrile	Propanenitrile	107-12-0	gas	880	C 3 H 5 N
+propyne	Propyne	74-99-7	GAS (50 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	3337	C3 H4
+pyridine	Pyridine	110-86-1	liquid	15345	C 5 H 5 N
+styrene	BENZENE, ETHENYL-	100-42-5	GAS (6 mmHg DILUTED TO A TOTAL PRESSURE OF 600 mmHg WITH N2)	3900	C8 H8
+thiophene	Thiophene	110-02-1	liquid	15345	C 4 H 4 S
+toluene	Toluene	108-88-3	gas	56419	C H3 C6 H5
+triethylamine	Triethylamine	121-44-8	gas	880	C 6 H 15 N
+trimethylamine	Trimethylamine	75-50-3	GAS (100 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	3325	C3 H9 N
+urea	Urea	57-13-6	solid	7153	N H 2 C O N H 2

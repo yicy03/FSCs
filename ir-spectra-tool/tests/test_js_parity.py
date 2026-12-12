@@ -82,7 +82,8 @@ def python_side():
 def normalize(value):
     aliases = {"groupId": "group_id", "statedIntensity": "stated_intensity", "needsAlso": "needs_also",
                "structureNotes": "structure_notes", "ramanStrong": "raman_strong",
-               "ramanConfirmed": "raman_confirmed", "ramanNotes": "raman_notes"}
+               "ramanConfirmed": "raman_confirmed", "ramanNotes": "raman_notes",
+               "noiseMultiple": "noise_multiple", "aboveNoise": "above_noise"}
     if isinstance(value, list):
         return [normalize(item) for item in value]
     if isinstance(value, dict):

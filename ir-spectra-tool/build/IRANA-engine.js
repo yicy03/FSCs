@@ -9,23 +9,153 @@
    Reading a spectrum
    --------------------------------------------------------------------- */
 function parseSpectrum(text, fileName) {
-  const lines = text.split(/\r?\n/);
-  const xs = [], ys = [];
-  const jcamp = /\.(dx|jdx|jcm)$/i.test(fileName || "") || /##(XY|TITLE)/i.test(text.slice(0, 4000));
-  let inXY = false;
   const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
-  for (const line of lines) {
-    const row = (jcamp ? line.split("$$")[0] : line).trim();
+  const isJcamp = /\.(dx|jdx|jcm)$/i.test(fileName || "") ||
+                  /##(XYDATA|TITLE)/i.test(text.slice(0, 4000));
+  if (isJcamp) return parseJcamp(text, fileName);
+
+  const xs = [], ys = [];
+  for (const line of text.split(/\r?\n/)) {
+    const row = line.trim();
     if (!row) continue;
-    if (jcamp && row.startsWith("##")) { inXY = row.slice(2).trimStart().toUpperCase().startsWith("XY"); continue; }
-    if (jcamp && !inXY) continue;
     const parts = row.split(/[,;\s]+/);
-    const valid = parts.every(token => number.test(token) && Number.isFinite(Number(token)));
-    if (jcamp && (!valid || parts.length !== 2)) throw new Error("expected explicit JCAMP X,Y pairs; packed data are not supported");
-    if (valid && parts.length >= 2) { xs.push(Number(parts[0])); ys.push(Number(parts[1])); }
+    if (parts.length < 2) continue;
+    if (!parts.every(token => number.test(token))) continue;
+    const a = Number(parts[0]), b = Number(parts[1]);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+    xs.push(a); ys.push(b);
   }
   if (!xs.length) throw new Error("no numeric data found in " + (fileName || "the file"));
-  /* sort by decreasing wavenumber */
+  const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
+  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]) };
+}
+
+/* A JCAMP-DX reader that follows the FORMAT, not a subset of it.
+
+   Four things the earlier reader got wrong, each of which makes a REAL
+   published spectrum unreadable or mis-read:
+
+   1. PACKED DATA - the compact `##XYDATA=(X++(Y..Y))` form stores one X
+      per line followed by several Y values.  NIST, most instruments and
+      every Coblentz card use it; the old reader threw "packed data are
+      not supported" on all of them.
+   2. `##XFACTOR` scales the X values and `##DELTAX` gives the increment.
+   3. `##XUNITS=MICROMETERS` means the file stores WAVELENGTH, so the axis
+      must become 10000/lambda.
+   4. In the packed form the printed X belongs to the FIRST Y of its line
+      and the rest step by DELTAX - but a card digitised from hard copy
+      has a printed axis that drifts, so the header's FIRSTX/DELTAX/NPOINTS
+      can be trusted where the printed X cannot. */
+function parseJcamp(text, fileName) {
+  const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+  const head = {};
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.startsWith("##")) continue;
+    const eq = line.indexOf("=");
+    if (eq < 0) continue;
+    head[line.slice(2, eq).trim().toUpperCase()] = line.slice(eq + 1).trim();
+  }
+  const num = (key) => {
+    if (!(key in head)) return null;
+    const v = Number(head[key]);
+    return Number.isFinite(v) ? v : null;
+  };
+  const xfactor = num("XFACTOR") !== null ? num("XFACTOR") : (num("XFACT") !== null ? num("XFACT") : 1);
+  let xfactorApplied = xfactor;
+  const yfactor = num("YFACTOR") !== null ? num("YFACTOR") : (num("YFACT") !== null ? num("YFACT") : 1);
+  const xunits = (head["XUNITS"] || "1/CM").toUpperCase();
+  const deltax = num("DELTAX");
+  const firstx = num("FIRSTX");
+  const lastx = num("LASTX");
+  const npoints = num("NPOINTS");
+
+  const parts = text.split("##XYDATA=");
+  if (parts.length < 2) throw new Error("no XYDATA table in " + (fileName || "the file"));
+  const body = parts[1];
+  const table = (body.split(/\r?\n/)[0] || "").trim();
+  const packed = /\(\s*X\s*\+\+\s*\(/.test(table);
+  const yonly = /\(\s*\.\.\s*Y/.test(table);
+
+  const rows = [];
+  /* JCAMP lets a sign act as the DELIMITER between two values, with no
+     space around it: the NIST acetonitrile vapour (56419 points) writes
+     a row as
+         3842.01 2027903 748094-27262 2254399 2505522 2371385
+     where "748094-27262" is TWO values, 748094 and -27262.  Without
+     this the reader stopped at that row and silently returned the first
+     2208 points of a 56419-point spectrum. */
+  const numberAnywhere = /[+-]?\d*\.?\d+(?:[eE][+-]?\d+)?/g;
+  const parseRow = (row) => {
+    const out = [];
+    for (const token of row.split(/[,;\s]+/).filter(Boolean)) {
+      if (number.test(token)) { out.push(Number(token)); continue; }
+      const parts = token.match(numberAnywhere);
+      numberAnywhere.lastIndex = 0;
+      if (parts && parts.length >= 2 && parts.join("") === token) {
+        for (const p of parts) out.push(Number(p));
+        continue;
+      }
+      return null;
+    }
+    return out;
+  };
+  for (const line of body.split(/\r?\n/).slice(1)) {
+    const row = line.split("$$")[0].trim();
+    if (!row) continue;
+    if (row.startsWith("##")) break;
+    const values = parseRow(row);
+    if (!values) break;
+    rows.push(values);
+  }
+
+  let xs = [], ys = [];
+  if (packed) {
+    const printed = [], values = [];
+    for (const row of rows) {
+      if (!row.length) continue;
+      printed.push(row[0]);
+      for (let i = 1; i < row.length; i++) values.push(row[i]);
+    }
+    const n = values.length;
+    if (!n) throw new Error("no Y values in " + (fileName || "the file"));
+    const candA = [];
+    for (const row of rows) {
+      if (!row.length) continue;
+      for (let j = 0; j < row.length - 1; j++) candA.push(row[0] + j * (deltax || 0));
+    }
+    let candB = null;
+    if (firstx !== null && deltax !== null) {
+      candB = [];
+      for (let i = 0; i < n; i++) candB.push(firstx + i * deltax);
+    }
+    if (candB && firstx !== null && lastx !== null) {
+      const spanOk = Math.abs((lastx - firstx) - deltax * (n - 1)) <= Math.abs(deltax) * 2;
+      if ((npoints === null || Math.abs(npoints - n) <= 2) && spanOk) {
+        let drift = 0;
+        for (let i = 0; i < n; i++) drift = Math.max(drift, Math.abs(candA[i] - candB[i]));
+        xs = drift > Math.abs(deltax) ? candB : candA;
+      } else xs = candA;
+    } else if (candB) xs = candB; else xs = candA;
+    ys = values;
+  } else if (yonly) {
+    if (deltax === null) throw new Error("Y-only JCAMP data need ##DELTAX");
+    for (const row of rows) for (const v of row) ys.push(v);
+    /* FIRSTX and DELTAX are already in the final units */
+    const first = firstx !== null ? firstx : 0;
+    for (let i = 0; i < ys.length; i++) xs.push(first + i * deltax);
+    xfactorApplied = 1;
+  } else {
+    for (const row of rows) {
+      if (row.length >= 2) { xs.push(row[0]); ys.push(row[1]); }
+    }
+  }
+  if (!xs.length || !ys.length) throw new Error("no numeric data found in " + (fileName || "the file"));
+
+  xs = xs.map(v => v * xfactorApplied);
+  ys = ys.map(v => v * yfactor);
+  if (xunits.indexOf("MICRO") >= 0 || xunits.indexOf("WAVELENGTH") >= 0) {
+    xs = xs.map(v => 10000 / v);
+  }
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
   return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]) };
 }
@@ -63,15 +193,56 @@ function steps(values) {
   return values.slice(1).map((value,index) => Math.abs(value - values[index])).sort((a,b) => a-b);
 }
 
+/* The noise level of a trace.
+
+   The MEDIAN of the absolute first differences describes how quiet the
+   trace usually is, which is the wrong statistic for a trace whose noise
+   is BURSTY - a digitised raster is smooth where the line is shallow and
+   quantised where it is steep, so the median collapses towards zero while
+   the real jitter is large, the thresholds fall below the noise, and every
+   wiggle is read as a band. A high PERCENTILE of the differences says how
+   far the trace moves when it moves at all. On a clean spectrum it is
+   still tiny, so the thresholds there are unchanged. */
+function estimateNoise(y) {
+  if (y.length < 10) return 0;
+  const diffs = steps(y);
+  if (!diffs.length) return 0;
+  const mad = diffs[Math.floor((diffs.length - 1) * 0.5)] * 1.4826;
+  const burst = diffs[Math.floor((diffs.length - 1) * 0.75)] * 1.4826;
+  return Math.max(mad, burst * 0.5);
+}
+
+/* How many times the noise a band must stand above before it can
+   establish a group on its own. */
+const NOISE_FLOOR_MULTIPLE = 8.0;
+
+/* Bucket a noise ratio to a power of two.
+
+   The ratio is only ever compared with a threshold (8 times the noise),
+   and the two engines compute the prominence slightly differently, so
+   the ratio is bucketed: a band that sits exactly on a boundary (the
+   two engines differ by about one part in a thousand) could still fall
+   in different buckets in the two, so the DECISION is taken once, in
+   the peak finder, and carried as a flag. */
+function noiseBucket(ratio) {
+  if (!(ratio > 0)) return 0;
+  return Math.pow(2, Math.round(Math.log2(ratio)));
+}
+
 function findPeaks(x, y) {
   const orientation = detectOrientation(y);
   const signal = orientation === "transmittance" ? y.map(v => -v) : y;
   let low = Infinity, high = -Infinity;
   for (const value of signal) { low = Math.min(low, value); high = Math.max(high, value); }
   const span = high - low || 1;
-  const noise = y.length < 10 ? 0 : 1.4826 * quantile(steps(signal), 0.5);
-  const minHeight = low + Math.max(2.5 * noise, 0.015 * span);
-  const minProm = Math.max(2 * noise, 0.02 * span);
+  const noise = y.length < 10 ? 0 : estimateNoise(signal);
+  /* The floors must be measured against the trace's own NOISE, not scaled
+     to the spectrum's strongest band: the NIST benzene vapour's 673.9
+     cm^-1 band is at 1.43e-2 and its aromatic ring bands near 1500 are
+     at 1.07e-4, a hundredth of the span, so the whole ring disappeared.
+     The floors were chosen by MEASUREMENT (tests/experiment_floors2.py). */
+  const minHeight = low + Math.max(4.0 * noise, 0.004 * span);
+  const minProm = Math.max(4.0 * noise, 0.004 * span);
   const spacing = x.length > 1 ? quantile(steps(x), 0.5) : 1;
   const distance = Math.max(1, roundEven(3 / (spacing || 1)));
   const maxima = [];
@@ -101,11 +272,87 @@ function findPeaks(x, y) {
     if (prom < minProm) continue;
     peaks.push({wavenumber: decimalRound(x[index], 2), intensity: decimalRound(signal[index], 6),
                 relative: decimalRound(((signal[index]-low)/span), 4), index,
-                prominence: decimalRound(prom, 6)});
+                prominence: decimalRound(prom, 6),
+                /* how far this band stands above the trace's own noise: a
+                   band can be weak beside the spectrum's STRONGEST band
+                   and still be real (the NIST acetonitrile vapour's C#N is
+                   at relative 0.036 but stands many times the noise above
+                   the baseline).  The value is BUCKETED to a power of two because it is
+                   only ever compared with a threshold, and the browser
+                   computes its own prominence, so the two agree only to
+                   about one part in a thousand. */
+                noiseMultiple: noise > 0 ? noiseBucket(prom / noise) : null,
+                /* the DECISION, taken once here so that the two engines
+                   cannot disagree about it */
+                aboveNoise: noise > 0
+                  ? prom >= NOISE_FLOOR_MULTIPLE * noise : false});
   }
   if (peaks.length > 150) { peaks.sort((a,b) => b.intensity-a.intensity); peaks.length = 150; }
-  peaks.sort((a,b) => b.wavenumber-a.wavenumber);
-  return {peaks, orientation};
+  const merged = mergeSplitBands(peaks, x, signal, noise);
+  merged.sort((a,b) => b.wavenumber-a.wavenumber);
+  return {peaks: merged, orientation};
+}
+
+function mergeSplitBands(peaks, x, signal, noiseFloor = 0) {
+  /* Merge two bands that are really ONE band with a shallow dip between.
+
+     A broad band with noise on it is reported as two maxima.  Two maxima
+     are ONE band when the valley between them is shallow COMPARED WITH THE
+     NOISE, and the valley is measured against the STRAIGHT LINE joining the
+     two maxima: a gas-phase vapour trace is not flat, so the raw value of
+     the dip says nothing.  Without this the rotational fine structure of
+     the NIST gas spectra - the acetonitrile C-H cluster - was collapsed
+     into a single band. */
+  if (peaks.length < 2) return peaks;
+  const out = [];
+  for (const peak of peaks) {
+    if (out.length) {
+      const previous = out[out.length - 1];
+      const gap = previous.wavenumber - peak.wavenumber;
+      /* The gap limit must be TIGHT: at 60 cm^-1 the merge joined the
+         NIST acetonitrile's C#N (whose maximum is at 2267) to a
+         neighbouring maximum and reported the band at 2282 - 15 cm^-1
+         off, and outside the 2250 +/- 10 window the book prints. */
+      if (gap > 0 && gap <= 20) {
+        const hi = Math.max(previous.index, peak.index);
+        const loI = Math.min(previous.index, peak.index);
+        let dip = signal[loI], dipIndex = loI;
+        for (let pos = loI + 1; pos < hi; pos++) {
+          if (signal[pos] < dip) { dip = signal[pos]; dipIndex = pos; }
+        }
+        const higher = Math.max(previous.intensity, peak.intensity);
+        const lower = Math.min(previous.intensity, peak.intensity);
+        const spanX = x[hi] - x[loI];
+        const baselineHere = spanX > 0
+          ? signal[loI] + ((x[dipIndex] - x[loI]) / spanX) * (signal[hi] - signal[loI])
+          : Math.min(signal[loI], signal[hi]);
+        const depth = lower - (baselineHere - dip);
+        if (depth <= 12.0 * noiseFloor) {
+          /* the centroid weights must be BASELINE-CORRECTED */
+          let sum = 0, weighted = 0, base = Infinity;
+          for (let pos = loI; pos <= hi; pos++) base = Math.min(base, signal[pos]);
+          for (let pos = loI; pos <= hi; pos++) {
+            const weight = signal[pos] - base;
+            sum += weight; weighted += x[pos] * weight;
+          }
+          const centre = sum > 0 ? weighted / sum : x[loI];
+          out[out.length - 1] = {
+            wavenumber: decimalRound(centre, 2),
+            intensity: decimalRound(higher, 6),
+            relative: previous.relative,
+            index: loI,
+            prominence: decimalRound(Math.max(previous.prominence, peak.prominence), 6),
+            noiseMultiple: Math.max(previous.noiseMultiple || 0,
+                                    peak.noiseMultiple || 0) || null,
+            aboveNoise: Boolean(previous.aboveNoise || peak.aboveNoise)
+          };
+          continue;
+        }
+      }
+    }
+    out.push(peak);
+  }
+  return out;
 }
 
 function measureShape(x, y, wavenumber, orientation = detectOrientation(y)) {
@@ -149,9 +396,15 @@ function measureShape(x, y, wavenumber, orientation = detectOrientation(y)) {
 const MIN_TRANSMITTANCE = 1e-5;
 
 function toAbsorbance(y, scale) {
+  /* A measured %T spectrum routinely EXCEEDS 100% - the baseline drifts
+     and the noise adds. Python clips the transmittance from BELOW only
+     (t = clip(y/scale, 1e-5, None)) and JS used to clip from above as well
+     (min(1, ...)), so the two engines read DIFFERENT spectra and the
+     relative intensities diverged. Clip from below only, as Wartewig
+     Sec. 10.3 asks for. */
   const maxY = Math.max(...y);
   const s = scale === undefined ? (maxY > 2 ? 100 : 1) : scale;
-  return y.map(v => -Math.log10(Math.max(MIN_TRANSMITTANCE, Math.min(1, v / s))));
+  return y.map(v => -Math.log10(Math.max(MIN_TRANSMITTANCE, v / s)));
 }
 
 function rubberbandBaseline(x, y, nPoints = 64) {
@@ -280,6 +533,25 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
   }
   if (rule.weaker_first && matched[0][0].relative >= matched[1][0].relative) return null;
   if (rule.exclude_carbonate && familyOfPeaks(peaks) === "carbonate") return null;
+  /* A rule's PARTNER band may be excluded by a signature: the partner
+     window of the amide rule (the NH2 scissoring, 1590-1640) also holds
+     the aromatic v8a band of a benzene ring, so a ring could otherwise
+     satisfy it and an aryl ketone's C=O be read as an amide. */
+  const partnerEx = rule.exclude_signature_partner;
+  if (partnerEx) {
+    const present = (partnerEx.bands || []).every(w => bandMatches(peaks, w[0], w[1], tol).length);
+    if (present) {
+      const blocked = new Set();
+      for (const w of (partnerEx.bands || [])) {
+        for (const pk of bandMatches(peaks, w[0], w[1], tol)) blocked.add(pk.wavenumber);
+      }
+      for (let wi = 1; wi < windows.length; wi++) {
+        const kept = new Map();
+        for (const [wn, v] of options[wi]) if (!blocked.has(wn)) kept.set(wn, v);
+        options[wi] = kept;
+      }
+    }
+  }
   /* a rule may be excluded by a SIGNATURE: a set of bands that together
      identify a different group (the ketone rule is excluded by the
      carboxylic-acid dimer signature). The rule is excluded only when the
@@ -367,7 +639,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
     a.wavenumber >= 3200 && a.wavenumber <= 3500 && (a.relative ?? 1) >= 0.15);
   if (xh.length >= 2) {
     add("3300 cm^-1 band shape",
-      "Two bands in 3200-3500 cm^-1 (" + xh.map(a => Math.trunc(a.wavenumber)).join(", ") +
+      "Two bands in 3200-3500 cm^-1 (" + xh.map(a => wnText(a.wavenumber)).join(", ") +
       " cm^-1) form the doublet of a primary -NH2 group: the two N-H bonds give a " +
       "symmetric and an antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
   } else if (xh.length === 1) {
@@ -377,13 +649,13 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
     const wn = band.wavenumber;
     if (shape === "sharp" && wn >= 3260 && wn <= 3350) {
       add("3300 cm^-1 band shape",
-        "A sharp single band at " + Math.trunc(wn) + " cm^-1 (FWHM " + width +
+        "A sharp single band at " + wnText(wn) + " cm^-1 (FWHM " + width +
         " cm^-1) points to a terminal alkyne =C-H stretch, which is sharper than the O-H " +
         "and N-H bands near here; look for the C#C partner near 2100-2260 cm^-1 " +
         "(Ning Ch. 5.5.1.1).", "medium");
     } else if (shape === "blunt" || shape === "broad") {
       add("3300 cm^-1 band shape",
-        "A single " + shape + " band at " + Math.trunc(wn) + " cm^-1 (FWHM " + width +
+        "A single " + shape + " band at " + wnText(wn) + " cm^-1 (FWHM " + width +
         " cm^-1) points to an associated O-H (confirm with the C-O band in 1050-1250 " +
         "cm^-1) or to a secondary N-H (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
     }
@@ -431,14 +703,93 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
      shows the methyl umbrella near 1375 together with the CH2/CH3 deformation
      near 1450-1465. Only 4 % of the 965 reference mineral spectra have that
      pair, while every organic compound does. */
+  /* The Python side uses two different tests: the CH bending PAIR is an
+     exact window test, while the aromatic-ring test goes through _has and
+     so carries the +/- 8 cm^-1 tolerance.  They must match exactly, or the
+     two engines gate the mineral classifier on different bands. */
   function anyIn(lo, hi) { return positions.some(w => w >= lo && w <= hi); }
+  function anyNear(lo, hi) { return positions.some(w => w >= lo - 8 && w <= hi + 8); }
   const hasChPair = anyIn(1360, 1400) && anyIn(1435, 1480);
-  const hasChStretch = peaks.filter(p =>
-      p.wavenumber >= 2800 && p.wavenumber <= 3000 && p.relative >= 0.35).length >= 2;
+  /* The envelope test must NOT require a strong band: a gas-phase organic
+     has a WEAK C-H stretch (ethanol's 2978 cm^-1 band is relative 0.89 of
+     its own strongest band but only 0.19 of the spectrum), and the old
+     `relative >= 0.35` floor let ethanol, aniline, phenol and ethyl
+     acetate straight through to the mineral classifier, which then called
+     them borate, carbonate and nitrate. The PRESENCE of a C-H stretch band
+     in 2800-3000 cm^-1 is the signature; its height is not. */
+  /* The C-H stretch ENVELOPE: an organic compound has SEVERAL C-H bands
+     close together just below 3000 cm^-1.  A mineral's bands in the same
+     region are isolated and belong to OH, NH4 or lattice vibrations -
+     natrite's are 106 cm^-1 apart (2968 and 2862), which is no envelope.
+     The test is therefore for the CLUSTER, not for any one band. */
+  const chBands = peaks.filter(p => p.wavenumber >= 2800 && p.wavenumber <= 3000)
+      .map(p => p.wavenumber).sort((a, b) => a - b);
+  let hasChStretch = false;
+  for (let i = 0; i < chBands.length; i++) {
+    if (chBands.slice(i + 1).some(other => other - chBands[i] <= 40)) {
+      hasChStretch = true; break;
+    }
+  }
   /* an S-H stretch at 2565 is a characteristic organic band (a thiol or
      thiophenol), so its presence also means the sample is not a mineral */
   const hasSH = anyIn(2540, 2590);
-  const isOrganic = hasChPair || hasChStretch || hasSH;
+  /* An AROMATIC ring skeleton is an organic signature too: the ring
+     stretches near 1600 and 1500 cm^-1 belong to a benzene or heteroaromatic
+     ring, and no mineral anion has them. Phenol and aniline have no
+     detected C-H stretch band at all, so without this test they reached
+     the classifier and were called carbonate. */
+  /* Mayo Ch. 5 II.B.3 gives the v19a and v19b bands as a PAIR near
+     1500 and 1450 cm^-1, degenerate in benzene, where they produce a
+     very strong IR band near 1485 cm^-1 - so the window reaches 1483,
+     but a lone band in the fingerprint region is not a ring: the natrite
+     and kainite spectra have bands there too.
+     So the ring is recognised by its SIGNATURE - the aromatic C-H stretch
+     just above 3000 cm^-1 together with a ring band in the fingerprint
+     region.  The natrite and kainite spectra have no band above 3000 that
+     belongs to a ring, so they are not caught by this test. */
+  const aromaticCH = peaks.some(p => p.wavenumber >= 3000 && p.wavenumber <= 3120);
+  const ringStretch = anyNear(1570, 1610) || anyNear(1480, 1510)
+    || anyNear(1440, 1470);
+  const hasAromaticRing = aromaticCH && ringStretch;
+  /* A C=O stretch is an organic signature: no mineral anion has one.
+     Mayo Ch. 7 Table 7.7 gives the carbonyl frequencies of the organic
+     classes, and the mineral anions of Chukanov et al. have none.  It must
+     be a STRONG band: natrite has a weak band at 1778 cm^-1 (the carbonate
+     combination band) at relative 0.11, while a real carbonyl is 0.63-1.0.
+     The C-O window (1000-1300) cannot be used: the sulphate, phosphate and
+     silicate anions have their strongest bands exactly there. */
+  const hasCarbonyl = peaks.some(p =>
+      p.wavenumber >= 1650 && p.wavenumber <= 1800 && p.relative >= 0.3);
+  /* A FREE O-H stretch above 3600 cm^-1 together with a C-O stretch near
+     1080 cm^-1 is an organic signature: Mayo Ch. 6 III.A.1.b says "Any
+     fundamental IR band above 3500 cm^-1 in an unknown can be confidently
+     assigned to the OH group", Ch. 6 IV.A.3.b gives the alcohol's C-O
+     stretch, and Ch. 8 III.C/IV.A give the C-O centre at 1080 cm^-1 for an
+     aliphatic alcohol.  The mineral OH bands are at 3510-3570 (they are
+     hydrogen bonded, so they sit LOW) and their 1040-1250 cm^-1 bands are
+     anion stretches, not a C-O.  The 3600 cm^-1 cut and the narrow 1040-
+     1100 cm^-1 C-O window keep the two apart. */
+  const hasFreeOH = peaks.some(p => p.wavenumber > 3600) &&
+      peaks.some(p => p.wavenumber >= 1040 && p.wavenumber <= 1100);
+  /* A STRONG S=O or P=O stretch is an organic signature: the mineral
+     anions of Chukanov et al. have their strongest bands in the
+     1000-1150 cm^-1 region, but the sulphoxide, sulphone, phosphine oxide
+     and nitro groups are not mineral anions.  The band must be strong,
+     because a mineral's own anion stretch sits in the same region.  The
+     window reaches 1200 cm^-1 because the S=O stretches of the NIST
+     dimethyl sulphone vapour are at 1162 and 1174 cm^-1.
+     /* The gate must not fire on a MINERAL, and the mineral anions have their
+     strongest bands in exactly this window - so the band has to be
+     identified as an ORGANIC one, not merely a strong one.  The organic
+     signature for a sulphur or phosphorus double bond is the C-H stretch
+     that goes with it: an S=O in a sulphone or a sulphoxide is bonded
+     to carbon.  So the gate looks for a C-H stretch as well, which every
+     one of these organic compounds has and no mineral anion has. */
+  const hasCHorNH = peaks.some(p => p.wavenumber >= 2800 && p.wavenumber <= 3100);
+  const hasPolarDoubleBond = hasCHorNH && peaks.some(p =>
+      p.wavenumber >= 1000 && p.wavenumber <= 1200 && p.relative >= 0.45);
+  const isOrganic = hasChPair || hasChStretch || hasSH || hasAromaticRing ||
+      hasCarbonyl || hasFreeOH || hasPolarDoubleBond;
 
   const fam = isOrganic ? [] : identifyMineral(peaks);
   if (fam.length) {
@@ -608,6 +959,13 @@ function regionWalkthrough(peaks, assignments) {
   return out;
 }
 
+function wnText(wn) {
+  /* Python's _wn_text keeps the decimals unless the value is a whole
+     number; Math.trunc always truncated, so the two engines printed
+     "3364" and "3364.49" for the same band. */
+  return Number.isInteger(wn) ? String(wn) : String(wn);
+}
+
 /* ---------------------------------------------------------------------
    The full analysis
    --------------------------------------------------------------------- */
@@ -618,10 +976,18 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
                                       : {x: x, y: y, orientation: detectOrientation(y), notes: []};
   const px = processed.x, py = processed.y;
   const fp = findPeaks(px, py, spectrum);
-  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, opts);
-  /* Ning Ch. 5.5.1.1: the shape is measured BEFORE the structural reasoning,
-     because that reasoning reads it (the 3300 cm^-1 discrimination). */
-  for (const a of assignments) a.shape = measureShape(px, py, a.wavenumber, fp.orientation);
+  /* Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all agree.
+     The shape is measured BEFORE the assignment, because the assignment
+     reads it: the width is what separates an isocyanate from a nitrile,
+     and the two share the 2250 cm^-1 region (Mayo Ch. 4). */
+  const widths = {};
+  const shapes = {};
+  for (const p of fp.peaks) {
+    shapes[p.wavenumber] = measureShape(px, py, p.wavenumber, fp.orientation);
+    widths[p.wavenumber] = shapes[p.wavenumber].width;
+  }
+  const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, opts, widths, shapes);
+  for (const a of assignments) a.shape = shapes[a.wavenumber] || measureShape(px, py, a.wavenumber, fp.orientation);
   const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts);
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
   return {

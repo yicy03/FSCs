@@ -126,6 +126,10 @@ $PY tests/test_kb_endpoints.py         # 10 checks: every frequency endpoint aga
 $PY tests/test_kb_semantics.py         # 35 checks: the knowledge base says the same thing everywhere
 $PY tests/test_kb_wording.py            # 84 checks: every quotation is faithful to its book
 $PY tests/test_figure412.py           # 11 checks: the tool on a real published spectrum
+$PY tests/test_acetophenone.py         # 11 checks: the tool on an annotated published spectrum
+$PY tests/test_published_spectra.py     # 26 checks: the tool on eight digitised book charts
+$PY tests/test_nist_spectra.py          # 33 checks: the tool on real NIST spectra
+$PY tests/test_nist_expanded.py         # 95 checks: the tool on 57 real NIST spectra
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores
@@ -133,6 +137,56 @@ $PY tests/validate_mineral_classifier.py   # accuracy on 246 formula-labelled mi
 $PY tests/validate_sadtler.py              # accuracy over the Sadtler Raman cards
 $PY tests/validate_appendix1.py            # accuracy over the Appendix 1 IR peaks
 ```
+
+### The real NIST spectra
+
+`tests/samples/nist/` holds **57 infrared spectra downloaded from the NIST
+Chemistry WebBook**, covering thirty-odd functional groups: nitrile, nitroso,
+nitro, alkyne, aldehyde, ketone, ester, acid, alcohol, amine (primary,
+secondary, tertiary), amide (primary, secondary, tertiary), ether, sulphoxide,
+sulphone, thiol, and the halides.
+
+They are real measured spectra, not synthetic, and each one is checked
+against the compound's chemistry: the tool must commit to the group the
+molecule contains, must not commit to a group it does not, and must never
+call an organic spectrum a mineral.
+
+```bash
+$PY tests/test_nist_expanded.py        # the checks
+$PY tests/report_nist_spectra.py        # what the tool reads from each one
+$PY tests/fetch_nist_spectra.py         # re-download them (verifies every CAS)
+```
+
+Two things the downloader gets right, both learned the hard way:
+
+* **Identity is the CAS, not the title.** The WebBook writes nitrobenzene as
+  "Benzene, nitro-" and bromomethane as "Methane, bromo-", so a
+  title-equality test rejects twenty-one perfectly good spectra. Each file's
+  own `##CAS REGISTRY NO=` header must equal the CAS that was requested —
+  that is the check that catches a *wrong* CAS, which silently downloads a
+  different compound's spectrum.
+* **Index 0 is a low-resolution summary.** Its 880 points over 3500 cm⁻¹ are
+  4 cm⁻¹ apart, which smears a band and shifts the apparent maximum:
+  acetonitrile's C≡N reads 2296 from Index 0 but 2256 from the Coblentz
+  Index 1 and 2279 from the liquid Index 2. The downloader therefore scans
+  the index list and keeps the file with the most points.
+
+A gas-phase spectrum also carries **rotational fine structure** — the
+acetonitrile C–H stretch is a cluster of maxima 8–30 cm⁻¹ apart, not one
+band — so the merge that joins two maxima into one band measures its valley
+against the *local baseline* rather than the raw trace. Without that the
+whole C–H cluster of every gas-phase spectrum collapses into a single band.
+
+And JCAMP lets a **sign be the delimiter**: the NIST acetonitrile vapour
+writes a row as
+
+```
+3842.01 2027903 748094-27262 2254399 2505522 2371385
+```
+
+where `748094-27262` is *two* values. A reader that rejects the token stops
+there and silently returns the first 2208 points of a 56419-point
+spectrum, which looks like a peak-finder fault rather than a reader fault.
 
 The Mayo suite checks every stored number against the source PDF, verifies
 the printed Table 12.1, and replays the book's Chapter 15 assignments. The

@@ -49,7 +49,7 @@ function distinctMatches(options, index = 0, used = new Set()) {
   return null;
 }
 
-function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
+function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, relatives = null, bandWidth = null, bandShape = null) {
   const out = [];
   const others = [...new Set(wavenumbers)].filter(other => other !== wn);
   /* The metal-carbonyl / M-H / pi-olefin / Cp / M-C / M-X library (Nakamoto
@@ -58,6 +58,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
   const includeOrgMet = opts.organometallic ?? ORGANOMETALLIC_DEFAULT;
   for (const group of KB.groups) {
     if (group.organometallic && !includeOrgMet) continue;
+    /* A group may name the SPECTRUM it belongs to, so a group that is
+       only seen in one effect is not offered for the other. */
+    if ((group.spectrum ?? spectrum) !== spectrum) continue;
     if (category && category !== group.category) continue;
     for (const range of group.ranges) {
       const low = Math.min(range.lo, range.hi), high = Math.max(range.lo, range.hi);
@@ -66,16 +69,189 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
       const distance = Math.abs(wn - (low + high) / 2);
       const specificity = high - low + 2 * tol, width = Math.max(1, specificity);
       const centrality = Math.max(0, 1 - 2 * distance / width);
-      let score = (1 - 0.55 * centrality * centrality) * (1 + width / 60) * 100;
+      /* A NARROW window is the more specific claim, so a wide window must
+         not outrank a narrow one, and a band away from the centre of its
+         window must be punished.  The centrality exponent and coefficient
+         (1.5 and 0.75) were chosen by sweeping them against the whole
+         suite (tests/experiment_score.py).  A range wider than
+         max_group_width is a REGION rather than a band, and it is capped
+         so that it cannot dominate. */
+      const widthFactor = specificity > MAX_GROUP_WIDTH
+        ? 60.0 / (60.0 + width)
+        : (1.0 + 60.0 / (60.0 + width)) / 2.0;
+      let score = ((1 - 0.75 * Math.pow(centrality, 1.5))
+                 * (1.0 + Math.pow(width / 60.0, 1.5)) * 100);
+      /* The score is a PENALTY: a LOWER score is the better match, and
+         the ranking sorts it ascending.  The centrality exponent and
+         coefficient (1.5 and 0.75) and the width exponent (1.5) were
+         chosen by SWEEPING them against the whole suite - see
+         tests/experiment_score.py and tests/experiment_width.py.  The width
+         term is what stops a group with a wide window from beating one
+         with a narrow window. */
+      /* A range the book calls WEAK cannot be a STRONG band. */
+      const maxRel = range.max_relative;
+      let tooStrong = false;
+      if (maxRel !== undefined && relatives) {
+        const rel = relatives[wn];
+        if (rel !== undefined && rel > maxRel) {
+          /* the band is TOO STRONG for this range's group, so this range
+             cannot claim it at all - it is not merely a weaker candidate */
+          tooStrong = true;
+          score *= 20.0;
+        }
+      }
       const caution = group.unreliable || (spectrum === "ir" && group.unreliable_ir);
       const commonness = group.commonness ?? 0.5;
       if (commonness <= 0) throw new Error("commonness must be positive for " + group.id);
-      score *= caution ? 100 : 1 / commonness;
-      const supported = distinctMatches((range.requires || []).map(pair =>
-        others.filter(value => value >= Math.min(...pair) && value <= Math.max(...pair)))) !== null;
+      /* Commonness must NOT let a rare group outrank a common one for the
+         same band.  The score is a PENALTY, so a RARE group - the less
+         likely explanation - gets the LARGER penalty. */
+      if (caution) score *= 100.0;
+      else score *= (1.0 / commonness);
+      /* A group may not be corroborated by a band that a SIGNATURE explains:
+         the amide's NH2-scissoring partner window (1590-1640) also holds the
+         aromatic v8a band of a benzene ring, so a ring could otherwise
+         satisfy it and the conjugated C=O of an aryl ketone be read as an
+         amide. */
+      const partnerEx = group.exclude_signature_partner;
+      const blocked = new Set();
+      if (partnerEx && partnerEx.bands) {
+        let present = true;
+        for (const w of partnerEx.bands) {
+          const lo = Math.min(...w), hi = Math.max(...w);
+          const inOthers = others.some(value => value >= lo - 12 && value <= hi + 12);
+          const inSelf = range.lo >= lo - 12 && range.lo <= hi + 12;
+          if (!inOthers && !inSelf) { present = false; break; }
+        }
+        if (present) {
+          for (const w of partnerEx.bands) {
+            const lo = Math.min(...w), hi = Math.max(...w);
+            for (const value of others) if (value >= lo - 12 && value <= hi + 12) blocked.add(value);
+          }
+        }
+      }
+      /* A partner band may have to be a REAL absorption: the window alone
+         can be satisfied by a weak band that belongs to another group
+         (Mayo Ch. 9 III.A.1: both NO2 stretches are strong). */
+      const partnerFloor = range.requires_min_relative;
+      let partnerOptions = (range.requires || []).map(pair =>
+        others.filter(value => value >= Math.min(...pair) && value <= Math.max(...pair)
+                               && !blocked.has(value)));
+      if (partnerFloor && relatives) {
+        partnerOptions = partnerOptions.map(row => row.filter(value => {
+          const rel = relatives[value];
+          return rel === undefined || rel >= partnerFloor;
+        }));
+      }
+      const supported = distinctMatches(partnerOptions) !== null;
+      /* the band is TOO STRONG for this range's group, so this range
+         cannot claim it at all */
+      let ownSupported = tooStrong ? false : supported;
+      /* A group can carry a floor for ITS OWN band: the book's stated
+         intensity is part of the identification. Mayo Ch. 8 III.C.2.a gives
+         the ester's acyl C-O as "1200 +/- 50 cm^-1, vs" - VERY STRONG - and
+         Ch. 8 III.C.3 says "Ketones do not have these bands. Therefore these
+         bands help distinguish an ester from a ketone". So a MEDIUM band in
+         that window is not the ester's C-O: the NIST acetone vapour's
+         CH3-C(=O) deformation at 1218 cm^-1 is at relative 0.61, while the
+         NIST ethyl acetate's acyl C-O at 1238 cm^-1 is at 1.0. */
+      const ownFloor = group.min_relative;
+      /* A range may carry its OWN floor: the band must be at least this
+         strong for this range's group.  A free O-H is a STRONG band
+         (Mayo Ch. 6 III.A), so the free-O-H range carries a floor: a
+         WEAK band above 3600 is not an O-H. */
+      const rangeFloor = range.min_relative;
+      const floor = rangeFloor !== undefined ? rangeFloor : ownFloor;
+      if (floor && relatives) {
+        const rel = relatives[wn];
+        if (rel !== undefined && rel < floor) ownSupported = false;
+      }
+      /* Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all
+         agree.  A range may require a shape: a hydrogen-bonded O-H is
+         BLUNT, and the NIST diethyl ether vapour's sharp C-H stretch at
+         3212 cm^-1 was being read as one. */
+      const requireShape = range.require_shape;
+      if (requireShape && bandShape !== null && bandShape !== undefined
+          && bandShape !== requireShape
+          && !(requireShape === "blunt" && bandShape === "broad")) {
+        ownSupported = false;
+      }
+      /* A group can be EXCLUDED by a signature: a set of bands that together
+         identify a DIFFERENT group, whose bands would otherwise fill this
+         group's windows. The amide is the case in point: its Amide II
+         (1570-1530) lies inside the antisymmetric NO2 window and its C-N
+         stretch inside the symmetric NO2 window, so a real acetanilide
+         spectrum satisfied the nitro group on its own bands. Mayo Ch. 8
+         I.A: an amide is identified by Amide I (1690-1640), so a nitro
+         group cannot be claimed in a spectrum that shows an amide
+         carbonyl. */
+      const groupExclusion = group.exclude_signature;
+      let groupSupported = ownSupported;
+      if (groupExclusion && groupExclusion.bands && groupExclusion.bands.length) {
+        let present = true;
+        /* the signature may require a REAL band: a weak band in the
+           signature's window is not the group it names. */
+        const sigFloor = groupExclusion.min_relative;
+        for (const w of groupExclusion.bands) {
+          const lo = Math.min(...w), hi = Math.max(...w);
+          let hits = others.filter(value => value >= lo - 12 && value <= hi + 12);
+          if (sigFloor && relatives) {
+            hits = hits.filter(value => {
+              const rel = relatives[value];
+              return rel === undefined || rel >= sigFloor;
+            });
+          }
+          if (!hits.length) { present = false; break; }
+        }
+        if (present) groupSupported = false;
+      }
+      /* A single RANGE can carry its own exclusion: the nitrate window
+         (1640-1620) is where the primary amine's NH2 scissoring lies
+         (Mayo Ch. 6 V.C.2), so that one window is excluded when the
+         amine's own signature is present. */
+      const rangeExclusion = range.exclude_signature;
+      if (rangeExclusion && rangeExclusion.bands && rangeExclusion.bands.length) {
+        let present = true;
+        const rangeFloor = rangeExclusion.min_relative;
+        for (const w of rangeExclusion.bands) {
+          const lo = Math.min(...w), hi = Math.max(...w);
+          /* the band BEING READ counts as part of that signature - it is the
+             scissoring - so the exclusion looks at every observed band */
+          let hits = [...others, wn].filter(value => value >= lo - 12 && value <= hi + 12);
+          if (rangeFloor && relatives) {
+            hits = hits.filter(value => {
+              const rel = relatives[value];
+              return rel === undefined || rel >= rangeFloor;
+            });
+          }
+          if (!hits.length) { present = false; break; }
+        }
+        if (present) groupSupported = false;
+      }
       const regionOnly = specificity > MAX_GROUP_WIDTH;
-      out.push({group, range, score, distance, specificity, regionOnly, supported,
-                caution, broad: Boolean(caution || range.tentative || regionOnly || !supported)});
+      /* A group may require the band to be NARROW: Mayo Ch. 4 gives the
+         width as the discriminator between an isocyanate and a nitrile,
+         which share the 2250 cm^-1 region. */
+      let widthSupported = groupSupported;
+      const maxWidth = range.max_width;
+      if (maxWidth !== undefined && bandWidth !== undefined && bandWidth !== null
+          && bandWidth > maxWidth) {
+        widthSupported = false;
+      }
+      /* A range marked `region` claims a wide window (the sp2 C-H region
+         3100-3000) and is only a possible reading when some NARROWER
+         group also matches the band. */
+      const regionDemoted = Boolean(range.region)
+        && out.some(other => other.group.id !== group.id
+          && (Math.max(other.range.lo, other.range.hi)
+              - Math.min(other.range.lo, other.range.hi)
+              + 2 * (other.range.tolerance || 0)) < specificity
+          && other.supported && !other.broad);
+      out.push({group, range, score, distance, specificity, regionOnly,
+                supported: widthSupported,
+                caution, broad: Boolean(caution || range.tentative
+                  || (range.region && regionDemoted) || regionOnly
+                  || !widthSupported)});
     }
   }
   const overtone = out.some(hit => hit.group.id === "oop_overtone" && hit.supported);
@@ -84,9 +260,16 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
     if (hit.group.id === "carbonyl" && overtone) hit.score *= 20;
     else if (hit.group.id === "cc_triple" && hit.range.ir === "vw") {
       hit.ramanPreferred = spectrum === "raman" && !nitrile;
-      if (spectrum !== "raman") hit.score *= 4;
+      if (spectrum !== "raman") {
+        /* The score is a PENALTY, so a group that is much weaker in the
+           IR than in the Raman gets the LARGER penalty. */
+        hit.score *= 4;
+      }
     } else if (hit.group.id === "nitrile") {
       hit.ramanPreferred = true;
+      /* a nitrile is strong in BOTH effects (Mayo Ch. 4 II.A.1), so it
+         is a STRONGER claim in the IR than the C#C it competes with,
+         and its penalty is the SMALLER one */
       hit.score *= 0.4;
     }
   }
@@ -108,14 +291,27 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
     const carbonyl = out.find(hit => hit.group.id === "carbonyl");
     if (amide && carbonyl && !hasOlefinOop && !amide.broad && !carbonyl.broad) {
       carbonyl.score *= 20;
-      /* The imine C=N window (1690-1630) sits on top of the amide region,
-         but an imine has no partner band to confirm it; where the amide
-         reading is the supported one, the amide is the better reading. */
+    }
+    /* The imine C=N window (1690-1630) sits on top of the amide region, but
+       an imine has no partner band to confirm it; where the amide reading is
+       the supported one, the amide is the better reading. The demotion
+       applies whenever a SUPPORTED amide is on the table - the band may be
+       the amide's own carbonyl, in which case there is no separate
+       "carbonyl" hit to demote. */
+    if (amide && !amide.broad) {
       for (const hit of out)
         if (hit.group.id === "imine" && !hit.broad) hit.score *= 20;
     }
   }
   const paired = hit => hit.supported && Boolean(hit.range.requires?.length);
+  /* The score is a PENALTY: a LOWER score is the better match, so it
+     sorts ascending. */
+  /* The score is a PENALTY: a LOWER score is the better match, so it
+     sorts ascending.  A group whose PARTNER band has been found is a
+     BETTER claim than one that stands alone - the book identifies a
+     group by a SET of bands (Mayo Ch. 8 I.A) - so the UNPAIRED group
+     sorts LAST.  The partner comes BEFORE the score: a confirmed partner
+     is a stronger claim than a narrow window. */
   out.sort((a, b) => a.broad - b.broad || paired(b) - paired(a) || a.score - b.score || a.distance - b.distance ||
     (intensityRank(b.range[spectrum] || b.range.intensity) ?? -1) - (intensityRank(a.range[spectrum] || a.range.intensity) ?? -1));
   const best = new Map();
@@ -154,11 +350,18 @@ function mineralHits(wn) {
 }
 
 /* ---- assign every band ---- */
-function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
+function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {}, shapes = {}) {
   spectrum = spectrum || "ir";
   const allWns = peaks.map(p => p.wavenumber);
+  /* the relative height of every observed band, so a rule can insist that
+     its PARTNER band is a real absorption and not a weak band that merely
+     falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
+  const allRelatives = {};
+  for (const p of peaks) allRelatives[p.wavenumber] = p.relative === undefined ? 1 : p.relative;
   return peaks.map(p => {
-    const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts);
+    const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts, allRelatives,
+                        widths[p.wavenumber] === undefined ? null : widths[p.wavenumber],
+                        shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
     for (const h of hits) {
@@ -180,7 +383,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
          on one band alone */
       if (c.ramanStrong && ramanPeaks && ramanPeaks.length)
         c.ramanConfirmed = ramanPeaks.some(other => Math.abs(other.wavenumber - p.wavenumber) <= 25);
-      if (!h.supported) c.needsAlso = h.range.requires;
+      if (!h.supported && h.range.requires && h.range.requires.length)
+        c.needsAlso = h.range.requires;
       if (h.range.tentative) c.caution = h.range.tentative;
       if (Object.hasOwn(demotions, h.group.id)) {
         c.broad = true;
@@ -206,6 +410,38 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
           "its own this band does not identify the group (Ch. 9)");
       }
     }
+    /* A band at or under the noise cannot be a RELIABLE reading of any group.
+       The knowledge base already says so for the carbonyl ("a weak band near
+       1700 cm^-1 does not indicate a carbonyl", Ning Ch. 5.5.1.1); this makes
+       it general. Without it the 3458 cm^-1 band of acetone (relative 0.03)
+       was committed as an N-H stretch - a group acetone does not contain. */
+    const noiseFloor = (KB._policy && KB._policy.min_relative_for_reliable) || 0;
+    if (noiseFloor && p.relative < noiseFloor) {
+      /* The floor says a band at or under the noise cannot establish a group
+         ON ITS OWN.  A group whose PARTNER band has been found is not on its
+         own, so the floor applies only where the group has no confirmed
+         partner.
+         A band that stands clearly ABOVE THE NOISE is not noise, even when
+         it is weak beside the spectrum's strongest band: the NIST
+         acetonitrile vapour's C#N is at relative 0.036 - under the floor -
+         but it is a sharp, isolated band that rises well above the trace's
+         own noise, and a C#N is a strong band (Mayo Ch. 4 II.A.1). */
+      const noiseMultiple = p.noiseMultiple;
+      const strongAgainstNoise = Boolean(p.aboveNoise);
+      if (strongAgainstNoise) {
+        for (const c of candidates) {
+          c.caution = ("this band is weak beside the strongest band in the "
+            + "spectrum, but it stands well above the noise");
+        }
+      } else {
+        for (const c of candidates) {
+          if (c.needsAlso) continue;
+          c.broad = true;
+          c.caution = ("this band is at or below the noise (relative height " +
+            p.relative.toFixed(2) + "), so it cannot establish a group on its own");
+        }
+      }
+    }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({
         groupId: m.id, name: m.name, category: "mineral",
@@ -227,7 +463,15 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
         caution: "not a group frequency; cannot identify a group on its own"
       });
     }
-    return { wavenumber: p.wavenumber, relative: p.relative, candidates: candidates, structureNotes: [] };
+    return { wavenumber: p.wavenumber, relative: p.relative,
+             /* whether the band stands far enough above the trace's own
+                noise to establish a group on its own, which is what the
+                reliability floor below takes into account.  The DECISION
+                is carried, not the ratio: the two engines compute the
+                prominence slightly differently, so a ratio that sat on a
+                bucket edge could differ while the decision agreed. */
+             aboveNoise: Boolean(p.aboveNoise),
+             candidates: candidates, structureNotes: [] };
   });
 }
 

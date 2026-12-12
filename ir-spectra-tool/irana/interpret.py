@@ -113,6 +113,23 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
         return False, []
     if rule.get("exclude_carbonate") and mineral_mod.family_of_peaks(peaks) == "carbonate":
         return False, []
+    # A rule's PARTNER band may be excluded by a signature: the partner
+    # window of the amide rule (the NH2 scissoring, 1590-1640) also holds
+    # the aromatic v8a band of a benzene ring, so a ring could otherwise
+    # satisfy it and an aryl ketone's C=O be read as an amide.
+    partner_ex = rule.get("exclude_signature_partner")
+    if partner_ex:
+        signature_present = all(
+            _band_matches(peaks, w[0], w[1], tol) for w in partner_ex.get("bands", []))
+        if signature_present:
+            # every band that could fill the partner windows is excluded
+            blocked = set()
+            for w in partner_ex.get("bands", []):
+                for p in _band_matches(peaks, w[0], w[1], tol):
+                    blocked.add(p["wavenumber"])
+            for wi in range(1, len(windows)):
+                options[wi] = {wn: v for wn, v in options[wi].items()
+                               if wn not in blocked}
     # a rule may be excluded by a SIGNATURE: a set of bands that together
     # identify a different group (the ketone rule is excluded by the
     # carboxylic-acid dimer signature). The rule is excluded only when the
@@ -151,7 +168,8 @@ def _demote_all_but_best(candidates):
     return candidates
 
 
-def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None):
+def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
+                 widths=None, shapes=None):
     """Assign each observed band to candidate groups.
 
     `spectrum` says which spectrum is being read, "ir" or "raman". It decides
@@ -159,18 +177,44 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None):
     strong in BOTH effects while a disubstituted C#C is very weak in the IR
     but strong in the Raman.
 
+    `widths` maps a wavenumber to its measured full width at half maximum.
+    A group may require the band to be NARROW, and the width is what
+    separates an isocyanate from a nitrile (Mayo Ch. 4).
+
+    `shapes` maps a wavenumber to its measured band shape ("sharp",
+    "blunt" or "broad").  Ning Ch. 5.5.1.1 requires frequency, intensity
+    AND shape to agree, so a group may require a shape: a hydrogen-bonded
+    O-H is BLUNT, and the NIST diethyl ether vapour's sharp C-H stretch
+    at 3212 cm^-1 was being read as one.
+
     `opts` may carry {"organometallic": True} to include the Nakamoto
     organometallic library; it is off by default.
     """
     opts = opts or {}
+    widths = widths or {}
+    shapes = shapes or {}
     assignments = []
     all_wns = [p["wavenumber"] for p in peaks]
+    # the relative height of every observed band, so a rule can insist that
+    # its PARTNER band is a real absorption and not a weak band that merely
+    # falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong)
+    all_relatives = {p["wavenumber"]: p.get("relative", 1.0) for p in peaks}
     for p in peaks:
         hits = kb.lookup(p["wavenumber"], spectrum=spectrum,
-                         wavenumbers=all_wns, opts=opts)
+                         wavenumbers=all_wns, opts=opts,
+                         relatives=all_relatives,
+                         band_width=widths.get(p["wavenumber"]),
+                         band_shape=(shapes.get(p["wavenumber"]) or {}).get("shape"))
         entry = {
             "wavenumber": p["wavenumber"],
             "relative": p["relative"],
+            # whether the band stands far enough above the trace's own
+            # noise to establish a group on its own, which is what the
+            # reliability floor below takes into account.  The DECISION
+            # is carried, not the ratio: the two engines compute the
+            # prominence slightly differently, so a ratio that sat on a
+            # bucket edge could differ while the decision agreed.
+            "above_noise": bool(p.get("above_noise")),
             "candidates": [],
             "structure_notes": [],
         }
@@ -195,7 +239,12 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None):
             # a group that needs a second band (or bands) cannot be
             # established on one band alone
             if not h["supported"]:
-                cand["needs_also"] = r["requires"]
+                # a range with no partner reports no partner: the key is
+                # OMITTED rather than set to null, so that the browser
+                # engine and this one produce the same record
+                needs = r.get("requires")
+                if needs:
+                    cand["needs_also"] = needs
             if r.get("tentative"):
                 cand["caution"] = r["tentative"]
             if g["id"] in demotions:
@@ -222,6 +271,46 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None):
         # frequency is not adequate evidence for the presence of the group"),
         # so every other candidate becomes a possibility.
         _demote_all_but_best(entry["candidates"])
+
+        # A band at or under the noise cannot be a RELIABLE reading of any
+        # group. The knowledge base already says so for the carbonyl ("a weak
+        # band near 1700 cm^-1 does not indicate a carbonyl", Ning Ch. 5.5.1.1);
+        # this makes it general. Without it the 3458 cm^-1 band of acetone
+        # (relative 0.03) was committed as an N-H stretch - a group acetone
+        # does not contain.
+        floor = kb.KB["_policy"].get("min_relative_for_reliable", 0)
+        if floor and p["relative"] < floor:
+            # The floor says a band at or under the noise cannot establish a
+            # group ON ITS OWN.  A group whose PARTNER band has been found
+            # is not on its own: the book's rule is that the O-H stretch and
+            # the C-O stretch together make an alcohol, and the NIST
+            # cyclohexanol vapour's free O-H at 3654 cm^-1 is at relative
+            # 0.058 - under the floor - yet its C-O band at 1084 cm^-1
+            # confirms it.  So the floor applies only where the group has
+            # no confirmed partner.
+            #
+            # A band that stands clearly ABOVE THE NOISE is not noise, even
+            # when it is weak beside the spectrum's strongest band: the
+            # NIST acetonitrile vapour's C#N is at relative 0.036 - under
+            # the floor - but it is a sharp, isolated band 28.8 cm^-1 wide
+            # that rises well above the trace's own noise, and a C#N is a
+            # strong band (Mayo Ch. 4 II.A.1).  So the floor is waived
+            # when the band is at least this many times the noise.
+            noise_multiple = entry.get("noise_multiple")
+            strong_against_noise = bool(entry.get("above_noise"))
+            if strong_against_noise:
+                for c in entry["candidates"]:
+                    c["caution"] = ("this band is weak beside the strongest "
+                                     "band in the spectrum, but it stands "
+                                     "well above the noise")
+            else:
+                for c in entry["candidates"]:
+                    if c.get("needs_also"):
+                        continue
+                    c["broad"] = True
+                    c["caution"] = ("this band is at or below the noise (relative "
+                                     "height %.2f), so it cannot establish a group "
+                                     "on its own" % p["relative"])
 
         # mineral anion and metal-oxygen bands live in the fingerprint region.
         # In an organic spectrum they are only "possible": their narrow
@@ -472,10 +561,95 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
     # just below 3000 cm^-1) and usually C-H bending bands; a mineral's
     # bands in the same region are isolated and belong to OH, NH4 or lattice
     # vibrations. So the test is for the CH envelope, not for any one band.
+    #
+    # The envelope test must NOT require a strong band: a gas-phase organic
+    # has a WEAK C-H stretch (ethanol's 2978 cm^-1 band is relative 0.89 of
+    # its own strongest band but only 0.19 of the spectrum), and the old
+    # `relative >= 0.35` floor let ethanol, aniline, phenol and ethyl
+    # acetate straight through to the mineral classifier, which then called
+    # them borate, carbonate and nitrate. The presence of C-H stretch
+    # bands in the 2800-3000 cm^-1 region is the signature; their height
+    # is not.
     has_ch_pair = any(1360 <= wn <= 1400 for wn in positions) and any(1435 <= wn <= 1480 for wn in positions)
-    has_ch_stretch = sum(2800 <= p["wavenumber"] <= 3000 and p["relative"] >= 0.35 for p in peaks) >= 2
+    # The C-H stretch ENVELOPE: an organic compound has SEVERAL C-H bands
+    # close together just below 3000 cm^-1.  A mineral's bands in the same
+    # region are isolated and belong to OH, NH4 or lattice vibrations -
+    # natrite's are 106 cm^-1 apart (2968 and 2862), which is no envelope.
+    # The test is therefore for the CLUSTER, not for any one band.
+    ch_bands = sorted(p["wavenumber"] for p in peaks
+                       if 2800 <= p["wavenumber"] <= 3000)
+    has_ch_stretch = False
+    for i, wn in enumerate(ch_bands):
+        if any(other - wn <= 40 for other in ch_bands[i + 1:]):
+            has_ch_stretch = True
+            break
     has_sh = any(2540 <= wn <= 2590 for wn in positions)
-    fam_hits = [] if has_ch_pair or has_ch_stretch or has_sh else mineral_mod.identify(peaks)
+    # A STRONG S=O or P=O stretch is an organic signature: the mineral
+    # anions of Chukanov et al. have their strongest bands in the
+    # 1000-1150 cm^-1 region, but the sulphoxide, sulphone, phosphine
+    # oxide and nitro groups are not mineral anions.  The band must be
+    # strong, because a mineral's own anion stretch sits in the same
+    # region: the NIST dimethyl sulphoxide vapour's S=O at 1102 cm^-1 is
+    # at relative 1.0, while a mineral anion band there is much weaker.
+    # The window reaches 1200 cm^-1 because the S=O stretches of the
+    # NIST dimethyl sulphone vapour are at 1162 and 1174 cm^-1.
+    #
+    # The gate must not fire on a MINERAL, and the mineral anions have
+    # their strongest bands in exactly this window - so the band has to
+    # be identified as an organic one, not merely a strong one.  The
+    # organic signature for a sulphur or phosphorus double bond is the
+    # C-O or C-C that goes with it: an S=O in a sulphone or a sulphoxide
+    # is bonded to carbon.  So the gate looks for a C-H stretch as well,
+    # which every one of these organic compounds has and no mineral
+    # anion has.
+    has_ch_or_nh = any(2800 <= p["wavenumber"] <= 3100 for p in peaks)
+    has_polar_double_bond = has_ch_or_nh and any(
+        1000 <= p["wavenumber"] <= 1200 and p["relative"] >= 0.45
+        for p in peaks)
+    # An AROMATIC ring skeleton is an organic signature too: the ring
+    # stretches near 1600 and 1500 cm^-1 belong to a benzene or heteroaromatic
+    # ring, and no mineral anion has them. Phenol and aniline have no
+    # detected C-H stretch band at all, so without this test they reached
+    # the classifier and were called carbonate.
+    # Mayo Ch. 5 II.B.3 gives the v19a and v19b bands as a PAIR near
+    # 1500 and 1450 cm^-1, degenerate in benzene, where they "produce a
+    # very strong IR band near 1485 cm^-1" - so the window reaches 1483,
+    # but a lone band in the fingerprint region is not a ring: the natrite
+    # and kainite spectra have bands there too.
+    #
+    # So the ring is recognised by its SIGNATURE - the aromatic C-H
+    # stretch just above 3000 cm^-1 (Mayo Ch. 5: the ring's C-H stretch
+    # is above 3000) together with a ring band in the fingerprint region.
+    # The natrite and kainite spectra have no band above 3000 that belongs
+    # to a ring, so they are not caught by this test.
+    aromatic_ch = any(3000 <= p["wavenumber"] <= 3120 for p in peaks)
+    ring_stretch = (_has(peaks, 1570, 1610, tol)
+                    or _has(peaks, 1480, 1510, tol)
+                    or _has(peaks, 1440, 1470, tol))
+    has_aromatic_ring = aromatic_ch and ring_stretch
+    # A C=O stretch is an organic signature: no mineral anion has one.
+    # Mayo Ch. 7 Table 7.7 gives the carbonyl frequencies of the organic
+    # classes, and the mineral anions of Chukanov et al. have none.  It must
+    # be a STRONG band: natrite has a weak band at 1778 cm^-1 (the carbonate
+    # combination band) at relative 0.11, while a real carbonyl is 0.63-1.0.
+    # The C-O window (1000-1300) cannot be used: the sulphate, phosphate and
+    # silicate anions have their strongest bands exactly there.
+    has_carbonyl = any(1650 <= p["wavenumber"] <= 1800 and p["relative"] >= 0.3
+                        for p in peaks)
+    # A FREE O-H stretch above 3600 cm^-1 together with a C-O stretch near
+    # 1080 cm^-1 is an organic signature: Mayo Ch. 6 III.A.1.b says "Any
+    # fundamental IR band above 3500 cm^-1 in an unknown can be confidently
+    # assigned to the OH group", Ch. 6 IV.A.3.b gives the alcohol's C-O
+    # stretch, and Ch. 8 III.C/IV.A give the C-O centre at 1080 cm^-1 for an
+    # aliphatic alcohol.  The mineral OH bands are at 3510-3570 (they are
+    # hydrogen bonded, so they sit LOW) and their 1040-1250 cm^-1 bands are
+    # anion stretches, not a C-O.  The 3600 cm^-1 cut and the narrow 1040-
+    # 1100 cm^-1 C-O window keep the two apart.
+    has_free_oh = any(p["wavenumber"] > 3600 for p in peaks) and \
+        any(1040 <= p["wavenumber"] <= 1100 for p in peaks)
+    fam_hits = [] if (has_ch_pair or has_ch_stretch or has_sh or has_aromatic_ring
+                      or has_carbonyl or has_free_oh or has_polar_double_bond
+                      ) else mineral_mod.identify(peaks)
     for f in fam_hits[:1]:
         # A family that HAS a co-occurrence pattern must clear the pattern
         # margin. A family with NO pattern (fluoride, chloride, hydroxide)
@@ -701,14 +875,22 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         raman_orientation = detect_orientation(raman_y)
         raman_peaks = find_peaks(raman_x, raman_y, orientation=raman_orientation,
                                  prominence=prominence)
-    assignments = assign_bands(peaks, raman_peaks, tol=tol, spectrum=spectrum,
-                               opts=opts)
-
     # Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all agree.
-    # The shape is measured BEFORE the structural reasoning, because that
-    # reasoning reads it (the 3300 cm^-1 discrimination).
+    # The shape is measured BEFORE the assignment, because the assignment
+    # reads it: the width is what separates an isocyanate from a nitrile,
+    # and the two share the 2250 cm^-1 region (Mayo Ch. 4).
+    shapes = {}
+    widths = {}
+    for p in peaks:
+        shapes[p["wavenumber"]] = measure_shape(
+            x, y, p["wavenumber"], orientation=orientation)
+        widths[p["wavenumber"]] = shapes[p["wavenumber"]]["width"]
+    assignments = assign_bands(peaks, raman_peaks, tol=tol, spectrum=spectrum,
+                               opts=opts, widths=widths, shapes=shapes)
+
     for a in assignments:
-        a["shape"] = measure_shape(x, y, a["wavenumber"], orientation=orientation)
+        a["shape"] = shapes.get(a["wavenumber"]) or measure_shape(
+            x, y, a["wavenumber"], orientation=orientation)
 
     findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
                                 opts=opts)

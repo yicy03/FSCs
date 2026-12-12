@@ -10,6 +10,7 @@ Absorbance bands point UP; %T bands point DOWN. The reader detects which
 convention a file uses (see `detect_orientation`) and normalises everything so
 that peaks are always local maxima, so the rest of the tool never has to care.
 """
+import math
 import os
 import re
 
@@ -23,22 +24,26 @@ except ImportError:                                  # pragma: no cover
 
 # --------------------------------------------------------------------- input
 def _read_jcamp(path):
-    x, y = [], []
-    in_xy = False
-    with open(path, encoding="utf-8", errors="replace") as source:
-        for line in source:
-            line = line.partition("$$")[0].strip()
-            if not line:
-                continue
-            if line.startswith("##"):
-                in_xy = line[2:].lstrip().upper().startswith("XY")
-                continue
-            if in_xy:
-                pair = _numbers(line)
-                if len(pair) != 2:
-                    raise ValueError("expected explicit JCAMP X,Y pairs; packed data are not supported")
-                x.append(pair[0])
-                y.append(pair[1])
+    """Read a JCAMP-DX file.
+
+    The reader follows the FORMAT, not a subset of it.  Four things matter
+    and the earlier reader got all four wrong:
+
+    * PACKED DATA - the compact `##XYDATA=(X++(Y..Y))` form stores one X per
+      line followed by several Y values.  NIST, most instruments and every
+      Coblentz card use it; the old reader raised "packed data are not
+      supported" on all of them.
+    * `##XFACTOR` scales the X values and `##DELTAX` gives the increment.
+    * `##XUNITS=MICROMETERS` means the file stores WAVELENGTH, so the axis
+      must become 10000/lambda.
+    * In the packed form the printed X belongs to the FIRST Y of its line
+      and the rest step by DELTAX - but a card digitised from hard copy has
+      a printed axis that drifts, so the header's FIRSTX/DELTAX/NPOINTS can
+      be trusted where the printed X cannot.
+    """
+    from irana.jcamp import read_jcamp_text
+
+    x, y = read_jcamp_text(path)
     return np.asarray(x, float), np.asarray(y, float)
 
 
@@ -111,10 +116,198 @@ def _as_peaks_up(y, orientation):
 
 # -------------------------------------------------------------------- peaks
 def _estimate_noise(y):
+    """The noise level of a trace.
+
+    The median of the absolute first differences describes how quiet the
+    trace USUALLY is. That is the wrong statistic for a trace whose noise
+    is BURSTY - a digitised raster is smooth where the line is shallow
+    and quantised where it is steep, so the median collapses towards zero
+    while the real jitter is large. The thresholds then fall BELOW the
+    noise and every wiggle is read as a band.
+
+    So the estimate uses a high PERCENTILE of the differences: the median
+    says how quiet the trace usually is, the percentile says how far it
+    moves when it moves at all. On a clean spectrum the percentile is
+    still tiny, so the thresholds there are unchanged.
+    """
     if len(y) < 10:
         return 0.0
-    mad = np.median(np.abs(np.diff(y)))
-    return float(mad * 1.4826) if mad > 0 else 0.0
+    diffs = np.abs(np.diff(y))
+    if not len(diffs):
+        return 0.0
+    mad = float(np.median(diffs))
+    # the usual robust estimate, for a trace with uniform noise
+    robust = mad * 1.4826
+    # the bursty case: how far the trace moves when it moves at all
+    burst = float(np.percentile(diffs, 75)) * 1.4826
+    return max(robust, burst * 0.5)
+
+
+def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
+    """Merge two bands that are really ONE band with a shallow dip between.
+
+    A broad band with noise on it, or a band split by a shallow minimum, is
+    reported by the peak finder as two maxima.  The NIST acetonitrile
+    vapour is the case in point: its C#N band is ONE broad absorption (it
+    rises from 2206 to a plateau over 2270-2320 and falls away by 2358)
+    that the noise split into two maxima, and the nitrile itself is at
+    2250 +/- 10 cm^-1 (Mayo Ch. 4 II.A.1).  Reporting the two halves lost
+    the group entirely.
+
+    Two maxima are ONE band when the dip between them is shallow - i.e. it
+    does not come down to the NOISE level.  A genuine pair of absorptions
+    has a dip that reaches the baseline between them (the NIST acetic-acid
+    vapour's carbonyl at 1798 and its partner at 1778 are two separate
+    bands, and merging them lost the carbonyl).
+
+    THE DIP MUST BE MEASURED AGAINST A LOCAL BASELINE.  A gas-phase
+    vapour trace is not flat: the baseline slopes, so the raw value of the
+    dip says nothing about how deep the valley really is.  The depth is
+    therefore measured from the STRAIGHT LINE joining the two maxima, and
+    the merge happens only when that valley is no deeper than the noise.
+    Measuring from the raw trace merged the ROTATIONAL FINE STRUCTURE of
+    the NIST gas spectra - the acetonitrile's C-H cluster (3094, 3078,
+    3070, 3050, 3042, ...) is a real structure, not noise, and it was
+    collapsed into one band; the same happened to bromomethane (42 maxima
+    down to 17) and to every C-H cluster in the set.
+
+    The merged band is placed at the CENTROID of the absorption, not at the
+    dip: the dip is the bottom of the valley, and for an asymmetric band
+    that is not the centre.
+    """
+    if len(peaks) < 2:
+        return peaks
+    x = np.asarray(x, float)
+    yp = np.asarray(yp, float)
+    out = []
+    for peak in peaks:
+        if out:
+            previous = out[-1]
+            # the peaks are ordered by DECREASING wavenumber, so the next
+            # peak is at a LOWER wavenumber
+            gap = previous["wavenumber"] - peak["wavenumber"]
+            # The gap limit must be TIGHT.  At 60 cm^-1 the merge joined
+            # the NIST acetonitrile's C#N (whose maximum is at 2267) to a
+            # neighbouring maximum and reported the band at 2282 - 15
+            # cm^-1 off, and outside the 2250 +/- 10 window the book
+            # prints.  Two absorptions more than about 20 cm^-1 apart are
+            # separate bands for IR purposes; only the fine structure
+            # within a few cm^-1 of itself is one band.
+            if 0 < gap <= 20:
+                # the lowest point BETWEEN the two maxima - the mask must
+                # be restricted to the gap, or the minimum is taken from
+                # elsewhere in the spectrum
+                hi = max(previous["index"], peak["index"])
+                lo_i = min(previous["index"], peak["index"])
+                between = yp[lo_i + 1:hi]
+                if len(between) == 0:
+                    out.append(peak)
+                    continue
+                offset = int(np.argmin(between))
+                lo = lo_i + 1 + offset
+                dip = float(yp[lo])
+                higher = max(previous["intensity"], peak["intensity"])
+                lower = min(previous["intensity"], peak["intensity"])
+                # A shallow dip: the valley between the two maxima must be
+                # shallow COMPARED WITH THE NOISE.  The criterion is the
+                # depth of the valley BELOW THE STRAIGHT LINE joining the
+                # two maxima, because the trace's own baseline may slope:
+                #   - a genuine pair of absorptions has a deep valley.  The
+                #     NIST acetic-acid vapour's carbonyl at 1798 and its
+                #     partner at 1778 are two separate bands; the valley
+                #     between them is 0.32 below the weaker maximum, which
+                #     is 270 times the noise.
+                #   - a band split by noise has a shallow notch.  The NIST
+                #     acetonitrile vapour's C#N rises from 2206 to a
+                #     plateau over 2270-2320 and falls away by 2358 - ONE
+                #     absorption - and the notch between the two maxima is
+                #     only 0.036 below the weaker maximum, 6 times the
+                #     noise.
+                # Measuring the valley against the LOCAL baseline is what
+                # keeps the rotational fine structure of a gas-phase
+                # vapour apart: on a sloping trace the raw dip depth says
+                # nothing, and the whole C-H cluster of acetonitrile was
+                # being collapsed into a single band.
+                span_x = x[hi] - x[lo]
+                if span_x > 0:
+                    frac = (x[lo] - x[lo_i]) / span_x
+                    baseline_here = yp[lo_i] + frac * (yp[hi] - yp[lo_i])
+                else:
+                    baseline_here = min(yp[lo_i], yp[hi])
+                depth = lower - (baseline_here - dip)
+                if depth <= 12.0 * noise_floor:
+                    # The merged band is reported at the CENTROID of the
+                    # absorption, not at the dip.  The dip is the bottom of
+                    # the notch the noise made, and for an asymmetric band
+                    # that is not the centre: the NIST acetonitrile vapour's
+                    # C#N has its dip at 2302 but its centroid at 2286, and
+                    # the dip sits on the high-wavenumber side.
+                    hi_i = max(previous["index"], peak["index"])
+                    lo_i = min(previous["index"], peak["index"])
+                    # The centroid weights must be BASELINE-CORRECTED.  The
+                    # raw trace carries the baseline, and the baseline is
+                    # NOT part of the absorption, so weighting by the raw
+                    # values pulls the reported centre towards the
+                    # baseline end of the window: the digitised
+                    # methylacrylate's =CH2 wag, whose top is at 874.8, was
+                    # reported at 862.6 and fell out of the 910 +/- 5
+                    # window (and, in a %T trace, the raw weights are
+                    # NEGATIVE, which flips the centroid the other way).
+                    # Subtracting the window minimum makes every weight a
+                    # genuine absorption height, so the centroid is the
+                    # centre of the absorption itself.
+                    weights = yp[lo_i:hi_i + 1] - float(yp[lo_i:hi_i + 1].min())
+                    if weights.sum() > 0:
+                        centre = float((x[lo_i:hi_i + 1] * weights).sum()
+                                       / weights.sum())
+                    else:
+                        centre = float(x[lo])
+                    out[-1] = {
+                        "wavenumber": round(centre, 2),
+                        "intensity": round(higher, 6),
+                        "relative": previous["relative"],
+                        # the START of the merged window, so the browser
+                        # engine and this one report the same index
+                        "index": lo_i,
+                        "prominence": round(max(previous["prominence"],
+                                                peak["prominence"]), 6),
+                        "noise_multiple": max(
+                            previous.get("noise_multiple") or 0,
+                            peak.get("noise_multiple") or 0) or None,
+                        "above_noise": bool(previous.get("above_noise")
+                                            or peak.get("above_noise")),
+                    }
+                    continue
+        out.append(peak)
+    return out
+
+
+# How many times the noise a band must stand above before it can
+# establish a group on its own.  A band can be weak beside the
+# spectrum's STRONGEST band and still be real: the NIST acetonitrile
+# vapour's C#N is at relative 0.036 - under the reliability floor -
+# but it stands far more than this above the trace's own noise, and a
+# C#N is a strong band (Mayo Ch. 4 II.A.1).
+NOISE_FLOOR_MULTIPLE = 8.0
+
+
+def _noise_bucket(ratio):
+    """Bucket a noise ratio to a power of two.
+
+    The ratio is only ever compared with a threshold (8 times the
+    noise), and the two engines compute the prominence slightly
+    differently, so the ratio is bucketed: a band that sits exactly on
+    a boundary (the two engines differ by about one part in a
+    thousand) could still fall in different buckets, so the DECISION
+    is taken here, once, and carried as a flag.
+
+    The bucket is the NEAREST power of two, so a ratio near a boundary
+    is as far from it as the bucketing allows.
+    """
+    if ratio <= 0:
+        return 0
+    exponent = int(round(math.log2(ratio)))
+    return int(2 ** exponent)
 
 
 def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
@@ -133,9 +326,20 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
     noise = _estimate_noise(yp)
 
     if min_intensity is None:
-        min_intensity = float(yp.min()) + max(2.5 * noise, 0.015 * span)
+        # The floors must be measured against the trace's own NOISE, not
+        # scaled to the spectrum's strongest band.  The span term was
+        # fatal for the NIST benzene vapour: its 673.9 cm^-1 band is at
+        # 1.43e-2 and the aromatic ring bands near 1500 are at 1.07e-4,
+        # a hundredth of the span, so the whole ring disappeared and the
+        # tool could not see an aromatic ring in benzene at all.  The
+        # floors were chosen by MEASUREMENT - see
+        # tests/experiment_floors2.py, which counts the bands the
+        # chemistry requires against the junk bands the mineral spectra
+        # produce.  4 times the noise finds one band more than the old
+        # setting and adds no junk.
+        min_intensity = float(yp.min()) + max(4.0 * noise, 0.004 * span)
     if prominence is None:
-        prominence = max(2.0 * noise, 0.02 * span)
+        prominence = max(4.0 * noise, 0.004 * span)
 
     # wavenumber spacing, for converting min_distance (cm^-1) to points
     step = float(np.median(np.abs(np.diff(x)))) if len(x) > 1 else 1.0
@@ -165,7 +369,25 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
             "relative": round(float((yp[i] - lo) / span), 4),
             "index": int(i),
             "prominence": round(float(props["prominences"][pos]), 6),
+            # how far this band stands above the trace's own noise.  A
+            # band can be weak beside the spectrum's STRONGEST band and
+            # still be real: the NIST acetonitrile vapour's C#N is at
+            # relative 0.036 but stands many times the noise above the
+            # baseline, and it is a strong band (Mayo Ch. 4 II.A.1).
+            #
+            # The DECISION is taken here and carried as a flag, because
+            # the two engines compute the prominence slightly
+            # differently (the browser measures the distance to the
+            # lower shoulder) and a ratio that sat exactly on a bucket
+            # edge would fall in different buckets in the two.
+            "noise_multiple": _noise_bucket(
+                float(props["prominences"][pos]) / noise)
+            if noise > 0 else None,
+            "above_noise": (bool(props["prominences"][pos] >= NOISE_FLOOR_MULTIPLE * noise)
+                            if noise > 0 else False),
         })
+
+    peaks = _merge_split_bands(peaks, x, yp, noise_floor=noise)
 
     if len(peaks) > max_peaks:
         peaks.sort(key=lambda p: -p["intensity"])

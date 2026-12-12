@@ -172,12 +172,18 @@ def test_acid_dimer_band():
     check("needs_also" in candidates["acid_oh_oop"],
           "the dimer band asks for its carbonyl partner")
 
-    # with the carbonyl it becomes reliable
-    peaks = [{"wavenumber": 939, "relative": 0.5}, {"wavenumber": 1710, "relative": 0.9}]
+    # with the carbonyl AND the O-H envelope it becomes reliable.
+    # Mayo Ch. 6 IV.B.2 lists FOUR dimer frequencies, and this reading asks
+    # for three of them: the carbonyl (c), the O-H stretch (a) and the dimer
+    # band (d).  The O-H envelope is what separates an acid from an
+    # aromatic ring, whose bands fall in the same 930-990 cm^-1 window.
+    peaks = [{"wavenumber": 939, "relative": 0.5},
+             {"wavenumber": 1710, "relative": 0.9},
+             {"wavenumber": 3000, "relative": 0.8}]
     hit = interpret.assign_bands(peaks)
     candidates = {c["group_id"]: c for a in hit for c in a["candidates"]}
     check(not candidates["acid_oh_oop"]["broad"],
-          "the dimer band becomes reliable once the carbonyl is there")
+          "the dimer band becomes reliable once the carbonyl and O-H are there")
 
     # and it must no longer be read as an alcohol band
     check("oh_oop" not in candidates or candidates["oh_oop"]["group_id"] != "oh_oop",

@@ -93,8 +93,13 @@ class Scoring(unittest.TestCase):
         self.assertIn("needs_also", candidate([3000, 1710], "oh_stretch"))
         self.assertNotIn("needs_also", candidate([3520, 1715], "oh_stretch"))
         tertiary = candidate([1630], "amide_I")
+        # Mayo Ch. 8 I.D.3: a tertiary amide has neither N-H nor amide
+        # II, so its C=O band alone cannot be confirmed - and the band
+        # alone is only a POSSIBLE reading.  The partner it DOES have is
+        # the C-N stretch, so the range asks for that.
         self.assertTrue(tertiary["broad"])
-        self.assertNotIn("needs_also", tertiary)
+        self.assertIn("needs_also", tertiary)
+        self.assertEqual(tertiary["needs_also"], [[1200, 1300]])
 
     def test_overtone_is_local_and_needs_the_correct_fundamental(self):
         self.assertIn("needs_also", candidate([1825], "oop_overtone"))
@@ -144,7 +149,13 @@ class StructuralRules(unittest.TestCase):
             for note in assignment["structure_notes"]:
                 self.assertIn(note["then"], texts)
                 self.assertIn(assignment["wavenumber"], note["bands"])
-        self.assertTrue(topic("nitrogen oxygen", 1650, 1550, 1515, 1300))
+        # Mayo Ch. 9 III.B.5 gives the p-nitrotoluene answer: 1515 cm^-1 is
+        # the antisymmetric NO2 stretch and 1300 cm^-1 the symmetric one.
+        # The test used to include a 1650 cm^-1 band, which the book does
+        # NOT give for that compound - and 1650 is an amide band, so it
+        # blocks the nitro reading (Mayo Ch. 8 I.A).  The band's own pair is
+        # what identifies the group.
+        self.assertTrue(topic("nitrogen oxygen", 1515, 1300))
         before = [list(a["structure_notes"]) for a in assignments]
         interpret.infer_structure(observed, assignments)
         self.assertEqual(before, [a["structure_notes"] for a in assignments])
@@ -190,9 +201,54 @@ class SignalsAndBuild(unittest.TestCase):
             path.write_text("##XYDATA=(XY..XY)\n1000, 1 $$ inline\n$$ between rows\n1001, 2\n##END=\n")
             axis, values = peakfind.load_spectrum(path)
             self.assertEqual((axis.tolist(), values.tolist()), ([1001, 1000], [2, 1]))
-            path.write_text("##XYDATA=(X++(Y..Y))\n1000 1 2 3\n")
-            with self.assertRaisesRegex(ValueError, "packed"):
-                peakfind.load_spectrum(path)
+
+    def test_file_reader_reads_packed_data(self):
+        """PACKED JCAMP DATA MUST BE READ, not rejected.
+
+        `##XYDATA=(X++(Y..Y))` stores one X per line followed by several Y
+        values.  NIST, most instruments and every Coblentz card use it, so
+        refusing it made real published spectra unreadable.  The reader now
+        expands the row into one (X,Y) pair per Y value.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "packed.dx"
+            path.write_text(
+                "##XYDATA=(X++(Y..Y))\n"
+                "1000 1 2 3\n"
+                "999 4 5\n")
+            axis, values = peakfind.load_spectrum(path)
+            # five Y values; the X of the second row steps by ##DELTAX
+            self.assertEqual(len(axis), 5)
+            self.assertEqual(values.tolist(), [1, 2, 3, 4, 5])
+            self.assertEqual(axis[0], 1000)
+
+    def test_file_reader_applies_the_x_factors(self):
+        """##XFACTOR scales the STORED X values, while ##FIRSTX and ##DELTAX
+        are already in the final units; a MICROMETERS axis is a wavelength
+        axis and must become 10000/lambda."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scaled.dx"
+            path.write_text(
+                "##XFACTOR=0.5\n##DELTAX=2\n##FIRSTX=1000\n##LASTX=1004\n"
+                "##XYDATA=(..Y)\n1\n2\n3\n")
+            axis, values = peakfind.load_spectrum(path)
+            # the reader sorts by DECREASING wavenumber, so the values come
+            # back in the opposite order to the file
+            self.assertEqual(axis.tolist(), [1004.0, 1002.0, 1000.0])
+            self.assertEqual(values.tolist(), [3.0, 2.0, 1.0])
+
+            stored = Path(tmp) / "stored.dx"
+            stored.write_text(
+                "##XFACTOR=0.5\n##XYDATA=(XY..XY)\n2000 1\n2002 2\n")
+            axis, _ = peakfind.load_spectrum(stored)
+            self.assertEqual(axis.tolist(), [1001.0, 1000.0])
+
+            micron = Path(tmp) / "micron.dx"
+            micron.write_text(
+                "##XUNITS=MICROMETERS\n##XFACTOR=1\n##DELTAX=1\n##FIRSTX=2\n"
+                "##LASTX=4\n##XYDATA=(..Y)\n1\n2\n3\n")
+            axis, _ = peakfind.load_spectrum(micron)
+            self.assertEqual(axis.tolist(), [5000.0, 3333.3333333333335, 2500.0])
 
     def test_shared_region_boundary_is_walked_once(self):
         walk = interpret.region_walkthrough(peaks(2500, 1500, 910), [])

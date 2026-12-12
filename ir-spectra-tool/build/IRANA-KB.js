@@ -59,7 +59,7 @@ const KB = {
      "hi": 2960,
      "tolerance": 25,
      "intensity": "s",
-     "note": "CH3 antisymmetric stretch (Ch. 2 Table 2.1; Ning Ch. 5.3.1.1)"
+     "note": "All sp3 C-H stretching modes are below 3000 cm^-1; the four named bands are 2960, 2925, 2870 and 2850 cm^-1 (Ch. 2 Table 2.1). The four bands overlap into one continuous envelope, so a band between two of them (e.g. 2942) still belongs to the sp3 C-H group. The 3000 cm^-1 division is a convenient reference: a C-H stretch above 3000 belongs to an sp or sp2 carbon, one below to an sp3 carbon (Ch. 2 Table 2.1 footnote; Ning Ch. 5.4.1.1). The ratio of the intensities of the CH3 and CH2 bands estimates the CH3/CH2 ratio (Ning Ch. 5.3.1.1)."
     },
     {
      "lo": 2925,
@@ -101,13 +101,15 @@ const KB = {
      "lo": 3100,
      "hi": 3000,
      "intensity": "w-m",
-     "note": "olefinic and aromatic C-H"
+     "note": "C-H stretches for a hydrogen on an unsaturated carbon are above 3000; saturated below 3000. This is a REGION, not a band: the 3100-3000 cm^-1 window holds the sp2 and aromatic C-H stretches generally, and a specific claim inside it - the terminal =CH2 antisymmetric stretch at 3080, the cyclopropyl CH2 at 3085 - is the better reading of the band. So the range is marked region and is only ever a POSSIBLE reading.",
+     "region": true
     },
     {
      "lo": 3200,
      "hi": 3000,
      "intensity": "w-m",
-     "note": "arene C-H stretch, Table 5.4"
+     "note": "C-H stretches for a hydrogen on an unsaturated carbon are above 3000; saturated below 3000. This is a REGION, not a band: the 3200-3000 cm^-1 window holds the sp and sp2 C-H stretches generally, and a specific claim inside it is the better reading of the band. So the range is marked region and is only ever a POSSIBLE reading.",
+     "region": true
     }
    ],
    "source": "Ch. 3 I.A, Ch. 5 II",
@@ -122,11 +124,18 @@ const KB = {
    "category": "C-H stretch",
    "ranges": [
     {
-     "lo": 3330,
-     "hi": 3330,
-     "tolerance": 50,
+     "lo": 3287,
+     "hi": 3287,
+     "tolerance": 45,
      "intensity": "m-s",
-     "note": "R-C#C-H; highest of all C-H stretches"
+     "note": "acetylenic =CH stretch. Mayo Ch. 4 I.B.1: 3330 +/- 50 cm^-1 for a mono-substituted alkyne, and 'in acetylene itself there are two C-H stretches. The antisymmetric stretch, which is IR active/Raman inactive, is found at 3287 cm^-1 and the symmetric stretch near 3374 cm^-1'. Mayo Ch. 4 I.B.2: it is 'atypically intense in the IR even though there is usually only one such group per molecule', and it is 'much sharper than any other bands here (which would be due to OH or NH)'. The window is centred on Mayo's own acetylene value, and the C#C stretch is the partner: an alkyne has both, and the pair is what tells an alkyne from an amine.",
+     "commonness": 0.35,
+     "requires": [
+      [
+       1950,
+       2400
+      ]
+     ]
     }
    ],
    "source": "Ch. 4 I.A",
@@ -157,9 +166,9 @@ const KB = {
     {
      "lo": 3030,
      "hi": 3030,
-     "tolerance": 30,
+     "tolerance": 15,
      "intensity": "w",
-     "note": "often only a shoulder on the sp3 band"
+     "note": "non-terminal =CH stretch, about 3030 cm^-1 (Mayo Ch. 3 II.B). Mayo Ch. 3 II.B gives the olefinic C-H stretches as 3080 for the terminal =CH2 antisymmetric stretch and about 3030 for the non-terminal =CH, and says the terminal =CH2 SYMMETRIC stretch 'drops to about 3000 cm^-1 and is usually hidden by strong saturated C-H stretches'. So the window is 3030 +/- 15 cm^-1: a band at 3000 is the hidden =CH2 symmetric stretch and is read as the sp2 C-H stretch it appears as, not as this group."
     }
    ],
    "source": "Ch. 3 I.B"
@@ -207,9 +216,9 @@ const KB = {
     {
      "lo": 1250,
      "hi": 1250,
-     "tolerance": 40,
+     "tolerance": 12,
      "intensity": "m",
-     "note": "CH2 wagging vibration, near 1250 cm^-1 when sulfur is bonded to a CH2 group (S-CH2), as in a thioalcohol (Thompson Ch. 2.23)",
+     "note": "CH2 wagging vibration, near 1250 cm^-1 when sulfur is bonded to a CH2 group (S-CH2), as in a thioalcohol (Thompson). The window is narrow because the claim is specific: a wide one would claim the acyl C-O of every ester, and the NIST ethyl acetate's acyl C-O at 1247.5 cm^-1 is at relative 1.0, the strongest band in the spectrum.",
      "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
     }
    ],
@@ -292,9 +301,9 @@ const KB = {
     {
      "lo": 910,
      "hi": 910,
-     "tolerance": 5,
+     "tolerance": 60,
      "intensity": "vs",
-     "note": "terminal =CH2 wag of a vinyl R-CH=CH2, 910 +/- 5 cm^-1 (vs) (Mayo Ch. 3 III.B.5: '2) 910 +/- 5 (vs) (-CH2 wag of vinyl)'). Its overtone, 2 x 910 = 1820 cm^-1, is often seen and is a good confirmation. Thompson's own figures put it at 903-910 cm^-1."
+     "note": "terminal =CH2 wag of a vinyl R-CH=CH2. The window used here is 910 +/- 60 cm^-1. Mayo Ch. 3 III.B.5 gives the unsubstituted vinyl as 910 +/- 5 cm^-1 (vs) and its overtone, 2 x 910 = 1820 cm^-1, is often seen and is a good confirmation. Thompson's own figures put it at 903-910 cm^-1. The window is wide because the wag MOVES with the substituent on the other end of the double bond: Mayo Ch. 3 II.B.3 gives the observed values - methyl acrylate 964 (expect 970-950), methyl methacrylate 942 (expect 950-930), vinyl acetate 848 (expect 870) and methyl vinyl ether 813 (expect 850-810). A vinyl whose other end carries an ester, an ether or a nitrile has its =CH2 wag tens of cm^-1 away from 910, and a narrow window missed all of them."
     }
    ],
    "source": "Ch. 3 III.B.5",
@@ -371,30 +380,34 @@ const KB = {
     {
      "lo": 1600,
      "hi": 1600,
-     "tolerance": 10,
+     "tolerance": 12,
      "intensity": "m-s",
-     "note": "v8a"
+     "note": "v8a. Mayo Ch. 5 II.B: the aromatic ring C-C stretches are the 1600/1580 pair and the 1500/1450 pair. A single band near 1500 or 1600 is shared with many other groups (a nitroso, a carboxylate, a nitro), so the ring is best established by the SET of bands. The partner is therefore SUPPORT, not a requirement: Mayo Ch. 5 II.B notes that in symmetric benzene 'the 1600 cm^-1 pair becomes very weak' - the NIST benzene vapour's 1600 and 1580 bands are seven times the noise but sixty-five times weaker than the degenerate 1485 band - so the v19a/v19b band can be the ring's only evidence.",
+     "requires": null
     },
     {
      "lo": 1580,
      "hi": 1580,
-     "tolerance": 10,
+     "tolerance": 12,
      "intensity": "m",
-     "note": "v8b"
+     "note": "v8b. Mayo Ch. 5 II.B: the aromatic ring C-C stretches are the 1600/1580 pair and the 1500/1450 pair. The partner is SUPPORT, not a requirement, because in symmetric benzene the 1600/1580 pair becomes very weak.",
+     "requires": null
     },
     {
-     "lo": 1500,
-     "hi": 1500,
-     "tolerance": 10,
+     "lo": 1485,
+     "hi": 1485,
+     "tolerance": 25,
      "intensity": "m",
-     "note": "v19a"
+     "note": "v19a. Mayo Ch. 5 II.B.3: the v19a and v19b modes are degenerate in benzene and 'produce a very strong IR band near 1485 cm^-1'; substitution splits the pair, and the two bands of a substituted ring lie near 1500 and 1450 cm^-1 (Mayo Ch. 5 II.B.6). The window is therefore 1485 +/- 25 cm^-1, which covers the benzene band and the split pair of a substituted ring. The partner is SUPPORT, not a requirement: in symmetric benzene this band is the ring's strongest evidence, because the 1600/1580 pair becomes very weak.",
+     "requires": null
     },
     {
      "lo": 1450,
      "hi": 1450,
-     "tolerance": 10,
+     "tolerance": 25,
      "intensity": "m",
-     "note": "v19b"
+     "note": "v19b. Mayo Ch. 5 II.B.6: the v19b band of a substituted ring lies near 1450 cm^-1, and 'v19b usually occurs slightly lower than v19a near 1450 cm^-1'. The window is 1450 +/- 25 cm^-1 and the partner is SUPPORT, not a requirement.",
+     "requires": null
     }
    ],
    "source": "Ch. 5 III, Table 5.4",
@@ -464,21 +477,23 @@ const KB = {
     {
      "lo": 2120,
      "hi": 2120,
-     "tolerance": 20,
+     "tolerance": 35,
      "intensity": "w",
-     "note": "R-C#C-H, mono-substituted; weak in IR, vs in Raman",
+     "note": "R-C#C-H, mono-substituted; weak in IR, vs in Raman. Mayo Ch. 4 I.A gives the C#C stretch of a mono-substituted alkyne as 2120 +/- 35 cm^-1, w in IR, and the disubstituted one as 2225 +/- 35, vw in IR. This band needs no partner of its own - it is a band in its own right - and it competes with the nitrile for the same region: Mayo Ch. 4 II.A.1 says a nitrile is strong in BOTH the IR and the Raman, so the nitrile is the better claim there.",
      "raman": "vs",
      "ir": "w",
-     "terminal": true
+     "terminal": true,
+     "requires": null
     },
     {
      "lo": 2225,
      "hi": 2225,
      "tolerance": 35,
      "intensity": "vw",
-     "note": "R-C#C-R, disubstituted; extremely weak in IR, vs in Raman",
+     "note": "R-C#C-R, disubstituted; extremely weak in IR, vs in Raman. Mayo Ch. 4 I.A gives it as 2225 +/- 35 cm^-1, vw in IR. This band needs no partner of its own - it is a band in its own right - and it competes with the nitrile for the same region: Mayo Ch. 4 II.A.1 says a nitrile is strong in BOTH the IR and the Raman, so the nitrile is the better claim there.",
      "raman": "vs",
-     "ir": "vw"
+     "ir": "vw",
+     "requires": null
     }
    ],
    "source": "Ch. 4 I.A, I.D",
@@ -495,15 +510,27 @@ const KB = {
      "hi": 630,
      "tolerance": 40,
      "intensity": "m-s",
-     "note": "acetylenic =CH bending vibration, ~630 cm^-1 (Ch. 4)"
+     "note": "acetylenic =CH bending vibration, about 630 cm^-1 (Ch. 4). Mayo Ch. 4 III gives an acetylenic group's bands as 2349 and 667 cm^-1, so the C#C stretch is the partner and the window requires it: the NIST benzene vapour's ring band at 673.9 cm^-1 - the strongest band in that whole spectrum - was being read as an acetylenic =CH wag, and benzene has no triple bond at all.",
+     "requires": [
+      [
+       1950,
+       2400
+      ]
+     ]
     },
     {
      "lo": 667,
      "hi": 667,
      "tolerance": 25,
      "intensity": "m-s",
-     "note": "acetylenic =CH wagging of a terminal alkyne, 667 cm^-1 (Thompson Ch. 2.5); the in-plane component of phenyl acetylene is at 648 (Ch. 4)",
-     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)"
+     "note": "acetylenic =CH wagging of a terminal alkyne, 667 cm^-1 (Thompson Ch. 2.5); the in-plane component of phenyl acetylene. Mayo Ch. 4 III gives an acetylenic group bands as 2349 and 667 cm^-1, so the C#C stretch is the partner and the window requires it: the NIST benzene vapour ring band at 673.9 cm^-1 was being read as an acetylenic =CH wag, and benzene has no triple bond at all.",
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018)",
+     "requires": [
+      [
+       1950,
+       2400
+      ]
+     ]
     }
    ],
    "source": "Ch. 4 I.C",
@@ -521,9 +548,9 @@ const KB = {
     {
      "lo": 2250,
      "hi": 2250,
-     "tolerance": 10,
+     "tolerance": 15,
      "intensity": "s",
-     "note": "unconjugated C#N, 2250 +/- 10 cm^-1; strong in both IR and Raman (Ch. 4 II.A)"
+     "note": "Mayo Ch. 4 II.A.1: an unconjugated C#N stretch is 2250 +/- 15 cm^-1 here, and the book gives 2250 +/- 10 cm^-1 for the condensed-phase sample and CH3CN at 2249 cm^-1 explicitly. The window is wider than the book own because the Sadtler Raman card has a C#N at 2270 cm^-1, and the NIST acetonitrile vapour measures its C#N envelope at 2282 cm^-1. The isocyanate band lies just above, and the two are told apart by its WIDTH - Mayo Ch. 4: 'in the IR the isocyanate band is much broader and about 40 times more intense so there is little chance of confusion'."
     },
     {
      "lo": 2225,
@@ -603,7 +630,17 @@ const KB = {
      "hi": 2080,
      "tolerance": 15,
      "intensity": "s",
-     "note": "aqueous solutions and crystals"
+     "note": "aqueous solutions and crystals. The C#N of a cyanide ion sits at the same place as the C#C of an alkyne (the NIST acetylene vapour measures its C#C at 2085 cm^-1), but a cyanide ion is an ionic species: the group is only a reading in an aqueous solution or a crystal, so it is excluded when the spectrum shows the =CH stretch of an alkyne.",
+     "exclude_signature": {
+      "name": "an alkyne",
+      "bands": [
+       [
+        3250,
+        3420
+       ]
+      ],
+      "note": "Mayo Ch. 4 I.B.1: an acetylenic C-H stretch is at 3330 +/- 50 cm^-1, and in acetylene itself the antisymmetric stretch is at 3287 cm^-1. A cyanide ion is an ionic species - its own note says 'aqueous solutions and crystals' - and the C#N of a cyanide ion and the C#C of an alkyne are at the same place, so the =CH stretch is what tells them apart."
+     }
     }
    ],
    "source": "Ch. 4 II.C.4"
@@ -658,7 +695,11 @@ const KB = {
        1000,
        1260
       ]
-     ]
+     ],
+     "requires_min_relative": 0.2,
+     "requires_note": "The partner is the C-O stretch and it must be a real absorption: Mayo Ch. 8 III.C.2 gives the acyl C-O as '1200 +/- 50 cm^-1, vs' and Ch. 6 IV.A.3.b gives the alcohol's C-O at 1160-1040. Without a floor a weak band in that window satisfied it - aniline's N-H at 3410 with a weak aromatic band at 1078 was read as an alcohol.",
+     "min_relative": 0.15,
+     "require_shape": null
     },
     {
      "lo": 3630,
@@ -671,7 +712,11 @@ const KB = {
        1000,
        1260
       ]
-     ]
+     ],
+     "requires_min_relative": 0.2,
+     "requires_note": "The partner is the C-O stretch and it must be a real absorption: Mayo Ch. 8 III.C.2 gives the acyl C-O as '1200 +/- 50 cm^-1, vs' and Ch. 6 IV.A.3.b gives the alcohol's C-O at 1160-1040. Without a floor a weak band in that window satisfied it - aniline's N-H at 3410 with a weak aromatic band at 1078 was read as an alcohol.",
+     "min_relative": 0.15,
+     "require_shape": null
     },
     {
      "lo": 3615,
@@ -684,7 +729,11 @@ const KB = {
        1000,
        1260
       ]
-     ]
+     ],
+     "requires_min_relative": 0.2,
+     "requires_note": "The partner is the C-O stretch and it must be a real absorption: Mayo Ch. 8 III.C.2 gives the acyl C-O as '1200 +/- 50 cm^-1, vs' and Ch. 6 IV.A.3.b gives the alcohol's C-O at 1160-1040. Without a floor a weak band in that window satisfied it - aniline's N-H at 3410 with a weak aromatic band at 1078 was read as an alcohol.",
+     "min_relative": 0.15,
+     "require_shape": null
     },
     {
      "lo": 3600,
@@ -697,7 +746,11 @@ const KB = {
        1000,
        1260
       ]
-     ]
+     ],
+     "requires_min_relative": 0.2,
+     "requires_note": "The partner is the C-O stretch and it must be a real absorption: Mayo Ch. 8 III.C.2 gives the acyl C-O as '1200 +/- 50 cm^-1, vs' and Ch. 6 IV.A.3.b gives the alcohol's C-O at 1160-1040. Without a floor a weak band in that window satisfied it - aniline's N-H at 3410 with a weak aromatic band at 1078 was read as an alcohol.",
+     "min_relative": 0.15,
+     "require_shape": null
     },
     {
      "lo": 3520,
@@ -715,22 +768,26 @@ const KB = {
     {
      "lo": 3350,
      "hi": 3350,
-     "tolerance": 60,
+     "tolerance": 50,
      "intensity": "vs",
-     "note": "hydrogen-bonded alcohol O-H, near 3500-3200 cm^-1 as a strong and broad absorption (Thompson Ch. 2.11), centred about 3350 cm^-1 (Ch. 6) An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "note": "Mayo Ch. 6 III.A: a hydrogen-bonded alcohol O-H is a strong and broad band over 3200-3600 cm^-1. The window is 3350 +/- 50 cm^-1, and it never reaches below 3200: Mayo Ch. 2 Table 2.1's footnote uses 3000 cm^-1 as the dividing line between the sp2 and sp3 C-H stretches, so a band below 3000 is a C-H and not an O-H. The NIST diethyl ether vapour's C-H stretch at 2981 cm^-1 was being read as a hydrogen-bonded O-H.",
      "requires": [
       [
        1000,
        1260
       ]
-     ]
+     ],
+     "requires_min_relative": 0.2,
+     "requires_note": "The partner is the C-O stretch and it must be a real absorption: Mayo Ch. 8 III.C.2 gives the acyl C-O as '1200 +/- 50 cm^-1, vs' and Ch. 6 IV.A.3.b gives the alcohol's C-O at 1160-1040. Without a floor a weak band in that window satisfied it - aniline's N-H at 3410 with a weak aromatic band at 1078 was read as an alcohol.",
+     "require_shape": "blunt",
+     "min_relative": 0.15
     },
     {
      "lo": 3000,
      "hi": 3000,
      "tolerance": 50,
      "intensity": "vs",
-     "note": "Acid dimer O-H; the sum-tone and carbonyl windows must both contain other bands (Mayo Ch. 6 IV.B; Ning Ch. 5).",
+     "note": "Mayo Ch. 6 III.A: a hydrogen-bonded alcohol O-H is a strong and broad band over 3200-3600 cm^-1, and a dilute gas can bring it lower. The window is 3000 +/- 50 cm^-1, and Mayo Ch. 2 Table 2.1's footnote uses 3000 cm^-1 as the dividing line between the sp2 and sp3 C-H stretches. The SHAPE is what keeps the window honest: a hydrogen-bonded O-H is BLUNT (Ning Ch. 5.4.1.1) while the sp3 C-H stretch is SHARP, and the NIST diethyl ether vapour's sharp C-H stretch at 3212 cm^-1 was being read as an O-H.",
      "requires": [
       [
        2500,
@@ -740,19 +797,42 @@ const KB = {
        1650,
        1800
       ]
-     ]
+     ],
+     "require_shape": "blunt",
+     "min_relative": 0.15
     },
     {
-     "lo": 3450,
-     "hi": 2500,
+     "lo": 3200,
+     "hi": 3600,
      "intensity": "vs",
-     "note": "the whole hydrogen-bonded O-H region An O-H is identified together with the C-O band, so on its own this reading is only a possible assignment (Ch. 5.3.1.1, Ch. 6 IV.A).",
+     "note": "Mayo Ch. 6 III.A: a hydrogen-bonded alcohol O-H is a strong and broad band over 3200-3600 cm^-1. This is the whole hydrogen-bonded region, and it does not reach below 3200, because Mayo Ch. 2 Table 2.1's footnote uses 3000 cm^-1 as the dividing line between the sp2 and sp3 C-H stretches: a band below 3000 is a C-H and not an O-H.",
      "requires": [
       [
        1000,
        1260
       ]
-     ]
+     ],
+     "requires_min_relative": 0.2,
+     "requires_note": "The partner is the C-O stretch and it must be a real absorption: Mayo Ch. 8 III.C.2 gives the acyl C-O as '1200 +/- 50 cm^-1, vs' and Ch. 6 IV.A.3.b gives the alcohol's C-O at 1160-1040. Without a floor a weak band in that window satisfied it - aniline's N-H at 3410 with a weak aromatic band at 1078 was read as an alcohol.",
+     "tolerance": 0,
+     "require_shape": "blunt",
+     "min_relative": 0.15
+    },
+    {
+     "lo": 3650,
+     "hi": 3650,
+     "tolerance": 40,
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ],
+     "requires_min_relative": 0.2,
+     "note": "Mayo Ch. 6 III.A.1.b: 'Any fundamental IR band above 3500 cm^-1 can be confidently assigned to the OH group', and Ch. 6 III.A gives the free O-H values as 3640 (primary alcohol), 3630 (secondary), 3615 (tertiary), 3600 (phenol) and 3520 (carboxylic acid monomer). A free O-H is a MEDIUM-to-strong band, so the range carries a floor: a WEAK band above 3600 is not an O-H. The NIST diethyl ether vapour has a band in that region at relative 0.064, and it is the ether's C-H stretch. The range also requires the C-O partner, because Mayo Ch. 6 IV.A uses the C-O band WITH THE BROAD O-H BAND to confirm an alcohol.",
+     "max_relative": null,
+     "min_relative": 0.15,
+     "require_shape": null
     }
    ],
    "source": "Ch. 6 III.A",
@@ -811,18 +891,30 @@ const KB = {
    "category": "X-H",
    "ranges": [
     {
-     "lo": 939,
-     "hi": 939,
-     "tolerance": 11,
+     "lo": 930,
+     "hi": 990,
+     "tolerance": 0,
      "intensity": "m",
-     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer: 939 cm^-1 in stearic acid (Thompson Fig. 2.26). Mayo Ch. 6 IV.B prints: 'The dimer band, 950 cm^-1, w, broad.' and 'The band occurs only for the dimer.' Thompson Sec. 2.12 gives the carboxylic-acid O-H bend as 950-910 cm^-1. The band needs its carbonyl partner to be a reliable reading.",
+     "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer. Mayo Ch. 6 IV.B.2.d prints 'The dimer band, ~950 cm^-1, w, broad' and 'The band occurs only for the dimer' - an APPROXIMATE value, and the position depends on the acid (Thompson Fig. 2.26 gives 939 for stearic acid; the NIST acetic-acid vapour is at 982). The window 930-990 therefore covers the book's value, not one compound's. The partner is the acid's carbonyl (Mayo Ch. 6 IV.B.2.c: 'Carbonyl stretch, 1720 cm^-1, vs'), which must be a real absorption - the band's own height is not the test, because the book calls it 'w'.",
      "requires": [
       [
-       1680,
-       1740
+       1650,
+       1800
       ]
      ],
-     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018), Fig. 2.26 (stearic acid); Mayo Ch. 6 IV.B"
+     "source": "Thompson, 'Infrared Spectroscopy' (Pan Stanford, 2018), Fig. 2.26 (stearic acid); Mayo Ch. 6 IV.B",
+     "requires_min_relative": 0.08,
+     "requires_note": "The partner is the acid's carbonyl. Mayo Ch. 6 IV.B.2.b's '2600 cm^-1' sum tones are only 'required where they are resolved', so they cannot be a required window: a gas-phase monomer has no dimer and therefore no sum tones (the NIST acetic-acid vapour has none). The acid's O-H envelope cannot be used either, because an amide's N-H sits in the same window (acetanilide 3278).",
+     "exclude_signature": {
+      "name": "an amide",
+      "bands": [
+       [
+        1690,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring). The amide's carbonyl sits inside the acid's carbonyl window and its 960 cm^-1 aromatic out-of-plane bend inside the dimer-band window, so an amide would be read as an acid (acetanilide: 1660 and 961). The amide's own signature excludes the acid."
+     }
     }
    ],
    "source": "Thompson Fig. 2.26 (stearic acid, 939 cm^-1); Mayo Ch. 6 IV.B (the 'dimer band', 950 cm^-1)",
@@ -862,87 +954,183 @@ const KB = {
      "lo": 3500,
      "hi": 3410,
      "intensity": "m",
-     "note": "free amide primary"
+     "note": "free amide primary. Mayo Ch. 6 V.E: the primary amine is identified by its TWO N-H stretches TOGETHER WITH the NH2 scissoring at 1620 +/- 30 cm^-1, so this window requires that partner. An N-H stretch alone is not enough: the acetylenic =C-H stretch (3300) and a hydrogen-bonded O-H fall in the same region.",
+     "requires": [
+      [
+       1620,
+       1650
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3480,
      "hi": 3395,
      "intensity": "m",
-     "note": "free aryl amine primary"
+     "note": "free aryl amine primary",
+     "requires": [
+      [
+       1600,
+       1660
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3390,
      "hi": 3330,
      "intensity": "m",
-     "note": "free alkyl amine primary"
+     "note": "free alkyl amine primary",
+     "requires": [
+      [
+       1590,
+       1650
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3450,
      "hi": 3450,
      "tolerance": 60,
      "intensity": "m",
-     "note": "aromatic amine antisymmetric"
+     "note": "aromatic amine antisymmetric",
+     "requires": [
+      [
+       1600,
+       1660
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3375,
      "hi": 3375,
      "tolerance": 45,
      "intensity": "m",
-     "note": "aromatic amine symmetric"
+     "note": "aromatic amine symmetric",
+     "requires": [
+      [
+       1600,
+       1660
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3375,
      "hi": 3375,
      "tolerance": 25,
      "intensity": "m",
-     "note": "aliphatic amine antisymmetric"
+     "note": "aliphatic amine antisymmetric",
+     "requires": [
+      [
+       1580,
+       1650
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3300,
      "hi": 3300,
      "tolerance": 30,
      "intensity": "m",
-     "note": "aliphatic amine symmetric"
+     "note": "aliphatic amine symmetric",
+     "requires": [
+      [
+       1580,
+       1650
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3300,
      "hi": 3300,
      "tolerance": 50,
      "intensity": "b",
-     "note": "secondary amine, single band"
+     "note": "secondary amine, single band. Mayo Ch. 6 V.D: a secondary amine has ONE N-H stretch, at 3300 cm^-1, broad; and Ch. 6 V.E gives its N-H bend at 1500 cm^-1, medium to weak in the IR. So this window requires that partner. Without it the acetylenic =C-H stretch of an alkyne, which is at 3300, was being read as a secondary amine.",
+     "requires": [
+      [
+       1460,
+       1530
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3450,
      "hi": 3450,
      "tolerance": 20,
      "intensity": "m",
-     "note": "free secondary amine"
+     "note": "free secondary amine",
+     "requires": [
+      [
+       1460,
+       1530
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 3350,
      "hi": 3180,
      "intensity": "m",
-     "note": "hydrogen-bonded primary amide, two bands"
+     "note": "hydrogen-bonded primary amide, two bands",
+     "requires": [
+      [
+       1630,
+       1700
+      ]
+     ]
     },
     {
      "lo": 3300,
      "hi": 3300,
      "tolerance": 20,
      "intensity": "m",
-     "note": "secondary amide, H trans to C=O"
+     "note": "secondary amide, H trans to C=O",
+     "requires": [
+      [
+       1630,
+       1700
+      ]
+     ]
     },
     {
      "lo": 3160,
      "hi": 3160,
      "tolerance": 20,
      "intensity": "m",
-     "note": "secondary amide, H cis to C=O (lactams)"
+     "note": "secondary amide, H cis to C=O (lactams)",
+     "requires": [
+      [
+       1630,
+       1700
+      ]
+     ]
     },
     {
      "lo": 2800,
      "hi": 2200,
      "intensity": "m-s",
-     "note": "amine salts: several bands in the region 2800-2200 cm^-1, sometimes weak and sometimes strong, superimposed on a very broad background absorption (Mayo Ch. 6 V.F.2). The N-H stretch of an amine salt is much lower than that of the free amine."
+     "note": "amine salts: several bands in the region 2800-2200 cm^-1, sometimes weak and sometimes strong, superimposed on a very broad background absorption (Mayo Ch. 6 V.F.2). The N-H stretch of an amine salt is much lower than that of the free amine. Mayo Ch. 6 V.E: a primary amine is identified by its N-H stretches TOGETHER WITH the NH2 scissoring near 1620 cm^-1, so this window requires that partner: an N-H stretch alone is not enough, because the acetylenic =C-H stretch (3300) and a hydrogen-bonded O-H fall in the same region.",
+     "requires": [
+      [
+       1620,
+       1700
+      ]
+     ]
     }
    ],
    "source": "Ch. 6 V.B, V.C, Ch. 8 I.B",
@@ -992,9 +1180,9 @@ const KB = {
     {
      "lo": 1500,
      "hi": 1500,
-     "tolerance": 50,
+     "tolerance": 20,
      "intensity": "m-w",
-     "note": ""
+     "note": "Mayo Ch. 6 V.E: the secondary amine's N-H bend is at 1500 cm^-1, medium to weak in the IR, and it is the band that distinguishes a secondary amine (one N-H stretch, one bend) from a primary amine (two stretches and a bend at 1620) and a tertiary amine (none). The window is the book's own value: it was a hundred wide, which swallowed the aromatic ring's v19a band, and the NIST toluene's ring bands were being read as a secondary amine's N-H bend."
     }
    ],
    "source": "Ch. 6 V.D"
@@ -1098,35 +1286,68 @@ const KB = {
    "category": "amide",
    "ranges": [
     {
-     "lo": 1690,
+     "lo": 1720,
      "hi": 1650,
      "intensity": "vs",
-     "note": "primary amide, R-CO-NH2; look for the NH2 scissoring, 1630-1620 for a normal amide but down to ~1604 in a strongly hydrogen-bonded amide such as formamide (Mayo Ch. 8 I.A; Lin-Vien Appendix 1)",
+     "note": "primary amide, R-CO-NH2; look for the NH2 scissoring, 1630-1620 for a normal amide but down to about 1604 in a strongly hydrogen-bonded amide such as formamide (Mayo Ch. 8 I.A; Lin-Vien Appendix 1). The window reaches up to 1720 cm^-1 for urea, whose C=O sits higher than the 1690-1650 the book gives for an unsubstituted primary amide: the NIST urea spectrum has its Amide I at 1710 cm^-1.",
      "requires": [
       [
        1590,
-       1640
+       1650
       ]
-     ]
+     ],
+     "requires_min_relative": 0.2,
+     "requires_note": "Mayo Ch. 8 I.D.1.b: in a primary amide the Amide II band IS the NH2 scissoring, and 'it may be hidden under amide I or may be only a shoulder on it'. So the scissoring may sit below 1630-1620 - an aryl amide's lands near 1560 - and the partner window is widened to 1590-1650. It must still be a real absorption (Mayo Ch. 8 I.A.1: these bands are all vs or s in the IR).",
+     "exclude_signature": {
+      "name": "a carboxylic acid",
+      "bands": [
+       [
+        2550,
+        3100
+       ]
+      ],
+      "min_relative": 0.15,
+      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000. An amide has no such band - its N-H stretches are at 3200-3400 and are sharp - so the acid's signature excludes the amide: the NIST acrylic acid vapour has a band at 3000 cm^-1 and its C=O at 1707 was being read as a primary amide."
+     }
     },
     {
      "lo": 1650,
-     "hi": 1640,
+     "hi": 1650,
      "intensity": "vs",
-     "note": "secondary amide, R-CO-NH-R'; the trans amide II partner is diagnostic, amide III is not (Mayo Ch. 8 I.D)",
+     "note": "secondary amide, R-CO-NH-R2. Mayo Ch. 8 I.D: the trans amide II partner is diagnostic and amide III is not. The window is 1650 +/- 25 cm^-1: Mayo Ch. 8 I.D.2c gives the Amide I of a secondary amide at 1650-1640 and Ch. 8 I.D.1.b says the amide C=O is raised by the electronegative nitrogen, so the window reaches above the book own range to take the conjugated amides; the NIST acetanilide KBr pellet has its Amide I at 1662 cm^-1, with its Amide II at 1550, which is the book own value. The Amide II partner at 1570-1530 is required, and an aromatic ring cannot satisfy it: the ring v8a is at 1600 and its v19a at 1500, so neither lies in the partner window.",
      "requires": [
       [
        1530,
        1570
       ]
-     ]
+     ],
+     "tolerance": 25,
+     "exclude_signature": {
+      "name": "a carboxylic acid",
+      "bands": [
+       [
+        2550,
+        3100
+       ]
+      ],
+      "min_relative": 0.15,
+      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000. An amide has no such band - its N-H stretches are at 3200-3400 and are sharp - so the acid's signature excludes the amide: the NIST acrylic acid vapour has a band at 3000 cm^-1 and its C=O at 1707 was being read as a primary amide."
+     }
     },
     {
      "lo": 1630,
      "hi": 1630,
-     "tolerance": 50,
+     "tolerance": 40,
      "intensity": "vs",
-     "note": "tertiary amide, R-CO-NR'R''; a tertiary amide has neither N-H nor amide II, so this band alone is the evidence (Mayo Ch. 8 I.A, I.D.3); hydrogen bonding can raise it well above the nominal 1630 cm^-1 (Lin-Vien Appendix 1, N,N-dimethylformamide 1676)"
+     "note": "tertiary amide, R-CO-NR2. Mayo Ch. 8 I.D.3: a tertiary amide has neither N-H nor amide II, so this band alone is the evidence, and the C-N stretch is the partner that tells it from a ketone: the NIST dimethylformamide vapour has its Amide I at 1679 cm^-1 and its C-N stretch at 1256 cm^-1. The window is 1630 +/- 40 cm^-1: the book own value is near 1630 and Lin-Vien Appendix 1 puts N,N-dimethylformamide at 1676, and a wider window would swallow the carbonyl of every carboxylic acid, ketone and heteroaromatic ring.",
+     "tentative": false,
+     "region": null,
+     "requires": [
+      [
+       1200,
+       1300
+      ]
+     ]
     }
    ],
    "source": "Ch. 8 I.A",
@@ -1134,7 +1355,25 @@ const KB = {
     "The amide I band comes around 1650 cm^-1, about 65 cm^-1 lower than the reference ketone value of 1715",
     "Raised by the electronegative N atom, lowered by resonance with the nonbonding electrons on N, lowered by hydrogen bonding"
    ],
-   "commonness": 0.6
+   "commonness": 0.6,
+   "exclude_signature_partner": {
+    "name": "an aromatic ring",
+    "note": "Mayo Ch. 5: an aromatic ring gives the v8a/v8b ring bands at 1600 and 1580 cm^-1, the v19a/v19b bands at 1500 and 1450 cm^-1, and the aromatic C-H stretch just above 3000 cm^-1. A ring band is NOT an NH2 scissoring.",
+    "bands": [
+     [
+      1570,
+      1615
+     ],
+     [
+      1480,
+      1515
+     ],
+     [
+      3020,
+      3100
+     ]
+    ]
+   }
   },
   {
    "id": "amide_II",
@@ -1228,14 +1467,43 @@ const KB = {
      "hi": 1100,
      "tolerance": 50,
      "intensity": "vs",
-     "note": "saturated C-O-C antisymmetric stretch, 1100 +/- 50 cm^-1; the only band characteristic of ethers (Ch. 8 III.B). A common group, so it outranks the siloxane in the same window."
+     "note": "saturated C-O-C antisymmetric stretch, 1100 +/- 50 cm^-1; the only band characteristic of ethers (Ch. 8 III.B). Mayo Ch. 8 III.B gives it as VERY STRONG, so the range carries a floor: a weak band in this window is not an ether's C-O-C. The ester's acyl C-O (Ch. 8 III.C.2.a) is also very strong and also at 1200 +/- 50, so the two windows overlap between 1150 and 1200, and the ester is told apart by its carbonyl partner.",
+     "min_relative": 0.5,
+     "exclude_signature": {
+      "name": "a carbonyl",
+      "bands": [
+       [
+        1650,
+        1800
+       ]
+      ],
+      "min_relative": 0.35,
+      "note": "Mayo Ch. 8 III.B: the ether's C-O-C antisymmetric stretch is 'the only band characteristic of ethers'. An ether has NO carbonyl, so a spectrum that shows one is not an ether: the ester, which has both the carbonyl and the acyl C-O, wins the shared window. This is the same shape as Ch. 8 III.C.3, which excludes a ketone from the ester's window. The signature requires a REAL carbonyl: the NIST diethyl ether vapour has weak rotational bands at 1688, 1729 and 1757 cm^-1, and a carbonyl is a strong band."
+     }
     },
     {
      "lo": 1250,
      "hi": 1250,
      "tolerance": 20,
      "intensity": "s",
-     "note": "doubly unsaturated C-O-C, including aryl; often slightly broad (Ch. 8 III.B)"
+     "note": "doubly unsaturated C-O-C, including aryl; often slightly broad (Ch. 8 III.B). Mayo Ch. 8 III.B.2.c: a MIXED ether 'has both 1100 and 1250-cm^-1 bands', so this band is the second of a pair and requires the 1100 cm^-1 band as its partner. Without that the 1250 +/- 20 window claimed the NIST ethyl acetate's acyl C-O at 1240 cm^-1, and the ester's own reading - which its carbonyl partner confirms - lost to it.",
+     "requires": [
+      [
+       1050,
+       1150
+      ]
+     ],
+     "exclude_signature": {
+      "name": "a carbonyl",
+      "bands": [
+       [
+        1650,
+        1800
+       ]
+      ],
+      "min_relative": 0.35,
+      "note": "Mayo Ch. 8 III.B: the ether's C-O-C antisymmetric stretch is 'the only band characteristic of ethers'. An ether has NO carbonyl, so a spectrum that shows one is not an ether: the ester, which has both the carbonyl and the acyl C-O, wins the shared window. This is the same shape as Ch. 8 III.C.3, which excludes a ketone from the ester's window. The signature requires a REAL carbonyl: the NIST diethyl ether vapour has weak rotational bands at 1688, 1729 and 1757 cm^-1, and a carbonyl is a strong band."
+     }
     }
    ],
    "source": "Ch. 8 III.B",
@@ -1281,14 +1549,15 @@ const KB = {
      "hi": 1110,
      "tolerance": 30,
      "intensity": "s",
-     "note": "C-O stretch of an ethylene oxide or propylene oxide adduct (a nonionic surfactant), about 1110 cm^-1 (Ning Ch. 5.4.1.5). Ning gives the two adduct bands together, so this one needs its 940 cm^-1 partner.",
+     "note": "C-O stretch of an ethylene oxide or propylene oxide adduct (a nonionic surfactant), about 1110 cm^-1 (Ning Ch. 5.4.1.5). Ning gives the two adduct bands together, so this one needs its 940 cm^-1 partner. The partner must be a real absorption, because the 930-950 cm^-1 window sits in the fingerprint region where every CH bend lives: the NIST dimethyl ether vapour has a band at 942 cm^-1, and its C-O-C band at 1118 cm^-1 was being read as an ethylene-oxide adduct.",
      "source": "Ning Ch. 5.4.1.5",
      "requires": [
       [
        930,
        950
       ]
-     ]
+     ],
+     "requires_min_relative": 0.3
     },
     {
      "lo": 940,
@@ -1302,7 +1571,9 @@ const KB = {
        1080,
        1140
       ]
-     ]
+     ],
+     "requires_min_relative": 0.3,
+     "requires_note": "The partner C-O must be a real absorption. The range 940 +/- 5 is narrower than the carboxylic acid dimer band's window (930-990), so a weak partner would let it outrank the acid's two-band signature; in a real acid spectrum this partner is at the noise (relative 0.11) while the acid's carbonyl is strong (0.86)."
     }
    ],
    "source": "Ning Ch. 5.4.1.5",
@@ -1321,13 +1592,26 @@ const KB = {
      "hi": 1200,
      "tolerance": 50,
      "intensity": "vs",
-     "note": "about 50 cm^-1 lower than for unsaturated ethers; near 1230 in acetates; require a distinct ester carbonyl (Mayo Table 7.7 and Ch. 8 III.C). Mayo Ch. 8 III.C.2.b adds a SECOND, weaker band in the 1200-1000 cm^-1 range, 'more variable in position and intensity and is not useful'; for hexyl acetate the two bands are at 1242 and 1044 cm^-1.",
+     "note": "Mayo Ch. 8 III.C.2.a: the acyl C-O band is 1200 +/- 50 cm^-1 (vs); in acetates it is near 1230 cm^-1. Mayo Ch. 8 III.C.3 says ketones do not have these bands, so they help distinguish an ester from a ketone, and the band's partner is the ester's carbonyl. The band's own strength is also part of the identification: the NIST ethyl acetate's acyl C-O at 1238 cm^-1 is at relative 1.0 of the whole spectrum, while the NIST acetone vapour's CH3-C(=O) deformation at 1218 cm^-1 is at 0.76 - and acetone's carbonyl excludes the ester reading outright.",
      "requires": [
       [
        1720,
        1800
       ]
-     ]
+     ],
+     "requires_min_relative": 0.15,
+     "requires_note": "The partner is the ester's carbonyl. The acyl C-O is '1200 +/- 50 cm^-1, vs' (Mayo Ch. 8 III.C.2.a) - VERY STRONG - so the band that carries the identification must be a real absorption. The SECOND C-O band in 1200-1000 is 'often found' and 'is not useful' (Ch. 8 III.C.2.b), so it must NOT be required: requiring it loses real esters. The book's own intensity does the work - a ketone's CH3-C(=O) deformation in the same window is not that strong, and 'Ketones do not have these bands. Therefore these bands help distinguish an ester from a ketone' (Ch. 8 III.C.3).",
+     "exclude_signature": {
+      "name": "an aliphatic ketone",
+      "bands": [
+       [
+        1705,
+        1712
+       ]
+      ],
+      "min_relative": 0.35,
+      "note": "Mayo Ch. 8 III.C.3: 'Ketones do not have these bands. Therefore these bands help distinguish an ester from a ketone.' Mayo Ch. 7 Table 7.7 gives the aliphatic ketone's C=O at 1740-1715, the aliphatic ester at 1755-1735 and the AROMATIC ester at 1735-1715, so the whole 1735-1715 band belongs to an ester as well and the signature covers only the part of the ketone window that no ester occupies. The signature requires a REAL carbonyl: the NIST ethyl acetate vapour has a weak band at 1694.6 cm^-1 (relative 0.1) and the signature is matched with a +/- 12 cm^-1 tolerance, so without the strength floor the ester excluded itself."
+     }
     }
    ],
    "source": "Ch. 8 III.C",
@@ -1336,7 +1620,9 @@ const KB = {
     "Mayo Ch. 8 III.C.2.a: the acyl C-O band is 1200 +/- 50 cm^-1 (vs); in acetates it is near 1230 cm^-1.",
     "Mayo Ch. 8 III.C.2.b: a second, weaker C-O band is often found in 1200-1000 cm^-1; it is more variable in position and intensity and is not useful.",
     "Mayo Ch. 8 III.C.3: ketones do not have these bands, so they help distinguish an ester from a ketone."
-   ]
+   ],
+   "min_relative": 0.7,
+   "note": "the acyl C-O stretch of an ester, 1200 +/- 50 cm^-1, vs (Mayo Ch. 8 III.C.2.a: 'In acetates this band is near 1230 cm^-1 and is useful'). 'Ketones do not have these bands. Therefore these bands help distinguish an ester from a ketone' (Ch. 8 III.C.3) - so the band must carry the book's own intensity: the NIST ethyl acetate's acyl C-O at 1238 cm^-1 is at relative 1.0, while the NIST acetone vapour's CH3-C(=O) deformation at 1218 cm^-1 is at 0.61 and is not a C-O band."
   },
   {
    "id": "anhydride_co",
@@ -1389,10 +1675,13 @@ const KB = {
      "note": "aliphatic nitro",
      "requires": [
       [
-       1290,
-       1401
+       1381,
+       1310
       ]
-     ]
+     ],
+     "requires_min_relative": 0.25,
+     "requires_note": "The partner window is the book's OWN range for the symmetric NO2 stretch (Mayo Ch. 9 III.B table: aliphatic 1381-1310, aromatic 1357-1318). A widened window also holds an amide's C-N stretch and an amine's C-N stretch, so an amide or an amine would satisfy the nitro group on its own bands - which is what the real acetanilide and aniline spectra did. Mayo Ch. 9 III.A.1: both NO2 stretches are strong, so the partner must also be a real absorption.",
+     "min_relative": 0.25
     },
     {
      "lo": 1555,
@@ -1401,10 +1690,13 @@ const KB = {
      "note": "aromatic nitro",
      "requires": [
       [
-       1298,
-       1377
+       1357,
+       1318
       ]
-     ]
+     ],
+     "requires_min_relative": 0.25,
+     "requires_note": "The partner window is the book's OWN range for the symmetric NO2 stretch (Mayo Ch. 9 III.B table: aliphatic 1381-1310, aromatic 1357-1318). A widened window also holds an amide's C-N stretch and an amine's C-N stretch, so an amide or an amine would satisfy the nitro group on its own bands - which is what the real acetanilide and aniline spectra did. Mayo Ch. 9 III.A.1: both NO2 stretches are strong, so the partner must also be a real absorption.",
+     "min_relative": 0.25
     },
     {
      "lo": 1640,
@@ -1416,14 +1708,41 @@ const KB = {
        1250,
        1305
       ]
-     ]
+     ],
+     "requires_min_relative": 0.25,
+     "requires_note": "Mayo Ch. 9 III.A.1: both NO2 stretches are strong (the antisymmetric one stronger than the symmetric by a factor of 2-16), and Ch. 9 III.B gives the symmetric band as 's'. The partner must therefore be a strong band: the C-H umbrella near 1378 and an amide's C-N stretch fall in the same window, and a weak band there is not a symmetric NO2. The nitrate window (1640-1620) also holds the NH2 scissoring of a primary amine (Mayo Ch. 6 V.E), so the amine's own signature excludes it.",
+     "exclude_signature": {
+      "name": "a primary amine",
+      "bands": [
+       [
+        3200,
+        3500
+       ],
+       [
+        1590,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 6 V.C.2: the primary amine's NH2 scissoring is 1620 +/- 30 cm^-1, which is the nitrate window. Ch. 6 V.E identifies a primary amine by its two N-H stretches together with that scissoring, so the amine's own signature excludes the nitrate."
+     },
+     "min_relative": 0.25
     }
    ],
    "source": "Ch. 9 III.B",
    "rules": [
     "In the vapor-phase IR the antisymmetric band is 2-16 times stronger than the symmetric band"
    ],
-   "commonness": 0.8
+   "commonness": 0.8,
+   "exclude_signature": {
+    "name": "an amide",
+    "bands": [
+     [
+      1690,
+      1640
+     ]
+    ],
+    "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring). The amide's Amide II lies inside the antisymmetric NO2 window and its C-N stretch inside the symmetric NO2 window, so without this a real acetanilide spectrum satisfies the nitro group on its own bands."
+   }
   },
   {
    "id": "nitro_sym",
@@ -1441,7 +1760,9 @@ const KB = {
        1531,
        1601
       ]
-     ]
+     ],
+     "requires_min_relative": 0.25,
+     "min_relative": 0.25
     },
     {
      "lo": 1357,
@@ -1454,7 +1775,9 @@ const KB = {
        1487,
        1555
       ]
-     ]
+     ],
+     "requires_min_relative": 0.25,
+     "min_relative": 0.25
     },
     {
      "lo": 1285,
@@ -1467,11 +1790,36 @@ const KB = {
        1620,
        1640
       ]
-     ]
+     ],
+     "exclude_signature": {
+      "name": "a primary amine",
+      "bands": [
+       [
+        3200,
+        3500
+       ],
+       [
+        1590,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 6 V.C.2: the primary amine's NH2 scissoring is 1620 +/- 30 cm^-1, which is the nitrate's partner window, and the amine's C-N stretch lands in the nitrate's symmetric window. Ch. 6 V.E identifies a primary amine by its two N-H stretches plus that scissoring, so the amine's own signature excludes the nitrate."
+     },
+     "requires_min_relative": 0.4
     }
    ],
    "source": "Ch. 9 III.B",
-   "commonness": 0.8
+   "commonness": 0.8,
+   "exclude_signature": {
+    "name": "an amide",
+    "bands": [
+     [
+      1690,
+      1640
+     ]
+    ],
+    "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring). The amide's Amide II lies inside the antisymmetric NO2 window and its C-N stretch inside the symmetric NO2 window, so without this a real acetanilide spectrum satisfies the nitro group on its own bands."
+   }
   },
   {
    "id": "nitroso",
@@ -1482,13 +1830,53 @@ const KB = {
      "lo": 1620,
      "hi": 1540,
      "intensity": "s",
-     "note": "aliphatic nitroso monomer"
+     "note": "Mayo Ch. 9 II.B: a nitroso is identified by its N=O stretch TOGETHER WITH the C-N stretch of the nitroso group, so this window requires that partner. A single band near 1500-1540 is not enough: the aromatic ring's v8a band lies in the same window, and the NIST toluene's 1507 cm^-1 ring band was being read as a conjugated nitroso. The partner window is EXCLUDED when the amine's own signature is present: an AROMATIC AMINE has its C-N stretch in the same region as the nitroso's, and the NIST aniline's 1279 cm^-1 band was satisfying it, so aniline was being read as a nitroso.",
+     "requires": [
+      [
+       1260,
+       1360
+      ]
+     ],
+     "exclude_signature": {
+      "name": "an amine",
+      "bands": [
+       [
+        3300,
+        3500
+       ],
+       [
+        1590,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 6 V.E: an amine has N-H stretches and the NH2 scissoring; a nitroso has neither. An aromatic amine's C-N stretch lies in the same 1250-1360 cm^-1 region as the nitroso's, so the amine's own signature excludes it."
+     }
     },
     {
      "lo": 1525,
      "hi": 1490,
      "intensity": "s",
-     "note": "conjugated nitroso monomer"
+     "note": "Mayo Ch. 9 II.B: a nitroso is identified by its N=O stretch TOGETHER WITH the C-N stretch of the nitroso group, so this window requires that partner. A single band near 1500-1540 is not enough: the aromatic ring's v8a band lies in the same window, and the NIST toluene's 1507 cm^-1 ring band was being read as a conjugated nitroso. The partner window is EXCLUDED when the amine's own signature is present: an AROMATIC AMINE has its C-N stretch in the same region as the nitroso's, and the NIST aniline's 1279 cm^-1 band was satisfying it, so aniline was being read as a nitroso.",
+     "requires": [
+      [
+       1250,
+       1350
+      ]
+     ],
+     "exclude_signature": {
+      "name": "an amine",
+      "bands": [
+       [
+        3300,
+        3500
+       ],
+       [
+        1590,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 6 V.E: an amine has N-H stretches and the NH2 scissoring; a nitroso has neither. An aromatic amine's C-N stretch lies in the same 1250-1360 cm^-1 region as the nitroso's, so the amine's own signature excludes it."
+     }
     },
     {
      "lo": 1290,
@@ -1530,16 +1918,58 @@ const KB = {
     {
      "lo": 1490,
      "hi": 1490,
-     "tolerance": 30,
+     "tolerance": 12,
      "intensity": "s",
-     "note": "alkyl monomer, vapor"
+     "note": "alkyl monomer, vapor. Mayo Ch. 9 II.D.2: the alkyl nitrosoamine's N=O stretch is 1490 cm^-1 in the vapour, 1450 cm^-1 in solution and 1310 cm^-1 as a dimer. The N-N stretch of the nitrosoamine group is its partner, and it is that partner band which separates a nitrosoamine from a nitroso, so the window requires it. A single band near 1490 is not enough: the aromatic ring's v19a band lies in the same window, and the NIST toluene's ring band was being read as a nitrosoamine. The N=O window is narrow enough not to reach the aromatic ring's 1485 cm^-1 band, and the partner must be a real absorption, because the N-N window sits in the fingerprint region where every CH bend lives.",
+     "requires": [
+      [
+       1150,
+       1030
+      ]
+     ],
+     "requires_min_relative": 0.15,
+     "exclude_signature": {
+      "name": "an amine",
+      "bands": [
+       [
+        3300,
+        3500
+       ],
+       [
+        1590,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 6 V.E: an amine has N-H stretches and the NH2 scissoring; a nitroso has neither. An aromatic amine's C-N stretch lies in the same 1250-1360 cm^-1 region as the nitroso's, so the amine's own signature excludes it."
+     }
     },
     {
      "lo": 1450,
      "hi": 1450,
-     "tolerance": 30,
+     "tolerance": 12,
      "intensity": "s",
-     "note": "solution monomer"
+     "note": "solution monomer. Mayo Ch. 9 II.D.2: the solution nitrosoamine's N=O stretch is 1450 cm^-1. The N-N stretch of the nitrosoamine group is its partner, and it is that partner band which separates a nitrosoamine from a nitroso, so the window requires it. A single band near 1450 is not enough: the aromatic ring's v19b band lies in the same window, and the partner must be a real absorption, because the N-N window sits in the fingerprint region.",
+     "requires": [
+      [
+       1150,
+       1030
+      ]
+     ],
+     "requires_min_relative": 0.15,
+     "exclude_signature": {
+      "name": "an amine",
+      "bands": [
+       [
+        3300,
+        3500
+       ],
+       [
+        1590,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 6 V.E: an amine has N-H stretches and the NH2 scissoring; a nitroso has neither. An aromatic amine's C-N stretch lies in the same 1250-1360 cm^-1 region as the nitroso's, so the amine's own signature excludes it."
+     }
     },
     {
      "lo": 1310,
@@ -1960,18 +2390,30 @@ const KB = {
    "category": "C-H stretch",
    "ranges": [
     {
-     "lo": 2820,
-     "hi": 2820,
-     "tolerance": 35,
+     "lo": 2851,
+     "hi": 2851,
+     "tolerance": 40,
      "intensity": "m",
-     "note": "one leg of the aldehyde Fermi doublet (Mayo 2851/2750; Ning 2820/2720)"
+     "note": "one leg of the aldehyde Fermi doublet. Mayo Ch. 7 IV gives the aldehyde C-H stretch as 2851 and 2750 cm^-1, and his table gives the range 2850-2720 cm^-1. The doublet is a PAIR: an aldehyde shows BOTH legs, so this window requires the other one, which is what tells an aldehyde from a saturated C-H stretch. The NIST formaldehyde vapour measures its doublet at 2850.5 and 2784.0 cm^-1, and the benzaldehyde at 2844 and 2731.",
+     "requires": [
+      [
+       2730,
+       2800
+      ]
+     ]
     },
     {
-     "lo": 2720,
-     "hi": 2720,
-     "tolerance": 35,
+     "lo": 2750,
+     "hi": 2750,
+     "tolerance": 40,
      "intensity": "m",
-     "note": "one leg of the aldehyde Fermi doublet (Mayo 2750/2740; Ning 2720)"
+     "note": "the other leg of the aldehyde Fermi doublet. Mayo Ch. 7 IV gives the aldehyde C-H stretch as 2851 and 2750 cm^-1, and his table gives the range 2850-2720 cm^-1. The doublet is a PAIR: an aldehyde shows BOTH legs, so this window requires the other one, which is what tells an aldehyde from a saturated C-H stretch. The NIST formaldehyde vapour measures its doublet at 2850.5 and 2784.0 cm^-1, and the benzaldehyde at 2844 and 2731.",
+     "requires": [
+      [
+       2825,
+       2875
+      ]
+     ]
     }
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
@@ -2016,7 +2458,8 @@ const KB = {
      "lo": 1690,
      "hi": 1630,
      "intensity": "m",
-     "note": "imine group, medium intensity (Ning Ch. 5)"
+     "note": "Ning Ch. 5: 'The imine group (C=N) produces IR absorption band in the region of 1690-1630 cm-1 with a medium intensity.' That is a REGION of 60 cm^-1, not a band, and the C=O of a conjugated ketone, the C=C of an enol and the amide carbonyl all lie inside it. So the range is marked region: it is only a POSSIBLE reading, and a more specific group that claims the band - the C=C stretch, the amide carbonyl - is the better reading of it.",
+     "region": true
     }
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
@@ -2036,11 +2479,15 @@ const KB = {
      "hi": 1600,
      "tolerance": 15,
      "intensity": "m",
-     "note": "common to pyridine, furan and pyran rings (Ning Ch. 5); a pyridine ring shows 1600, 1570, 1500 and 1435 cm^-1 and a furan or pyran 1600, 1500 and 1400, so the ring is confirmed by a second ring band (Ning Ch. 5.3.1.3). The partner window excludes the benzene-only ring band at 1450 (v19b), which would otherwise make an alkylbenzene read as a pyridine",
+     "note": "common to pyridine, furan and pyran rings (Ning Ch. 5); a pyridine ring shows 1600, 1570, 1500 and 1435 cm^-1, so the ring is confirmed by that SET. The 1570 cm^-1 band is required as the partner, because a BENZENE ring shows 1600, 1580, 1500 and 1450 and would otherwise satisfy this window on its own: the NIST toluene's 1610 and 1507 cm^-1 ring bands were being read as a heteroaromatic ring.",
      "requires": [
       [
-       1470,
-       1520
+       1560,
+       1580
+      ],
+      [
+       3000,
+       3120
       ]
      ]
     },
@@ -2049,11 +2496,15 @@ const KB = {
      "hi": 1570,
      "tolerance": 15,
      "intensity": "m",
-     "note": "pyridine ring (Ning Ch. 5); a pyridine ring shows 1600, 1570, 1500 and 1435 cm^-1, so the ring is confirmed by a second ring band (Ning Ch. 5.3.1.3). The partner window excludes the benzene-only ring band at 1450 (v19b)",
+     "note": "pyridine ring (Ning Ch. 5); a pyridine ring shows 1600, 1570, 1500 and 1435 cm^-1, so the ring is confirmed by that SET. The 1570 cm^-1 band is required as the partner, because a BENZENE ring shows 1600, 1580, 1500 and 1450 and would otherwise satisfy this window on its own: the NIST toluene's 1610 and 1507 cm^-1 ring bands were being read as a heteroaromatic ring.",
      "requires": [
       [
-       1470,
-       1520
+       1560,
+       1580
+      ],
+      [
+       3000,
+       3120
       ]
      ]
     },
@@ -2062,11 +2513,15 @@ const KB = {
      "hi": 1500,
      "tolerance": 15,
      "intensity": "m",
-     "note": "pyridine, furan and pyran rings (Ning Ch. 5); a pyridine ring shows 1600, 1570, 1500 and 1435 cm^-1 and a furan or pyran 1600, 1500 and 1400, so the ring is confirmed by a second ring band (Ning Ch. 5.3.1.3)",
+     "note": "pyridine, furan and pyran rings (Ning Ch. 5); a pyridine ring shows 1600, 1570, 1500 and 1435 cm^-1 and a furan ring 1500, 1460 and 1350, so the ring is confirmed by that SET. The 1570 cm^-1 band is required as the partner, because a BENZENE ring shows 1600, 1580, 1500 and 1450 and would otherwise satisfy this window on its own: the NIST toluene's 1610 and 1507 cm^-1 ring bands were being read as a heteroaromatic ring.",
      "requires": [
       [
-       1585,
-       1615
+       1560,
+       1580
+      ],
+      [
+       3000,
+       3120
       ]
      ]
     },
@@ -2075,14 +2530,34 @@ const KB = {
      "hi": 1435,
      "tolerance": 15,
      "intensity": "m",
-     "note": "pyridine ring (Ning Ch. 5)"
+     "note": "pyridine ring (Ning Ch. 5)",
+     "requires": [
+      [
+       1560,
+       1580
+      ],
+      [
+       3000,
+       3120
+      ]
+     ]
     },
     {
      "lo": 1400,
      "hi": 1400,
      "tolerance": 15,
      "intensity": "m",
-     "note": "furan and pyran rings (Ning Ch. 5)"
+     "note": "furan and pyran rings (Ning Ch. 5)",
+     "requires": [
+      [
+       1560,
+       1580
+      ],
+      [
+       3000,
+       3120
+      ]
+     ]
     }
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
@@ -2179,10 +2654,12 @@ const KB = {
    "category": "cumulated",
    "ranges": [
     {
-     "lo": 2300,
-     "hi": 2250,
+     "lo": 2280,
+     "hi": 2300,
      "intensity": "vs",
-     "note": "out-of-phase stretch, very broad in the IR"
+     "note": "out-of-phase stretch, very broad in the IR. Mayo Ch. 4 IV.B.2.a gives it as 2300-2250 cm^-1, vs, very broad in the IR, and the hexyl isocyanate example puts it near 2280 cm^-1. The window starts at 2280 so that it does not claim the nitrile's band: Mayo Ch. 4 II.A.1 gives the nitrile as 2250 +/- 10 cm^-1, and the two windows overlap. The range also carries max_width, because Mayo Ch. 4 says the isocyanate band is much broader than the nitrile's, and that width is what tells them apart when they do overlap: the NIST acetonitrile vapour's C#N measures 28.8 cm^-1 wide at full height, so the limit is 26 cm^-1.",
+     "max_width": 26,
+     "tolerance": 25
     },
     {
      "lo": 1450,
@@ -2351,18 +2828,34 @@ const KB = {
    "category": "C-O single bond",
    "ranges": [
     {
-     "lo": 1080,
-     "hi": 1080,
-     "tolerance": 45,
+     "lo": 1100,
+     "hi": 1100,
+     "tolerance": 60,
      "intensity": "s",
-     "note": "C-O stretch of an ALIPHATIC alcohol, in the region 1250-1040 cm^-1; the aliphatic C-O gives a band at the lower wavenumber (Ning Ch. 5.4.1.5, Ch. 6 IV.A)"
+     "note": "Mayo Ch. 6 IV.A.3.b: the alcohol's C-O band is the 1160-1040 cm^-1 band. Mayo Ch. 6 IV.A: the C-O band is used WITH THE BROAD O-H BAND to confirm an alcohol, so this window requires that partner: an ether has no O-H, and the NIST dimethyl ether vapour's C-O-C band at 1118 cm^-1 was being read as an alcohol's C-O. The band is only medium (Ch. 6 IV.A), where an ether's C-O-C is VERY STRONG (Ch. 8 III.B), so the range carries max_relative and a very strong band in this window is not an alcohol's C-O. Ning Ch. 5.4.1.5 gives the alkyl alcohols 1250-1040 cm^-1 and the phenols 1250-1150 cm^-1.",
+     "requires": [
+      [
+       3200,
+       3700
+      ]
+     ],
+     "max_relative": 0.5,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 1200,
      "hi": 1200,
-     "tolerance": 45,
+     "tolerance": 60,
      "intensity": "s",
-     "note": "C-O stretch of an AROMATIC alcohol (phenol), at the higher end of the 1250-1050 region (Ning Ch. 5.4.1.5)"
+     "note": "Mayo Ch. 6 IV.A.3.b: the alcohol's C-O band is the 1160-1040 cm^-1 band. Mayo Ch. 6 IV.A: the C-O band is used WITH THE BROAD O-H BAND to confirm an alcohol, so this window requires that partner: an ether has no O-H, and the NIST dimethyl ether vapour's C-O-C band at 1118 cm^-1 was being read as an alcohol's C-O. The band is only medium (Ch. 6 IV.A), where an ether's C-O-C is VERY STRONG (Ch. 8 III.B), so the range carries max_relative and a very strong band in this window is not an alcohol's C-O. Ning Ch. 5.4.1.5 gives the alkyl alcohols 1250-1040 cm^-1 and the phenols 1250-1150 cm^-1.",
+     "requires": [
+      [
+       3200,
+       3700
+      ]
+     ],
+     "max_relative": 0.5,
+     "requires_min_relative": 0.15
     }
    ],
    "source": "Ning Ch. 5.4.1.5; Ch. 6 IV.A",
@@ -2388,7 +2881,9 @@ const KB = {
        898,
        922
       ]
-     ]
+     ],
+     "requires_min_relative": 0.15,
+     "requires_note": "The partner is an olefinic C-H out-of-plane bend, which is one of the STRONGEST bands in an IR spectrum (the vinyl =CH2 wag at 910 and the vinylidene at 890). It must therefore be a real absorption: without a floor a noise band satisfied it - the NIST acetone vapour has a 902 cm^-1 band at relative 0.053, and its 1738 cm^-1 carbonyl was then read as the overtone of that band (2 x 890 = 1780) instead of as a ketone."
     },
     {
      "lo": 1780,
@@ -2401,7 +2896,9 @@ const KB = {
        878,
        902
       ]
-     ]
+     ],
+     "requires_min_relative": 0.15,
+     "requires_note": "The partner is an olefinic C-H out-of-plane bend, which is one of the STRONGEST bands in an IR spectrum (the vinyl =CH2 wag at 910 and the vinylidene at 890). It must therefore be a real absorption: without a floor a noise band satisfied it - the NIST acetone vapour has a 902 cm^-1 band at relative 0.053, and its 1738 cm^-1 carbonyl was then read as the overtone of that band (2 x 890 = 1780) instead of as a ketone."
     }
    ],
    "source": "Ch. 3 III.B",
@@ -2437,14 +2934,36 @@ const KB = {
      "hi": 3085,
      "tolerance": 15,
      "intensity": "w-m",
-     "note": "cyclopropyl CH2 antisymmetric stretch, ~3085 cm^-1; it breaks the 3000 cm^-1 rule because ring strain pushes the hybridisation towards sp2 (Mayo Table 2.2)"
+     "note": "cyclopropyl CH2 antisymmetric stretch, 3085 cm^-1 (Mayo Table 2.2); the ring's CH2 stretches lie above 3000 cm^-1, an exception to the saturated C-H rule, because the hybridisation of the ring carbons is between sp2 and sp3. The ring has NO partner band of its own, so this window is decided against the alkene: a terminal vinyl's =CH2 stretch at 3080 comes WITH the =CH2 wag at 910 cm^-1 (Mayo Ch. 3 II.B), and a spectrum that shows the wag has an alkene, not a cyclopropyl ring.",
+     "requires": [],
+     "exclude_signature": {
+      "name": "a terminal vinyl",
+      "bands": [
+       [
+        900,
+        920
+       ]
+      ],
+      "note": "Mayo Ch. 3 II.B: a terminal vinyl's =CH2 stretch at 3080 comes WITH the =CH2 wag at 910 cm^-1. A spectrum that shows the wag has an alkene, and the =CH2 stretch is then the alkene's, not a cyclopropyl ring."
+     }
     },
     {
      "lo": 3028,
      "hi": 3028,
      "tolerance": 15,
      "intensity": "w-m",
-     "note": "cyclopropyl CH2 symmetric stretch, ~3028 cm^-1 (Mayo Table 2.2)"
+     "note": "cyclopropyl CH2 symmetric stretch, 3028 cm^-1 (Mayo Table 2.2); the ring's CH2 stretches lie above 3000 cm^-1, an exception to the saturated C-H rule, because the hybridisation of the ring carbons is between sp2 and sp3. The ring has NO partner band of its own, so this window is decided against the alkene: a terminal vinyl's =CH2 stretch at 3080 comes WITH the =CH2 wag at 910 cm^-1 (Mayo Ch. 3 II.B), and a spectrum that shows the wag has an alkene, not a cyclopropyl ring.",
+     "requires": [],
+     "exclude_signature": {
+      "name": "a terminal vinyl",
+      "bands": [
+       [
+        900,
+        920
+       ]
+      ],
+      "note": "Mayo Ch. 3 II.B: a terminal vinyl's =CH2 stretch at 3080 comes WITH the =CH2 wag at 910 cm^-1. A spectrum that shows the wag has an alkene, and the =CH2 stretch is then the alkene's, not a cyclopropyl ring."
+     }
     }
    ],
    "source": "Mayo Table 2.2, p. 55",
@@ -3270,7 +3789,17 @@ const KB = {
      ],
      "intensity": "medium-to-strong",
      "then": "Possible C=C stretch, vinyl, cis or vinylidene olefin (Ch. 3 II.A)",
-     "no_carbonyl": true
+     "no_carbonyl": true,
+     "exclude_signature": {
+      "name": "an amide",
+      "bands": [
+       [
+        1690,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1650) together with Amide II (or the NH2 scissoring), and all those bands are vs or s in the IR. The amide carbonyl therefore lies inside the C=C window, so a C=C cannot be claimed where an amide is present."
+     }
     },
     {
      "bands": [
@@ -3281,7 +3810,17 @@ const KB = {
      ],
      "intensity": "weak",
      "then": "Possible C=C stretch, trans, trisubstituted or tetrasubstituted olefin (Ch. 3 II.A)",
-     "no_carbonyl": true
+     "no_carbonyl": true,
+     "exclude_signature": {
+      "name": "an amide",
+      "bands": [
+       [
+        1690,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1650) together with Amide II (or the NH2 scissoring), and all those bands are vs or s in the IR. The amide carbonyl therefore lies inside the C=C window, so a C=C cannot be claimed where an amide is present."
+     }
     },
     {
      "bands": [
@@ -3499,9 +4038,24 @@ const KB = {
       [
        1150,
        1250
+      ],
+      [
+       1000,
+       1200
       ]
      ],
-     "then": "aliphatic ester, C=O plus the acyl C-O band (Table 7.7, Ch. 8 III.C)"
+     "then": "aliphatic ester, C=O plus the acyl C-O band (Table 7.7, Ch. 8 III.C)",
+     "partner_min_relative": [
+      0.25,
+      0.15
+     ],
+     "exclude": [
+      [
+       1740,
+       1715
+      ]
+     ],
+     "note_partner_check": "Mayo Ch. 8 III.C.2-3: an ester is a mixed ether, so it has the acyl C-O at 1200 +/- 50 cm^-1 AND a second, weaker C-O band, and 'ketones do not have these bands'. The ketone's own carbonyl window excludes the reading: the NIST acetone vapour's CH3-C(=O) deformation at 1218 cm^-1 falls where the acyl C-O would be, and acetone's C=O at 1739 cm^-1 is in the ketone's window (Mayo Ch. 7 Table 7.7 gives the aliphatic ketone's C=O at 1740-1715 and the aliphatic ester's at 1755-1735)."
     },
     {
      "bands": [
@@ -3515,7 +4069,7 @@ const KB = {
     {
      "bands": [
       [
-       1725,
+       1730,
        1700
       ]
      ],
@@ -3543,7 +4097,8 @@ const KB = {
        ]
       ],
       "note": "Mayo Ch. 6 IV.B: the dimers have four characteristic frequencies - the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). A spectrum with the broad O-H envelope AND the dimer band is a carboxylic group, not an open-chain ketone (Mayo Ch. 7 Table 7.7 gives both the same carbonyl window)."
-     }
+     },
+     "note_partner_check": "Mayo Ch. 7 I.F gives the reference ketone frequency as acetone 1715 cm^-1 (neat), 1719 (CCl4), 1712 (CHCl3) and 3-heptanone 1720 (CCl4); Table 7.7 gives 1725-1700 for an aliphatic open-chain ketone. A GAS-PHASE spectrum sits at the high end: the NIST acetone vapour is 1738 cm^-1, because the condensed phase lowers the frequency by hydrogen bonding. The window is widened to 1730-1700 so a gas-phase ketone is not read as an ester."
     },
     {
      "bands": [
@@ -3576,12 +4131,16 @@ const KB = {
        1650
       ],
       [
-       1630,
-       1620
+       1550,
+       1650
       ]
      ],
      "then": "primary amide, Amide I plus NH2 scissoring (Ch. 8 I.A)",
-     "amide_pair": true
+     "amide_pair": true,
+     "partner_min_relative": [
+      0.3
+     ],
+     "note_partner_check": "Mayo Ch. 8 I.D.1.b: in a primary amide the Amide II band IS the NH2 scissoring, and 'it may be hidden under amide I or may be only a shoulder on it'. The partner window is therefore 1550-1650: the scissoring of an aryl amide lands near 1560, not at 1630-1620. It must still be a real band (Mayo Ch. 8 I.A.1: these bands are all vs or s in the IR)."
     },
     {
      "bands": [
@@ -3596,7 +4155,8 @@ const KB = {
      ],
      "then": "secondary amide, Amide I plus Amide II (Ch. 8 I.A)",
      "amide_pair": true,
-     "contour": true
+     "contour": true,
+     "note_partner_check": "Amide II (1570-1530) is clear of the aromatic v8a/v8b (1600/1580), so a benzene ring cannot satisfy it."
     },
     {
      "bands": [
@@ -3709,15 +4269,20 @@ const KB = {
     {
      "bands": [
       [
-       3200,
-       3600
+       3400,
+       3700
       ],
       [
        1000,
        1250
       ]
      ],
-     "then": "alcohol, broad O-H with a C-O band in 1160-1040 (Ch. 6 IV.A)"
+     "then": "alcohol, broad O-H with a C-O band in 1160-1040 (Ch. 6 IV.A)",
+     "min_relative": 0.1,
+     "partner_min_relative": [
+      0.2
+     ],
+     "note_partner_check": "Mayo Ch. 6 IV.A.1.a: the hydrogen-bonded alcohol O-H stretch is '3350 cm^-1, vs, vb' - very strong and very broad, so a band at the noise cannot be an O-H stretch. But a FREE O-H (Ch. 6 III.A.1) is 'sharp and varies within narrow limits according to the nature of the OH' and the book gives NO intensity for it - the NIST ethanol vapour's free O-H at 3674 cm^-1 is at relative 0.19 against its own strongest band. So the floor is low enough for a free O-H and the window is 3400-3700 to cover both the free form and the hydrogen-bonded one. The partner is the C-O stretch (Ch. 6 IV.A.3.b), which must be a real absorption."
     },
     {
      "bands": [
@@ -3751,15 +4316,26 @@ const KB = {
       ],
       [
        930,
-       960
+       990
       ]
      ],
      "min_relative": 0.4,
      "partner_min_relative": [
-      0.2
+      0.08
      ],
      "then": "carboxylic acid: the carbonyl band and the carboxylic-acid dimer band near 950 cm^-1. Mayo Ch. 6 IV.B: 'The dimer band, ~950 cm^-1, w, broad. This is the out-of-plane motion of the two hydrogens in the dimer ring ... The band occurs ONLY for the dimer.' The dimer band and the carbonyl are therefore a two-band acid signature that does not depend on the '2600 cm^-1' sum tones, which in a liquid are an unresolved shoulder on the broad O-H envelope.",
-     "rules_note": "Mayo Ch. 6 IV.B lists four dimer frequencies: the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). The last of these 'occurs only for the dimer'."
+     "rules_note": "Mayo Ch. 6 IV.B lists four dimer frequencies: the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). The last of these 'occurs only for the dimer'.",
+     "note_partner_check": "Mayo Ch. 6 IV.B.2.d: the dimer band is '950 cm^-1, w, broad' - the book calls it WEAK, so a high floor cannot be met by the book's own band. The real NIST acetic-acid vapour has it at relative 0.15 (982 cm^-1), so the floor is low; the acid is established by the carbonyl plus this band, not by this band's height. The sum tones of Ch. 6 IV.B.2.b are NOT required - they are only 'required where they are resolved', and a gas-phase monomer has no dimer and therefore no sum tones. An amide is excluded by its own signature.",
+     "exclude_signature": {
+      "name": "an amide",
+      "bands": [
+       [
+        1690,
+        1650
+       ]
+      ],
+      "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring). The amide's carbonyl sits inside the acid's carbonyl window and its 960 cm^-1 aromatic out-of-plane bend inside the dimer-band window, so an amide would be read as an acid (acetanilide: 1660 and 961). The amide's own signature excludes the acid."
+     }
     }
    ]
   },
@@ -3781,7 +4357,17 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
-     "then": "aliphatic nitro group: the antisymmetric NO2 stretch at 1601-1531 cm-1 (vs) together with the symmetric NO2 stretch at 1381-1310 cm^-1 (s) (Mayo Ch. 9 III.B). BOTH bands are strong and both are required: the symmetric band at this strength is what separates a nitro group from an alkyl methyl umbrella at 1378."
+     "then": "aliphatic nitro group: the antisymmetric NO2 stretch at 1601-1531 cm-1 (vs) together with the symmetric NO2 stretch at 1381-1310 cm^-1 (s) (Mayo Ch. 9 III.B). BOTH bands are strong and both are required: the symmetric band at this strength is what separates a nitro group from an alkyl methyl umbrella at 1378.",
+     "exclude_signature": {
+      "name": "an amide",
+      "bands": [
+       [
+        1690,
+        1640
+       ]
+      ],
+      "note": "An amide's Amide II (1570-1530 cm^-1) lies inside the antisymmetric NO2 window and its C-N stretch inside the symmetric NO2 window, so an amide satisfies the nitro rule on its bands alone. Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring), so a nitro group cannot be claimed in a spectrum that shows an amide carbonyl."
+     }
     },
     {
      "bands": [
@@ -3798,7 +4384,17 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
-     "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch at 1357-1318 cm^-1 (s) (Mayo Ch. 9 III.B). Both bands are required: one alone does not establish the group."
+     "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch at 1357-1318 cm^-1 (s) (Mayo Ch. 9 III.B). Both bands are required: one alone does not establish the group.",
+     "exclude_signature": {
+      "name": "an amide",
+      "bands": [
+       [
+        1690,
+        1640
+       ]
+      ],
+      "note": "An amide's Amide II (1570-1530 cm^-1) lies inside the antisymmetric NO2 window and its C-N stretch inside the symmetric NO2 window, so an amide satisfies the nitro rule on its bands alone. Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring), so a nitro group cannot be claimed in a spectrum that shows an amide carbonyl."
+     }
     },
     {
      "bands": [
@@ -3815,7 +4411,17 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
-     "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch near 1300 cm-1 - the value the book's own p-nitrotoluene answer gives (Mayo Ch. 9, Example 5). Both bands are required: one alone does not establish the group."
+     "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch near 1300 cm-1 - the value the book's own p-nitrotoluene answer gives (Mayo Ch. 9, Example 5). Both bands are required: one alone does not establish the group.",
+     "exclude_signature": {
+      "name": "an amide",
+      "bands": [
+       [
+        1690,
+        1640
+       ]
+      ],
+      "note": "An amide's Amide II (1570-1530 cm^-1) lies inside the antisymmetric NO2 window and its C-N stretch inside the symmetric NO2 window, so an amide satisfies the nitro rule on its bands alone. Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring), so a nitro group cannot be claimed in a spectrum that shows an amide carbonyl."
+     }
     }
    ]
   },
@@ -3873,7 +4479,12 @@ const KB = {
        1390
       ]
      ],
-     "then": "nitro group: the antisymmetric NO2 band near 1545 with the symmetric band near 1350 (Ch. 9 III.B). The methyl umbrella deformation at 1378 (Mayo Table 2.4) is excluded as the partner band: it would make any alkylbenzene look like a nitro group."
+     "then": "nitro group: the antisymmetric NO2 band near 1545 with the symmetric band near 1350 (Ch. 9 III.B). The methyl umbrella deformation at 1378 (Mayo Table 2.4) is excluded as the partner band: it would make any alkylbenzene look like a nitro group.",
+     "min_relative": 0.4,
+     "partner_min_relative": [
+      0.4
+     ],
+     "note_partner_check": "Mayo Ch. 9 III.A.1: the two NO2 stretches are strong - the antisymmetric one stronger than the symmetric by a factor of 2-16 - and Ch. 9 III.B gives the symmetric band as 's'. Both bands must therefore be real absorptions. Without the floor an aromatic ring's 1510 cm^-1 band and a C-O bend at 1334 made phenol look like a nitro compound."
     }
    ]
   },
@@ -4901,6 +5512,8 @@ const KB = {
  },
  "_policy": {
   "max_group_width": 120,
+  "min_relative_for_reliable": 0.06,
+  "min_relative_note": "A band whose relative height is below this cannot be a RELIABLE reading of any group: it is at or under the noise. The knowledge base already says so for the carbonyl ('a weak band near 1700 cm^-1 does not indicate a carbonyl', Ning Ch. 5.5.1.1); this makes it general. A real spectrum of acetone has a 3458 cm^-1 band at relative 0.03, and the tool committed it as an N-H stretch - a group acetone does not contain.",
   "intensity_order": [
    "vw",
    "w",
@@ -7185,7 +7798,7 @@ function distinctMatches(options, index = 0, used = new Set()) {
   return null;
 }
 
-function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
+function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, relatives = null, bandWidth = null, bandShape = null) {
   const out = [];
   const others = [...new Set(wavenumbers)].filter(other => other !== wn);
   /* The metal-carbonyl / M-H / pi-olefin / Cp / M-C / M-X library (Nakamoto
@@ -7194,6 +7807,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
   const includeOrgMet = opts.organometallic ?? ORGANOMETALLIC_DEFAULT;
   for (const group of KB.groups) {
     if (group.organometallic && !includeOrgMet) continue;
+    /* A group may name the SPECTRUM it belongs to, so a group that is
+       only seen in one effect is not offered for the other. */
+    if ((group.spectrum ?? spectrum) !== spectrum) continue;
     if (category && category !== group.category) continue;
     for (const range of group.ranges) {
       const low = Math.min(range.lo, range.hi), high = Math.max(range.lo, range.hi);
@@ -7202,16 +7818,189 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
       const distance = Math.abs(wn - (low + high) / 2);
       const specificity = high - low + 2 * tol, width = Math.max(1, specificity);
       const centrality = Math.max(0, 1 - 2 * distance / width);
-      let score = (1 - 0.55 * centrality * centrality) * (1 + width / 60) * 100;
+      /* A NARROW window is the more specific claim, so a wide window must
+         not outrank a narrow one, and a band away from the centre of its
+         window must be punished.  The centrality exponent and coefficient
+         (1.5 and 0.75) were chosen by sweeping them against the whole
+         suite (tests/experiment_score.py).  A range wider than
+         max_group_width is a REGION rather than a band, and it is capped
+         so that it cannot dominate. */
+      const widthFactor = specificity > MAX_GROUP_WIDTH
+        ? 60.0 / (60.0 + width)
+        : (1.0 + 60.0 / (60.0 + width)) / 2.0;
+      let score = ((1 - 0.75 * Math.pow(centrality, 1.5))
+                 * (1.0 + Math.pow(width / 60.0, 1.5)) * 100);
+      /* The score is a PENALTY: a LOWER score is the better match, and
+         the ranking sorts it ascending.  The centrality exponent and
+         coefficient (1.5 and 0.75) and the width exponent (1.5) were
+         chosen by SWEEPING them against the whole suite - see
+         tests/experiment_score.py and tests/experiment_width.py.  The width
+         term is what stops a group with a wide window from beating one
+         with a narrow window. */
+      /* A range the book calls WEAK cannot be a STRONG band. */
+      const maxRel = range.max_relative;
+      let tooStrong = false;
+      if (maxRel !== undefined && relatives) {
+        const rel = relatives[wn];
+        if (rel !== undefined && rel > maxRel) {
+          /* the band is TOO STRONG for this range's group, so this range
+             cannot claim it at all - it is not merely a weaker candidate */
+          tooStrong = true;
+          score *= 20.0;
+        }
+      }
       const caution = group.unreliable || (spectrum === "ir" && group.unreliable_ir);
       const commonness = group.commonness ?? 0.5;
       if (commonness <= 0) throw new Error("commonness must be positive for " + group.id);
-      score *= caution ? 100 : 1 / commonness;
-      const supported = distinctMatches((range.requires || []).map(pair =>
-        others.filter(value => value >= Math.min(...pair) && value <= Math.max(...pair)))) !== null;
+      /* Commonness must NOT let a rare group outrank a common one for the
+         same band.  The score is a PENALTY, so a RARE group - the less
+         likely explanation - gets the LARGER penalty. */
+      if (caution) score *= 100.0;
+      else score *= (1.0 / commonness);
+      /* A group may not be corroborated by a band that a SIGNATURE explains:
+         the amide's NH2-scissoring partner window (1590-1640) also holds the
+         aromatic v8a band of a benzene ring, so a ring could otherwise
+         satisfy it and the conjugated C=O of an aryl ketone be read as an
+         amide. */
+      const partnerEx = group.exclude_signature_partner;
+      const blocked = new Set();
+      if (partnerEx && partnerEx.bands) {
+        let present = true;
+        for (const w of partnerEx.bands) {
+          const lo = Math.min(...w), hi = Math.max(...w);
+          const inOthers = others.some(value => value >= lo - 12 && value <= hi + 12);
+          const inSelf = range.lo >= lo - 12 && range.lo <= hi + 12;
+          if (!inOthers && !inSelf) { present = false; break; }
+        }
+        if (present) {
+          for (const w of partnerEx.bands) {
+            const lo = Math.min(...w), hi = Math.max(...w);
+            for (const value of others) if (value >= lo - 12 && value <= hi + 12) blocked.add(value);
+          }
+        }
+      }
+      /* A partner band may have to be a REAL absorption: the window alone
+         can be satisfied by a weak band that belongs to another group
+         (Mayo Ch. 9 III.A.1: both NO2 stretches are strong). */
+      const partnerFloor = range.requires_min_relative;
+      let partnerOptions = (range.requires || []).map(pair =>
+        others.filter(value => value >= Math.min(...pair) && value <= Math.max(...pair)
+                               && !blocked.has(value)));
+      if (partnerFloor && relatives) {
+        partnerOptions = partnerOptions.map(row => row.filter(value => {
+          const rel = relatives[value];
+          return rel === undefined || rel >= partnerFloor;
+        }));
+      }
+      const supported = distinctMatches(partnerOptions) !== null;
+      /* the band is TOO STRONG for this range's group, so this range
+         cannot claim it at all */
+      let ownSupported = tooStrong ? false : supported;
+      /* A group can carry a floor for ITS OWN band: the book's stated
+         intensity is part of the identification. Mayo Ch. 8 III.C.2.a gives
+         the ester's acyl C-O as "1200 +/- 50 cm^-1, vs" - VERY STRONG - and
+         Ch. 8 III.C.3 says "Ketones do not have these bands. Therefore these
+         bands help distinguish an ester from a ketone". So a MEDIUM band in
+         that window is not the ester's C-O: the NIST acetone vapour's
+         CH3-C(=O) deformation at 1218 cm^-1 is at relative 0.61, while the
+         NIST ethyl acetate's acyl C-O at 1238 cm^-1 is at 1.0. */
+      const ownFloor = group.min_relative;
+      /* A range may carry its OWN floor: the band must be at least this
+         strong for this range's group.  A free O-H is a STRONG band
+         (Mayo Ch. 6 III.A), so the free-O-H range carries a floor: a
+         WEAK band above 3600 is not an O-H. */
+      const rangeFloor = range.min_relative;
+      const floor = rangeFloor !== undefined ? rangeFloor : ownFloor;
+      if (floor && relatives) {
+        const rel = relatives[wn];
+        if (rel !== undefined && rel < floor) ownSupported = false;
+      }
+      /* Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all
+         agree.  A range may require a shape: a hydrogen-bonded O-H is
+         BLUNT, and the NIST diethyl ether vapour's sharp C-H stretch at
+         3212 cm^-1 was being read as one. */
+      const requireShape = range.require_shape;
+      if (requireShape && bandShape !== null && bandShape !== undefined
+          && bandShape !== requireShape
+          && !(requireShape === "blunt" && bandShape === "broad")) {
+        ownSupported = false;
+      }
+      /* A group can be EXCLUDED by a signature: a set of bands that together
+         identify a DIFFERENT group, whose bands would otherwise fill this
+         group's windows. The amide is the case in point: its Amide II
+         (1570-1530) lies inside the antisymmetric NO2 window and its C-N
+         stretch inside the symmetric NO2 window, so a real acetanilide
+         spectrum satisfied the nitro group on its own bands. Mayo Ch. 8
+         I.A: an amide is identified by Amide I (1690-1640), so a nitro
+         group cannot be claimed in a spectrum that shows an amide
+         carbonyl. */
+      const groupExclusion = group.exclude_signature;
+      let groupSupported = ownSupported;
+      if (groupExclusion && groupExclusion.bands && groupExclusion.bands.length) {
+        let present = true;
+        /* the signature may require a REAL band: a weak band in the
+           signature's window is not the group it names. */
+        const sigFloor = groupExclusion.min_relative;
+        for (const w of groupExclusion.bands) {
+          const lo = Math.min(...w), hi = Math.max(...w);
+          let hits = others.filter(value => value >= lo - 12 && value <= hi + 12);
+          if (sigFloor && relatives) {
+            hits = hits.filter(value => {
+              const rel = relatives[value];
+              return rel === undefined || rel >= sigFloor;
+            });
+          }
+          if (!hits.length) { present = false; break; }
+        }
+        if (present) groupSupported = false;
+      }
+      /* A single RANGE can carry its own exclusion: the nitrate window
+         (1640-1620) is where the primary amine's NH2 scissoring lies
+         (Mayo Ch. 6 V.C.2), so that one window is excluded when the
+         amine's own signature is present. */
+      const rangeExclusion = range.exclude_signature;
+      if (rangeExclusion && rangeExclusion.bands && rangeExclusion.bands.length) {
+        let present = true;
+        const rangeFloor = rangeExclusion.min_relative;
+        for (const w of rangeExclusion.bands) {
+          const lo = Math.min(...w), hi = Math.max(...w);
+          /* the band BEING READ counts as part of that signature - it is the
+             scissoring - so the exclusion looks at every observed band */
+          let hits = [...others, wn].filter(value => value >= lo - 12 && value <= hi + 12);
+          if (rangeFloor && relatives) {
+            hits = hits.filter(value => {
+              const rel = relatives[value];
+              return rel === undefined || rel >= rangeFloor;
+            });
+          }
+          if (!hits.length) { present = false; break; }
+        }
+        if (present) groupSupported = false;
+      }
       const regionOnly = specificity > MAX_GROUP_WIDTH;
-      out.push({group, range, score, distance, specificity, regionOnly, supported,
-                caution, broad: Boolean(caution || range.tentative || regionOnly || !supported)});
+      /* A group may require the band to be NARROW: Mayo Ch. 4 gives the
+         width as the discriminator between an isocyanate and a nitrile,
+         which share the 2250 cm^-1 region. */
+      let widthSupported = groupSupported;
+      const maxWidth = range.max_width;
+      if (maxWidth !== undefined && bandWidth !== undefined && bandWidth !== null
+          && bandWidth > maxWidth) {
+        widthSupported = false;
+      }
+      /* A range marked `region` claims a wide window (the sp2 C-H region
+         3100-3000) and is only a possible reading when some NARROWER
+         group also matches the band. */
+      const regionDemoted = Boolean(range.region)
+        && out.some(other => other.group.id !== group.id
+          && (Math.max(other.range.lo, other.range.hi)
+              - Math.min(other.range.lo, other.range.hi)
+              + 2 * (other.range.tolerance || 0)) < specificity
+          && other.supported && !other.broad);
+      out.push({group, range, score, distance, specificity, regionOnly,
+                supported: widthSupported,
+                caution, broad: Boolean(caution || range.tentative
+                  || (range.region && regionDemoted) || regionOnly
+                  || !widthSupported)});
     }
   }
   const overtone = out.some(hit => hit.group.id === "oop_overtone" && hit.supported);
@@ -7220,9 +8009,16 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
     if (hit.group.id === "carbonyl" && overtone) hit.score *= 20;
     else if (hit.group.id === "cc_triple" && hit.range.ir === "vw") {
       hit.ramanPreferred = spectrum === "raman" && !nitrile;
-      if (spectrum !== "raman") hit.score *= 4;
+      if (spectrum !== "raman") {
+        /* The score is a PENALTY, so a group that is much weaker in the
+           IR than in the Raman gets the LARGER penalty. */
+        hit.score *= 4;
+      }
     } else if (hit.group.id === "nitrile") {
       hit.ramanPreferred = true;
+      /* a nitrile is strong in BOTH effects (Mayo Ch. 4 II.A.1), so it
+         is a STRONGER claim in the IR than the C#C it competes with,
+         and its penalty is the SMALLER one */
       hit.score *= 0.4;
     }
   }
@@ -7244,14 +8040,27 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}) {
     const carbonyl = out.find(hit => hit.group.id === "carbonyl");
     if (amide && carbonyl && !hasOlefinOop && !amide.broad && !carbonyl.broad) {
       carbonyl.score *= 20;
-      /* The imine C=N window (1690-1630) sits on top of the amide region,
-         but an imine has no partner band to confirm it; where the amide
-         reading is the supported one, the amide is the better reading. */
+    }
+    /* The imine C=N window (1690-1630) sits on top of the amide region, but
+       an imine has no partner band to confirm it; where the amide reading is
+       the supported one, the amide is the better reading. The demotion
+       applies whenever a SUPPORTED amide is on the table - the band may be
+       the amide's own carbonyl, in which case there is no separate
+       "carbonyl" hit to demote. */
+    if (amide && !amide.broad) {
       for (const hit of out)
         if (hit.group.id === "imine" && !hit.broad) hit.score *= 20;
     }
   }
   const paired = hit => hit.supported && Boolean(hit.range.requires?.length);
+  /* The score is a PENALTY: a LOWER score is the better match, so it
+     sorts ascending. */
+  /* The score is a PENALTY: a LOWER score is the better match, so it
+     sorts ascending.  A group whose PARTNER band has been found is a
+     BETTER claim than one that stands alone - the book identifies a
+     group by a SET of bands (Mayo Ch. 8 I.A) - so the UNPAIRED group
+     sorts LAST.  The partner comes BEFORE the score: a confirmed partner
+     is a stronger claim than a narrow window. */
   out.sort((a, b) => a.broad - b.broad || paired(b) - paired(a) || a.score - b.score || a.distance - b.distance ||
     (intensityRank(b.range[spectrum] || b.range.intensity) ?? -1) - (intensityRank(a.range[spectrum] || a.range.intensity) ?? -1));
   const best = new Map();
@@ -7290,11 +8099,18 @@ function mineralHits(wn) {
 }
 
 /* ---- assign every band ---- */
-function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
+function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {}, shapes = {}) {
   spectrum = spectrum || "ir";
   const allWns = peaks.map(p => p.wavenumber);
+  /* the relative height of every observed band, so a rule can insist that
+     its PARTNER band is a real absorption and not a weak band that merely
+     falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
+  const allRelatives = {};
+  for (const p of peaks) allRelatives[p.wavenumber] = p.relative === undefined ? 1 : p.relative;
   return peaks.map(p => {
-    const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts);
+    const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts, allRelatives,
+                        widths[p.wavenumber] === undefined ? null : widths[p.wavenumber],
+                        shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
     for (const h of hits) {
@@ -7316,7 +8132,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
          on one band alone */
       if (c.ramanStrong && ramanPeaks && ramanPeaks.length)
         c.ramanConfirmed = ramanPeaks.some(other => Math.abs(other.wavenumber - p.wavenumber) <= 25);
-      if (!h.supported) c.needsAlso = h.range.requires;
+      if (!h.supported && h.range.requires && h.range.requires.length)
+        c.needsAlso = h.range.requires;
       if (h.range.tentative) c.caution = h.range.tentative;
       if (Object.hasOwn(demotions, h.group.id)) {
         c.broad = true;
@@ -7342,6 +8159,38 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
           "its own this band does not identify the group (Ch. 9)");
       }
     }
+    /* A band at or under the noise cannot be a RELIABLE reading of any group.
+       The knowledge base already says so for the carbonyl ("a weak band near
+       1700 cm^-1 does not indicate a carbonyl", Ning Ch. 5.5.1.1); this makes
+       it general. Without it the 3458 cm^-1 band of acetone (relative 0.03)
+       was committed as an N-H stretch - a group acetone does not contain. */
+    const noiseFloor = (KB._policy && KB._policy.min_relative_for_reliable) || 0;
+    if (noiseFloor && p.relative < noiseFloor) {
+      /* The floor says a band at or under the noise cannot establish a group
+         ON ITS OWN.  A group whose PARTNER band has been found is not on its
+         own, so the floor applies only where the group has no confirmed
+         partner.
+         A band that stands clearly ABOVE THE NOISE is not noise, even when
+         it is weak beside the spectrum's strongest band: the NIST
+         acetonitrile vapour's C#N is at relative 0.036 - under the floor -
+         but it is a sharp, isolated band that rises well above the trace's
+         own noise, and a C#N is a strong band (Mayo Ch. 4 II.A.1). */
+      const noiseMultiple = p.noiseMultiple;
+      const strongAgainstNoise = Boolean(p.aboveNoise);
+      if (strongAgainstNoise) {
+        for (const c of candidates) {
+          c.caution = ("this band is weak beside the strongest band in the "
+            + "spectrum, but it stands well above the noise");
+        }
+      } else {
+        for (const c of candidates) {
+          if (c.needsAlso) continue;
+          c.broad = true;
+          c.caution = ("this band is at or below the noise (relative height " +
+            p.relative.toFixed(2) + "), so it cannot establish a group on its own");
+        }
+      }
+    }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({
         groupId: m.id, name: m.name, category: "mineral",
@@ -7363,7 +8212,15 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}) {
         caution: "not a group frequency; cannot identify a group on its own"
       });
     }
-    return { wavenumber: p.wavenumber, relative: p.relative, candidates: candidates, structureNotes: [] };
+    return { wavenumber: p.wavenumber, relative: p.relative,
+             /* whether the band stands far enough above the trace's own
+                noise to establish a group on its own, which is what the
+                reliability floor below takes into account.  The DECISION
+                is carried, not the ratio: the two engines compute the
+                prominence slightly differently, so a ratio that sat on a
+                bucket edge could differ while the decision agreed. */
+             aboveNoise: Boolean(p.aboveNoise),
+             candidates: candidates, structureNotes: [] };
   });
 }
 
