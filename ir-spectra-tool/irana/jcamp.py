@@ -60,18 +60,16 @@ def _numbers(line):
 def _header(text):
     """The JCAMP header fields this reader needs."""
     head = {}
-    before_table = True
     for line in text.splitlines():
         if line.startswith("##XYDATA="):
-            before_table = False
+            break
         if not line.startswith("##"):
             continue
         if "=" not in line:
             continue
         key, value = line[2:].split("=", 1)
         key = key.strip().upper()
-        if before_table or key not in ("YUNITS", "YLABEL", "STATE"):
-            head[key] = value.strip()
+        head[key] = value.strip()
     return head
 
 
@@ -159,6 +157,10 @@ def read_jcamp_text(path):
         if n == 0:
             raise ValueError("no Y values in %s" % path)
 
+        if deltax is None and firstx is not None and lastx is not None and npoints == n and n > 1:
+            firstx, lastx = firstx / xfactor, lastx / xfactor
+            deltax = (lastx - firstx) / (n - 1)
+
         # candidate A: the printed X, stepped by DELTAX within each line
         cand_a = []
         i = 0
@@ -227,6 +229,8 @@ def read_jcamp_text(path):
     order = sorted(range(len(xs)), key=lambda i: -xs[i])
     values = Intensities(ys[i] for i in order)
     values.phase = "gas" if re.match(r"gas\b", head.get("STATE", ""), re.I) else None
+    values.resolution = _float(head, "RESOLUTION") if xunits == "1/CM" else None
+    values.dispersion = head.get("YUNITS", "").partition("$$")[0].strip().lower() == "dispersion index"
     values.declared_orientation = _declared_orientation(head)
     return [xs[i] for i in order], values
 

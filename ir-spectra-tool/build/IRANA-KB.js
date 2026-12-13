@@ -877,6 +877,7 @@ const KB = {
   },
   {
    "id": "oh_bend",
+   "partners_veto_only": true,
    "name": "O-H in-plane bend (R-O-H)",
    "category": "X-H",
    "vibration": "bend",
@@ -886,14 +887,38 @@ const KB = {
      "hi": 1350,
      "tolerance": 50,
      "intensity": "s",
-     "note": "raised by hydrogen bonding"
+     "note": "General O-H bend, raised by hydrogen bonding; phenols typically 1360 +/- 30 cm^-1 (Mayo Ch. 6 III.B, IV.A).",
+     "requires_min_relative": 0.15,
+     "require_shape": "blunt",
+     "requires": [
+      [
+       3200,
+       3650
+      ],
+      [
+       1000,
+       1250
+      ]
+     ]
     },
     {
      "lo": 1410,
      "hi": 1410,
      "tolerance": 10,
      "intensity": "s",
-     "note": "alkyl alcohol, broad"
+     "note": "alkyl alcohol, broad",
+     "requires_min_relative": 0.15,
+     "require_shape": "blunt",
+     "requires": [
+      [
+       3200,
+       3650
+      ],
+      [
+       1000,
+       1250
+      ]
+     ]
     }
    ],
    "source": "Ch. 6 III.B, IV.A",
@@ -1411,7 +1436,7 @@ const KB = {
      "hi": 1630,
      "tolerance": 40,
      "intensity": "vs",
-     "note": "tertiary amide, R-CO-NR2. Mayo Ch. 8 I.D.3: a tertiary amide has neither N-H nor amide II, so this band alone is the evidence, and the C-N stretch is the partner that tells it from a ketone: the NIST dimethylformamide vapour has its Amide I at 1679 cm^-1 and its C-N stretch at 1256 cm^-1. The window is 1630 +/- 40 cm^-1: the book own value is near 1630 and Lin-Vien Appendix 1 puts N,N-dimethylformamide at 1676, and a wider window would swallow the carbonyl of every carboxylic acid, ketone and heteroaromatic ring.",
+     "note": "Tertiary amide, R-CO-NR2 (Mayo Ch. 8 I.D.3): no N-H or Amide II. Amide I depends on substitution and environment. A fingerprint band in the C-N region does not by itself exclude a ketone.",
      "tentative": false,
      "region": null,
      "requires": [
@@ -1777,6 +1802,10 @@ const KB = {
      "hi": 1531,
      "intensity": "vs",
      "note": "aliphatic nitro",
+     "gas_partner_ratio": [
+      2,
+      16
+     ],
      "requires": [
       [
        1381,
@@ -2373,7 +2402,7 @@ const KB = {
   },
   {
    "id": "so2_asym",
-   "name": "S=O antisymmetric stretch (sulfone / sulfonate / sulfonamide)",
+   "name": "S=O antisymmetric stretch (sulfone / sulfonate / sulfate / sulfonamide)",
    "category": "sulfur",
    "vibration": "asymmetric stretch",
    "ranges": [
@@ -2381,21 +2410,28 @@ const KB = {
      "lo": 1430,
      "hi": 1330,
      "intensity": "s",
-     "note": "antisymmetric S=O stretch of a SULFONE, R-SO2-R, 1430-1330 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "note": "antisymmetric SO2 stretch of a sulfonate (Mayo Ch. 9, Sulfur III.D)",
      "source": "Ch. 9 III.D"
     },
     {
      "lo": 1450,
      "hi": 1350,
      "intensity": "s",
-     "note": "antisymmetric S=O stretch of a SULFONATE, R-O-SO2-R, 1450-1350 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "note": "antisymmetric SO2 stretch of a sulfate (Mayo Ch. 9, Sulfur III.D)",
      "source": "Ch. 9 III.D"
     },
     {
      "lo": 1340,
      "hi": 1310,
+     "intensity": "vs",
+     "note": "antisymmetric SO2 stretch of a sulfone (Mayo Ch. 9, Sulfur III.D)",
+     "source": "Ch. 9 III.D"
+    },
+    {
+     "lo": 1340,
+     "hi": 1340,
      "intensity": "s",
-     "note": "antisymmetric S=O stretch of a SULFONAMIDE, R-SO2-NR, 1340-1310 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "note": "antisymmetric SO2 stretch of a sulfonamide (Mayo Ch. 9, Sulfur III.D)",
      "source": "Ch. 9 III.D"
     }
    ],
@@ -2403,13 +2439,13 @@ const KB = {
    "commonness": 0.3,
    "unreliable": "fingerprint region; less useful as a group frequency (Ch. 9). A sulfone, a sulfonate and a sulfonamide are told apart by their other bands, not by the S=O frequencies alone.",
    "rules": [
-    "Mayo Ch. 9 III.D gives the compounds with TWO S=O bonds separately: sulfone R-SO2-R (antisymmetric 1430-1330, symmetric 1200-1140), sulfonate R-O-SO2-R (1450-1350 and 1230-1150) and sulfonamide R-SO2-NR (1340-1310 and 1150-1135 cm^-1).",
-    "Mayo Ch. 9 III.D: these bands lie in the fingerprint region and are less useful as group frequencies; the S=O stretches of a SULFOXIDE (one S=O bond) are at 1050 cm^-1 and are a different group."
-   ]
+    "The higher-frequency member has several maxima. Interpret the two strong stretching bands together; the frequencies alone do not establish the substituents."
+   ],
+   "pattern_note": "Component of the corroborated SO2 stretching pair (Mayo Ch. 9, Sulfur III.D); not a subtype identification."
   },
   {
    "id": "so2_sym",
-   "name": "S=O symmetric stretch (sulfone / sulfonate / sulfonamide)",
+   "name": "S=O symmetric stretch (sulfone / sulfonate / sulfate / sulfonamide)",
    "category": "sulfur",
    "vibration": "symmetric stretch",
    "ranges": [
@@ -2417,21 +2453,28 @@ const KB = {
      "lo": 1200,
      "hi": 1140,
      "intensity": "s",
-     "note": "symmetric S=O stretch of a SULFONE, R-SO2-R, 1200-1140 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "note": "symmetric SO2 stretch of a sulfonate (Mayo Ch. 9, Sulfur III.D)",
      "source": "Ch. 9 III.D"
     },
     {
      "lo": 1230,
      "hi": 1150,
      "intensity": "s",
-     "note": "symmetric S=O stretch of a SULFONATE, R-O-SO2-R, 1230-1150 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "note": "symmetric SO2 stretch of a sulfate (Mayo Ch. 9, Sulfur III.D)",
+     "source": "Ch. 9 III.D"
+    },
+    {
+     "lo": 1165,
+     "hi": 1135,
+     "intensity": "vs",
+     "note": "symmetric SO2 stretch of a sulfone (Mayo Ch. 9, Sulfur III.D)",
      "source": "Ch. 9 III.D"
     },
     {
      "lo": 1150,
-     "hi": 1135,
+     "hi": 1150,
      "intensity": "s",
-     "note": "symmetric S=O stretch of a SULFONAMIDE, R-SO2-NR, 1150-1135 cm^-1 (s in IR) (Mayo Ch. 9 III.D)",
+     "note": "symmetric SO2 stretch of a sulfonamide (Mayo Ch. 9, Sulfur III.D)",
      "source": "Ch. 9 III.D"
     }
    ],
@@ -2439,9 +2482,9 @@ const KB = {
    "commonness": 0.3,
    "unreliable": "fingerprint region; less useful as a group frequency (Ch. 9). A sulfone, a sulfonate and a sulfonamide are told apart by their other bands, not by the S=O frequencies alone.",
    "rules": [
-    "Mayo Ch. 9 III.D gives the compounds with TWO S=O bonds separately: sulfone R-SO2-R (antisymmetric 1430-1330, symmetric 1200-1140), sulfonate R-O-SO2-R (1450-1350 and 1230-1150) and sulfonamide R-SO2-NR (1340-1310 and 1150-1135 cm^-1).",
-    "Mayo Ch. 9 III.D: these bands lie in the fingerprint region and are less useful as group frequencies; the S=O stretches of a SULFOXIDE (one S=O bond) are at 1050 cm^-1 and are a different group."
-   ]
+    "The higher-frequency member has several maxima. Interpret the two strong stretching bands together; the frequencies alone do not establish the substituents."
+   ],
+   "pattern_note": "Component of the corroborated SO2 stretching pair (Mayo Ch. 9, Sulfur III.D); not a subtype identification."
   },
   {
    "id": "cf",
@@ -4279,6 +4322,52 @@ const KB = {
       ]
      ],
      "then": "Carbonyl in the ester / ketone overlap (Table 7.7); check independent C-O bands and sampling phase before assigning the subtype.",
+     "corroborated": {
+      "phase": "gas",
+      "bands": [
+       [
+        1731,
+        1731
+       ],
+       [
+        2850,
+        2995
+       ]
+      ],
+      "assigned_groups": {
+       "0": "carbonyl",
+       "1": "ch_sp3"
+      },
+      "min_relative": 0.5,
+      "partner_min_relative": [
+       0.1
+      ],
+      "exclude_assigned": [
+       "ester_co",
+       "aldehyde_CH",
+       "nh_stretch",
+       "oh_stretch"
+      ],
+      "exclude_significant": [
+       [
+        1000,
+        1125,
+        0.15
+       ],
+       [
+        2700,
+        2780,
+        0.15
+       ],
+       [
+        3150,
+        3700,
+        0.1
+       ]
+      ],
+      "confidence": "medium",
+      "then": "Open-chain ketone candidate: gas-phase alkyl carbonyl, without the ester C-O pattern, aldehydic C-H or O-H. Compare sampling phase (Mayo Table 7.5; Shimanouchi, Tables of Molecular Vibrational Frequencies, acetone)."
+     },
      "min_relative": 0.15
     },
     {
@@ -4339,6 +4428,34 @@ const KB = {
       ]
      ],
      "then": "Possible aldehyde (Table 7.7)",
+     "corroborated": {
+      "bands": [
+       [
+        1720,
+        1735
+       ],
+       [
+        2720,
+        2750
+       ],
+       [
+        2820,
+        2851
+       ]
+      ],
+      "assigned_groups": {
+       "0": "carbonyl",
+       "1": "aldehyde_CH",
+       "2": "aldehyde_CH"
+      },
+      "min_relative": 0.15,
+      "partner_min_relative": [
+       0.1,
+       0.1
+      ],
+      "confidence": "medium",
+      "then": "Aldehyde: carbonyl accompanied by both components of the aldehydic C-H Fermi doublet (Mayo Ch. 7; Ning Ch. 5)."
+     },
      "min_relative": 0.15
     },
     {
@@ -5092,7 +5209,59 @@ const KB = {
        0.1
       ]
      ],
-     "then": "Ether candidate: C-O-C region and aliphatic C-H without a substantial carbonyl or O-H stretch. Fingerprint overlap with other groups limits specificity (Mayo Ch. 8 III.B)."
+     "then": "Ether candidate: C-O-C region and aliphatic C-H without a substantial carbonyl or O-H stretch. Fingerprint overlap with other groups limits specificity (Mayo Ch. 8 III.B).",
+     "corroborated": {
+      "bands": [
+       [
+        1050,
+        1150
+       ],
+       [
+        2815,
+        2860
+       ]
+      ],
+      "assigned_groups": {
+       "0": "ether",
+       "1": "ch_sp3"
+      },
+      "min_relative": 0.5,
+      "partner_min_relative": [
+       0.1
+      ],
+      "confidence": "medium",
+      "then": "Saturated ether candidate: a pronounced C-O-C stretch and low alkyl C-H stretch, without substantial O-H or carbonyl (Mayo Ch. 2 VI, Ch. 8 III.B, Exercise 9)."
+     }
+    }
+   ]
+  },
+  "sulfonyl_pair": {
+   "source": "Mayo Ch. 9, Sulfur III.D.1-3",
+   "rules": [
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1310,
+       1340
+      ],
+      [
+       1135,
+       1165
+      ]
+     ],
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.5
+     ],
+     "split_primary": true,
+     "witness_groups": [
+      "so2_asym",
+      "so2_sym"
+     ],
+     "confidence": "medium",
+     "then": "Split upper band and strong lower partner support coupled SO2 stretches; the pair alone does not distinguish the sulfur derivative."
     }
    ]
   },
@@ -5309,7 +5478,7 @@ const KB = {
      "ester / ketone overlap"
     ]
    ],
-   "needs": "a carbonyl at 1700-1725 (aliphatic) or 1675-1700 (conjugated), with no C-O partner (Mayo Table 7.7)"
+   "needs": "A carbonyl at 1700-1725 (aliphatic) or 1675-1700 (conjugated), with no ester C-O partner (Mayo Table 7.7). Compare like phases: gas-phase acetone has its C=O near 1731 (Shimanouchi)."
   },
   "aldehyde": {
    "label": "aldehyde",
@@ -5321,6 +5490,10 @@ const KB = {
     [
      "carbonyl type",
      "possible aldehyde"
+    ],
+    [
+     "carbonyl type",
+     "Aldehyde: carbonyl"
     ]
    ],
    "needs": "the carbonyl near 1720-1735 with the aldehyde C-H Fermi doublet (Mayo Ch. 7, Table 7.7)"
@@ -5366,7 +5539,7 @@ const KB = {
      "amide"
     ]
    ],
-   "needs": "Amide I plus Amide II, or Amide I plus NH2 scissoring for a primary amide (Mayo Ch. 8 I.A)"
+   "needs": "Amide I with NH2 scissoring (primary) or Amide II (secondary). A tertiary amide has neither N-H nor Amide II; its carbonyl can overlap other classes (Mayo Ch. 8 I.A-D)."
   },
   "amine": {
    "label": "amine",
@@ -5542,8 +5715,13 @@ const KB = {
     "so2_asym",
     "so2_sym"
    ],
-   "asserts": [],
-   "needs": "S-H near 2550 or S=O near 1050-1350 (Mayo Ch. 9 II). No whole-spectrum rule, so the band is reported"
+   "asserts": [
+    [
+     "sulfonyl pair",
+     "coupled SO2"
+    ]
+   ],
+   "needs": "S-H near 2550, or a corroborated S=O reading. SO2 gives two strong stretches, the higher with several maxima. C-S and S-S are much more useful in Raman (Mayo Ch. 9, Sulfur I-III)."
   },
   "phosphorus": {
    "label": "phosphorus group (P=O / P-O-C)",
@@ -8704,6 +8882,17 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
                                && !blocked.has(value)));
       if (relatives) {
         const floors = range.partner_floors || [];
+        if (range.gas_partner_ratio && opts.phase === 'gas' && opts.resolution) {
+          const [low, high] = range.gas_partner_ratio;
+          range.requires.forEach((pair, index) => {
+            const row = partnerOptions[index];
+            for (const other of others) {
+              const ratio = relatives[wn] / relatives[other];
+              if (!blocked.has(other) && !row.includes(other) && other >= Math.min(...pair)-opts.resolution &&
+                  other <= Math.max(...pair)+opts.resolution && ratio >= low && ratio <= high) row.push(other);
+            }
+          });
+        }
         partnerOptions = partnerOptions.map((row, i) => {
           const floor = floors[i] ?? partnerFloor ?? 0;
           return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
@@ -8869,7 +9058,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
         if (hit.group.id === "imine" && !hit.broad) hit.score *= 20;
     }
   }
-  const paired = hit => hit.supported && Boolean(hit.range.requires?.length);
+  const paired = hit => hit.supported && Boolean(hit.range.requires?.length) && !hit.group.partners_veto_only;
   /* The score is a PENALTY: a LOWER score is the better match, so it
      sorts ascending. */
   /* The score is a PENALTY: a LOWER score is the better match, so it
@@ -8930,8 +9119,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
       if (!groups || (rule.spectrum || spectrum) !== spectrum) continue;
       groups.filter(Boolean).forEach(group => contextual.add(group));
       const matched = ruleMatches(rule, peaks, tol, undefined, undefined, widths);
-      if (matched) matched.forEach(([peak], index) => {
-        if (groups[index]) witnesses.set(peak.wavenumber, groups[index]);
+      if (matched) matched.forEach((band, index) => {
+        if (groups[index]) for (const peak of band) witnesses.set(peak.wavenumber, groups[index]);
       });
     }
   }
@@ -9000,6 +9189,9 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
       if (h.caution) {
         c.caution = h.caution;
         c.unreliable = true;
+      }
+      if (witness === h.group.id && h.group.pattern_note && h.supported) {
+        Object.assign(c, {broad:false, unreliable:false, caution:h.group.pattern_note, note:h.group.pattern_note});
       }
       if (h.group.rules) c.rules = h.group.rules;
       if (contextual.has(h.group.id) && h.group.id !== witness) {

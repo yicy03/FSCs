@@ -83,7 +83,7 @@ CANDIDATES = [
     ("dimethyl_disulfide",      "624-92-0",  "C2H6S2",   "sulfur", "S-S"),
     ("thiophene",               "110-84-1",  "C4H4S",    "sulfur,aromatic", "heteroaromatic S"),
     ("methanesulfonic_acid",    "75-75-2",   "CH4O3S",   "sulfur,carboxylic_acid", "sulfonic acid"),
-    ("benzenesulfonyl_chloride","98-10-2",   "C6H5ClO2S","sulfur,acid_halide", "sulfonyl chloride"),
+    ("benzenesulfonamide",       "98-10-2",   "C6H7NO2S", "sulfur,amide", "the WebBook file for this CAS is the sulfonamide, not a sulfonyl chloride"),
     ("dimethyl_sulfoxide",      "67-68-1",   "C2H6OS",   "sulfur", "S=O at 1030"),
 
     # --- isocyanate / carbamate / imine ---------------------------------
@@ -101,7 +101,7 @@ CANDIDATES = [
     ("chalcone",                "94-41-1",   "C15H12O",  "carbonyl,alkene,aromatic", "diaryl enone"),
     ("benzil",                  "492-70-6",  "C14H10O2", "carbonyl,aromatic", "alpha-diketone"),
     ("diphenyl_ether",          "101-84-8",  "C12H10O",  "ether,aromatic", "diaryl ether"),
-    ("triphenylamine",          "115-86-6",  "C18H15N",  "amine,aromatic", "tertiary aromatic amine"),
+    ("triphenyl_phosphate",      "115-86-6",  "C18H15O4P", "phosphorus,aromatic", "the WebBook file for this CAS is triphenyl phosphate, not a triphenylamine"),
 
     # --- routine organic, for a representative sample -------------------
     ("hexanoic_acid",           "142-62-1",  "C6H12O2",  "carboxylic_acid", "the gas phase has no dimer envelope"),

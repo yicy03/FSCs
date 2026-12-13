@@ -49,14 +49,13 @@ function parseSpectrum(text, fileName) {
 function parseJcamp(text, fileName) {
   const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   const head = {};
-  let beforeTable = true;
   for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith("##XYDATA=")) beforeTable = false;
+    if (line.startsWith("##XYDATA=")) break;
     if (!line.startsWith("##")) continue;
     const eq = line.indexOf("=");
     if (eq < 0) continue;
     const key = line.slice(2, eq).trim().toUpperCase();
-    if (beforeTable || !["YUNITS", "YLABEL", "STATE"].includes(key)) head[key] = line.slice(eq + 1).trim();
+    head[key] = line.slice(eq + 1).trim();
   }
   const num = (key) => {
     if (!(key in head)) return null;
@@ -67,9 +66,9 @@ function parseJcamp(text, fileName) {
   let xfactorApplied = xfactor;
   const yfactor = num("YFACTOR") !== null ? num("YFACTOR") : (num("YFACT") !== null ? num("YFACT") : 1);
   const xunits = (head["XUNITS"] || "1/CM").toUpperCase();
-  const deltax = num("DELTAX");
-  const firstx = num("FIRSTX");
-  const lastx = num("LASTX");
+  let deltax = num("DELTAX");
+  let firstx = num("FIRSTX");
+  let lastx = num("LASTX");
   const npoints = num("NPOINTS");
 
   const parts = text.split("##XYDATA=");
@@ -121,6 +120,10 @@ function parseJcamp(text, fileName) {
     }
     const n = values.length;
     if (!n) throw new Error("no Y values in " + (fileName || "the file"));
+    if (deltax === null && firstx !== null && lastx !== null && npoints === n && n > 1) {
+      firstx /= xfactor; lastx /= xfactor;
+      deltax = (lastx - firstx) / (n - 1);
+    }
     const candA = [];
     for (const row of rows) {
       if (!row.length) continue;
@@ -163,6 +166,8 @@ function parseJcamp(text, fileName) {
   const y = idx.map(i => ys[i]);
   if (/^gas\b/i.test(head.STATE || "")) y.phase = "gas";
   const unit = (head.YUNITS || "").split("$$")[0].trim().toLowerCase();
+  y.dispersion = unit === 'dispersion index';
+  y.resolution = xunits === '1/CM' ? num('RESOLUTION') : null;
   const label = (head.YLABEL || "").split("$$")[0].trim().toLowerCase();
   // Mayo Ch. 1 IX.A.1: “log10(1/T) = A = εcl”; low T means high A.
   if (unit === "transmittance" || (!unit && label === "% transmission"))
@@ -459,6 +464,16 @@ function preprocessSpectrum(x, y, opts = {}) {
   const notes = [];
   let orientation = detectOrientation(y);
   let procY = y.slice();
+  if (y.dispersion) {
+    if (opts.auto_abs ?? true) {
+      const down = orientation === 'transmittance';
+      const edge = y.reduce((old, val) => down ? Math.max(old, val) : Math.min(old, val), y[0]);
+      procY = y.map(val => down ? edge - val : val - edge);
+      orientation = 'absorbance';
+    }
+    notes.push('First table is dispersion index, not absorption. No transmittance or ATR conversion applied. Band positions and assignments are provisional; use an absorption trace to confirm them.');
+    return {x, y: procY, orientation, notes};
+  }
   /* 1. transmittance -> absorbance (Wartewig 10.3) */
   if (orientation === "transmittance" && (opts.auto_abs ?? true)) {
     procY = toAbsorbance(procY);
@@ -494,6 +509,7 @@ function hasBand(peaks, lo, hi, tol) {
 /* does a rule match? */
 function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map(), widths = null, assigned = null) {
   tol = rule.tolerance ?? tol;
+  if (rule.exclude_assigned && [...(assigned || new Map()).values()].some(group => rule.exclude_assigned.includes(group))) return null;
   widths = widths || new Map();
   if ((rule.exclude_significant || []).some(([lo, hi, floor]) =>
     bandMatches(peaks, lo, hi, tol).some(p => p.relative >= floor))) return null;
@@ -571,6 +587,13 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     if (extra !== undefined) { matched.push([opts.get(extra)]); chosen.push(extra); }
   }
   if (rule.weaker_first && matched[0][0].relative >= matched[1][0].relative) return null;
+  if (rule.split_primary) {
+    const anchor = matched[0][0].wavenumber;
+    const radius = ((widths instanceof Map ? widths.get(anchor) : widths?.[anchor]) || 0) / 2;
+    const lobes = peaks.filter(peak => peak.wavenumber !== anchor && Math.abs(peak.wavenumber-anchor) <= radius && peak.relative >= rule.min_relative);
+    if (!lobes.length) return null;
+    matched[0].push(...lobes);
+  }
   if (rule.exclude_carbonate && familyOfPeaks(peaks) === "carbonate") return null;
   /* A rule's PARTNER band may be excluded by a signature: the partner
      window of the amide rule (the NH2 scissoring, 1590-1640) also holds
@@ -680,6 +703,11 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     findings.push(finding);
   }
   function record(category, rule, matched, ambiguous = false) {
+    const refined = rule.corroborated;
+    if (refined && (!refined.phase || refined.phase === opts.phase)) {
+      const witnesses = ruleMatches(refined, peaks, tol, undefined, undefined, widths, assigned);
+      if (witnesses) { rule = refined; matched = witnesses; }
+    }
     const wns = [...new Set(matched.flat().map(p => p.wavenumber))].sort((a,b) => a-b);
     let conclusion = rule.then;
     if (wns.length > 1) conclusion += "  (bands at " + wns.join(", ") + " cm^-1)";
@@ -927,7 +955,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   const isOrganic = hasSiliconMethyl || hasChPair || hasChStretch || hasSH || hasAromaticRing ||
       hasCarbonyl || hasFreeOH || hasPolarDoubleBond;
 
-  const fam = isOrganic ? [] : identifyMineral(peaks);
+  const fam = isOrganic || opts.phase === 'gas' ? [] : identifyMineral(peaks);
   if (fam.length) {
     const f = fam[0];
     /* A family that HAS a co-occurrence pattern must clear the pattern
@@ -1118,7 +1146,7 @@ function wnText(wn) {
    The full analysis
    --------------------------------------------------------------------- */
 function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
-  opts = {phase: y.phase, ...opts};
+  opts = {phase: y.phase, resolution: y.resolution > 0 && y.resolution <= tol ? y.resolution : 0, ...opts};
   spectrum = spectrum || "ir";
   /* the preprocessing switches (Wartewig Ch. 10) apply to the IR spectrum */
   const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)

@@ -121,7 +121,7 @@ def cmd_analyze(args):
                       % (e["wavenumber"], e["name"]))
             if c["status"] not in ("found", "possible"):
                 for e in c["overlapped"]:
-                    print("    band in the window, read as another group: %8.1f cm^-1  %s"
+                    print("    frequency match only, not reliably assigned: %8.1f cm^-1  %s"
                           % (e["wavenumber"], e["name"]))
             if c["missing"]:
                 print("    partner band still needed: %s cm^-1" % ", ".join(c["missing"]))

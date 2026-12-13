@@ -56,6 +56,8 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     """Return distinct witnesses for each required band, plus optional support."""
     widths = widths or {}
     tol = rule.get("tolerance", tol)
+    if set(rule.get("exclude_assigned", ())).intersection((assigned or {}).values()):
+        return False, []
     if any(_band_matches(peaks, *window, tol) for window in rule.get("exclude", [])):
         return False, []
     for lo, hi, floor in rule.get("exclude_significant", []):
@@ -147,6 +149,14 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
             chosen.append(extra)
     if rule.get("weaker_first") and matched[0][0]["relative"] >= matched[1][0]["relative"]:
         return False, []
+    if rule.get("split_primary"):
+        anchor = matched[0][0]["wavenumber"]
+        radius = (widths.get(anchor) or 0) / 2
+        lobes = [peak for peak in peaks if 0 < abs(peak["wavenumber"] - anchor) <= radius
+                 and peak["relative"] >= rule["min_relative"]]
+        if not lobes:
+            return False, []
+        matched[0].extend(lobes)
     if rule.get("exclude_carbonate") and mineral_mod.family_of_peaks(peaks) == "carbonate":
         return False, []
     # A rule's PARTNER band may be excluded by a signature: the partner
@@ -254,7 +264,7 @@ def check_expected(assignments, findings, expect):
     read off the findings and the band candidates the tool already produced,
     so a class the spectrum does not support comes back as "band" (a band is
     read as that class, but no whole-spectrum rule confirms it), "overlapped"
-    (bands fall in the class's windows but are read as another group) or
+    (bands fall in the class's windows without a reliable assignment) or
     "missing" - never as a confirmation.
     """
     known = expected_classes()
@@ -380,7 +390,8 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
             contextual.update(group for group in groups if group)
             ok, matched = _rule_matches(rule, peaks, tol, widths=widths)
             if ok:
-                witnesses.update((band[0]["wavenumber"], group) for group, band in zip(groups, matched) if group)
+                witnesses.update((peak["wavenumber"], group) for group, band in zip(groups, matched)
+                                 if group for peak in band)
     unsupported_ring = (set(expected_classes()["aromatic"]["groups"])
                         if "sime_me" in witnesses.values() and not _ring_supported(peaks, tol) else set())
     all_wns = [p["wavenumber"] for p in peaks]
@@ -472,6 +483,8 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
             if h["caution"]:
                 cand["caution"] = h["caution"]
                 cand["unreliable"] = True
+            if witness == g["id"] and g.get("pattern_note") and h["supported"]:
+                cand.update(broad=False, unreliable=False, caution=g["pattern_note"], note=g["pattern_note"])
             if g["id"] in contextual and g["id"] != witness:
                 cand["broad"] = True
                 cand["caution"] = "The corroborating band pattern, including its measured widths, is not established."
@@ -683,6 +696,11 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         findings.append(finding)
 
     def record(category, rule, matched, ambiguous=False):
+        refined = rule.get("corroborated")
+        if refined and refined.get("phase", opts.get("phase")) == opts.get("phase"):
+            supported, witnesses = _rule_matches(refined, peaks, tol, widths=widths, assigned=assigned)
+            if supported:
+                rule, matched = refined, witnesses
         wns = sorted({band["wavenumber"] for group in matched for band in group})
         conclusion = rule["then"]
         if len(wns) > 1:
@@ -959,7 +977,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     has_free_oh = any(p["wavenumber"] > 3600 for p in peaks) and \
         any(1040 <= p["wavenumber"] <= 1100 for p in peaks)
     has_silicon_methyl = any(f["topic"] == "silicon methyl" for f in findings)
-    fam_hits = [] if (has_silicon_methyl or has_ch_pair or has_ch_stretch or has_sh or has_aromatic_ring
+    fam_hits = [] if (opts.get("phase") == "gas" or has_silicon_methyl or has_ch_pair or has_ch_stretch or has_sh or has_aromatic_ring
                       or has_carbonyl or has_free_oh or has_polar_double_bond
                       ) else mineral_mod.identify(peaks)
     for f in fam_hits[:1]:
@@ -1186,7 +1204,8 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
       atr           ATR penetration-depth correction
       organometallic  include the Nakamoto organometallic groups
     """
-    opts = {"phase": getattr(y, "phase", None), **(opts or {})}
+    resolution = getattr(y, "resolution", None)
+    opts = {"phase": getattr(y, "phase", None), "resolution": resolution if resolution and 0 < resolution <= tol else 0, **(opts or {})}
     if spectrum == "ir":
         processed = prep.preprocess(x, y, opts)
         x, y = processed["x"], processed["y"]

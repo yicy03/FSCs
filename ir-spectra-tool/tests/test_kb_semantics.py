@@ -87,17 +87,12 @@ def test_names_cover_their_content():
                   "the one-S=O group carries only the one-S=O stretches",
                   "(it also carries %s)" % [r["note"][:40] for r in stray])
         if "s=o" in name and "sulfone" in name:
-            # the TWO-S=O group carries the three anions the book separates:
-            # a sulfone, a sulfonate and a sulfonamide - each with its own
-            # window, and each named as the book names it. The two groups
-            # (antisymmetric and symmetric) carry different windows, so the
-            # expected set depends on which group this is.
             if "antisymmetric" in name:
-                expected = (("sulfone", 1430, 1330), ("sulfonate", 1450, 1350),
-                            ("sulfonamide", 1340, 1310))
+                expected = (("sulfonate", 1430, 1330), ("sulfate", 1450, 1350),
+                            ("sulfone", 1340, 1310), ("sulfonamide", 1340, 1340))
             else:
-                expected = (("sulfone", 1200, 1140), ("sulfonate", 1230, 1150),
-                            ("sulfonamide", 1150, 1135))
+                expected = (("sulfonate", 1200, 1140), ("sulfate", 1230, 1150),
+                            ("sulfone", 1165, 1135), ("sulfonamide", 1150, 1150))
             for label, lo, hi in expected:
                 # the book writes its ranges high-to-low, so compare the
                 # sorted pair

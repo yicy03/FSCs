@@ -131,9 +131,17 @@ def preprocess(x, y, opts=None):
     """
     opts = opts or {}
     orientation = detect_orientation(y)
+    dispersion = getattr(y, "dispersion", False)
     x = np.asarray(x, float)
     y = np.asarray(y, float)
     notes = []
+
+    if dispersion:
+        if opts.get("auto_abs", True):
+            y = np.max(y) - y if orientation == "transmittance" else y - np.min(y)
+            orientation = "absorbance"
+        notes.append("First table is dispersion index, not absorption. No transmittance or ATR conversion applied. Band positions and assignments are provisional; use an absorption trace to confirm them.")
+        return {"x": x, "y": y, "orientation": orientation, "notes": notes}
 
     # 1. transmittance -> absorbance (Wartewig Sec. 10.3)
     if orientation == "transmittance" and opts.get("auto_abs", True):

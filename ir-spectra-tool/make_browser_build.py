@@ -140,6 +140,17 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
                                && !blocked.has(value)));
       if (relatives) {
         const floors = range.partner_floors || [];
+        if (range.gas_partner_ratio && opts.phase === 'gas' && opts.resolution) {
+          const [low, high] = range.gas_partner_ratio;
+          range.requires.forEach((pair, index) => {
+            const row = partnerOptions[index];
+            for (const other of others) {
+              const ratio = relatives[wn] / relatives[other];
+              if (!blocked.has(other) && !row.includes(other) && other >= Math.min(...pair)-opts.resolution &&
+                  other <= Math.max(...pair)+opts.resolution && ratio >= low && ratio <= high) row.push(other);
+            }
+          });
+        }
         partnerOptions = partnerOptions.map((row, i) => {
           const floor = floors[i] ?? partnerFloor ?? 0;
           return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
@@ -305,7 +316,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
         if (hit.group.id === "imine" && !hit.broad) hit.score *= 20;
     }
   }
-  const paired = hit => hit.supported && Boolean(hit.range.requires?.length);
+  const paired = hit => hit.supported && Boolean(hit.range.requires?.length) && !hit.group.partners_veto_only;
   /* The score is a PENALTY: a LOWER score is the better match, so it
      sorts ascending. */
   /* The score is a PENALTY: a LOWER score is the better match, so it
@@ -366,8 +377,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
       if (!groups || (rule.spectrum || spectrum) !== spectrum) continue;
       groups.filter(Boolean).forEach(group => contextual.add(group));
       const matched = ruleMatches(rule, peaks, tol, undefined, undefined, widths);
-      if (matched) matched.forEach(([peak], index) => {
-        if (groups[index]) witnesses.set(peak.wavenumber, groups[index]);
+      if (matched) matched.forEach((band, index) => {
+        if (groups[index]) for (const peak of band) witnesses.set(peak.wavenumber, groups[index]);
       });
     }
   }
@@ -436,6 +447,9 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
       if (h.caution) {
         c.caution = h.caution;
         c.unreliable = true;
+      }
+      if (witness === h.group.id && h.group.pattern_note && h.supported) {
+        Object.assign(c, {broad:false, unreliable:false, caution:h.group.pattern_note, note:h.group.pattern_note});
       }
       if (h.group.rules) c.rules = h.group.rules;
       if (contextual.has(h.group.id) && h.group.id !== witness) {

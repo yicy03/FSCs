@@ -311,7 +311,7 @@
     found: "found",
     possible: "possible (low confidence only)",
     band: "a band is read as this class, but no rule confirms it",
-    overlapped: "bands in the window are read as another group",
+    overlapped: "frequency matches, but no reliable assignment to this group",
     missing: "not found"
   };
   function renderExpected(c) {
@@ -329,7 +329,7 @@
     });
     if (c.status !== "found" && c.status !== "possible") {
       c.overlapped.forEach(function (e) {
-        html += '<p class="meta">in the window, read as another group: ' +
+        html += '<p class="meta">frequency match only, not reliably assigned: ' +
           e.wavenumber.toFixed(1) + " cm-1, " + e.name + "</p>";
       });
     }

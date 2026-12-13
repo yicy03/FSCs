@@ -283,6 +283,13 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
             partner_floor = band.get("requires_min_relative")
             if relatives:
                 floors = band.get("partner_floors") or []
+                ratio = band.get("gas_partner_ratio")
+                if ratio and (opts or {}).get("phase") == "gas" and (opts or {}).get("resolution"):
+                    resolution = opts["resolution"]
+                    for pair, row in zip(windows, usable):
+                        row.extend(wn for wn in others - blocked if min(pair) - resolution <= wn <= max(pair) + resolution
+                                   and wn not in row and (relatives.get(wn) or 0) > 0
+                                   and ratio[0] <= (relatives.get(wavenumber) or 0) / relatives[wn] <= ratio[1])
                 for index, row in enumerate(usable):
                     floor = floors[index] if index < len(floors) else (partner_floor or 0)
                     usable[index] = [wn for wn in row
@@ -460,7 +467,7 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
         # SET of bands (Mayo Ch. 8 I.A: an amide is identified by Amide I
         # together with Amide II).  So `not paired` is False for a
         # confirmed pair and the pair sorts first.
-        paired = hit["supported"] and bool(hit["range"].get("requires"))
+        paired = hit["supported"] and bool(hit["range"].get("requires")) and not hit["group"].get("partners_veto_only")
         # The score is a PENALTY: a LOWER score is the better match, so
         # it sorts ascending.
         #

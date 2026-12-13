@@ -149,6 +149,7 @@ $PY tests/test_orientation.py              # every spectrum read the way its hea
 $PY tests/test_round4.py                   # measured Si-methyl pairs, acid limitation and ambiguous alkene
 $PY tests/test_round3.py                  # the classes the book says the IR cannot settle
 $PY tests/test_round5.py                   # amide witnesses, mineral calls and judge controls
+$PY tests/test_round6.py                   # packed axes, fingerprint witnesses and negative controls
 $PY tests/check_blind2.py                  # sample headers and usable traces
 $PY tests/audit_compression.py             # what the compressor has done to this session
 $PY tests/parity_on_real_spectra.py        # structural findings from real held-out traces
@@ -217,6 +218,12 @@ and the held-out set's class recovery was 20 / 32. The gap between the
 tuning set and unseen data narrowed from 6.9 to 0.7 percentage points,
 and the two independent held-out sets agree on the class-recovery rate
 to within 0.1 of a point — so the small set's estimate was sound.
+
+`tests/class_verdicts.py` scores the OTHER half of the score — every
+expected class on every spectrum, by verdict. The tool is not always
+wrong when it will not commit: a verdict of `indeterminate` means the
+book says the IR cannot settle the class at all (Mayo Ch. 9 on
+phosphorus and the halogens), and that is the right answer.
 
 ### Rebuilding the ground truth
 
