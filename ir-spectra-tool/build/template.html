@@ -319,6 +319,7 @@
     var html = '<div class="finding ' + cls + '"><div class="topic">' + c.label +
       ' <span class="conf">(' + (STATUS_TEXT[c.status] || c.status) + ")</span></div>" +
       '<p class="meta">needs: ' + c.needs + "</p>";
+    if (c.conclusion) html += "<p>" + c.conclusion + "</p>";
     c.findings.forEach(function (t) {
       html += '<p class="meta">finding: ' + t + "</p>";
     });

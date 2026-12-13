@@ -358,6 +358,20 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
      so the reading can be followed, but the tag never changes the scoring -
      the expectation is checked against the evidence, not assumed */
   const expected = expectedGroups(opts.expect);
+  const contextual = new Set(), witnesses = new Map();
+  for (const block of Object.values(KB.structural_diagnostics)) {
+    for (const rule of block.rules) {
+      const groups = rule.witness_groups;
+      if (!groups || (rule.spectrum || spectrum) !== spectrum) continue;
+      groups.filter(Boolean).forEach(group => contextual.add(group));
+      const matched = ruleMatches(rule, peaks, tol, undefined, undefined, widths);
+      if (matched) matched.forEach(([peak], index) => {
+        if (groups[index]) witnesses.set(peak.wavenumber, groups[index]);
+      });
+    }
+  }
+  const unsupportedRing = new Set([...witnesses.values()].includes("sime_me") && !hasRingSupport(peaks, tol)
+    ? expectedClasses().aromatic.groups : []);
   /* the relative height of every observed band, so a rule can insist that
      its PARTNER band is a real absorption and not a weak band that merely
      falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
@@ -369,6 +383,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
                         shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
+    const witness = witnesses.get(p.wavenumber);
+    hits.sort((left, right) => Number(right.group.id === witness) - Number(left.group.id === witness));
     const limitations = new Set();
     for (const h of hits) {
       // Mayo Ch. 9: "One usually cannot identify the presence of P from
@@ -421,6 +437,14 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         c.unreliable = true;
       }
       if (h.group.rules) c.rules = h.group.rules;
+      if (contextual.has(h.group.id) && h.group.id !== witness) {
+        c.broad = true;
+        c.caution = "The corroborating band pattern, including its measured widths, is not established.";
+      }
+      if (unsupportedRing.has(h.group.id)) {
+        c.broad = true;
+        c.caution = "The Si-methyl pattern overlaps ring modes; independent aromatic ring evidence is missing.";
+      }
       candidates.push(c);
     }
     /* Only ONE group may be the reliable reading of a band. A band alone
@@ -647,6 +671,7 @@ function checkExpected(assignments, findings, expect) {
     out.push({class: key, label: spec.label, status: status,
               evidence: evidence.slice(0, 8), overlapped: overlapped.slice(0, 8),
               missing: [...new Set(missing)].sort(), needs: spec.needs,
+              ...(spec.verdict_notes?.[status] ? {conclusion: spec.verdict_notes[status]} : {}),
               findings: asserted.map(f => f.conclusion), competing: competing});
   }
   return out;

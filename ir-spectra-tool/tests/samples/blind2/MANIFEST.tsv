@@ -1,0 +1,47 @@
+slug	cas	index	npoints	units	title
+acetic_anhydride	108-24-7	2	3975	TRANSMITTANCE	ACETIC ACID ANHYDRIDE
+maleic_anhydride	108-31-6	2	3977	TRANSMITTANCE	MALEIC ANHYDRIDE
+acetyl_chloride	75-36-5	1	5203	TRANSMITTANCE	ACETYL CHLORIDE
+ammonium_acetate	631-61-8	0	7153	Reflectance	Ammonium acetate
+triethyl_phosphate	78-40-0	5	15347	dispersion index	Triethyl phosphate (TEP)
+trimethyl_phosphate	512-56-1	3	15347	dispersion index	Trimethyl Phosphate
+triethyl_phosphite	122-52-1	2	15345	dispersion index	Triethyl phosphite
+triphenylphosphine_oxide	791-28-6	1	3997	TRANSMITTANCE	PHOSPHINE OXIDE, TRIPHENYL-
+thiophosphoryl_chloride	3982-91-0	1	15345	dispersion index	Thiophosphoryl chloride
+tetramethylsilane	75-76-3	1	3802	TRANSMITTANCE	TETRAMETHYLSILANE
+trimethylchlorosilane	75-77-4	1	3811	TRANSMITTANCE	CHLOROTRIMETHYLSILANE
+hexamethyldisiloxane	107-46-0	1	3861	TRANSMITTANCE	HEXAMETHYLDISILOXANE
+bromochloromethane	74-97-5	2	3894	TRANSMITTANCE	METHANE, BROMOCHLORO-
+1-bromopropane	106-94-5	0	2262	TRANSMITTANCE	N-PROPYL BROMIDE
+2-bromopropane	75-29-6	3	3864	TRANSMITTANCE	PROPANE, 2-CHLORO-
+trichloromethane	75-69-4	1	3334	TRANSMITTANCE	Methane, fluorotrichloro-
+1,2-dibromoethane	106-93-4	1	3341	TRANSMITTANCE	Ethane, 1,2-dibromo-
+ethanethiol	75-08-1	2	2876	TRANSMITTANCE	ETHANETHIOL
+benzenesulfonyl_chloride	98-10-2	0	3369	TRANSMITTANCE	BENZENESULFONAMIDE
+methyl_isocyanate	616-38-6	1	2952	TRANSMITTANCE	CARBONIC ACID, DIMETHYL ESTER
+phenyl_isocyanate	103-72-0	1	3326	TRANSMITTANCE	Isothiocyanic acid, phenyl ester
+phenyl_isothiocyanate	103-72-0	1	3326	TRANSMITTANCE	Isothiocyanic acid, phenyl ester
+ethyl_isocyanate	151-56-4	0	3337	TRANSMITTANCE	Ethylenimine
+benzophenone	119-61-9	3	7153	Reflectance	Benzophenone
+cinnamaldehyde	104-55-2	1	2775	TRANSMITTANCE	2-PROPENALDEHYDE, 3-PHENYL-
+diphenyl_ether	101-84-8	1	2780	TRANSMITTANCE	BENZENE, 1,1'-OXYBIS-
+triphenylamine	115-86-6	1	3403	TRANSMITTANCE	Phosphoric acid, triphenyl ester
+butanoic_acid	107-92-6	1	3606	TRANSMITTANCE	BUTANOIC ACID
+valeric_acid	109-52-4	1	2056	TRANSMITTANCE	n-VALERIC ACID
+cyclohexanone	108-94-1	1	3611	TRANSMITTANCE	CYCLOHEXANONE
+acetophenone	98-86-2	2	5128	TRANSMITTANCE	ACETOPHENONE
+benzaldehyde	100-52-7	1	3956	TRANSMITTANCE	BENZALDEHYDE
+methyl_acetate	79-20-9	5	15347	dispersion index	Methyl acetate
+diethyl_ether	60-29-7	3	15345	dispersion index	Diethyl ether
+tetrahydrofuran	109-99-9	1	3335	TRANSMITTANCE	Furan, tetrahydro-
+acetonitrile	75-05-8	7	56419	(micromol/mol)-1m-1 (base 10)	Acetonitrile
+acrylonitrile	107-13-1	6	56419	(micromol/mol)-1m-1 (base 10)	Acrylonitrile
+benzylamine	100-46-9	1	2927	TRANSMITTANCE	BENZYLAMINE
+nitrobenzene	98-95-3	2	15345	dispersion index	Nitrobenzene
+pyridine	110-86-1	4	15345	dispersion index	Pyridine
+furan	110-00-9	0	3339	TRANSMITTANCE	Furan
+piperidine	110-89-4	1	2869	TRANSMITTANCE	PIPERIDINE
+cyclohexene	110-83-8	4	3880	TRANSMITTANCE	CYCLOHEXENE
+styrene	100-42-5	4	15345	dispersion index	Styrene
+phenol	108-95-2	1	3604	TRANSMITTANCE	PHENOL
+aniline	62-53-3	2	4158	TRANSMITTANCE	ANILINE

@@ -146,6 +146,7 @@ $PY tests/audit_nist_claims.py             # no new false HIGH claim over the 58
 $PY tests/known_limits.py                  # the cases the tool does NOT read, and why
 $PY tests/test_blind_spectra.py            # the 26 HELD-OUT spectra: no tuning on these
 $PY tests/test_orientation.py              # every spectrum read the way its header declares
+$PY tests/test_round4.py                   # measured Si-methyl pairs, acid limitation and ambiguous alkene
 $PY tests/test_round3.py                  # the classes the book says the IR cannot settle
 $PY tests/judge_blind.py --dir tests/samples/blind --tsv tests/samples/blind/EXPECTED.tsv
 $PY tests/compare_conventions.py           # tuning set vs held-out set, side by side

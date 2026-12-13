@@ -544,7 +544,7 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     // Mayo Ch. 9 III.B.2: the SiMe3 pair is "broader than 1270 cm-1".
     const width = wn => widths instanceof Map ? widths.get(wn) : widths[wn];
     for (const wn of required[0]) {
-      if (!width(wn)) continue;
+      if (!width(wn) || width(wn) >= (rule.max_primary_width ?? Infinity)) continue;
       const eligible = required.map((hits, i) => rule.broader_than_primary.includes(i)
         ? hits.filter(w => width(w) > width(wn)) : hits);
       eligible[0] = [wn];
@@ -560,8 +560,11 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     matched[0] = [...options[0].values()];
     if (matched[0].length < (rule.count ?? 1)) return null;
   }
-  for (const opts of options.slice(windows.length)) {
-    const extra = [...opts.keys()].find(wn => !chosen.includes(wn));
+  for (let index = windows.length; index < options.length; index++) {
+    const opts = options[index];
+    const width = wn => widths instanceof Map ? widths.get(wn) : widths[wn];
+    const extra = [...opts.keys()].find(wn => !chosen.includes(wn) &&
+      (!rule.broader_than_primary?.includes(index) || width(wn) > width(chosen[0])));
     if (extra !== undefined) { matched.push([opts.get(extra)]); chosen.push(extra); }
   }
   if (rule.weaker_first && matched[0][0].relative >= matched[1][0].relative) return null;
@@ -648,6 +651,11 @@ function acidEnvelope(x, y, orientation) {
   return height > KB._policy.min_relative_for_reliable * span && Math.min(left, right) > baseline + 0.25 * height;
 }
 
+function hasRingSupport(peaks, tol) {
+  const bands = [...bandMatches(peaks, 1570, 1610, tol), ...bandMatches(peaks, 1490, 1510, tol)];
+  return bands.some(p => p.relative >= 0.08) || (bands.length > 0 && hasBand(peaks, 3010, 3110, tol));
+}
+
 function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}, widths = {}, hasAcidEnvelope = null) {
   const findings = [], seen = new Set();
   /* the classes the user said the sample contains (unknown keys are dropped) */
@@ -711,9 +719,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   }
   let aromatic = null;
   const olefinPatterns = new Map();
-  const ringBands = [...bandMatches(peaks, 1570, 1610, tol), ...bandMatches(peaks, 1490, 1510, tol)];
-  const ringSupported = ringBands.some(p => p.relative >= 0.08) ||
-    (ringBands.length && hasBand(peaks, 3010, 3110, tol));
+  const ringSupported = hasRingSupport(peaks, tol);
   for (const [category, block] of Object.entries(KB.structural_diagnostics)) {
     for (const rule of block.rules) {
       if (rule.spectrum && rule.spectrum !== spectrum) continue;
@@ -990,9 +996,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     const oop = peaks.filter(p => p.relative >= 0.08);
     const paired = weakOlefin.some(p => p.relative >= 0.04) &&
       (hasBand(oop, 885, 915, tol) || hasBand(oop, 960, 995, tol));
+    const ambiguous = weakOlefin.some(p => new Set((olefinPatterns.get(p.wavenumber) || [])
+      .map(item => item.rule.alkene_pattern)).size > 1);
     add("alkene",
       "Possible C=C stretch at " + weakOlefin.map(p => Math.trunc(p.wavenumber)).join(", ") +
-      " cm^-1. A weak stretch alone does not resolve substitution (Ch. 3 II.A).", paired ? "medium" : "low");
+      " cm^-1. A weak stretch alone does not resolve substitution (Ch. 3 II.A)." +
+      (ambiguous ? " " + expectedClasses().alkene.ambiguous_wags : ""), paired ? "medium" : "low");
   }
 
   for (const key of [...new Set(readings.flatMap(band => band.limitations || []))].sort())

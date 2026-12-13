@@ -1,0 +1,46 @@
+slug	cas	formula	classes	notes
+acetic_anhydride	108-24-7	C4H6O3	anhydride	two coupled carbonyls
+maleic_anhydride	108-31-6	C4H2O3	anhydride,alkene	cyclic, conjugated
+acetyl_chloride	75-36-5	C2H3ClO	acid_halide	no C-O-C, so not an ester
+ammonium_acetate	631-61-8	C2H7NO2	carboxylate,amine	the salt of a weak acid and a weak base
+triethyl_phosphate	78-40-0	C6H15O4P	phosphorus	P=O and P-O-C
+trimethyl_phosphate	512-56-1	C3H9O4P	phosphorus	P=O and P-O-C
+triethyl_phosphite	122-52-1	C6H15O3P	phosphorus	P-O-C without P=O
+triphenylphosphine_oxide	791-28-6	C18H15OP	phosphorus,aromatic	P=O at 1100-1200
+thiophosphoryl_chloride	3982-91-0	Cl2OPS	phosphorus,sulfur	P=S and P-Cl
+tetramethylsilane	75-76-3	C4H12Si	silicon	SiMe4, no oxygen
+trimethylchlorosilane	75-77-4	C3H9ClSi	silicon	Si-Me and Si-Cl
+hexamethyldisiloxane	107-46-0	C6H18OSi2	silicon	Si-O-Si
+bromochloromethane	74-97-5	CH2BrCl	alkyl_halide	two different halogens
+2-bromopropane	75-29-6	C3H7Br	alkyl_halide	secondary C-Br
+trichloromethane	75-69-4	CHCl3	alkyl_halide	chloroform
+1,2-dibromoethane	106-93-4	C2H4Br2	alkyl_halide	dibromo
+ethanethiol	75-08-1	C2H6S	sulfur	S-H at 2560
+benzenesulfonyl_chloride	98-10-2	C6H5ClO2S	sulfur	sulfonyl chloride: a sulphonic acid derivative, no C=O, so not an acid halide
+methyl_isocyanate	616-38-6	C2H3NO	amide	isocyanate, N=C=O
+phenyl_isocyanate	103-72-0	C7H5NO	amide,aromatic	aromatic isocyanate
+phenyl_isothiocyanate	103-72-0	C7H5NS	sulfur	N=C=S
+ethyl_isocyanate	151-56-4	C3H5NO	amide	aliphatic isocyanate
+benzophenone	119-61-9	C13H10O	carbonyl,aromatic	aryl ketone
+cinnamaldehyde	104-55-2	C9H8O	aldehyde,alkene,aromatic	conjugated enal
+diphenyl_ether	101-84-8	C12H10O	ether,aromatic	diaryl ether
+triphenylamine	115-86-6	C18H15N	amine,aromatic	tertiary aromatic amine
+butanoic_acid	107-92-6	C4H8O2	carboxylic_acid	aliphatic acid
+valeric_acid	109-52-4	C5H10O2	carboxylic_acid	aliphatic acid
+cyclohexanone	108-94-1	C6H10O	ketone	cyclic ketone
+acetophenone	98-86-2	C8H8O	carbonyl,aromatic	aryl ketone
+benzaldehyde	100-52-7	C7H6O	aldehyde,aromatic	aromatic aldehyde
+methyl_acetate	79-20-9	C3H6O2	ester	ester
+diethyl_ether	60-29-7	C4H10O	ether	aliphatic ether
+tetrahydrofuran	109-99-9	C4H8O	ether	cyclic ether
+acetonitrile	75-05-8	C2H3N	nitrile	nitrile
+acrylonitrile	107-13-1	C3H3N	nitrile,alkene	conjugated nitrile
+benzylamine	100-46-9	C7H9N	amine,aromatic	primary aromatic amine
+nitrobenzene	98-95-3	C6H5NO2	nitro,aromatic	aromatic nitro
+pyridine	110-86-1	C5H5N	aromatic	heteroaromatic N
+furan	110-00-9	C4H4O	aromatic	heteroaromatic O
+piperidine	110-89-4	C5H11N	amine	cyclic secondary amine
+cyclohexene	110-83-8	C6H10	alkene	cyclic alkene
+styrene	100-42-5	C8H8	alkene,aromatic	vinyl benzene
+phenol	108-95-2	C6H6O	alcohol,aromatic	phenol
+aniline	62-53-3	C6H7N	amine,aromatic	aniline

@@ -111,6 +111,8 @@ def cmd_analyze(args):
         print("=" * 78)
         for c in res["expected_check"]:
             print("%-34s %s" % (c["label"], c["status"].upper()))
+            if c.get("conclusion"):
+                print("    %s" % c["conclusion"])
             print("    needs: %s" % c["needs"])
             for text in c["findings"]:
                 print("    finding: %s" % text)

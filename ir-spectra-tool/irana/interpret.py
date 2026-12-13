@@ -25,6 +25,11 @@ def _has(peaks, lo, hi, tol=8.0):
     return bool(_band_matches(peaks, lo, hi, tol))
 
 
+def _ring_supported(peaks, tol):
+    ring_bands = _band_matches(peaks, 1570, 1610, tol) + _band_matches(peaks, 1490, 1510, tol)
+    return any(p["relative"] >= 0.08 for p in ring_bands) or (bool(ring_bands) and _has(peaks, 3010, 3110, tol))
+
+
 def _wn_text(wn):
     return str(int(wn)) if float(wn).is_integer() else str(wn)
 
@@ -114,7 +119,7 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         chosen = None
         for wn in required[0]:
             width = widths.get(wn)
-            if not width:
+            if not width or ("max_primary_width" in rule and width >= rule["max_primary_width"]):
                 continue
             eligible = [[wn]] + [
                 [w for w in hits if (widths.get(w) or 0) > width] if i in broader else hits
@@ -131,8 +136,9 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         matched[0] = list(options[0].values())
         if len(matched[0]) < rule.get("count", 1):
             return False, []
-    for opts in options[len(windows):]:
-        extra = next((wn for wn in opts if wn not in chosen), None)
+    for index, opts in enumerate(options[len(windows):], len(windows)):
+        extra = next((wn for wn in opts if wn not in chosen and
+                      (index not in (broader or []) or (widths.get(wn) or 0) > widths[chosen[0]])), None)
         if extra is not None:
             matched.append([opts[extra]])
             chosen.append(extra)
@@ -303,6 +309,8 @@ def check_expected(assignments, findings, expect):
             "overlapped": overlapped[:8],
             "missing": sorted(set(missing)),
             "needs": spec["needs"],
+            **({"conclusion": spec["verdict_notes"][status]}
+               if status in spec.get("verdict_notes", {}) else {}),
             "findings": [f["conclusion"] for f in asserted],
             "competing": competing,
         })
@@ -360,6 +368,18 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
     # tag so the reading can be followed, but the tag never changes the
     # scoring - the expectation is checked against the evidence, not assumed
     expected = expected_groups(opts.get("expect"))
+    contextual, witnesses = set(), {}
+    for block in kb.DIAG.values():
+        for rule in block["rules"]:
+            groups = rule.get("witness_groups")
+            if not groups or rule.get("spectrum", spectrum) != spectrum:
+                continue
+            contextual.update(group for group in groups if group)
+            ok, matched = _rule_matches(rule, peaks, tol, widths=widths)
+            if ok:
+                witnesses.update((band[0]["wavenumber"], group) for group, band in zip(groups, matched) if group)
+    unsupported_ring = (set(expected_classes()["aromatic"]["groups"])
+                        if "sime_me" in witnesses.values() and not _ring_supported(peaks, tol) else set())
     all_wns = [p["wavenumber"] for p in peaks]
     # the relative height of every observed band, so a rule can insist that
     # its PARTNER band is a real absorption and not a weak band that merely
@@ -385,6 +405,8 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
             "structure_notes": [],
         }
         demotions = _ir_demotions(p, tol) if spectrum == "ir" else {}
+        witness = witnesses.get(p["wavenumber"])
+        hits.sort(key=lambda hit: hit["group"]["id"] != witness)
         for h in hits:
             g = h["group"]
             # Mayo Ch. 9: "One usually cannot identify the presence of P from
@@ -447,6 +469,12 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
             if h["caution"]:
                 cand["caution"] = h["caution"]
                 cand["unreliable"] = True
+            if g["id"] in contextual and g["id"] != witness:
+                cand["broad"] = True
+                cand["caution"] = "The corroborating band pattern, including its measured widths, is not established."
+            if g["id"] in unsupported_ring:
+                cand["broad"] = True
+                cand["caution"] = "The Si-methyl pattern overlaps ring modes; independent aromatic ring evidence is missing."
             if g.get("rules"):
                 cand["rules"] = g["rules"]
             # Raman evidence: Table 12.1 says a group weak in the IR but
@@ -709,9 +737,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     olefin_patterns = {}
     # An out-of-plane band alone is nonspecific. A weak ring stretch can
     # corroborate it if an aromatic C-H stretch is also resolved.
-    ring_bands = _band_matches(peaks, 1570, 1610, tol) + _band_matches(peaks, 1490, 1510, tol)
-    ring_supported = (any(p["relative"] >= 0.08 for p in ring_bands)
-                      or (ring_bands and _has(peaks, 3010, 3110, tol)))
+    ring_supported = _ring_supported(peaks, tol)
     for category, block in kb.DIAG.items():
         for rule in block["rules"]:
             if rule.get("spectrum", spectrum) != spectrum:
@@ -1000,9 +1026,13 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         oop = [p for p in peaks if p["relative"] >= 0.08]
         paired = (any(p["relative"] >= 0.04 for p in weak_olefin)
                   and (_has(oop, 885, 915, tol) or _has(oop, 960, 995, tol)))
+        ambiguous = any(len({rule["alkene_pattern"] for rule, _ in olefin_patterns.get(p["wavenumber"], [])}) > 1
+                        for p in weak_olefin)
         add("alkene",
             "Possible C=C stretch at %s cm^-1. A weak stretch alone does not resolve substitution (Ch. 3 II.A)."
-            % ", ".join(str(int(b["wavenumber"])) for b in weak_olefin), "medium" if paired else "low")
+            % ", ".join(str(int(b["wavenumber"])) for b in weak_olefin)
+            + (" " + expected_classes()["alkene"]["ambiguous_wags"] if ambiguous else ""),
+            "medium" if paired else "low")
 
     for key in sorted({key for band in readings for key in band.get("limitations", [])}):
         add("assignment limit", expected_classes()[key]["needs"], "advisory")

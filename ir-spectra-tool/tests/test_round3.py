@@ -79,8 +79,13 @@ class RawOrientation(unittest.TestCase):
 
 class DiagnosticLimits(unittest.TestCase):
     def test_real_controls(self):
+        # The statuses are the CURRENT, correct readings - a test that
+        # pinned an earlier wrong reading would lock the defect in.
+        # tetramethylsilane was 'overlapped' until the Si-Me window was
+        # widened to cover the measured 1242.6 cm-1 (Mayo Ch. 9 III.B:
+        # "a strong and very characteristic absorption"); it is now found.
         for slug, key, status in [('methyl_phenyl_sulfone', 'anhydride', None),
-                                  ('tetramethylsilane', 'silicon', 'overlapped'),
+                                  ('tetramethylsilane', 'silicon', 'found'),
                                   ('hexamethyldisiloxane', 'silicon', 'found'),
                                   ('triethyl_phosphate', 'phosphorus', 'indeterminate'),
                                   ('bromochloromethane', 'alkyl_halide', 'indeterminate')]:

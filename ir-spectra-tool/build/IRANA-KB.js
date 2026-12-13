@@ -2115,12 +2115,34 @@ const KB = {
    "ranges": [
     {
      "lo": 1280,
-     "hi": 1255,
+     "hi": 1240,
      "intensity": "s",
-     "note": "strong and sharp in IR, weak in Raman"
+     "note": "Mayo Ch. 9 III.A: strong and sharp in IR (1280-1255), weak in Raman. The empirical lower edge includes real Si-methyl deformations at 1242.6, 1248.0 and 1253.0 cm^-1; it is not a new printed Mayo endpoint."
     }
    ],
    "source": "Ch. 9 III"
+  },
+  {
+   "id": "sime_rock",
+   "name": "Si-CH3 rocking",
+   "category": "silicon",
+   "vibration": "rock",
+   "spectrum": "ir",
+   "ranges": [
+    {
+     "lo": 860,
+     "hi": 830,
+     "intensity": "s",
+     "note": "Mayo Ch. 9 III.B: the Si-Me rocking overlaps the Si-C stretch, so the band is a composite. The real Si-methyl rocking peaks at 837.0, 847.1 and 856.9 cm^-1 motivate this span. It must be broader than the deformation."
+    },
+    {
+     "lo": 770,
+     "hi": 750,
+     "intensity": "s",
+     "note": "Mayo Ch. 9 III.B: the Si-Me rocking overlaps the Si-C stretch, so the band is a composite. Lower component near 760 (Mayo Ch. 9 III.B.2); report it only when broader than the same deformation."
+    }
+   ],
+   "source": "Mayo Ch. 9 III.B"
   },
   {
    "id": "siloxane",
@@ -4996,13 +5018,61 @@ const KB = {
     }
    ]
   },
+  "silicon_methyl": {
+   "source": "Mayo Ch. 9 III.A-B; Ch. 2 Table 2.1",
+   "rules": [
+    {
+     "spectrum": "ir",
+     "bands": [
+      [
+       1240,
+       1280
+      ],
+      [
+       830,
+       860
+      ],
+      [
+       2935,
+       2985
+      ]
+     ],
+     "tolerance": 0,
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.5,
+      0.1
+     ],
+     "max_primary_width": 22,
+     "support": [
+      [
+       750,
+       770
+      ]
+     ],
+     "support_optional": true,
+     "broader_than_primary": [
+      1,
+      3
+     ],
+     "witness_groups": [
+      "sime_me",
+      "sime_rock",
+      null,
+      "sime_rock"
+     ],
+     "then": "Methyl groups on silicon: a sharp Si-CH3 deformation with a broader rocking band and a methyl C-H stretch (Mayo Ch. 9 III.B).",
+     "rules_note": "The two fingerprint bands must both be prominent, and a methyl stretch near 2960 must corroborate them. The width cutoff uses the engine's sharp-band convention. This pattern does not establish a siloxane bridge."
+    }
+   ]
+  },
   "siloxane_type": {
    "source": "Mayo Ch. 9, Silicon Compounds III.B.2, Fig. 9.4 and Exercise 17-A (p. 545)",
    "rules": [
     {
      "bands": [
       [
-       1250,
+       1240,
        1280
       ],
       [
@@ -5010,8 +5080,8 @@ const KB = {
        1100
       ],
       [
-       840,
-       845
+       830,
+       860
       ],
       [
        755,
@@ -5190,7 +5260,10 @@ const KB = {
      "carboxylic acid"
     ]
    ],
-   "needs": "the carbonyl near 1710-1725 with the broad O-H, the 2600 cm^-1 sum tones and the dimer band near 950 (Mayo Ch. 6 IV.B)"
+   "needs": "An acid carbonyl together with the very broad O-H of associated acid; the broad band near 950 supports the dimer, and the weak 2600 sum tones help where resolved (Mayo Ch. 6 IV.B).",
+   "verdict_notes": {
+    "missing": "This spectrum does not establish an acid C=O together with its O-H signature. Missing means the trace cannot confirm carboxylic acid, not that acid is absent. The band near 950 is specific to the dimer; it need not be present for a gas-phase monomer (Mayo Ch. 6 IV.B)."
+   }
   },
   "amide": {
    "label": "amide",
@@ -5305,7 +5378,8 @@ const KB = {
      "wag"
     ]
    ],
-   "needs": "the C=C stretch near 1640-1680 with an out-of-plane C-H wag (Mayo Ch. 3)"
+   "needs": "An olefinic C=C with independent substitution evidence. Conjugation can lower the stretch; symmetry can make it very weak in IR. The cis wag near 690 is not diagnostic on its own (Mayo Ch. 3 II-III; Ch. 12, Fig. 12.31).",
+   "ambiguous_wags": "The observed wags fit competing substitution patterns. If the double bond is conjugated its stretch may lie lower; a weak IR band does not establish conjugation or cis substitution."
   },
   "aromatic": {
    "label": "aromatic ring",
@@ -5406,19 +5480,24 @@ const KB = {
    "needs": "Independent evidence of phosphorus is needed before assigning P-containing bands. IR alone cannot establish P (Mayo Ch. 9, Phosphorous Compounds I.B)."
   },
   "silicon": {
-   "label": "silicon group (Si-O-Si / Si-H)",
+   "label": "silicon group (Si-CH3 / Si-O-Si / Si-H)",
    "groups": [
     "silane",
     "siloxane",
-    "sime_me"
+    "sime_me",
+    "sime_rock"
    ],
    "asserts": [
+    [
+     "silicon methyl",
+     "on silicon"
+    ],
     [
      "siloxane type",
      "trimethylsilyl"
     ]
    ],
-   "needs": "A trimethylsilyl siloxane shows Si-CH3 deformation, Si-O-Si stretch and the 840/760 pair (Mayo Fig. 9.4). Other silicon groups are assessed band by band."
+   "needs": "A sharp Si-CH3 deformation, broader rocking band and methyl C-H support methyl on silicon. A trimethylsilyl siloxane additionally needs the Si-O-Si stretch and lower rocking component (Mayo Ch. 9 III-IV)."
   }
  },
  "regions": {
@@ -8757,6 +8836,20 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
      so the reading can be followed, but the tag never changes the scoring -
      the expectation is checked against the evidence, not assumed */
   const expected = expectedGroups(opts.expect);
+  const contextual = new Set(), witnesses = new Map();
+  for (const block of Object.values(KB.structural_diagnostics)) {
+    for (const rule of block.rules) {
+      const groups = rule.witness_groups;
+      if (!groups || (rule.spectrum || spectrum) !== spectrum) continue;
+      groups.filter(Boolean).forEach(group => contextual.add(group));
+      const matched = ruleMatches(rule, peaks, tol, undefined, undefined, widths);
+      if (matched) matched.forEach(([peak], index) => {
+        if (groups[index]) witnesses.set(peak.wavenumber, groups[index]);
+      });
+    }
+  }
+  const unsupportedRing = new Set([...witnesses.values()].includes("sime_me") && !hasRingSupport(peaks, tol)
+    ? expectedClasses().aromatic.groups : []);
   /* the relative height of every observed band, so a rule can insist that
      its PARTNER band is a real absorption and not a weak band that merely
      falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
@@ -8768,6 +8861,8 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
                         shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
+    const witness = witnesses.get(p.wavenumber);
+    hits.sort((left, right) => Number(right.group.id === witness) - Number(left.group.id === witness));
     const limitations = new Set();
     for (const h of hits) {
       // Mayo Ch. 9: "One usually cannot identify the presence of P from
@@ -8820,6 +8915,14 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         c.unreliable = true;
       }
       if (h.group.rules) c.rules = h.group.rules;
+      if (contextual.has(h.group.id) && h.group.id !== witness) {
+        c.broad = true;
+        c.caution = "The corroborating band pattern, including its measured widths, is not established.";
+      }
+      if (unsupportedRing.has(h.group.id)) {
+        c.broad = true;
+        c.caution = "The Si-methyl pattern overlaps ring modes; independent aromatic ring evidence is missing.";
+      }
       candidates.push(c);
     }
     /* Only ONE group may be the reliable reading of a band. A band alone
@@ -9046,6 +9149,7 @@ function checkExpected(assignments, findings, expect) {
     out.push({class: key, label: spec.label, status: status,
               evidence: evidence.slice(0, 8), overlapped: overlapped.slice(0, 8),
               missing: [...new Set(missing)].sort(), needs: spec.needs,
+              ...(spec.verdict_notes?.[status] ? {conclusion: spec.verdict_notes[status]} : {}),
               findings: asserted.map(f => f.conclusion), competing: competing});
   }
   return out;
