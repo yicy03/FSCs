@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>XPS Interpretation · Workbench</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap top header">
+  <h1 class="ts-name">XPS Interpretation</h1>
+  <div class="sub-title">Photoelectron Spectroscopy · Workbench</div>
+  <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
+  <div class="version">11.4.1</div>
+  <div class="actions"><button class="bare" id="infoBtn">Method & reference library</button><button id="reportBtn">Analysis report</button><button id="exportBtn">Export results ↓</button><button class="primary" id="importBtn">+ Import spectra</button></div>
+</div></header>
+<main class="wrap">
+  <div class="samples">
+    <span id="source" class="tag"></span><div id="files" role="group" aria-label="Spectra for the current sample"></div>
+    <button id="removeFile" class="bare">Remove current spectrum</button>
+  </div>
+  <section class="contextLine"><button id="studyBtn">Sample information</button><span id="studyStrip"></span><button id="jointBtn">Joint fit</button><button id="seriesBtn">Series comparison</button><button id="watchBtn">Watched peaks</button></section>
+  <div id="message" hidden role="alert"></div>
+  <div class="layout">
+   <section class="work">
+    <article class="card graph">
+     <div class="titleRow"><div><h2 id="title"></h2><div id="subtitle" class="muted"></div></div>
+      <div class="tools"><button id="pick" title="Select a peak or add a component start on the plot">Add peak on plot</button><button id="resetRange">Full range</button><button id="svgBtn">Save plot ↓</button></div>
+     </div>
+     <div id="legend" class="legend"></div>
+     <div id="plot"><div id="chart"></div><div id="cursor" hidden></div><div id="marquee" hidden></div><div id="tooltip" hidden></div></div>
+     <div class="footnote"><span id="gesture"></span><span id="metrics"></span></div>
+    </article>
+    <article class="card analysis">
+      <nav id="tabs"><button data-tab="fit">Peak fitting</button><button data-tab="joint">Joint fit</button><button data-tab="peaks">Peak attribution</button><button data-tab="focus">Watched peaks</button><button data-tab="series">Series comparison</button><button data-tab="minerals">Mineral comparison</button><button data-tab="quant">Elemental quantification</button><button data-tab="band">Valence band & work function</button></nav>
+      <div id="panel"></div>
+    </article>
+   </section>
+   <aside>
+    <article class="card settings">
+     <div class="titleRow"><h2>Analysis settings</h2><button id="defaults" class="bare">Restore defaults</button></div>
+     <div class="switch"><button id="narrow">High-resolution narrow spectrum</button><button id="survey">Survey screening</button></div>
+     <label id="orbBox">Model target orbital<select id="orb"></select></label>
+     <button id="confirmOrb" class="bare" hidden>I verified the model orbital</button>
+     <div class="label">Binding-energy range <small>eV</small></div>
+     <div class="pair"><input type="number" id="high" step="any" aria-label="Window upper bound"><span>to</span><input type="number" id="low" step="any" aria-label="Window lower bound"></div>
+     <div class="titleRow"><label for="shift">Energy shift <small>eV</small></label><button id="calBtn" class="bare">Reference calibration</button></div>
+     <input type="number" id="shift" step="0.01" value="0">
+     <div id="fitOptions">
+       <div class="two"><label>Background subtraction<select id="bg"><option value="smart">Shirley · linear fallback for reversed endpoints</option><option value="shirley">Shirley</option><option value="linear">Linear</option><option value="none">No background</option></select></label>
+       <label>Lorentzian fraction <small>%</small><input type="number" id="mix" step="1" min="0" max="100"></label></div>
+       <label>Max peak-position drift <small>± eV</small><input type="number" id="drift" step="0.1" min="0" max="10"></label>
+     </div>
+     <div class="two"><label>Peak-detection prominence <small>%</small><input type="number" id="prom" min="0" max="100" step="0.5"></label>
+       <label>Min peak distance <small>eV</small><input type="number" id="distance" min="0" step="0.1"></label></div>
+     <label>Reference match tolerance <small>± eV</small><input type="number" id="tol" step="0.1" min="0.01" max="5"></label>
+     <details id="conditions"><summary>Measurement conditions and resolution</summary>
+       <label>Instrument FWHM <small>eV · enter 0 if unknown</small><input type="number" id="resolution" min="0" step="0.05"></label>
+       <label>Source satellite check<select id="excitation"><option value="none">Monochromatic or unknown · disabled</option><option value="al">non-monochromatic Al Kα</option><option value="mg">non-monochromatic Mg Kα</option></select></label>
+       <label class="check"><input type="checkbox" id="ap">near-ambient-pressure AP-XPS</label>
+       <label>hν for survey and cross sections / eV<input type="number" step="any" id="hv" placeholder="Leave blank if unknown"></label>
+       <label id="trBox" class="check" hidden><input type="checkbox" id="useTransmission">Divide pointwise by transmission channel T</label>
+       <p class="notice" id="instrument"></p>
+     </details>
+     <button class="primary full" id="run">Redetect peaks</button>
+     <div class="muted tip" id="runNote"></div>
+    </article>
+    <article class="card notes"><h3>Interpretation notes</h3><div id="advice"></div></article>
+   </aside>
+  </div>
+  <footer><span>Local processing · data stay on this page</span><span id="libraryInfo"></span></footer>
+</main>
+<!--DIALOGS-->
+<dialog id="importDialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
+ <h2>Import spectra</h2>
+ <p>Select survey and narrow spectra from the same sample together. Use one spectrum per CSV, TSV, TXT, XY, ASC or DAT text file. Uniform-step XPS VAMAS, XI multiregion MRS and multisheet XLSX are also supported; see below.</p>
+ <div class="two"><label>Energy column (1-based)<input type="number" id="xcol" value="1" min="1"></label>
+ <label>Intensity column<input type="number" id="ycol" value="2" min="1"></label></div>
+ <details><summary>Excel workbook (.xlsx)</summary><label>Restrict to worksheet name<input id="xlsxSheet" placeholder="Leave blank to import all recognized regions"></label><p>Columns follow the numbers above. Defaults: A for energy and B for intensity. Verify Raw Data or Corrected Data headers first. Use contiguous numeric data per sheet. Formula results and legacy .xls are unsupported. Each workbook defaults to one sample; select a new series for multiple samples.</p></details>
+ <div class="two"><label>Source preset<select id="lightPreset"><option value="">Unknown or manual</option><option value="1486.70">Monochromatic Al Kα₁ · 1486.70</option><option value="1486.6">non-monochromatic Al Kα · 1486.6</option><option value="1253.6">Mg Kα · 1253.6</option><option value="2984.3">Ag Lα₁ · 2984.3</option><option value="5414.7">Cr Kα₁ · 5414.7</option><option value="9251.7">Ga Kα₁ · 9251.7</option><option value="21.22">UPS He I · 21.22</option><option value="40.81">UPS He II · 40.81</option></select></label>
+ <label>Energy axis<select id="axis"><option value="auto">Binding energy BE (detect kinetic energy headers)</option><option value="be">Specify binding energy BE</option><option value="ke">Kinetic energy KE → binding energy</option></select></label></div>
+ <label class="check"><input type="checkbox" id="mrs9">Verified XI / MRS raw arrays run from high to low BE (Data Array only)</label>
+ <label class="check"><input type="checkbox" id="allowD">Verified VAMAS energy unit d means eV in this file</label>
+ <label class="check"><input type="checkbox" id="thousands">In TSV / semicolon text, 1,234 means 1234 (default: 1.234)</label>
+ <p>For text BE data, use a preset to specify the source. Enable non-monochromatic satellite checks separately in measurement conditions. VAMAS uses the file axis and photon energy; KE is assumed to include the work function correction. To subtract φ, select KE and enter the correction.</p><div id="keOpts" hidden><div class="two"><label>Photon energy hν / eV<input id="photon" type="number" placeholder="Use instrument value" step="any"></label><label>Work function term φ / eV<input id="work" type="number" min="0" step="any" placeholder="Check instrument definition"></label></div><p>BE = hν − KE − φ. Enter 0 if exported KE already includes the analyzer work function correction.</p></div>
+ <label class="check"><input type="checkbox" id="recorded">Apply each sample’s unique CasaXPS BE ADD shift to all regions of that sample</label>
+ <label>Import mode<select id="append"><option value="new">New sample; replace current workspace</option><option value="append">Add to current sample</option><option value="series">New series · one sample per file</option><option value="more">Add new samples to series</option><option value="control">Add control spectrum (separate from sample)</option></select></label>
+ <p>Multisample VAMAS records are grouped by file sample name. For multiple two-column files choose “New series”. Merge orbitals of one sample in Series comparison. A new series replaces the workspace.</p>
+ <input id="upload" hidden type="file" multiple accept=".csv,.txt,.tsv,.xy,.asc,.dat,.vms,.vamas,.mrs,.xlsx">
+ <button id="choose" class="drop">Choose files or drop them here</button>
+ <details><summary>Pasted data</summary><textarea id="pasted" placeholder="Binding Energy, Intensity"></textarea><button id="pasteBtn">Read pasted data</button></details>
+ <div class="titleRow"><button id="demoBtn" class="bare">Load simulated sample</button><button id="openProject" class="bare">Open project JSON</button></div>
+ <input id="project" type="file" hidden accept=".json">
+ <div id="importError" class="error"></div>
+</dialog>
+<dialog id="calDialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
+ <h2>Energy reference calibration</h2><p>Calculate a global offset from original binding energies. Share the correction only within the same sample under identical charging conditions.</p>
+ <label>Reference line<select id="standard"><option value="284.8">Surface hydrocarbon C 1s · 284.80 eV</option><option value="83.96">Gold Au 4f₇/₂ · 83.96 eV</option><option value="368.21">Silver Ag 3d₅/₂ · 368.21 eV</option><option value="932.62">Copper Cu 2p₃/₂ · 932.62 eV</option><option value="">Custom</option></select></label>
+ <label>Current spectrum peak (before shift)<select id="observed"></select></label>
+ <div class="two"><label>Measured BE / eV<input type="number" step="any" id="measured"></label><label>Reference BE / eV<input type="number" step="any" id="target" value="284.8"></label></div>
+ <label class="check"><input type="checkbox" id="applyAll">Apply to all spectra in current group (sample and control separate)</label>
+ <p>C 1s depends on substrate and environment. A single shift cannot remove differential charging. H §4.1.2.3, Table 4.4 · M xx</p>
+ <button id="applyShift" class="primary full">Apply shift</button><div class="error" id="calError"></div>
+</dialog>
+<dialog id="exportDialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
+ <h2>Export results</h2><p>CSV files for the current spectrum contain corrected binding energies. A project file restores all spectra and analysis settings.</p>
+ <div class="list"><button id="openReport">Illustrated analysis report · HTML / PDF</button><button id="exportSeries">Series comparison · CSV</button><button id="exportFocus">Watched peak comparison · CSV</button><button id="csvPeaks">Peak positions and candidate assignments · CSV</button><button id="exportJoint">Joint fit · parameters, curves and covariance</button><button id="csvFit">Basic fit components and areas · CSV</button><button id="csvData">Basic model · raw intensity, background and fitted curves · CSV</button><button id="csvMinerals">Mineral match evidence · CSV</button><button id="csvQuant">Relative quantification of selected elements · CSV</button><button id="exportFig">Current spectrum · SVG</button><button id="saveProject">Save entire project · JSON</button></div>
+</dialog>
+<dialog id="infoDialog" class="wide"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
+ <h2>Method & reference library</h2>
+ <p><b>Series comparison</b> Give different sample states distinct names. Set baseline, orbital, peak window and cross-check thresholds. Compare detected apices within the same BE window. Envelope width is not fitted FWHM. Calibrate controls and samples separately. H 226–230 · F 258–259, 421–426.</p>
+ <div id="reviewLinks"></div>
+ <p><b>Background cross-check</b> After background subtraction, integrate above and below zero separately, splitting segments at zero crossings. Absolute negative area of 10% of positive area triggers review and limits series interpretation; 25% suspends whole-window quantification. These are empirical software thresholds. Check line shape and endpoints.</p>
+ <p><b>11.4.1 Narrow-spectrum screening</b> An energy-scale alert is a hypothesis, not a calibration measurement. Neither the target nor the assumed carbon window contributes a vote; duplicate positions are not independent references. Unresolved same-peak competition yields no first candidate. Top-1 scoring uses the first entry only. Confirmed scoring also requires that entry to be confirmed; no runner-up is substituted. Confirmation applies only to orbital screening, not identification of an element, phase or oxidation state. An unverified energy scale caps the grade at pending. Unknown hν can still yield orbital confirmation with acquisition unverified. Negative net area cannot support quantification. Flagged confirmations require priority review. A reference environment describes only its reference sample. No automatic changes to axis, fit or quantification.</p>
+ <p>Group distinct original narrow regions from the same acquisition under one sample with zero shift. If C and O windows pass checks, only a conditional trial with hydrocarbon carbon at 284.8 eV is displayed. Separate different samples. Duplicate references, differential charging, carbides and surface contamination can invalidate the hypothesis. Cross-window clues are not independent hits.</p>
+ <p>Additional references: Heide Table C.2 (Lu 4d); Biesinger et al., Appl. Surf. Sci. 257, 2717 (Co); J. Mater. Sci. 10.1007/s10853-017-1039-0 (Nb–C); Gd₂O₃ double envelope S1386947723002126. Broad-region clues are for shape comparison only.</p>
+ <p><b>9.5.1 Five-round measured-data update</b> First candidates are screening results only. Broad rare-earth peaks are screened using H Table C.2; Yb 4d and La 3d also require checking both branches. Broad-region and spacing clues never trigger automatic quantification. Manually specified same-group salt core lines can test a common offset. Unique carbon and oxygen narrow regions with similar offsets on the original axis allow a hypothetical reference trial. No feature shifts the axis automatically. XI arrays require complete point counts in each region. See the five-round test report for references and blind misses.</p>
+ <p><b>9.1 Narrow-spectrum screening</b> Search independently from the measured main peak. For excessive negative area, verify two local windows first. Suggest a local cross-check only if the main peak is stable. The Ar reference is from NIST DataDef; Kr near 87 eV is from the PHI handbook. Implanted and gas-phase references are separate.</p>
+ <p><b>8.1 Measured-data cross-check</b> Workbooks support numeric text; valence band sheets are separated from core levels. Two distinct apices can suggest doublet starts by spacing without changing the energy scale. Six matching Ce 3d lines suggest three doublets in Joint fit. Any group can lock α independently. See the upstream three-spectrum report for applicability.</p>
+ <p><b>8.0 Usage notes</b> New narrow spectra use linear background for reversed endpoints. Joint fit offers raw-intensity or plateau-subtracted Tougaard with loss threshold. Quantification includes Al Kα cross sections and window checks. The valence band panel calculates work function and heterojunction offsets. Transmission, equal widths and raw-count diagnostics require explicit activation.</p>
+ <p><b>8.0 Library sources</b> TF denotes Thermo Scientific element pages. ULB is an As 3d reference example. Supplementary Table 8 refers to candidate starting values added in that edition; see the upstream audit for databases, papers and limits. PHI Auger kinetic energies are wide-window approximations. Elements, phases and oxidation states require independent evidence.</p>
+ <p><b>7.0 Model cross-check</b> Joint fit adds active Shirley, active Shirley plus linear, multiple starts and information criteria. A single start remains the default; increase starts explicitly. Check physical constraints, residuals and parameter stability together.</p>
+ <p><b>6.0 Joint fit</b> Select one or more independent same-orbital narrow spectra to estimate Gaussian ⊗ Doniach–Šunjić with Tougaard background jointly. Windows and corrections follow basic settings; raw intensity is not background-subtracted first. Joint results are reported independently. Local intervals exclude systematic errors from energy scale and model choice.</p>
+ <p><b>5.0 Cross-check</b> The high-BE tail is an empirical piecewise pseudo-Voigt parameter. Left and right half-widths are W(1 − α)/2 and W(1 + α)/2; total area is normalized. Compare with a symmetric model on identical data and background. Position and width can be fixed separately; locking all also fixes the tail. Noise estimates use linearly detrended residuals in a specified window and do not affect automatic peak detection.</p>
+ <p><b>R1 / R2</b> Biesinger et al.,<a href="https://www.surfacesciencewestern.com/wp-content/uploads/sia17_biesinger.pdf" target="_blank" rel="noopener">Copper main lines and modified Auger parameter</a>, Table 1.<a href="https://www.surfacesciencewestern.com/wp-content/uploads/ass11_biesinger.pdf" target="_blank" rel="noopener">Cr, Mn, Fe, Co and Ni multiplets and satellites</a>. The FeO value of 709.7 eV is an example multiplet component, not a single-peak identification standard.</p>
+ <p><b>Controls and reports</b> Select a sample. Add multiple spectra from one control sample using the import mode; calibrate and fit them independently. Mark known and possible components in Sample information. In Peak attribution select Watch and choose a control of the same orbital and branch. A manual control can supply width or position alone. The report discusses directions and possible mechanisms only after comparability is confirmed and thresholds based on repeat measurements are entered.</p>
+ <p><b>Reading the plot</b> Δ = sample − control. The report overlays local net spectra on a common axis, each normalized to peak height in its display window. A 0.10 change in asymmetry index is a software screening threshold. Differential charging, band bending and final-state screening can affect lines simultaneously. F 48–54, 425–426 · H 190–201, 218–219 · A 98–99.</p>
+ <p><b>Workflow</b> Check the energy axis and correction first. Select one core level with background on both sides. Verify component starts and doublet constraints. After fitting, inspect residuals, bounds and alternatives. Projects can contain multiple sample states and controls; quantification, mineral matching and group shifts are isolated by sample.</p>
+ <p><b>survey spectrum</b> Screen using prominence and second-difference noise; rank using position and partner peaks together. Chemical states in a survey spectrum only suggest regions to measure. Auger lines, satellites, energy loss and overlap may interfere.</p>
+ <p><b>narrow spectrum</b> Use endpoint means for a linear or iterative Shirley background. Fit raw net signal by nonnegative-area least squares with a pseudo-Voigt linear combination of unit-area Gaussian and Lorentzian shapes. Local search optimizes width and center; locked shapes allow only area adjustment. Doublets share FWHM by default; set separate partner widths or tie several main widths. Splitting and area ratio are fixed. Ideal low/high BE branch area ratios: p 2:1, d 3:2, f 4:3. Reference splittings are approximate starts; adjust for chemistry. Asymmetric metals, multiplets and satellites require additional models. R² measures fit to the net signal.</p>
+ <p><b>Quality checks</b> Instrument FWHM constrains fitted widths. Compare BIC only for the same region, background and noise assumptions; lower is favored. DW near 2 indicates weak adjacent residual correlation. Separation, background and DW warnings are screening rules, not phase or oxidation-state confirmation.</p>
+ <p><b>P</b> R. T. Haasch, <i>Practical Materials Characterization</i> Chapter 3, pp. 104–105, Fig. 3.9 and PMMA reference values; p. 108, titanium nitride final states; p. 111, quantification.</p>
+ <p><b>F</b> S. Hofmann, <i>Auger- and X-Ray Photoelectron Spectroscopy in Materials Science</i>, pp. 20, 52–54 on satellite direction and shake-up; pp. 80–81 on background selection.</p>
+ <p><b>T</b> F. Tao, <i>Application of Ambient Pressure X-ray Photoelectron Spectroscopy to Catalysis</i>, Table 3.2 on non-monochromatic sources; pp. 116–123 on gas signals and attenuation; pp. 140–141 on Pd surface oxides.</p>
+ <p><b>B</b> Y. Ballu, <i>High resolution electron spectroscopy</i>, pp. 145–147 on instrument resolution and resolving peaks of unequal height.</p>
+ <p><b>A</b> A. Agrawal (ed.),<i>X-Ray Photoelectron Spectroscopy</i>, pp. 73–74 on La 3d and satellites; pp. 91–92, 115 on linear valence band extrapolation.</p>
+ <p><b>H</b>　Paul van der Heide, <i>X-ray Photoelectron Spectroscopy</i>, 2nd ed., 2026. §4.1.2.3 energy scales; §5.2.3–4 backgrounds and Eq. 5.4; Table 6.4 spin-orbit splitting; §6.1.7 and Appendix E fitting; §8.1.3 oxygen vacancies; Appendix C reference binding energies.</p>
+ <p><b>M</b>　J. T. Kloprogge &amp; B. J. Wood, <i>Handbook of Mineral Spectroscopy</i>, Vol. 1. Numbers refer to printed pages; xx denotes introduction page xx. Selected sample positions were rounded or combined. Actual binding energies depend on referencing and sample.<a href="https://srdata.nist.gov/xps/" target="_blank" rel="noopener">Search NIST XPS database ↗</a></p>
+ <p>Tool structure adapted from <a target="_blank" rel="noopener" href="https://github.com/yicy03/FSCs/tree/63db75d2f3315d90216ad8974837e6ee0a71461d/ir-spectra-tool">FSCs infrared interpretation code ↗</a>. All example curves are synthetic.</p>
+ <input id="search" placeholder="Search orbital, mineral, chemical environment or binding energy, e.g., Ti 2p, calcite, 531" aria-label="Search reference library">
+ <div id="catalog"></div>
+</dialog>
+<script>/*LIBRARY*/</script>
+<script>/*ENGINE*/</script>
+<script>/*APP*/</script>
+</body></html>

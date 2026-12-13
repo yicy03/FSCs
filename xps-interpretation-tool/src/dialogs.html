@@ -1,0 +1,38 @@
+<dialog class="wide" id="studyDialog">
+ <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+ <h2>Sample information and research question</h2>
+ <p>All fields are optional. They add candidate hints without removing unexpected peaks. Starting a new sample resets the previous sample information.</p>
+ <div class="two"><label>Sample name / ID<input id="metaName" maxlength="100" placeholder="e.g., TiO₂ after annealing"></label>
+ <label>Control sample name<input id="metaControl" maxlength="100" placeholder="e.g., unannealed, same batch"></label></div>
+ <div class="two"><label>Known composition or phases<input id="metaKnown" maxlength="350" placeholder="e.g., TiO₂ on Si"></label>
+ <label>Possible phases / impurities<input id="metaPossible" maxlength="350" placeholder="e.g., hydroxyl groups, adsorbed carbon"></label></div>
+ <div class="two"><label>Known elements<input id="metaElements" maxlength="200" placeholder="e.g., Ti O Si"></label>
+ <label>Possible elements<input id="metaLikely" maxlength="200" placeholder="e.g., C, N"></label></div>
+ <div class="two"><label>Material type<select id="metaMatrix"></select></label><label>Conductivity<select id="metaElectrical"></select></label></div>
+ <div class="two"><label>Treatment or measurement conditions<select id="metaProcess"></select></label><label>Energy reference and charge compensation<input id="metaReference" maxlength="300" placeholder="Describe reference lines and neutralization for both groups"></label></div>
+ <label>Orbitals of interest <small>Separate with spaces or commas, e.g., Ti 2p, O 1s</small><input id="metaTargets" maxlength="220" placeholder="C 1s, O 1s"></label>
+ <label>Research question, preparation and known measurement differences<textarea id="metaQuestion" maxlength="1200" placeholder="e.g., Does annealing change the Ti oxidation state? Were pass energy and source identical?"></textarea></label>
+ <p>Specified orbitals generate a checklist. For quantitative comparisons, select a measured peak and a control from the same branch in Watched peaks. Free text is included in the report, not treated as evidence.</p>
+ <div id="studyError" class="error" role="alert"></div><button id="commitStudy" class="primary full">Save sample information</button>
+</dialog>
+<dialog id="focusDialog" class="wide">
+ <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+ <h2>Watched peak and comparison basis</h2>
+ <p id="focusOrigin"></p>
+ <div class="two"><label>Selected line position<select id="focusPeak"></select></label><label>Orbital for analysis<select id="focusOrb"></select></label></div>
+ <label>Peak label or hypothesis<input id="focusLabel" maxlength="200" placeholder="e.g., main lattice oxygen peak / high-BE shoulder"></label>
+ <label>Comparison basis<select id="focusKind"><option value="none">Current spectrum only</option><option value="control">Measured control spectrum in project</option><option value="manual">Enter control sample data manually</option><option value="library">Reference line (position comparison only)</option></select></label>
+ <div id="focusControls"><p>Use “Import spectra → Add control spectrum” to add spectra from the same control sample. Calibrate and fit them separately. Select the same orbital, spin branch and peak-position definition.</p><label>Control spectrum and peak<select id="focusBase"></select></label></div>
+ <div id="focusHand"><label>Control name / source<input id="focusOriginText" maxlength="160"></label><div class="two"><label>Control BE / eV<input type="number" id="focusBE" step="any"></label><label id="focusWidthLabel">Control width / eV<input id="focusWidth" type="number" step="any" min="0"></label></div></div>
+ <div id="focusLibrary"><label>Source and reference environment<select id="focusLine"></select></label></div>
+ <div id="focusChecks">
+ <div class="two"><label>Position difference cross-check threshold / eV<input type="number" id="focusDE" step="any" min="0" placeholder="Set from repeatability or leave blank"></label><label>Width difference cross-check threshold / eV<input type="number" id="focusDW" step="any" min="0" placeholder="Set from repeatability or leave blank"></label></div>
+ <label class="check"><input type="checkbox" id="focusComparable">Verified the same line, comparable referencing and acquisition, and consistent width definitions</label>
+ <label class="check"><input type="checkbox" id="focusAnchor">Use this peak as an energy calibration anchor</label></div>
+ <p>Discuss direction only under comparable conditions. First rule out differences in zero point, resolution and line-shape model. A threshold is not statistical confidence.</p>
+ <div id="focusError" class="error" role="alert"></div><button id="commitFocus" class="primary full">Save watched peak</button>
+</dialog>
+<dialog id="reportDialog">
+ <div class="titleRow"><h2>Analysis report preview</h2><div class="inline"><button id="reportPrint">Print / save PDF</button><button id="reportSave" class="primary">Download HTML report</button><button id="reportClose" aria-label="Close">Close</button></div></div>
+ <iframe id="reportFrame" title="XPS analysis report preview" sandbox="allow-same-origin allow-modals"></iframe>
+</dialog>

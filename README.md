@@ -7,6 +7,7 @@ Solar cells
 | Tool | What it does |
 |---|---|
 | [IR-Interpretation.html](IR-Interpretation.html) | Infrared and Raman spectrum interpreter — assigns functional groups, infers structure from band patterns, walks the spectrum region by region, and identifies the anion family of a mineral. Runs entirely in the browser; no server, no build step, no network. See [its notes](IR-Interpretation.README.md). |
+| [XPS Interpretation — English](XPS-Interpretation-EN.html) | Offline XPS workbench for peak attribution, constrained fitting, series comparison and evidence-graded reports. See [methods, limits and validation](XPS-Interpretation-EN.README.md). |
 | [index.html](index.html) | Photovoltaic physics and energy analysis |
 | [Advanced Characterization.html](Advanced%20Characterization.html) | Thin-film solar cell characterisation |
 | [PSCs-Fabrication.html](PSCs-Fabrication.html) | Perovskite solar cell fabrication |
