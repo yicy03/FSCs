@@ -150,6 +150,7 @@ $PY tests/test_round4.py                   # measured Si-methyl pairs, acid limi
 $PY tests/test_round3.py                  # the classes the book says the IR cannot settle
 $PY tests/test_round5.py                   # amide witnesses, mineral calls and judge controls
 $PY tests/test_round6.py                   # packed axes, fingerprint witnesses and negative controls
+$PY tests/test_round7.py                   # sulfoxide witnesses, SO2 controls and expected-class explanations
 $PY tests/check_blind2.py                  # sample headers and usable traces
 $PY tests/audit_compression.py             # what the compressor has done to this session
 $PY tests/parity_on_real_spectra.py        # structural findings from real held-out traces

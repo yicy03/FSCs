@@ -454,7 +454,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
       if (h.group.rules) c.rules = h.group.rules;
       if (contextual.has(h.group.id) && h.group.id !== witness) {
         c.broad = true;
-        c.caution = "The corroborating band pattern, including its measured widths, is not established.";
+        c.caution = "The corroborating band pattern is not established.";
       }
       if (unsupportedRing.has(h.group.id)) {
         c.broad = true;

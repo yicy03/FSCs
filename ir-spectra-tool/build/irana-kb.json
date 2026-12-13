@@ -2385,6 +2385,7 @@
    "source": "Ch. 9 III.C",
    "commonness": 0.3,
    "unreliable": "insensitive to conjugation; fingerprint region (Ch. 9)",
+   "pattern_note": "The strong sulfoxide-range S=O band is supported by both C-S-C stretch partners (Mayo Ch. 9, Sulfur III.C.1.b).",
    "rules": [
     "Mayo Ch. 9 III.C.2: 'the S=O stretch rises as additional single-bonded oxygen atoms are attached to S' - 1050 (sulfoxide), 1130 (sulfinic ester), 1210 (sulfite).",
     "Mayo Ch. 9 III.C.1.b: the sulfite also shows an antisymmetric O-S-O stretch near 690 and a symmetric one near 733 cm^-1."
@@ -5225,6 +5226,40 @@
     }
    ]
   },
+  "sulfoxide_pattern": {
+   "source": "Mayo Ch. 9, Sulfur III.C.1.b and Fig. 9.8",
+   "rules": [
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1030,
+       1070
+      ],
+      [
+       681,
+       697
+      ],
+      [
+       664,
+       680
+      ]
+     ],
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.06,
+      0.06
+     ],
+     "require_above_noise": true,
+     "witness_groups": [
+      "so"
+     ],
+     "confidence": "medium",
+     "then": "A strong S=O band together with both C-S-C stretches supports a sulfoxide. Neither low-frequency band identifies sulfur on its own."
+    }
+   ]
+  },
   "sulfonyl_pair": {
    "source": "Mayo Ch. 9, Sulfur III.D.1-3",
    "rules": [
@@ -5501,9 +5536,9 @@
      "carboxylic acid"
     ]
    ],
-   "needs": "An acid carbonyl together with the very broad O-H of associated acid; the broad band near 950 supports the dimer, and the weak 2600 sum tones help where resolved (Mayo Ch. 6 IV.B).",
+   "needs": "Look for the carbonyl with the O-H signature of the same form: very broad O-H for associated acid, or a higher-frequency carbonyl and free O-H for a monomer. The broad band near 950 and the 2600 sum tones, where resolved, support the dimer (Mayo Ch. 6 IV.B; Ch. 7, Table 7.2).",
    "verdict_notes": {
-    "missing": "This spectrum does not establish an acid C=O together with its O-H signature. Missing means the trace cannot confirm carboxylic acid, not that acid is absent. The band near 950 is specific to the dimer; it need not be present for a gas-phase monomer (Mayo Ch. 6 IV.B)."
+    "missing": "Missing means the trace cannot confirm carboxylic acid, not that acid is absent. In a gas spectrum, a strong band near 1785 with a sharp free O-H is consistent with a monomer (Mayo Ch. 7, Table 7.2); those positions alone do not establish acid. A broad O-H envelope and the band near 950 belong to the dimer and are not required for the monomer (Ch. 6 IV.B)."
    }
   },
   "amide": {
@@ -5529,7 +5564,7 @@
      "amide"
     ]
    ],
-   "needs": "Amide I with NH2 scissoring (primary) or Amide II (secondary). A tertiary amide has neither N-H nor Amide II; its carbonyl can overlap other classes (Mayo Ch. 8 I.A-D)."
+   "needs": "Primary: two N-H stretches; the NH2 scissor (Amide II) may be hidden under Amide I. Secondary: one N-H stretch; open-chain trans amides usually show Amide II near 1550. Tertiary: Amide I without N-H or Amide II; a generic carbonyl alone does not identify an amide (Mayo Ch. 8 I.A-D)."
   },
   "amine": {
    "label": "amine",
@@ -5709,9 +5744,13 @@
     [
      "sulfonyl pair",
      "coupled SO2"
+    ],
+    [
+     "sulfoxide pattern",
+     "supports a sulfoxide"
     ]
    ],
-   "needs": "S-H near 2550, or a corroborated S=O reading. SO2 gives two strong stretches, the higher with several maxima. C-S and S-S are much more useful in Raman (Mayo Ch. 9, Sulfur I-III)."
+   "needs": "S-H near 2550, or a corroborated S=O reading. For sulfoxides look for strong S=O near 1050 with C-S-C partners near 689 and 672. SO2 gives two strong stretches, the higher with several maxima. C-S and S-S are much more useful in Raman (Mayo Ch. 9, Sulfur I-III)."
   },
   "phosphorus": {
    "label": "phosphorus group (P=O / P-O-C)",

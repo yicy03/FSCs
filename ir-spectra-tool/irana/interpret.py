@@ -81,7 +81,8 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         (optional if rule.get("support_optional") else windows).append([window])
     options = []
     for index, alternatives in enumerate(windows + optional):
-        hits = {p["wavenumber"]: p for window in alternatives for p in _band_matches(peaks, *window, tol)}
+        hits = {p["wavenumber"]: p for window in alternatives for p in _band_matches(peaks, *window, tol)
+                if not rule.get("require_above_noise") or p.get("above_noise")}
         group = rule.get("assigned_groups", {}).get(str(index))
         if group:
             hits = {wn: p for wn, p in hits.items() if assigned and assigned.get(wn) == group}
@@ -487,7 +488,7 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
                 cand.update(broad=False, unreliable=False, caution=g["pattern_note"], note=g["pattern_note"])
             if g["id"] in contextual and g["id"] != witness:
                 cand["broad"] = True
-                cand["caution"] = "The corroborating band pattern, including its measured widths, is not established."
+                cand["caution"] = "The corroborating band pattern is not established."
             if g["id"] in unsupported_ring:
                 cand["broad"] = True
                 cand["caution"] = "The Si-methyl pattern overlaps ring modes; independent aromatic ring evidence is missing."

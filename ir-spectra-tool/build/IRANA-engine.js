@@ -528,6 +528,7 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
   for (const [index, alternatives] of [...windows, ...optional].entries()) {
     let hits = [...new Map(alternatives.flatMap(w => bandMatches(peaks, ...w, tol))
       .map(p => [p.wavenumber, p])).values()];
+    if (rule.require_above_noise) hits = hits.filter(p => p.aboveNoise);
     const group = rule.assigned_groups?.[index];
     if (group) hits = hits.filter(p => assigned?.get(p.wavenumber) === group);
     const compatible = rule.compatible_assignment?.[index];
