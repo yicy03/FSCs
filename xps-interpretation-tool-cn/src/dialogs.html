@@ -1,0 +1,38 @@
+<dialog class="wide" id="studyDialog">
+ <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>样品信息与研究问题</h2>
+ <p>以下信息均可选。仅给候选添加提示，保留与预期不符的峰。新建样品会重置旧样品的资料。</p>
+ <div class="two"><label>样品名称 / 编号<input id="metaName" maxlength="100" placeholder="如 TiO₂-退火后"></label>
+ <label>对照样品名称<input id="metaControl" maxlength="100" placeholder="如 同批未退火"></label></div>
+ <div class="two"><label>已知组成或物相<input id="metaKnown" maxlength="350" placeholder="如 TiO₂、基底为 Si"></label>
+ <label>可能存在的物相 / 杂质<input id="metaPossible" maxlength="350" placeholder="如 羟基、吸附碳"></label></div>
+ <div class="two"><label>已知元素<input id="metaElements" maxlength="200" placeholder="如 Ti O Si"></label>
+ <label>可能元素<input id="metaLikely" maxlength="200" placeholder="如 C、N"></label></div>
+ <div class="two"><label>材料类型<select id="metaMatrix"></select></label><label>导电性<select id="metaElectrical"></select></label></div>
+ <div class="two"><label>处理或测试条件<select id="metaProcess"></select></label><label>能量参照与荷电补偿<input id="metaReference" maxlength="300" placeholder="说明两组的参照线、中和方式等"></label></div>
+ <label>特别关注的轨道 <small>可用空格或逗号分隔，如 Ti 2p, O 1s</small><input id="metaTargets" maxlength="220" placeholder="C 1s, O 1s"></label>
+ <label>研究问题、制样和已知测量差异<textarea id="metaQuestion" maxlength="1200" placeholder="如 退火前后 Ti 价态是否改变？两次通能、光源是否相同？"></textarea></label>
+ <p>指定轨道会生成待核对清单。定量比较请在「关注峰」选定实际峰和同支对照。自由文本按原意写入报告，不自动当作证据。</p>
+ <div id="studyError" class="error" role="alert"></div><button id="commitStudy" class="primary full">保存样品信息</button>
+</dialog>
+<dialog id="focusDialog" class="wide">
+ <form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>关注峰与比较依据</h2>
+ <p id="focusOrigin"></p>
+ <div class="two"><label>所选线位<select id="focusPeak"></select></label><label>分析轨道<select id="focusOrb"></select></label></div>
+ <label>峰的标记或假设<input id="focusLabel" maxlength="200" placeholder="如 晶格氧主峰 / 高结合能肩峰"></label>
+ <label>比较依据<select id="focusKind"><option value="none">仅分析当前谱</option><option value="control">项目中的实测对照谱</option><option value="manual">手填对照样品的数据</option><option value="library">文献参考线（仅比较位置）</option></select></label>
+ <div id="focusControls"><p>通过「导入谱图 → 添加对照谱」加入同一对照样品，单独校正和拟合。选择相同轨道、相同自旋分支和同类峰位定义。</p><label>对照谱与峰<select id="focusBase"></select></label></div>
+ <div id="focusHand"><label>对照名称 / 来源<input id="focusOriginText" maxlength="160"></label><div class="two"><label>对照 BE / eV<input type="number" id="focusBE" step="any"></label><label id="focusWidthLabel">对照宽度 / eV<input id="focusWidth" type="number" step="any" min="0"></label></div></div>
+ <div id="focusLibrary"><label>来源与参考环境<select id="focusLine"></select></label></div>
+ <div id="focusChecks">
+ <div class="two"><label>位置差复核阈值 / eV<input type="number" id="focusDE" step="any" min="0" placeholder="按重复性设置，可空"></label><label>宽度差复核阈值 / eV<input type="number" id="focusDW" step="any" min="0" placeholder="按重复性设置，可空"></label></div>
+ <label class="check"><input type="checkbox" id="focusComparable">已核实同一谱线、参照和采集条件可比，宽度定义一致</label>
+ <label class="check"><input type="checkbox" id="focusAnchor">此峰用作能量校正锚点</label></div>
+ <p>只在可比条件下讨论方向。零点、分辨率或线形模型不同时先排查方法差异。阈值不等于统计置信度。</p>
+ <div id="focusError" class="error" role="alert"></div><button id="commitFocus" class="primary full">保存关注峰</button>
+</dialog>
+<dialog id="reportDialog">
+ <div class="titleRow"><h2>分析报告预览</h2><div class="inline"><button id="reportPrint">打印 / 存 PDF</button><button id="reportSave" class="primary">下载 HTML 报告</button><button id="reportClose" aria-label="关闭">关闭</button></div></div>
+ <iframe id="reportFrame" title="XPS 分析报告预览" sandbox="allow-same-origin allow-modals"></iframe>
+</dialog>

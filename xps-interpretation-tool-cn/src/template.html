@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>XPS 解析台 · XPS Interpretation</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap top header">
+  <h1 class="ts-name">XPS 解析台</h1>
+  <div class="sub-title">光电子能谱 · XPS INTERPRETATION</div>
+  <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
+  <div class="version">11.4.1</div>
+  <div class="actions"><button class="bare" id="infoBtn">方法与谱库</button><button id="reportBtn">分析报告</button><button id="exportBtn">导出结果 ↓</button><button class="primary" id="importBtn">＋ 导入谱图</button></div>
+</div></header>
+<main class="wrap">
+  <div class="samples">
+    <span id="source" class="tag"></span><div id="files" role="group" aria-label="当前样品的谱图"></div>
+    <button id="removeFile" class="bare">移除当前谱</button>
+  </div>
+  <section class="contextLine"><button id="studyBtn">样品信息</button><span id="studyStrip"></span><button id="jointBtn">联合拟合</button><button id="seriesBtn">系列对比</button><button id="watchBtn">关注峰</button></section>
+  <div id="message" hidden role="alert"></div>
+  <div class="layout">
+   <section class="work">
+    <article class="card graph">
+     <div class="titleRow"><div><h2 id="title"></h2><div id="subtitle" class="muted"></div></div>
+      <div class="tools"><button id="pick" title="在图中选峰或添加一个分峰初值">点选加峰</button><button id="resetRange">全范围</button><button id="svgBtn">存图 ↓</button></div>
+     </div>
+     <div id="legend" class="legend"></div>
+     <div id="plot"><div id="chart"></div><div id="cursor" hidden></div><div id="marquee" hidden></div><div id="tooltip" hidden></div></div>
+     <div class="footnote"><span id="gesture"></span><span id="metrics"></span></div>
+    </article>
+    <article class="card analysis">
+      <nav id="tabs"><button data-tab="fit">分峰拟合</button><button data-tab="joint">联合拟合</button><button data-tab="peaks">峰位归属</button><button data-tab="focus">关注峰</button><button data-tab="series">系列对比</button><button data-tab="minerals">矿物比对</button><button data-tab="quant">元素定量</button><button data-tab="band">价带与功函数</button></nav>
+      <div id="panel"></div>
+    </article>
+   </section>
+   <aside>
+    <article class="card settings">
+     <div class="titleRow"><h2>解析设置</h2><button id="defaults" class="bare">恢复默认</button></div>
+     <div class="switch"><button id="narrow">高分辨窄谱</button><button id="survey">全谱筛查</button></div>
+     <label id="orbBox">模型目标轨道<select id="orb"></select></label>
+     <button id="confirmOrb" class="bare" hidden>已人工核对模型轨道</button>
+     <div class="label">结合能区间 <small>eV</small></div>
+     <div class="pair"><input type="number" id="high" step="any" aria-label="区间上限"><span>至</span><input type="number" id="low" step="any" aria-label="区间下限"></div>
+     <div class="titleRow"><label for="shift">能量平移 <small>eV</small></label><button id="calBtn" class="bare">参照校正</button></div>
+     <input type="number" id="shift" step="0.01" value="0">
+     <div id="fitOptions">
+       <div class="two"><label>背景扣除<select id="bg"><option value="smart">Shirley · 逆向转线性</option><option value="shirley">Shirley</option><option value="linear">线性</option><option value="none">无背景</option></select></label>
+       <label>洛伦兹占比 <small>%</small><input type="number" id="mix" step="1" min="0" max="100"></label></div>
+       <label>峰位最大偏移 <small>± eV</small><input type="number" id="drift" step="0.1" min="0" max="10"></label>
+     </div>
+     <div class="two"><label>寻峰显著度 <small>%</small><input type="number" id="prom" min="0" max="100" step="0.5"></label>
+       <label>最小峰距 <small>eV</small><input type="number" id="distance" min="0" step="0.1"></label></div>
+     <label>参考匹配容差 <small>± eV</small><input type="number" id="tol" step="0.1" min="0.01" max="5"></label>
+     <details id="conditions"><summary>测量条件与分辨率</summary>
+       <label>仪器 FWHM <small>eV · 未知填 0</small><input type="number" id="resolution" min="0" step="0.05"></label>
+       <label>光源卫星检查<select id="excitation"><option value="none">单色或未知 · 不启用</option><option value="al">非单色 Al Kα</option><option value="mg">非单色 Mg Kα</option></select></label>
+       <label class="check"><input type="checkbox" id="ap">近常压 AP-XPS</label>
+       <label>全谱与截面用 hν / eV<input type="number" step="any" id="hv" placeholder="未知时留空"></label>
+       <label id="trBox" class="check" hidden><input type="checkbox" id="useTransmission">逐点除以传输通道 T</label>
+       <p class="notice" id="instrument"></p>
+     </details>
+     <button class="primary full" id="run">重新寻峰</button>
+     <div class="muted tip" id="runNote"></div>
+    </article>
+    <article class="card notes"><h3>判读提示</h3><div id="advice"></div></article>
+   </aside>
+  </div>
+  <footer><span>本地计算 · 数据保留在当前页面</span><span id="libraryInfo"></span></footer>
+</main>
+<!--DIALOGS-->
+<dialog id="importDialog"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>导入谱图</h2>
+ <p>可多选同一样品的全谱与窄谱。CSV、TSV、TXT、XY、ASC、DAT 文本每文件一条谱。支持等步长 XPS VAMAS、XI 多区 MRS 和多工作表 XLSX，详见下方。</p>
+ <div class="two"><label>能量列（从 1 开始）<input type="number" id="xcol" value="1" min="1"></label>
+ <label>强度列<input type="number" id="ycol" value="2" min="1"></label></div>
+ <details><summary>Excel 工作簿（.xlsx）</summary><label>限定工作表名<input id="xlsxSheet" placeholder="留空导入所有可识别谱区"></label><p>各表按上方列号读取。默认 A 为能量、B 为强度，优先核实 Raw Data 或 Corrected Data 标题。每表一组连续数值，公式结果和旧式 .xls 不支持。每工作簿默认视作一个样品，多个样品请选新建系列。</p></details>
+ <div class="two"><label>光源预设<select id="lightPreset"><option value="">未知或手填</option><option value="1486.70">Al Kα₁ 单色 · 1486.70</option><option value="1486.6">Al Kα 非单色 · 1486.6</option><option value="1253.6">Mg Kα · 1253.6</option><option value="2984.3">Ag Lα₁ · 2984.3</option><option value="5414.7">Cr Kα₁ · 5414.7</option><option value="9251.7">Ga Kα₁ · 9251.7</option><option value="21.22">UPS He I · 21.22</option><option value="40.81">UPS He II · 40.81</option></select></label>
+ <label>能量轴<select id="axis"><option value="auto">结合能 BE（检测动能表头）</option><option value="be">指定为结合能 BE</option><option value="ke">动能 KE → 结合能</option></select></label></div>
+ <label class="check"><input type="checkbox" id="mrs9">已核实 XI / MRS 原始数组按结合能从高到低排列（只读 Data Array）</label>
+ <label class="check"><input type="checkbox" id="allowD">已核实本文件 VAMAS 能量单位 d 表示 eV</label>
+ <label class="check"><input type="checkbox" id="thousands">TSV / 分号文本中 1,234 表示 1234（默认 1.234）</label>
+ <p>文本 BE 数据可用预设指定光源，非单色卫星检查需在测量条件另选。VAMAS 按文件轴和光子能量读取，默认动能已含功函数修正。如需扣除 φ，选择动能并填写修正项。</p><div id="keOpts" hidden><div class="two"><label>光子能量 hν / eV<input id="photon" type="number" placeholder="按仪器填写" step="any"></label><label>功函数项 φ / eV<input id="work" type="number" min="0" step="any" placeholder="请核实仪器定义"></label></div><p>BE = hν − KE − φ。若导出的动能已包含分析器功函数修正，填 0。</p></div>
+ <label class="check"><input type="checkbox" id="recorded">套用各样品内唯一的 CasaXPS BE ADD 平移记录至该样品各区</label>
+ <label>导入方式<select id="append"><option value="new">新建样品，替换当前工作区</option><option value="append">添加到当前样品</option><option value="series">新建系列 · 每文件一个样品</option><option value="more">向系列添加新样品</option><option value="control">添加对照谱（独立于待测样品）</option></select></label>
+ <p>VAMAS 多样品记录按文件内样品名分组。多份两列文件可选「新建系列」。同一样品的不同轨道可在「系列对比」中合并到同一组。新建系列会替换工作区。</p>
+ <input id="upload" hidden type="file" multiple accept=".csv,.txt,.tsv,.xy,.asc,.dat,.vms,.vamas,.mrs,.xlsx">
+ <button id="choose" class="drop">选择文件或拖放至此</button>
+ <details><summary>粘贴数据</summary><textarea id="pasted" placeholder="Binding Energy, Intensity"></textarea><button id="pasteBtn">读取粘贴内容</button></details>
+ <div class="titleRow"><button id="demoBtn" class="bare">载入模拟样品</button><button id="openProject" class="bare">打开项目 JSON</button></div>
+ <input id="project" type="file" hidden accept=".json">
+ <div id="importError" class="error"></div>
+</dialog>
+<dialog id="calDialog"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>能量参照校正</h2><p>从原始结合能计算整体偏移。仅在同一样品、相同充电条件下共享校正量。</p>
+ <label>参照线<select id="standard"><option value="284.8">表面烃 C 1s · 284.80 eV</option><option value="83.96">金 Au 4f₇/₂ · 83.96 eV</option><option value="368.21">银 Ag 3d₅/₂ · 368.21 eV</option><option value="932.62">铜 Cu 2p₃/₂ · 932.62 eV</option><option value="">自定义</option></select></label>
+ <label>当前谱峰（平移前）<select id="observed"></select></label>
+ <div class="two"><label>实测 BE / eV<input type="number" step="any" id="measured"></label><label>参考 BE / eV<input type="number" step="any" id="target" value="284.8"></label></div>
+ <label class="check"><input type="checkbox" id="applyAll">应用到当前组所有谱（待测与对照分开）</label>
+ <p>C 1s 会随基底及环境改变。差分充电无法用单一平移消除。H §4.1.2.3、表 4.4 · M xx</p>
+ <button id="applyShift" class="primary full">应用平移</button><div class="error" id="calError"></div>
+</dialog>
+<dialog id="exportDialog"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>导出结果</h2><p>当前谱的 CSV 文件包含校正后的结合能。项目文件可恢复全部谱图和分析设置。</p>
+ <div class="list"><button id="openReport">图文分析报告 · HTML / PDF</button><button id="exportSeries">系列比较 · CSV</button><button id="exportFocus">关注峰比较 · CSV</button><button id="csvPeaks">峰位与候选归属 · CSV</button><button id="exportJoint">联合拟合 · 参数、曲线与协方差</button><button id="csvFit">基础拟合组分与面积 · CSV</button><button id="csvData">基础模型 · 原始强度、背景与拟合曲线 · CSV</button><button id="csvMinerals">矿物匹配证据 · CSV</button><button id="csvQuant">选中元素的相对定量 · CSV</button><button id="exportFig">当前谱图 · SVG</button><button id="saveProject">保存整个项目 · JSON</button></div>
+</dialog>
+<dialog id="infoDialog" class="wide"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>方法与谱库</h2>
+ <p><b>系列对比</b>　为不同状态设置不同样品名，选择基准、轨道、峰窗与复核阈值。按同一 BE 窗口内的自动峰顶进行对比，不把包络宽度当作拟合 FWHM。对照与待测独立校正。H 226–230 · F 258–259、421–426。</p>
+ <div id="reviewLinks"></div>
+ <p><b>背景复核</b>　扣背景后分别计算零线上下的面积，线段跨零点时分段积分。负面积绝对值达到正面积的 10% 提醒复核并限制系列判读，达到 25% 暂停整窗定量。为软件经验门槛，需结合谱形和端点复核。</p>
+ <p><b>11.4.1 窄谱筛查</b>　能标告警是假设，不是校准测量。目标窗、假设为碳的窗不投票，重复线位不是独立参照。同峰竞争而无法推荐时不列首项。首项口径只取列表第一项；确认口径还要求同一项为确认，不递补次选。确认仅指轨道筛查证据，不是元素、物相或价态鉴定。能标未验证时最高为待证。hν 未知时仍可能有轨道确认，采集条件未验证。负净面积线索不可定量。带警确认须优先复核。参考环境只说明文献样品。不会自动平移能轴或修改拟合、定量。</p>
+ <p>将同一次测量的不同原始窄区放入同一样品组，保持平移为零。同组 C、O 窗通过检查后，仅显示以烃碳为 284.8 eV 的条件试算。不同样品须分组。重复参照、差分荷电、碳化物和表面污染都可能使该假设无效。跨窗提示不得作为独立命中。</p>
+ <p>新增参考　Heide 表 C.2（Lu 4d），Biesinger 等 Appl. Surf. Sci. 257, 2717（Co），J. Mater. Sci. 10.1007/s10853-017-1039-0（Nb–C），Gd₂O₃ 双包络 S1386947723002126。宽区提示只用于形态比较。</p>
+ <p><b>9.5.1 五轮实测更新</b>　首选候选只作筛查。宽峰稀土初筛依据 H 表 C.2。Yb 4d 和 La 3d 另查两支的结构。宽峰筛查和间距提示均不触发自动定量。手动指定同组盐类芯线可检查共同偏移。原始能轴下另有唯一碳、氧窄区且两者偏移相近时，可见假设参照的试算结果。全部功能均不自动移轴。XI 数组要求逐区点数完整。参考来源及盲测中未命中的谱见五轮检验报告。</p>
+ <p><b>9.1 窄谱筛查</b>　由实测主峰独立检索。负面积过大时先验证两种局部窗口，只有主峰稳定才建议局部复核。Ar 参考取自 NIST DataDef，Kr 约 87 eV 来自 PHI 手册。植入态与气相参照分开。</p>
+ <p><b>8.1 实测复核</b>　工作簿支持文本型数值，价带表与芯能级分开。两处清楚峰顶可按间距提示双峰初值，不改变能标。Ce 3d 六条实测线吻合时联合页建议三组双峰。可单独锁定任意组的 α。详细适用条件见随附三谱报告。</p>
+ <p><b>8.0 使用提示</b>　新建窄谱在端点逆向时改用线性。联合页可选原强度或扣平台的 Tougaard 与损失阈值。定量页可查 Al Kα 截面并检查能窗，价带页可计算功函数和异质结带阶。传输、等宽和原始计数诊断均需主动开启。</p>
+ <p><b>8.0 谱库来源</b>　TF 指 Thermo Scientific 元素页。ULB 为 As 3d 文献实例。补表 8 指本版补充的候选初值，所据数据库、论文与适用限制见随附审计。PHI 俄歇动能为宽窗近似。元素、相和价态均需独立证据。</p>
+ <p><b>7.0 模型复核</b>　联合页新增活动 Shirley、活动 Shirley 加直线、多初值和信息准则。默认保留单次搜索，可主动增加初值组数。比较时请同时核查物理约束、残差和参数稳定性。</p>
+ <p><b>6.0 联合拟合</b>　从独立窄谱选择一条或多条同轨道数据，同时估计 Gaussian ⊗ Doniach–Šunjić 与 Tougaard 背景。窗口和校正沿用基础设置，原始强度不预扣背景。联合结果独立列入报告。参数的局部区间不含能标和模型系统误差。</p>
+ <p><b>5.0 复核</b>　高 BE 拖尾为分段伪 Voigt 经验参数，左右半宽分别为 W(1 − α)/2、W(1 + α)/2，总面积归一。用同数据、同背景下的对称模型复核。位置、宽度可单独固定，全部锁定同时固定尾部。噪声估计基于指定窗口线性去趋势后的残差，不参与自动寻峰。</p>
+ <p><b>R1 / R2</b>　Biesinger 等，<a href="https://www.surfacesciencewestern.com/wp-content/uploads/sia17_biesinger.pdf" target="_blank" rel="noopener">铜主线与修正俄歇参数</a>，表 1。<a href="https://www.surfacesciencewestern.com/wp-content/uploads/ass11_biesinger.pdf" target="_blank" rel="noopener">Cr、Mn、Fe、Co、Ni 的多重态与卫星</a>。FeO 的 709.7 eV 是多重态成分示例，不能作为单峰鉴定标准。</p>
+ <p><b>对照与报告</b>　选择一个待测样品。可在导入方式中另加同一对照样品的多条谱，独立校正与拟合。在样品信息页标记已知及可能成分。在「峰位归属」中点关注，选择相同轨道与分支的对照。手填对照可仅填宽度或峰位。确认条件可比并填写依据重复测量设定的复核阈值后，报告才讨论变化方向及可能机制。</p>
+ <p><b>读图</b>　Δ = 待测 − 对照。报告同时给出统一横轴上的局部净谱，分别以显示窗口内的峰高归一化。0.10 的不对称指数变化是软件筛查阈值。差分荷电、带弯曲和终态屏蔽等可能同时改变谱线。F 48–54、425–426 · H 190–201、218–219 · A 98–99。</p>
+ <p><b>操作顺序</b>　先检查能量轴与校正，拖选单个芯能级及其两端背景。核实初始组分和双峰约束，拟合后检查残差、边界和替代模型。项目可含多个待测状态与对照，定量、矿物匹配和整组平移均按样品隔离。</p>
+ <p><b>全谱</b>　按峰显著度与二阶差分噪声筛选，线位与伴峰共同排序。全谱中的化学态仅用于提出待测区域。俄歇、卫星、能量损失和重叠峰可能干扰匹配。</p>
+ <p><b>窄谱</b>　以端点均值作线性或迭代 Shirley 背景。用原始净信号作非负面积最小二乘，峰形为单位面积高斯和洛伦兹线性组合的伪 Voigt。宽度和中心按局部搜索优化。锁定后只调整面积。默认双峰两支共享半高宽，可分设伴支或联动多个主支，固定分裂量和面积比。理想低 / 高结合能支的面积比，p 为 2∶1，d 为 3∶2，f 为 4∶3。参考分裂量为近似初值，请按化学环境调整。非对称金属、多重态和卫星需要额外模型。R² 衡量净信号拟合程度。</p>
+ <p><b>质量检查</b>　仪器半高宽约束拟合峰宽。BIC 只比较同一谱区、背景和噪声假设下的模型，越低越有利。DW 接近 2 表示相邻残差相关较弱。峰间隔、背景差异和 DW 警告为程序筛查规则，不能确认物相或价态。</p>
+ <p><b>P</b>　R. T. Haasch，<i>Practical Materials Characterization</i> 第 3 章，104–105 页图 3.9 与 PMMA 参考值，108 页氮化钛终态，111 页定量。</p>
+ <p><b>F</b>　S. Hofmann，<i>Auger- and X-Ray Photoelectron Spectroscopy in Materials Science</i>，20、52–54 页卫星方向和振激，80–81 页背景选择。</p>
+ <p><b>T</b>　F. Tao，<i>Application of Ambient Pressure X-ray Photoelectron Spectroscopy to Catalysis</i>，表 3.2 非单色光源，116–123 页气相信号与衰减，140–141 页 Pd 表面氧化物。</p>
+ <p><b>B</b>　Y. Ballu，<i>High resolution electron spectroscopy</i>，145–147 页仪器分辨率与不等高峰的可分辨性。</p>
+ <p><b>A</b>　A. Agrawal 编，<i>X-Ray Photoelectron Spectroscopy</i>，73–74 页 La 3d 与卫星，91–92、115 页价带线性外推。</p>
+ <p><b>H</b>　Paul van der Heide, <i>X-ray Photoelectron Spectroscopy</i>, 2nd ed., 2026. §4.1.2.3 能标，§5.2.3–4 背景与式 5.4，表 6.4 自旋轨道分裂，§6.1.7 与附录 E 拟合，§8.1.3 氧空位，附录 C 参考结合能。</p>
+ <p><b>M</b>　J. T. Kloprogge &amp; B. J. Wood, <i>Handbook of Mineral Spectroscopy</i>, Vol. 1. 数字对应印刷页，xx 为导论第 xx 页。筛选的样品峰位经过取整或合并，具体结合能取决于能标与样品。<a href="https://srdata.nist.gov/xps/" target="_blank" rel="noopener">查阅 NIST XPS 数据库 ↗</a></p>
+ <p>工具结构参考 <a target="_blank" rel="noopener" href="https://github.com/yicy03/FSCs/tree/63db75d2f3315d90216ad8974837e6ee0a71461d/ir-spectra-tool">FSCs 红外解析代码 ↗</a>。示例均为合成曲线。</p>
+ <input id="search" placeholder="检索轨道、矿物、化学环境或结合能，例如 Ti 2p、方解石、531" aria-label="查询参考库">
+ <div id="catalog"></div>
+</dialog>
+<script>/*LIBRARY*/</script>
+<script>/*ENGINE*/</script>
+<script>/*APP*/</script>
+</body></html>
