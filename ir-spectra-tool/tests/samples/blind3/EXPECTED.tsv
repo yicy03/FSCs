@@ -1,0 +1,18 @@
+slug	cas	formula	classes	notes
+2_ethynylpyridine	1945-84-2	C7H5N	alkyne,aromatic	a heteroaromatic alkyne
+3_pentanone	96-22-0	C5H10O	ketone	a symmetrical ketone
+2_pentanone	107-87-9	C5H10O	ketone	an unsymmetrical ketone
+acetyl_bromide	506-96-7	C2H3BrO	acid_halide	an acyl bromide
+ethyl_propionate	105-37-3	C5H10O2	ester	an aliphatic ester
+isopropyl_acetate	108-21-4	C5H10O2	ester	a branched ester
+butyl_acetate	123-86-4	C6H12O2	ester	an aliphatic ester
+methyl_benzoate	93-58-3	C8H8O2	ester,aromatic	an aromatic ester
+ethyl_benzoate	93-89-0	C9H10O2	ester,aromatic	an aromatic ester
+1_4_dioxane	123-91-1	C4H8O2	ether	a cyclic di-ether
+1_butanol	71-36-3	C4H10O	alcohol	a primary alcohol
+2_propanol	67-63-0	C3H8O	alcohol	a secondary alcohol
+2_methyl_1_propanol	78-83-1	C4H10O	alcohol	a branched primary alcohol
+benzyl_alcohol	100-51-6	C7H8O	alcohol,aromatic	an aromatic alcohol
+n_methylaniline	100-61-8	C7H9N	amine,aromatic	a secondary aromatic amine
+triethylsilane	617-86-7	C6H16Si	silicon	an Si-H compound
+diphenyl_silane	775-12-2	C12H12Si	silicon,aromatic	an Si-H compound

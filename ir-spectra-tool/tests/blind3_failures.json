@@ -1,0 +1,187 @@
+[
+ {
+  "slug": "2_butyne",
+  "cas": "503-17-3",
+  "reason": "the WebBook holds no IR spectrum for 2-Butyne"
+ },
+ {
+  "slug": "1_pentyne",
+  "cas": "627-19-0",
+  "reason": "the WebBook holds no IR spectrum for 1-Pentyne"
+ },
+ {
+  "slug": "3_3_dimethyl_1_butyne",
+  "cas": "917-92-0",
+  "reason": "the WebBook holds no IR spectrum for 3,3-Dimethyl-1-butyne"
+ },
+ {
+  "slug": "phenylacetylene",
+  "cas": "536-74-3",
+  "reason": "the file is titled 'BENZENE, ETHYNYL-'"
+ },
+ {
+  "slug": "butanone",
+  "cas": "78-93-3",
+  "reason": "the file is titled 'Methyl Ethyl Ketone'"
+ },
+ {
+  "slug": "butanal",
+  "cas": null,
+  "reason": "no CAS for 'Butanal'"
+ },
+ {
+  "slug": "valeraldehyde",
+  "cas": "110-62-3",
+  "reason": "the file is titled 'PENTANAL'"
+ },
+ {
+  "slug": "isobutyraldehyde",
+  "cas": "78-84-2",
+  "reason": "the WebBook holds no IR spectrum for 2-Methylpropanal"
+ },
+ {
+  "slug": "p_tolualdehyde",
+  "cas": "1334-78-7",
+  "reason": "the WebBook holds no IR spectrum for p-Tolualdehyde"
+ },
+ {
+  "slug": "m_tolualdehyde",
+  "cas": "620-23-5",
+  "reason": "the WebBook holds no IR spectrum for m-Tolualdehyde"
+ },
+ {
+  "slug": "propionyl_chloride",
+  "cas": "79-03-8",
+  "reason": "the WebBook holds no IR spectrum for Propanoyl chloride"
+ },
+ {
+  "slug": "pivaloyl_chloride",
+  "cas": "3282-30-2",
+  "reason": "the WebBook holds no IR spectrum for Pivaloyl chloride"
+ },
+ {
+  "slug": "oxalyl_chloride",
+  "cas": "79-37-8",
+  "reason": "the WebBook holds no IR spectrum for Oxalyl chloride"
+ },
+ {
+  "slug": "sodium_acetate",
+  "cas": "127-09-3",
+  "reason": "the WebBook holds no IR spectrum for Acetic acid, sodium salt"
+ },
+ {
+  "slug": "potassium_acetate",
+  "cas": "127-08-2",
+  "reason": "the WebBook holds no IR spectrum for Acetic acid, potassium salt"
+ },
+ {
+  "slug": "sodium_propionate",
+  "cas": null,
+  "reason": "no CAS for 'Propanoic acid, sodium salt'"
+ },
+ {
+  "slug": "sodium_oxalate",
+  "cas": null,
+  "reason": "no CAS for 'Oxalic acid, sodium salt'"
+ },
+ {
+  "slug": "methyl_propionate",
+  "cas": "554-12-1",
+  "reason": "the WebBook holds no IR spectrum for Propanoic acid, methyl ester"
+ },
+ {
+  "slug": "methyl_propyl_ether",
+  "cas": "557-17-5",
+  "reason": "the WebBook holds no IR spectrum for 1-Methoxypropane"
+ },
+ {
+  "slug": "ethyl_isopropyl_ether",
+  "cas": "625-54-7",
+  "reason": "the WebBook holds no IR spectrum for 2-Ethoxypropane"
+ },
+ {
+  "slug": "dibutyl_ether",
+  "cas": "142-96-1",
+  "reason": "the WebBook holds no IR spectrum for 1-Butoxybutane"
+ },
+ {
+  "slug": "2_methylfuran",
+  "cas": "534-22-5",
+  "reason": "the WebBook holds no IR spectrum for 2-Methylfuran"
+ },
+ {
+  "slug": "cyclohexanol",
+  "cas": "108-93-0",
+  "reason": "the WebBook holds no IR spectrum for Cyclohexanol"
+ },
+ {
+  "slug": "2_ethoxyethanol",
+  "cas": "110-80-5",
+  "reason": "the WebBook holds no IR spectrum for 2-Ethoxyethanol"
+ },
+ {
+  "slug": "butanenitrile",
+  "cas": "109-74-0",
+  "reason": "the WebBook holds no IR spectrum for Butanenitrile"
+ },
+ {
+  "slug": "isobutyronitrile",
+  "cas": "78-82-0",
+  "reason": "the WebBook holds no IR spectrum for 2-Methylpropanenitrile"
+ },
+ {
+  "slug": "ethylamine",
+  "cas": "17616-24-9",
+  "reason": "the WebBook holds no IR spectrum for Ethylamine"
+ },
+ {
+  "slug": "propylamine",
+  "cas": "107-10-8",
+  "reason": "the WebBook holds no IR spectrum for 1-Propanamine"
+ },
+ {
+  "slug": "n_ndimethylaniline",
+  "cas": "121-69-7",
+  "reason": "the WebBook holds no IR spectrum for N,N-Dimethylaniline"
+ },
+ {
+  "slug": "piperazine",
+  "cas": "110-85-0",
+  "reason": "the WebBook holds no IR spectrum for Piperazine"
+ },
+ {
+  "slug": "butyraldehyde",
+  "cas": "123-72-8",
+  "reason": "the WebBook holds no IR spectrum for Butyraldehyde"
+ },
+ {
+  "slug": "mesityl_oxide",
+  "cas": "141-79-7",
+  "reason": "the file is titled '3-PENTEN-2-ONE, 4-METHYL-'"
+ },
+ {
+  "slug": "decanal",
+  "cas": "112-31-2",
+  "reason": "the WebBook holds no IR spectrum for Decanal"
+ },
+ {
+  "slug": "thiophenol",
+  "cas": "15570-03-3",
+  "reason": "the WebBook holds no IR spectrum for Benzenethiol"
+ },
+ {
+  "slug": "cyclohexanethiol",
+  "cas": "1569-69-3",
+  "reason": "the WebBook holds no IR spectrum for Cyclohexanethiol"
+ },
+ {
+  "slug": "methyl_phenyl_sulfoxide",
+  "cas": "1193-82-4",
+  "reason": "the WebBook holds no IR spectrum for Methyl phenyl sulfoxide"
+ },
+ {
+  "slug": "cyclohexyltrimethylsilane",
+  "cas": null,
+  "reason": "no CAS for 'Trimethylcyclohexylsilane'"
+ }
+]

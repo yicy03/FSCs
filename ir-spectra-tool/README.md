@@ -195,10 +195,11 @@ frequency still stands.
 ### The held-out sets
 
 `tests/samples/blind/` holds **26 infrared spectra the tool was never
-tuned on**, and `tests/samples/blind2/` holds **46 more**, downloaded
-from the NIST Chemistry WebBook and chosen for the COVERAGE GAP: the
-classes with zero compounds in the tuning set — anhydride, acid halide,
-carboxylate salt, phosphorus and silicon.
+tuned on**, `tests/samples/blind2/` holds **46 more**, and
+`tests/samples/blind3/` holds **17 more** — all downloaded from the NIST
+Chemistry WebBook and chosen for the COVERAGE GAP: the classes with zero
+compounds in the tuning set — anhydride, acid halide, carboxylate salt,
+phosphorus and silicon.
 
 They live in their own directories on purpose, and their expectations
 (`EXPECTED.tsv` in each) were written from the compound names and
@@ -206,19 +207,33 @@ formulas BEFORE the tool ever saw a spectrum. Moving a held-out spectrum
 into `tests/samples/nist/` would spend the only overfitting measurement
 this project has, so they stay separate.
 
+**A CAS number is never written from memory.** The third set's candidates
+were resolved through the WebBook's own name search, and every spectrum is
+checked against its own `##TITLE=` and `##CAS REGISTRY NO=` before it is
+kept: a wrong CAS yields a perfectly good spectrum of a *different*
+compound, and two of round 6's cards turned out to be compounds the
+expectation table had renamed.
+
 Measured with `tests/judge_blind.py`, the reviewer's own harness:
 
-| | tuning set (58) | held-out 1 (26) | held-out 2 (46) |
-|---|---|---|---|
-| band recovery | 97.2 % | 92.0 % | 97.0 % |
-| **false HIGH claims** | **0** | **0** | **0** |
-| expected classes found | 50 / 72 (69.4 %) | 22 / 32 (68.8 %) | 44 / 63 (69.8 %) |
+| | tuning set (58) | held-out 1 (26) | held-out 2 (46) | held-out 3 (17) |
+|---|---|---|---|---|
+| band recovery | 97.2 % | 92.0 % | 97.0 % | 98.8 % |
+| **false HIGH claims** | **0** | **0** | **0** | **1** |
+| expected classes found | 50 / 72 (69.4 %) | 22 / 32 (68.8 %) | 44 / 63 (69.8 %) | 19 / 23 (82.6 %) |
 
 Before the round-2 fixes the same numbers were 7 and 6 false HIGH claims
 and the held-out set's class recovery was 20 / 32. The gap between the
 tuning set and unseen data narrowed from 6.9 to 0.7 percentage points,
 and the two independent held-out sets agree on the class-recovery rate
 to within 0.1 of a point — so the small set's estimate was sound.
+
+The third set is the smallest (17 compounds, the ones the WebBook
+carries after the name resolution) and it found the one false claim the
+first two missed: an isopropyl acetate read as a carboxylic acid on the
+strength of a 2627 cm⁻¹ band at relative 0.059 and a 956 cm⁻¹ band at
+relative 0.150 — the acid's three pieces of evidence with no floor on any
+of them.
 
 `tests/class_verdicts.py` scores the OTHER half of the score — every
 expected class on every spectrum, by verdict. The tool is not always

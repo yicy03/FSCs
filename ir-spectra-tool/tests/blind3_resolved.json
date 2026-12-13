@@ -1,0 +1,189 @@
+[
+ {
+  "slug": "2_ethynylpyridine",
+  "cas": "1945-84-2",
+  "formula": "C7H5N",
+  "classes": "alkyne,aromatic",
+  "note": "a heteroaromatic alkyne",
+  "npoints": 1790,
+  "index": 0,
+  "units": "ABSORBANCE",
+  "title": "2-Ethynylpyridine"
+ },
+ {
+  "slug": "3_pentanone",
+  "cas": "96-22-0",
+  "formula": "C5H10O",
+  "classes": "ketone",
+  "note": "a symmetrical ketone",
+  "npoints": 2748,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "3-PENTANONE"
+ },
+ {
+  "slug": "2_pentanone",
+  "cas": "107-87-9",
+  "formula": "C5H10O",
+  "classes": "ketone",
+  "note": "an unsymmetrical ketone",
+  "npoints": 3623,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "2-PENTANONE"
+ },
+ {
+  "slug": "acetyl_bromide",
+  "cas": "506-96-7",
+  "formula": "C2H3BrO",
+  "classes": "acid_halide",
+  "note": "an acyl bromide",
+  "npoints": 2929,
+  "index": 0,
+  "units": "TRANSMITTANCE",
+  "title": "ACETYL BROMIDE"
+ },
+ {
+  "slug": "ethyl_propionate",
+  "cas": "105-37-3",
+  "formula": "C5H10O2",
+  "classes": "ester",
+  "note": "an aliphatic ester",
+  "npoints": 3584,
+  "index": 2,
+  "units": "TRANSMITTANCE",
+  "title": "PROPANOIC ACID, ETHYL ESTER"
+ },
+ {
+  "slug": "isopropyl_acetate",
+  "cas": "108-21-4",
+  "formula": "C5H10O2",
+  "classes": "ester",
+  "note": "a branched ester",
+  "npoints": 3973,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "ACETIC ACID, 2-PROPYL ESTER"
+ },
+ {
+  "slug": "butyl_acetate",
+  "cas": "123-86-4",
+  "formula": "C6H12O2",
+  "classes": "ester",
+  "note": "an aliphatic ester",
+  "npoints": 2580,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "ACETIC ACID, n-BUTYL ESTER"
+ },
+ {
+  "slug": "methyl_benzoate",
+  "cas": "93-58-3",
+  "formula": "C8H8O2",
+  "classes": "ester,aromatic",
+  "note": "an aromatic ester",
+  "npoints": 3915,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "BENZOIC ACID, METHYL ESTER"
+ },
+ {
+  "slug": "ethyl_benzoate",
+  "cas": "93-89-0",
+  "formula": "C9H10O2",
+  "classes": "ester,aromatic",
+  "note": "an aromatic ester",
+  "npoints": 2108,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "BENZOIC ACID, ETHYL ESTER"
+ },
+ {
+  "slug": "1_4_dioxane",
+  "cas": "123-91-1",
+  "formula": "C4H8O2",
+  "classes": "ether",
+  "note": "a cyclic di-ether",
+  "npoints": 5212,
+  "index": 2,
+  "units": "TRANSMITTANCE",
+  "title": "p-DIOXANE"
+ },
+ {
+  "slug": "1_butanol",
+  "cas": "71-36-3",
+  "formula": "C4H10O",
+  "classes": "alcohol",
+  "note": "a primary alcohol",
+  "npoints": 56419,
+  "index": 13,
+  "units": "(micromol/mol)-1m-1 (base 10)",
+  "title": "1-Butanol"
+ },
+ {
+  "slug": "2_propanol",
+  "cas": "67-63-0",
+  "formula": "C3H8O",
+  "classes": "alcohol",
+  "note": "a secondary alcohol",
+  "npoints": 56419,
+  "index": 18,
+  "units": "(micromol/mol)-1m-1 (base 10)",
+  "title": "2-Propanol"
+ },
+ {
+  "slug": "2_methyl_1_propanol",
+  "cas": "78-83-1",
+  "formula": "C4H10O",
+  "classes": "alcohol",
+  "note": "a branched primary alcohol",
+  "npoints": 15345,
+  "index": 4,
+  "units": "dispersion index",
+  "title": "2-Methyl-1-propanol"
+ },
+ {
+  "slug": "benzyl_alcohol",
+  "cas": "100-51-6",
+  "formula": "C7H8O",
+  "classes": "alcohol,aromatic",
+  "note": "an aromatic alcohol",
+  "npoints": 3334,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "BENZYL ALCOHOL"
+ },
+ {
+  "slug": "n_methylaniline",
+  "cas": "100-61-8",
+  "formula": "C7H9N",
+  "classes": "amine,aromatic",
+  "note": "a secondary aromatic amine",
+  "npoints": 2689,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "N-METHYLANILINE"
+ },
+ {
+  "slug": "triethylsilane",
+  "cas": "617-86-7",
+  "formula": "C6H16Si",
+  "classes": "silicon",
+  "note": "an Si-H compound",
+  "npoints": 3591,
+  "index": 0,
+  "units": "TRANSMITTANCE",
+  "title": "Silane, triethyl-,"
+ },
+ {
+  "slug": "diphenyl_silane",
+  "cas": "775-12-2",
+  "formula": "C12H12Si",
+  "classes": "silicon,aromatic",
+  "note": "an Si-H compound",
+  "npoints": 3555,
+  "index": 1,
+  "units": "TRANSMITTANCE",
+  "title": "Silane, diphenyl-"
+ }
+]
