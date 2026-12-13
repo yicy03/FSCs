@@ -164,7 +164,7 @@ function parseJcamp(text, fileName) {
   }
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
   const y = idx.map(i => ys[i]);
-  if (/^gas\b/i.test(head.STATE || "")) y.phase = "gas";
+  if (/^(?:gas|vapou?r)\b/i.test(head.STATE || "")) y.phase = "gas";
   const unit = (head.YUNITS || "").split("$$")[0].trim().toLowerCase();
   y.dispersion = unit === 'dispersion index';
   y.resolution = xunits === '1/CM' ? num('RESOLUTION') : null;
@@ -675,7 +675,8 @@ function acidEnvelope(x, y, orientation) {
   const [low, left, center, right, high] = levels;
   const span = y.reduce((a,b) => Math.max(a,b), -Infinity) - y.reduce((a,b) => Math.min(a,b), Infinity);
   const baseline = Math.max(low, high), height = center - baseline;
-  return height > KB._policy.min_relative_for_reliable * span && Math.min(left, right) > baseline + 0.25 * height;
+  const floor = KB._policy.min_relative_for_reliable * span;
+  return Math.min(height, Math.max(left, right) - baseline) > floor && Math.min(left, right) > baseline + 0.25 * height;
 }
 
 function hasRingSupport(peaks, tol) {

@@ -954,6 +954,7 @@ const KB = {
      "lo": 930,
      "hi": 990,
      "tolerance": 0,
+     "require_shape": "blunt",
      "intensity": "m",
      "note": "O-H out-of-plane bending vibration of the carboxylic acid dimer. Mayo Ch. 6 IV.B.2.d prints 'The dimer band, ~950 cm^-1, w, broad' and 'The band occurs only for the dimer' - an APPROXIMATE value, and the position depends on the acid (Thompson Fig. 2.26 gives 939 for stearic acid; the NIST acetic-acid vapour is at 982). The window 930-990 therefore covers the book's value, not one compound's. The partner is the acid's carbonyl (Mayo Ch. 6 IV.B.2.c: 'Carbonyl stretch, 1720 cm^-1, vs'), which must be a real absorption - the band's own height is not the test, because the book calls it 'w'.",
      "requires": [
@@ -1002,7 +1003,7 @@ const KB = {
    "source": "Ch. 6 IV.B",
    "rules": [
     "Mayo Ch. 6 IV.B.b: \"'2600-cm^-1' bands. There are one to three weak bands about 2600 cm^-1. These are sum tones. They occur in an open portion of the spectrum, and they are sharper and more easily seen for solids than for liquids. Although weak, they are very characteristic and provide useful confirmation of a carboxylic acid.\"",
-    "The window is deliberately wide ('about 2600'), so the band is offered as a POSSIBLE reading and never as a reliable one. Its real job is as the PARTNER of the acid rules: the acid dimer O-H and the aliphatic acid carbonyl both require a band in 2500-2700 cm^-1, and that requirement is what makes the acid reading."
+    "The wide window is only a possible assignment. To support the resolved sum-tone route the peak must clear the weak-partner floor, have no competing reliable assignment, and accompany the broad O-H envelope and assigned carbonyl. The separate dimer-band route does not require a resolved sum tone."
    ],
    "commonness": 0.5
   },
@@ -2121,6 +2122,7 @@ const KB = {
   },
   {
    "id": "silane",
+   "pattern_note": "The strong Si-H stretch is corroborated by Si-H bending and the substituent bands (Mayo Ch. 9, Silicon II.A-B).",
    "name": "Si-H stretch",
    "category": "silicon",
    "vibration": "stretch",
@@ -4713,10 +4715,16 @@ const KB = {
       ]
      ],
      "then": "carboxylic acid dimer: a strong, broad O-H near 3000, the '2600 cm^-1' sum tones and the carbonyl band (Mayo Ch. 6 IV.B). The sum tones are one to three weak bands and are 'sharper and more easily seen for solids than for liquids', so they are required only where they are resolved.",
+     "compatible_assignment": {
+      "1": "acid_2600"
+     },
+     "assigned_groups": {
+      "2": "carbonyl"
+     },
      "min_relative": 0.6,
      "exclude_carbonate": true,
      "partner_min_relative": [
-      0.0,
+      0.06,
       0.15
      ],
      "rules_note": "Mayo Ch. 6 IV.B.2.a: \"O-H stretch, ~3000 cm-1, vb, vs.\" Ning Ch. 5.2.2.2 describes its \"tail at about 2500 cm−1\". A resolved C-H peak inside the envelope is insufficient.",
@@ -4738,6 +4746,12 @@ const KB = {
       0.08
      ],
      "then": "carboxylic acid: the broad O-H envelope near 3000, the carbonyl and the dimer band near 950 cm^-1 (Mayo Ch. 6 IV.B).",
+     "assigned_groups": {
+      "0": "carbonyl"
+     },
+     "compatible_assignment": {
+      "1": "acid_oh_oop"
+     },
      "rules_note": "Mayo Ch. 6 IV.B.2.a: \"O-H stretch, ~3000 cm-1, vb, vs.\" Ning Ch. 5.2.2.2 describes its \"tail at about 2500 cm−1\". A resolved C-H peak inside the envelope is insufficient.",
      "note_partner_check": "Mayo Ch. 6 IV.B.2.d: \"The band occurs only for the dimer.\" The dimer band is weak, so retain its low partner floor.",
      "exclude_signature": {
@@ -5300,6 +5314,76 @@ const KB = {
     }
    ]
   },
+  "silicon_hydride": {
+   "source": "Mayo Ch. 9, Silicon II.A-B, including Fig. 9.2",
+   "rules": [
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       2094,
+       2110
+      ],
+      [
+       800,
+       842
+      ],
+      [
+       2850,
+       2995
+      ]
+     ],
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.1,
+      0.1
+     ],
+     "require_above_noise": true,
+     "witness_groups": [
+      "silane"
+     ],
+     "additional_witness": true,
+     "confidence": "medium",
+     "then": "Alkyl Si-H stretch and bend with alkyl C-H support a silicon hydride (Mayo Ch. 9, Silicon II)."
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       2130,
+       2147
+      ],
+      [
+       928,
+       940
+      ],
+      [
+       840,
+       870
+      ],
+      [
+       3010,
+       3100
+      ]
+     ],
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.1,
+      0.1,
+      0.1
+     ],
+     "require_above_noise": true,
+     "witness_groups": [
+      "silane"
+     ],
+     "additional_witness": true,
+     "confidence": "medium",
+     "then": "Aryl SiH2 stretch, scissors and wag with unsaturated C-H support a silicon hydride (Mayo Ch. 9, Silicon II.B)."
+    }
+   ]
+  },
   "silicon_methyl": {
    "source": "Mayo Ch. 9 III.A-B; Ch. 2 Table 2.1",
    "rules": [
@@ -5784,6 +5868,10 @@ const KB = {
    ],
    "asserts": [
     [
+     "silicon hydride",
+     "silicon hydride"
+    ],
+    [
      "silicon methyl",
      "on silicon"
     ],
@@ -5792,7 +5880,7 @@ const KB = {
      "trimethylsilyl"
     ]
    ],
-   "needs": "A sharp Si-CH3 deformation, broader rocking band and methyl C-H support methyl on silicon. A trimethylsilyl siloxane additionally needs the Si-O-Si stretch and lower rocking component (Mayo Ch. 9 III-IV)."
+   "needs": "For Si-H look for the substituent-specific stretch and bend(s). A sharp Si-CH3 deformation, broader rocking band and methyl C-H support methyl on silicon. A trimethylsilyl siloxane additionally needs the Si-O-Si stretch and lower rocking component (Mayo Ch. 9 II-IV)."
   }
  },
  "regions": {
@@ -8873,7 +8961,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       /* A range the book calls WEAK cannot be a STRONG band. */
       const maxRel = range.max_relative;
       let tooStrong = false;
-      if (maxRel !== undefined && relatives) {
+      if (maxRel != null && relatives) {
         const rel = relatives[wn];
         if (rel !== undefined && rel > maxRel) {
           /* the band is TOO STRONG for this range's group, so this range
@@ -9156,7 +9244,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
     for (const rule of block.rules) {
       const groups = rule.witness_groups;
       if (!groups || (rule.spectrum || spectrum) !== spectrum) continue;
-      groups.filter(Boolean).forEach(group => contextual.add(group));
+      if (!rule.additional_witness) groups.filter(Boolean).forEach(group => contextual.add(group));
       const matched = ruleMatches(rule, peaks, tol, undefined, undefined, widths);
       if (matched) matched.forEach((band, index) => {
         if (groups[index]) for (const peak of band) witnesses.set(peak.wavenumber, groups[index]);

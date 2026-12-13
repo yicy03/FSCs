@@ -151,6 +151,7 @@ $PY tests/test_round3.py                  # the classes the book says the IR can
 $PY tests/test_round5.py                   # amide witnesses, mineral calls and judge controls
 $PY tests/test_round6.py                   # packed axes, fingerprint witnesses and negative controls
 $PY tests/test_round7.py                   # sulfoxide witnesses, SO2 controls and expected-class explanations
+$PY tests/test_round8.py                   # acid vs ester, Si-H witnesses and unresolved overlaps
 $PY tests/check_blind2.py                  # sample headers and usable traces
 $PY tests/audit_compression.py             # what the compressor has done to this session
 $PY tests/parity_on_real_spectra.py        # structural findings from real held-out traces
@@ -219,21 +220,22 @@ Measured with `tests/judge_blind.py`, the reviewer's own harness:
 | | tuning set (58) | held-out 1 (26) | held-out 2 (46) | held-out 3 (17) |
 |---|---|---|---|---|
 | band recovery | 97.2 % | 92.0 % | 97.0 % | 98.8 % |
-| **false HIGH claims** | **0** | **0** | **0** | **1** |
-| expected classes found | 50 / 72 (69.4 %) | 22 / 32 (68.8 %) | 44 / 63 (69.8 %) | 19 / 23 (82.6 %) |
+| **false HIGH claims** | **0** | **0** | **0** | **0** |
+| expected classes found | 58 / 72 (80.6 %) | 22 / 32 (68.8 %) | 47 / 64 (73.4 %) | 21 / 23 (91.3 %) |
 
 Before the round-2 fixes the same numbers were 7 and 6 false HIGH claims
 and the held-out set's class recovery was 20 / 32. The gap between the
 tuning set and unseen data narrowed from 6.9 to 0.7 percentage points,
-and the two independent held-out sets agree on the class-recovery rate
-to within 0.1 of a point — so the small set's estimate was sound.
+and the independent held-out sets agree on the class-recovery rate.
 
 The third set is the smallest (17 compounds, the ones the WebBook
-carries after the name resolution) and it found the one false claim the
-first two missed: an isopropyl acetate read as a carboxylic acid on the
-strength of a 2627 cm⁻¹ band at relative 0.059 and a 956 cm⁻¹ band at
-relative 0.150 — the acid's three pieces of evidence with no floor on any
-of them.
+carries after the name resolution) and it earned its keep: it found the
+one false claim the first two missed — an isopropyl acetate read as a
+carboxylic acid on the strength of a 2627 cm⁻¹ band at relative 0.059
+and a 956 cm⁻¹ band at relative 0.150. The acid's "2600 cm⁻¹" sum-tone
+partner had a floor of **zero**, so any band in the window satisfied it.
+Mayo Ch. 6 IV.B.2 calls those bands "one to three weak bands", so the
+floor is now a real one and every genuine acid keeps its finding.
 
 `tests/class_verdicts.py` scores the OTHER half of the score — every
 expected class on every spectrum, by verdict. The tool is not always

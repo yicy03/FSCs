@@ -228,7 +228,7 @@ def read_jcamp_text(path):
     # ---- sort by decreasing wavenumber ----------------------------------
     order = sorted(range(len(xs)), key=lambda i: -xs[i])
     values = Intensities(ys[i] for i in order)
-    values.phase = "gas" if re.match(r"gas\b", head.get("STATE", ""), re.I) else None
+    values.phase = "gas" if re.match(r"(?:gas|vapou?r)\b", head.get("STATE", ""), re.I) else None
     values.resolution = _float(head, "RESOLUTION") if xunits == "1/CM" else None
     values.dispersion = head.get("YUNITS", "").partition("$$")[0].strip().lower() == "dispersion index"
     values.declared_orientation = _declared_orientation(head)

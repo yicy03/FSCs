@@ -388,7 +388,8 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
             groups = rule.get("witness_groups")
             if not groups or rule.get("spectrum", spectrum) != spectrum:
                 continue
-            contextual.update(group for group in groups if group)
+            if not rule.get("additional_witness"):
+                contextual.update(group for group in groups if group)
             ok, matched = _rule_matches(rule, peaks, tol, widths=widths)
             if ok:
                 witnesses.update((peak["wavenumber"], group) for group, band in zip(groups, matched)
@@ -664,7 +665,8 @@ def _acid_envelope(x, y, orientation):
     height = center - baseline
     # Measure breadth at quarter height so sharp C-H lines on top of the
     # envelope do not determine its width. Apply the noise floor to the center.
-    return (height > kb.KB["_policy"]["min_relative_for_reliable"] * np.ptp(y)
+    floor = kb.KB["_policy"]["min_relative_for_reliable"] * np.ptp(y)
+    return (min(height, max(left, right) - baseline) > floor
             and min(left, right) > baseline + 0.25 * height)
 
 

@@ -92,7 +92,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       /* A range the book calls WEAK cannot be a STRONG band. */
       const maxRel = range.max_relative;
       let tooStrong = false;
-      if (maxRel !== undefined && relatives) {
+      if (maxRel != null && relatives) {
         const rel = relatives[wn];
         if (rel !== undefined && rel > maxRel) {
           /* the band is TOO STRONG for this range's group, so this range
@@ -375,7 +375,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
     for (const rule of block.rules) {
       const groups = rule.witness_groups;
       if (!groups || (rule.spectrum || spectrum) !== spectrum) continue;
-      groups.filter(Boolean).forEach(group => contextual.add(group));
+      if (!rule.additional_witness) groups.filter(Boolean).forEach(group => contextual.add(group));
       const matched = ruleMatches(rule, peaks, tol, undefined, undefined, widths);
       if (matched) matched.forEach((band, index) => {
         if (groups[index]) for (const peak of band) witnesses.set(peak.wavenumber, groups[index]);
