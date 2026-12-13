@@ -1,0 +1,33 @@
+slug	cas	formula	classes	notes
+acetic_anhydride	108-24-7	C4H6O3	anhydride	Coupled carbonyls share one bridging oxygen; neither ester nor acid.
+propanoic_anhydride	123-62-6	C6H10O3	anhydride	Coupled anhydride carbonyls; C-O stretches are not evidence for ester.
+maleic_anhydride	108-31-6	C4H2O3	anhydride,alkene	Cyclic conjugated anhydride; the strained ring can shift its carbonyl doublet.
+acetyl_chloride	75-36-5	C2H3ClO	acid_halide	Chlorine is acyl-bound; no alkyl chloride or ester.
+benzoyl_chloride	98-88-4	C7H5ClO	acid_halide,aromatic	Conjugation can lower the carbonyl frequency; chlorine is on the acyl carbon.
+oxalyl_chloride	79-37-8	C2Cl2O2	acid_halide	Two acyl chlorides; no C-H at all.
+sodium_acetate	127-09-3	C2H3NaO2	carboxylate	Delocalized acetate has symmetric and antisymmetric stretches; no acid O-H.
+potassium_benzoate	582-25-2	C7H5KO2	carboxylate,aromatic	Aromatic salt; ring and carboxylate bands can coincide. Not free acid.
+sodium_benzoate	532-32-1	C7H5NaO2	carboxylate,aromatic	Aromatic salt with no acid O-H; expect coupled COO stretching modes.
+trimethyl_phosphate	512-56-1	C3H9O4P	phosphorus	P=O and P-O-C, not a carboxylic ester or a C-O-C ether.
+triethyl_phosphate	78-40-0	C6H15O4P	phosphorus	Phosphate ester; P-O-C overlaps the C-O fingerprint.
+triethyl_phosphite	122-52-1	C6H15O3P	phosphorus	P(III) has P-O-C but no phosphoryl group.
+tetramethylsilane	75-76-3	C4H12Si	silicon	Only Si-C and methyl modes; no Si-H or siloxane.
+trimethylchlorosilane	75-77-4	C3H9ClSi	silicon	Cl bonds to silicon, not carbon. No Si-H.
+hexamethyldisiloxane	107-46-0	C6H18OSi2	silicon	Si-O-Si bridge and Si-methyl groups; not an ether.
+bromochloromethane	74-97-5	CH2BrCl	alkyl_halide	Both C-Br and C-Cl; the long-wave modes may be near the trace limit.
+one_bromopropane	106-94-5	C3H7Br	alkyl_halide	Primary alkyl bromide; nonspecific fingerprint C-Br stretch.
+iodoform	75-47-8	CHI3	alkyl_halide	Only one C-H; C-I stretches may lie below the measured range.
+one_three_dinitrobenzene	99-65-0	C6H4N2O4	nitro,aromatic	Two meta nitro groups; NO2 bands can overlap aromatic modes. No amine.
+nitroethane	79-24-3	C2H5NO2	nitro	Nitro pair, not an amine or carboxylate.
+ethanethiol	75-08-1	C2H6S	sulfur	S-H may be weak; no S=O.
+dimethyl_disulfide	624-92-0	C2H6S2	sulfur	S-S and C-S only; S-S may be weak or below cutoff.
+methyl_phenyl_sulfone	3112-85-4	C7H8O2S	sulfur,aromatic	Sulfone pair plus phenyl ring; no thiol or sulfoxide.
+n_methylacetamide	79-16-3	C3H7NO	amide	Secondary amide, not an imine or free amine.
+acetamidine	143-37-3	C2H6N2		Amidine has C=N and NH2 but no separate amine or supported amidine class.
+methyl_isocyanate	624-83-9	C2H3NO		N=C=O is not a nitrile, amide or carbamate; no isocyanate verdict key.
+phenyl_isocyanate	103-71-9	C7H5NO	aromatic	Ring is scorable, N=C=O is not; do not count it as nitrile or amide.
+cinnamaldehyde	104-55-2	C9H8O	aldehyde,alkene,aromatic	Conjugated enal, geometry unspecified. Conjugation shifts C=O.
+benzophenone	119-61-9	C13H10O	ketone,aromatic	Diaryl ketone; conjugation lowers C=O. No aliphatic C-H.
+butanoic_acid	107-92-6	C4H8O2	carboxylic_acid	Acid, not alcohol or carboxylate; dimer evidence depends on phase.
+hexanoic_acid	142-62-1	C6H12O2	carboxylic_acid	Saturated chain; dimer O-H may overlap alkyl C-H.
+oxalic_acid	144-62-7	C2H2O4	carboxylic_acid	Two acid groups but one class; no C-H. Hydrogen bonding matters.

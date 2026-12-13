@@ -1,0 +1,59 @@
+slug	cas	formula	classes	notes
+acetaldehyde	75-07-0	C2H4O	aldehyde	gas phase
+acetamide	60-35-5	C2H5NO	amide	primary amide
+acetanilide	103-84-4	C8H9NO	amide,aromatic	secondary amide, phenyl
+acetic_acid	64-19-7	C2H4O2	carboxylic_acid	gas phase
+acetone	67-64-1	C3H6O	ketone	gas phase
+acetonitrile	75-05-8	C2H3N	nitrile	gas phase
+acetylene	74-86-2	C2H2	alkyne	gas phase
+acrylic_acid	79-10-9	C3H4O2	carboxylic_acid	gas phase
+acrylonitrile	107-13-1	C3H3N	nitrile,alkene	gas phase
+aniline	62-53-3	C6H7N	amine,aromatic	primary amine
+benzaldehyde	100-52-7	C7H6O	aldehyde,aromatic	gas phase
+benzene	71-43-2	C6H6	aromatic	gas phase
+benzoic_acid	65-85-0	C7H6O2	carboxylic_acid,aromatic	gas phase
+benzonitrile	100-47-0	C7H5N	nitrile,aromatic	gas phase
+benzyl_alcohol	100-51-6	C7H8O	alcohol,aromatic	gas phase
+bromomethane	74-83-9	CH3Br	alkyl_halide	gas phase
+carbon_tetrachloride	56-23-5	CCl4	alkyl_halide	gas phase
+chloroform	67-66-3	CHCl3	alkyl_halide	gas phase
+cyclohexanol	108-93-0	C6H12O	alcohol	gas phase
+cyclohexanone	108-94-1	C6H10O	ketone	gas phase
+cyclohexene	110-83-8	C6H10	alkene	gas phase
+dichloromethane	75-09-2	CH2Cl2	alkyl_halide	gas phase
+diethyl_ether	60-29-7	C4H10O	ether	gas phase
+dimethyl_ether	115-10-6	C2H6O	ether	gas phase
+dimethyl_sulfone	67-71-0	C2H6O2S	sulfur	gas phase
+dimethyl_sulfoxide	67-68-1	C2H6OS	sulfur	gas phase
+dimethylamine	124-40-3	C2H7N	amine	gas phase
+dimethylformamide	68-12-2	C3H7NO	amide	tertiary amide
+ethanol	64-17-5	C2H6O	alcohol	gas phase
+ethyl_acetate	141-78-6	C4H8O2	ester	gas phase
+ethylene_glycol	107-21-1	C2H6O2	alcohol	gas phase
+fluorobenzene	108-09-8	C6H5F	aromatic,alkyl_halide	gas phase
+formaldehyde	50-00-0	CH2O	aldehyde	gas phase
+formamide	75-12-7	CH3NO	amide	primary amide
+formic_acid	64-18-6	CH2O2	carboxylic_acid	gas phase
+glycerol	56-81-5	C3H8O3	alcohol	gas phase
+hexanal	66-25-1	C6H12O	aldehyde	gas phase
+hexyl_acetate	142-92-7	C8H16O2	ester	gas phase
+iodomethane	74-88-4	CH3I	alkyl_halide	gas phase
+isoamyl_acetate	123-92-2	C7H14O2	ester	gas phase
+methyl_acetate	79-20-9	C3H6O2	ester	gas phase
+methyl_benzoate	93-58-3	C8H8O2	ester,aromatic	gas phase
+methyl_tbutyl_ether	1634-04-4	C5H12O	ether	gas phase
+methylamine	74-89-5	CH5N	amine	gas phase
+nitrobenzene	98-95-3	C6H5NO2	nitro,aromatic	gas phase
+nitrobenzene_old	98-95-3	C6H5NO2	nitro,aromatic	an older download of the same compound
+nitromethane	75-52-5	CH3NO2	nitro	gas phase
+phenol	108-95-2	C6H6O	alcohol,aromatic	gas phase
+propanoic_acid	79-09-4	C3H6O2	carboxylic_acid	gas phase
+propionitrile	107-12-0	C3H5N	nitrile	gas phase
+propyne	74-99-7	C3H4	alkyne	gas phase
+pyridine	110-86-1	C5H5N	aromatic	heteroaromatic
+styrene	100-42-5	C8H8	alkene,aromatic	gas phase
+thiophene	110-84-1	C4H4S	sulfur,aromatic	heteroaromatic
+toluene	108-88-3	C7H8	aromatic	gas phase
+triethylamine	121-44-8	C6H15N	amine	gas phase
+trimethylamine	75-50-3	C3H9N	amine	gas phase
+urea	57-13-6	CH4N2O	amide	urea, a diamide

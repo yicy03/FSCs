@@ -140,7 +140,36 @@ $PY tests/validate_thompson.py             # agreement with Thompson's own band 
 $PY tests/test_ground_truth.py             # every source can be rebuilt from its book
 $PY tests/audit_nist_claims.py             # no new false HIGH claim over the 58 real spectra
 $PY tests/known_limits.py                  # the cases the tool does NOT read, and why
+$PY tests/test_blind_spectra.py            # the 26 HELD-OUT spectra: no tuning on these
+$PY tests/judge_blind.py --dir tests/samples/blind --tsv tests/samples/blind/EXPECTED.tsv
+$PY tests/compare_conventions.py           # tuning set vs held-out set, side by side
 ```
+
+### The held-out set
+
+`tests/samples/blind/` holds **26 infrared spectra the tool was never
+tuned on**, downloaded from the NIST Chemistry WebBook and chosen for the
+COVERAGE GAP: the classes with zero compounds in the tuning set —
+anhydride, acid halide, carboxylate salt, phosphorus and silicon.
+
+They live in their own directory on purpose, and their expectations
+(`tests/samples/blind/EXPECTED.tsv`) were written from the compound names
+and formulas BEFORE the tool ever saw a spectrum. Moving a blind spectrum
+into `tests/samples/nist/` would spend the only held-out measurement this
+project has, so it stays separate.
+
+Measured with `tests/judge_blind.py`, the reviewer's own harness:
+
+| | tuning set (58) | held-out set (26) |
+|---|---|---|
+| band recovery | 97.2 % | 92.0 % |
+| reliable band recovery | 69.3 % | 61.5 % |
+| **false HIGH claims** | **0** | **1** |
+| expected classes found | 50 / 72 (69.4 %) | 21 / 32 (65.6 %) |
+
+Before the round-2 fixes the same numbers were 7 and 6 false HIGH claims,
+and the held-out set's class recovery was 20 / 32. The gap between the
+two sets narrowed from 6.9 to 3.8 points.
 
 ### Rebuilding the ground truth
 

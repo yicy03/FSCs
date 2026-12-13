@@ -4301,6 +4301,14 @@ const KB = {
       [
        1550,
        1650
+      ],
+      [
+       3100,
+       3500
+      ],
+      [
+       3100,
+       3500
       ]
      ],
      "then": "primary amide, Amide I plus NH2 scissoring (Ch. 8 I.A)",
@@ -4308,7 +4316,12 @@ const KB = {
      "partner_min_relative": [
       0.3
      ],
-     "note_partner_check": "Mayo Ch. 8 I.D.1.b: in a primary amide the Amide II band IS the NH2 scissoring, and 'it may be hidden under amide I or may be only a shoulder on it'. The partner window is therefore 1550-1650: the scissoring of an aryl amide lands near 1560, not at 1630-1620. It must still be a real band (Mayo Ch. 8 I.A.1: these bands are all vs or s in the IR)."
+     "note_partner_check": "Mayo Ch. 8 I.D.1.b: in a primary amide the Amide II band IS the NH2 scissoring, and 'it may be hidden under amide I or may be only a shoulder on it'. The partner window is therefore 1550-1650: the scissoring of an aryl amide lands near 1560, not at 1630-1620. It must still be a real band (Mayo Ch. 8 I.A.1: these bands are all vs or s in the IR).",
+     "assigned_groups": {
+      "2": "nh_stretch",
+      "3": "nh_stretch"
+     },
+     "assignment_note": "Mayo Ch. 8 I.B.1: \"If hydrogen bonded, two bands between 3350 and 3180 cm-1\". Use distinct N-H stretch assignments, including free N-H in the vapor."
     },
     {
      "bands": [
@@ -4439,7 +4452,11 @@ const KB = {
      "min_relative": 0.08,
      "partner_min_relative": [
       0.04
-     ]
+     ],
+     "assigned_groups": {
+      "0": "nh_stretch"
+     },
+     "assignment_note": "Mayo Ch. 6 V.D: \">N-H stretch. There is only one, ~3300 cm-1, b.\" Require an assigned N-H stretch as the witness."
     }
    ]
   },
@@ -4486,7 +4503,8 @@ const KB = {
       0.0,
       0.15
      ],
-     "rules_note": "Mayo Ch. 6 IV.B: the dimers have four characteristic frequencies - the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). 'The band occurs only for the dimer.'"
+     "rules_note": "Mayo Ch. 6 IV.B.2.a: \"O-H stretch, ~3000 cm-1, vb, vs.\" Ning Ch. 5.2.2.2 describes its \"tail at about 2500 cm−1\". A resolved C-H peak inside the envelope is insufficient.",
+     "requires_acid_envelope": true
     },
     {
      "bands": [
@@ -4503,9 +4521,9 @@ const KB = {
      "partner_min_relative": [
       0.08
      ],
-     "then": "carboxylic acid: the carbonyl band and the carboxylic-acid dimer band near 950 cm^-1. Mayo Ch. 6 IV.B: 'The dimer band, ~950 cm^-1, w, broad. This is the out-of-plane motion of the two hydrogens in the dimer ring ... The band occurs ONLY for the dimer.' The dimer band and the carbonyl are therefore a two-band acid signature that does not depend on the '2600 cm^-1' sum tones, which in a liquid are an unresolved shoulder on the broad O-H envelope.",
-     "rules_note": "Mayo Ch. 6 IV.B lists four dimer frequencies: the O-H stretch ~3000 (vb, vs), the '2600 cm^-1' sum tones, the carbonyl ~1720 (vs) and the dimer band ~950 (w, broad). The last of these 'occurs only for the dimer'.",
-     "note_partner_check": "Mayo Ch. 6 IV.B.2.d: the dimer band is '950 cm^-1, w, broad' - the book calls it WEAK, so a high floor cannot be met by the book's own band. The real NIST acetic-acid vapour has it at relative 0.15 (982 cm^-1), so the floor is low; the acid is established by the carbonyl plus this band, not by this band's height. The sum tones of Ch. 6 IV.B.2.b are NOT required - they are only 'required where they are resolved', and a gas-phase monomer has no dimer and therefore no sum tones. An amide is excluded by its own signature.",
+     "then": "carboxylic acid: the broad O-H envelope near 3000, the carbonyl and the dimer band near 950 cm^-1 (Mayo Ch. 6 IV.B).",
+     "rules_note": "Mayo Ch. 6 IV.B.2.a: \"O-H stretch, ~3000 cm-1, vb, vs.\" Ning Ch. 5.2.2.2 describes its \"tail at about 2500 cm−1\". A resolved C-H peak inside the envelope is insufficient.",
+     "note_partner_check": "Mayo Ch. 6 IV.B.2.d: \"The band occurs only for the dimer.\" The dimer band is weak, so retain its low partner floor.",
      "exclude_signature": {
       "name": "an amide",
       "bands": [
@@ -4515,7 +4533,8 @@ const KB = {
        ]
       ],
       "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring). The amide's carbonyl sits inside the acid's carbonyl window and its 960 cm^-1 aromatic out-of-plane bend inside the dimer-band window, so an amide would be read as an acid (acetanilide: 1660 and 961). The amide's own signature excludes the acid."
-     }
+     },
+     "requires_acid_envelope": true
     }
    ]
   },
@@ -4700,6 +4719,14 @@ const KB = {
       [
        1630,
        1620
+      ],
+      [
+       3100,
+       3500
+      ],
+      [
+       3100,
+       3500
       ]
      ],
      "then": "a C=O below 1700 with a band at 1630-1620: a primary amide (Ch. 8 I.A)",
@@ -4708,7 +4735,12 @@ const KB = {
      "amide_pair": true,
      "partner_min_relative": [
       0.15
-     ]
+     ],
+     "assigned_groups": {
+      "2": "nh_stretch",
+      "3": "nh_stretch"
+     },
+     "assignment_note": "Mayo Ch. 8 I.B.1: \"If hydrogen bonded, two bands between 3350 and 3180 cm-1\". Use distinct N-H stretch assignments, including free N-H in the vapor."
     },
     {
      "bands": [
@@ -4954,6 +4986,44 @@ const KB = {
       ]
      ],
      "then": "Ether candidate: C-O-C region and aliphatic C-H without a substantial carbonyl or O-H stretch. Fingerprint overlap with other groups limits specificity (Mayo Ch. 8 III.B)."
+    }
+   ]
+  },
+  "siloxane_type": {
+   "source": "Mayo Ch. 9, Silicon Compounds III.B.2, Fig. 9.4 and Exercise 17-A (p. 545)",
+   "rules": [
+    {
+     "bands": [
+      [
+       1250,
+       1280
+      ],
+      [
+       1000,
+       1100
+      ],
+      [
+       840,
+       845
+      ],
+      [
+       755,
+       760
+      ]
+     ],
+     "min_relative": 0.25,
+     "partner_min_relative": [
+      0.25,
+      0.15,
+      0.15
+     ],
+     "then": "trimethylsilyl groups on a siloxane: Si-CH3 deformation, Si-O-Si stretch and the SiMe3 pair near 840 and 760 cm^-1 (Mayo Ch. 9, Fig. 9.4).",
+     "rules_note": "Mayo Fig. 9.4: \"Note the characteristic IR bands near 1250, 1050, 845, and 760 cm-1.\" All four must be distinct. The lower SiMe3 maximum on the printed IR trace is about 755 cm-1 (nearest 5), versus 760 in the caption. Mayo Ch. 9, Silicon Compounds III.B.2: \"broader than 1270 cm-1\". Require measured widths for both members of the SiMe3 pair.",
+     "spectrum": "ir",
+     "broader_than_primary": [
+      2,
+      3
+     ]
     }
    ]
   }
@@ -5329,8 +5399,13 @@ const KB = {
     "siloxane",
     "sime_me"
    ],
-   "asserts": [],
-   "needs": "Si-O-Si near 1050-1100 with Si-CH3 near 1260 (Mayo Ch. 9). No whole-spectrum rule, so the band is reported"
+   "asserts": [
+    [
+     "siloxane type",
+     "trimethylsilyl"
+    ]
+   ],
+   "needs": "A trimethylsilyl siloxane shows Si-CH3 deformation, Si-O-Si stretch and the 840/760 pair (Mayo Fig. 9.4). Other silicon groups are assessed band by band."
   }
  },
  "regions": {

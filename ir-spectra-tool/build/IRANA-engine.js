@@ -479,7 +479,7 @@ function hasBand(peaks, lo, hi, tol) {
 }
 
 /* does a rule match? */
-function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map(), widths = null) {
+function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map(), widths = null, assigned = null) {
   tol = rule.tolerance ?? tol;
   widths = widths || new Map();
   if ((rule.exclude_significant || []).some(([lo, hi, floor]) =>
@@ -497,6 +497,8 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
   for (const [index, alternatives] of [...windows, ...optional].entries()) {
     let hits = [...new Map(alternatives.flatMap(w => bandMatches(peaks, ...w, tol))
       .map(p => [p.wavenumber, p])).values()];
+    const group = rule.assigned_groups?.[index];
+    if (group) hits = hits.filter(p => assigned?.get(p.wavenumber) === group);
     if (rule.no_carbonyl || (index === 1 && rule.require_c_c))
       hits = hits.filter(p => !carbonyl.has(p.wavenumber));
     if (index === 0 && rule.no_overtone) hits = hits.filter(p => !overtones.has(p.wavenumber));
@@ -522,7 +524,22 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     hits = hits.filter(p => p.relative >= floor && p.relative <= (rule.max_relative ?? 1));
     options.push(new Map(hits.sort((a,b) => b.relative - a.relative).map(p => [p.wavenumber, p])));
   }
-  const chosen = distinctMatches(options.slice(0, windows.length).map(opts => [...opts.keys()]));
+  const required = options.slice(0, windows.length).map(opts => [...opts.keys()]);
+  let chosen = null;
+  if (rule.broader_than_primary) {
+    // Mayo Ch. 9 III.B.2: the SiMe3 pair is "broader than 1270 cm-1".
+    const width = wn => widths instanceof Map ? widths.get(wn) : widths[wn];
+    for (const wn of required[0]) {
+      if (!width(wn)) continue;
+      const eligible = required.map((hits, i) => rule.broader_than_primary.includes(i)
+        ? hits.filter(w => width(w) > width(wn)) : hits);
+      eligible[0] = [wn];
+      chosen = distinctMatches(eligible);
+      if (chosen !== null) break;
+    }
+  } else {
+    chosen = distinctMatches(required);
+  }
   if (chosen === null) return null;
   const matched = chosen.map((wn, index) => [options[index].get(wn)]);
   if (rule.count || rule.strong_fraction) {
@@ -602,7 +619,22 @@ function irDemotions(peak, tol) {
     .map(rule => [rule.demote_ir, rule.then]));
 }
 
-function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}, widths = {}) {
+function acidEnvelope(x, y, orientation) {
+  // Mayo Ch. 6 IV.B: "O-H stretch, ~3000 cm-1, vb, vs."
+  const sign = orientation === "transmittance" ? -1 : 1;
+  const levels = [];
+  for (const [lo, hi] of [[2300,2450], [2700,2800], [2900,3000], [3100,3200], [3500,3650]]) {
+    const values = y.filter((v, i) => x[i] >= lo && x[i] <= hi);
+    if (!values.length) return false;
+    levels.push(sign * quantile(values.sort((a,b) => a-b), 0.5));
+  }
+  const [low, left, center, right, high] = levels;
+  const span = y.reduce((a,b) => Math.max(a,b), -Infinity) - y.reduce((a,b) => Math.min(a,b), Infinity);
+  const baseline = Math.max(low, high), height = center - baseline;
+  return height > KB._policy.min_relative_for_reliable * span && Math.min(left, right) > baseline + 0.25 * height;
+}
+
+function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}, widths = {}, hasAcidEnvelope = null) {
   const findings = [], seen = new Set();
   /* the classes the user said the sample contains (unknown keys are dropped) */
   const expect = (opts.expect || []).filter(key => Object.hasOwn(expectedClasses(), key));
@@ -632,7 +664,13 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     for (const assignment of assignments || []) if (wns.includes(assignment.wavenumber))
       assignment.structureNotes.push({then: conclusion, bands: wns});
   }
-  for (const assignment of assignments || []) assignment.structureNotes = [];
+  const readings = assignments ?? assignBands(peaks, spectrum, null, tol, opts, widths);
+  const assigned = new Map();
+  for (const assignment of readings) {
+    assignment.structureNotes = [];
+    for (const c of assignment.candidates)
+      if (!c.broad) assigned.set(assignment.wavenumber, c.groupId);
+  }
   const positions = peaks.map(p => p.wavenumber), overtones = new Map();
   /* The overtone lookup must see the band heights: the overtone range carries
      a floor on its PARTNER band (requires_min_relative), and without the
@@ -645,11 +683,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     if (hit) overtones.set(wn, hit.range);
   }
   const carbonylPeaks = peaks.filter(p => spectrum !== "ir" || !irDemotions(p, tol).carbonyl);
+  hasAcidEnvelope ??= bandMatches(peaks, 2950, 3050, tol).some(p => p.relative >= 0.6);
   let contour = false;
   const carbonyl = new Set(), amidePartners = new Set();
   for (const category of ["carbonyl_type", "carbonyl_below_1700"]) {
     for (const rule of KB.structural_diagnostics[category]?.rules || []) {
-      const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones, widths);
+      const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones, widths, assigned);
       if (!matched) continue;
       matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => carbonyl.add(p.wavenumber));
       contour ||= rule.contour;
@@ -663,11 +702,13 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     (ringBands.length && hasBand(peaks, 3010, 3110, tol));
   for (const [category, block] of Object.entries(KB.structural_diagnostics)) {
     for (const rule of block.rules) {
+      if (rule.spectrum && rule.spectrum !== spectrum) continue;
+      if (rule.requires_acid_envelope && !hasAcidEnvelope) continue;
       let available = ["nitrogen_oxygen", "carboxylate_nitro", "amine_type"].includes(category)
         ? peaks.filter(p => !amidePartners.has(p.wavenumber)) : peaks;
       if (["carbonyl_type", "carbonyl_below_1700"].includes(category)) available = carbonylPeaks;
       if (spectrum !== "ir" && rule.demote_ir) continue;
-      const matched = ruleMatches(rule, available, tol, carbonyl, overtones, widths);
+      const matched = ruleMatches(rule, available, tol, carbonyl, overtones, widths, assigned);
       if (!matched) continue;
       if (category === "aromatic_substitution") {
         if (!ringSupported) continue;
@@ -1055,7 +1096,8 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   }
   const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, opts, widths, shapes);
   for (const a of assignments) a.shape = shapes[a.wavenumber] || measureShape(px, py, a.wavenumber, fp.orientation);
-  const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts, widths);
+  const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts, widths,
+                                  acidEnvelope(px, py, fp.orientation));
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
   /* what the user said the sample contains, checked against the evidence */
   const expectedCheck = checkExpected(assignments, findings, opts.expect);

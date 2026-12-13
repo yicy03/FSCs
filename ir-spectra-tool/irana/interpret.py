@@ -47,7 +47,7 @@ def _strength_label(rel, intensity_hint):
     return measured
 
 
-def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None):
+def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, assigned=None):
     """Return distinct witnesses for each required band, plus optional support."""
     widths = widths or {}
     tol = rule.get("tolerance", tol)
@@ -72,6 +72,9 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None):
     options = []
     for index, alternatives in enumerate(windows + optional):
         hits = {p["wavenumber"]: p for window in alternatives for p in _band_matches(peaks, *window, tol)}
+        group = rule.get("assigned_groups", {}).get(str(index))
+        if group:
+            hits = {wn: p for wn, p in hits.items() if assigned and assigned.get(wn) == group}
         if rule.get("no_carbonyl") or (index == 1 and rule.get("require_c_c")):
             hits = {wn: p for wn, p in hits.items() if wn not in carbonyl}
         if index == 0 and rule.get("no_overtone"):
@@ -100,7 +103,23 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None):
         hits = sorted((p for p in hits.values() if floor <= p["relative"] <= ceiling),
                       key=lambda p: -p["relative"])
         options.append({p["wavenumber"]: p for p in hits})
-    chosen = kb.distinct_matches(options[:len(windows)])
+    required = options[:len(windows)]
+    broader = rule.get("broader_than_primary")
+    if broader:
+        # Mayo Ch. 9 III.B.2: the SiMe3 pair is "broader than 1270 cm-1".
+        chosen = None
+        for wn in required[0]:
+            width = widths.get(wn)
+            if not width:
+                continue
+            eligible = [[wn]] + [
+                [w for w in hits if (widths.get(w) or 0) > width] if i in broader else hits
+                for i, hits in enumerate(required[1:], 1)]
+            chosen = kb.distinct_matches(eligible)
+            if chosen is not None:
+                break
+    else:
+        chosen = kb.distinct_matches(required)
     if chosen is None:
         return False, []
     matched = [[opts[wn]] for opts, wn in zip(options, chosen)]
@@ -552,8 +571,28 @@ def _lattice_note(wn):
     return None
 
 
+def _acid_envelope(x, y, orientation):
+    # Mayo Ch. 6 IV.B: "O-H stretch, ~3000 cm-1, vb, vs." Sample both
+    # shoulders outside the C-H maxima against the flanking baseline.
+    x, y = np.asarray(x), np.asarray(y)
+    sign = -1 if orientation == "transmittance" else 1
+    levels = []
+    for lo, hi in ((2300, 2450), (2700, 2800), (2900, 3000), (3100, 3200), (3500, 3650)):
+        values = y[(x >= lo) & (x <= hi)]
+        if not len(values):
+            return False
+        levels.append(sign * float(np.median(values)))
+    low, left, center, right, high = levels
+    baseline = max(low, high)
+    height = center - baseline
+    # Measure breadth at quarter height so sharp C-H lines on top of the
+    # envelope do not determine its width. Apply the noise floor to the center.
+    return (height > kb.KB["_policy"]["min_relative_for_reliable"] * np.ptp(y)
+            and min(left, right) > baseline + 0.25 * height)
+
+
 def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
-                    widths=None):
+                    widths=None, acid_envelope=None):
     """Structural conclusions following the book's diagnostic logic."""
     opts = opts or {}
     widths = widths or {}
@@ -595,6 +634,11 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             if assignment["wavenumber"] in wns:
                 assignment["structure_notes"].append({"then": conclusion, "bands": wns})
 
+    readings = assignments
+    if readings is None:
+        readings = assign_bands(peaks, tol=tol, spectrum=spectrum, opts=opts, widths=widths)
+    assigned = {a["wavenumber"]: c["group_id"] for a in readings
+                for c in a["candidates"] if not c["broad"]}
     for assignment in assignments or []:
         assignment["structure_notes"] = []
     positions = [p["wavenumber"] for p in peaks]
@@ -615,10 +659,14 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     carbonyl = set()
     contour = False
     amide_partners = set()
+    if acid_envelope is None:
+        # Peak lists have no continuum. Require a separate strong maximum near 3000.
+        acid_envelope = any(p["relative"] >= 0.6 for p in _band_matches(peaks, 2950, 3050, tol))
     carbonyl_categories = ("carbonyl_type", "carbonyl_below_1700")
     for category in carbonyl_categories:
         for rule in kb.DIAG.get(category, {}).get("rules", []):
-            ok, matched = _rule_matches(rule, carbonyl_peaks, tol, overtones=overtones)
+            ok, matched = _rule_matches(rule, carbonyl_peaks, tol, overtones=overtones,
+                                        widths=widths, assigned=assigned)
             if ok:
                 for group in matched[:rule.get("carbonyl_bands", 1)]:
                     carbonyl.update(p["wavenumber"] for p in group)
@@ -634,6 +682,10 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                       or (ring_bands and _has(peaks, 3010, 3110, tol)))
     for category, block in kb.DIAG.items():
         for rule in block["rules"]:
+            if rule.get("spectrum", spectrum) != spectrum:
+                continue
+            if rule.get("requires_acid_envelope") and not acid_envelope:
+                continue
             available = peaks if category not in ("nitrogen_oxygen", "carboxylate_nitro", "amine_type") else [
                 p for p in peaks if p["wavenumber"] not in amide_partners]
             if category in carbonyl_categories:
@@ -641,7 +693,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             if rule.get("demote_ir") and spectrum != "ir":
                 continue
             ok, matched = _rule_matches(rule, available, tol, carbonyl, overtones,
-                                       widths=widths)
+                                       widths=widths, assigned=assigned)
             if not ok:
                 continue
             if category == "aromatic_substitution":
@@ -1086,7 +1138,8 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
             x, y, a["wavenumber"], orientation=orientation)
 
     findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
-                                opts=opts, widths=widths)
+                                opts=opts, widths=widths,
+                                acid_envelope=_acid_envelope(x, y, orientation))
 
     # what the user said the sample contains, checked against the evidence
     expected_check = check_expected(assignments, findings, opts.get("expect"))
