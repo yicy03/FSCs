@@ -136,7 +136,30 @@ $PY tests/test_js_parity.py            # ranked candidates, spectra, findings an
 $PY tests/validate_mineral_classifier.py   # accuracy on 246 formula-labelled minerals
 $PY tests/validate_sadtler.py              # accuracy over the Sadtler Raman cards
 $PY tests/validate_appendix1.py            # accuracy over the Appendix 1 IR peaks
+$PY tests/validate_thompson.py             # agreement with Thompson's own band assignments
+$PY tests/test_ground_truth.py             # every source can be rebuilt from its book
+$PY tests/audit_nist_claims.py             # no new false HIGH claim over the 58 real spectra
+$PY tests/known_limits.py                  # the cases the tool does NOT read, and why
 ```
+
+### Rebuilding the ground truth
+
+Four of the sources are scanned or table-heavy, and each needs its own
+extraction. The extractors live next to the validators that read them, and
+their output goes to `~/ir-spectra-books/` — **not** to the scratch
+directory, which is pruned after about 24 hours (a pruned ground truth
+turns a validator into a silent "missing input" and the accuracy number
+stops being measurable at all).
+
+```bash
+$PY tests/extract_thompson.py     # the figure captions of Thompson (2018)
+$PY tests/extract_minerals.py      # the 1325 reference mineral spectra of Chukanov et al.
+$PY tests/extract_appendix1.py     # the printed IR peak lists of Lin-Vien Appendix 1 (OCR)
+$PY tests/extract_sadtler.py       # the Sadtler Raman cards of Lin-Vien Ch. 18 (OCR)
+```
+
+The two OCR extractors need `pdftoppm` and `tesseract` on the PATH, and
+the source PDFs in `~/Downloads/`.
 
 ### The real NIST spectra
 

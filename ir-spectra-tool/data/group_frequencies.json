@@ -1331,15 +1331,20 @@
      "requires_min_relative": 0.2,
      "requires_note": "Mayo Ch. 8 I.D.1.b: in a primary amide the Amide II band IS the NH2 scissoring, and 'it may be hidden under amide I or may be only a shoulder on it'. So the scissoring may sit below 1630-1620 - an aryl amide's lands near 1560 - and the partner window is widened to 1590-1650. It must still be a real absorption (Mayo Ch. 8 I.A.1: these bands are all vs or s in the IR).",
      "exclude_signature": {
-      "name": "a carboxylic acid",
+      "name": "the carboxylic acid dimer",
       "bands": [
        [
-        2550,
-        3100
+        2900,
+        3200
+       ],
+       [
+        930,
+        960
        ]
       ],
       "min_relative": 0.15,
-      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000. An amide has no such band - its N-H stretches are at 3200-3400 and are sharp - so the acid's signature excludes the amide: the NIST acrylic acid vapour has a band at 3000 cm^-1 and its C=O at 1707 was being read as a primary amide."
+      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000, AND by the 'dimer band' near 950 cm^-1 - 'The band occurs ONLY for the dimer'.  The O-H window alone is not the acid: it also holds every C-H stretch, and a spectrum with a C-H band at 2881 and an amide carbonyl was being read as an acid, so the amide was dropped (the printed formamide spectrum has its amide at 1682 and 1604).  The acid is therefore excluded by the acid's TWO-BAND signature, the same one the ketone rule uses.",
+      "rules_note": "The signature is the acid's TWO-BAND signature, as the ketone rule uses: the broad O-H envelope AND the ~950 cm^-1 dimer band.  The O-H window on its own is not the acid, because it also holds every C-H stretch."
      }
     },
     {
@@ -1355,15 +1360,20 @@
      ],
      "tolerance": 25,
      "exclude_signature": {
-      "name": "a carboxylic acid",
+      "name": "the carboxylic acid dimer",
       "bands": [
        [
-        2550,
-        3100
+        2900,
+        3200
+       ],
+       [
+        930,
+        960
        ]
       ],
       "min_relative": 0.15,
-      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000. An amide has no such band - its N-H stretches are at 3200-3400 and are sharp - so the acid's signature excludes the amide: the NIST acrylic acid vapour has a band at 3000 cm^-1 and its C=O at 1707 was being read as a primary amide."
+      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000, AND by the 'dimer band' near 950 cm^-1 - 'The band occurs ONLY for the dimer'.  The O-H window alone is not the acid: it also holds every C-H stretch, and a spectrum with a C-H band at 2881 and an amide carbonyl was being read as an acid, so the amide was dropped (the printed formamide spectrum has its amide at 1682 and 1604).  The acid is therefore excluded by the acid's TWO-BAND signature, the same one the ketone rule uses.",
+      "rules_note": "The signature is the acid's TWO-BAND signature, as the ketone rule uses: the broad O-H envelope AND the ~950 cm^-1 dimer band.  The O-H window on its own is not the acid, because it also holds every C-H stretch."
      }
     },
     {
@@ -4991,334 +5001,332 @@
   ]
  },
  "expected_classes": {
- "_note": "The classes a user may say the sample contains. Each names the findings that assert it and the knowledge-base groups whose bands carry it, so the tool checks the expectation against the evidence instead of assuming it. A class is never assumed: the verdict comes from the same rules the tool uses without an expectation, and a class the spectrum does not support comes back as band or missing, not as a confirmation.",
- "alcohol": {
-  "label": "alcohol / phenol (O-H)",
-  "groups": [
-   "oh_stretch",
-   "alcohol_co",
-   "oh_bend",
-   "oh_oop"
-  ],
-  "asserts": [
-   [
-    "alcohol type",
-    "alcohol candidate"
-   ]
-  ],
-  "needs": "an O-H stretch together with the C-O band (Mayo Ch. 6 IV.A)"
- },
- "ether": {
-  "label": "ether (C-O-C)",
-  "groups": [
-   "ether",
-   "epoxide",
-   "eo_adduct"
-  ],
-  "asserts": [
-   [
-    "family evidence",
-    "ether candidate"
-   ]
-  ],
-  "needs": "the C-O-C stretch near 1100 with aliphatic C-H and no substantial carbonyl or O-H (Mayo Ch. 8 III.B)"
- },
- "ester": {
-  "label": "ester",
-  "groups": [
-   "carbonyl",
-   "ester_co"
-  ],
-  "asserts": [
-   [
-    "carbonyl type",
-    "ester candidate"
+  "_note": "The classes a user may say the sample contains. Each names the findings that assert it and the knowledge-base groups whose bands carry it, so the tool checks the expectation against the evidence instead of assuming it. A class is never assumed: the verdict comes from the same rules the tool uses without an expectation, and a class the spectrum does not support comes back as band or missing, not as a confirmation.",
+  "alcohol": {
+   "label": "alcohol / phenol (O-H)",
+   "groups": [
+    "oh_stretch",
+    "alcohol_co",
+    "oh_bend",
+    "oh_oop"
    ],
-   [
-    "carbonyl type",
-    "ester / ketone overlap"
-   ]
-  ],
-  "needs": "the carbonyl near 1735-1755 with two separated C-O regions (Mayo Ch. 7 Table 7.7, Ch. 8 III.C)"
- },
- "ketone": {
-  "label": "ketone",
-  "groups": [
-   "carbonyl"
-  ],
-  "asserts": [
-   [
-    "carbonyl type",
-    "open-chain ketone"
+   "asserts": [
+    [
+     "alcohol type",
+     "alcohol candidate"
+    ]
    ],
-   [
-    "carbonyl type",
-    "conjugated ketone"
+   "needs": "an O-H stretch together with the C-O band (Mayo Ch. 6 IV.A)"
+  },
+  "ether": {
+   "label": "ether (C-O-C)",
+   "groups": [
+    "ether",
+    "epoxide",
+    "eo_adduct"
    ],
-   [
-    "carbonyl type",
-    "ester / ketone overlap"
-   ]
-  ],
-  "needs": "a carbonyl at 1700-1725 (aliphatic) or 1675-1700 (conjugated), with no C-O partner (Mayo Table 7.7)"
- },
- "aldehyde": {
-  "label": "aldehyde",
-  "groups": [
-   "carbonyl",
-   "aldehyde_CH"
-  ],
-  "asserts": [
-   [
-    "carbonyl type",
-    "possible aldehyde"
-   ]
-  ],
-  "needs": "the carbonyl near 1720-1735 with the aldehyde C-H Fermi doublet (Mayo Ch. 7, Table 7.7)"
- },
- "carboxylic_acid": {
-  "label": "carboxylic acid",
-  "groups": [
-   "carbonyl",
-   "acid_2600",
-   "acid_oh_oop"
-  ],
-  "asserts": [
-   [
-    "alcohol type",
-    "carboxylic acid"
-   ]
-  ],
-  "needs": "the carbonyl near 1710-1725 with the broad O-H, the 2600 cm^-1 sum tones and the dimer band near 950 (Mayo Ch. 6 IV.B)"
- },
- "amide": {
-  "label": "amide",
-  "groups": [
-   "amide_I",
-   "amide_II",
-   "nh2_scissor",
-   "nh_stretch",
-   "carbonyl"
-  ],
-  "asserts": [
-   [
-    "carbonyl type",
-    "amide"
+   "asserts": [
+    [
+     "family evidence",
+     "ether candidate"
+    ]
    ],
-   [
-    "carbonyl below 1700",
-    "amide"
+   "needs": "the C-O-C stretch near 1100 with aliphatic C-H and no substantial carbonyl or O-H (Mayo Ch. 8 III.B)"
+  },
+  "ester": {
+   "label": "ester",
+   "groups": [
+    "carbonyl",
+    "ester_co"
    ],
-   [
-    "secondary amide",
-    "amide"
-   ]
-  ],
-  "needs": "Amide I plus Amide II, or Amide I plus NH2 scissoring for a primary amide (Mayo Ch. 8 I.A)"
- },
- "amine": {
-  "label": "amine",
-  "groups": [
-   "nh_stretch",
-   "nh2_scissor",
-   "nh2_wag",
-   "nh_bend_secondary"
-  ],
-  "asserts": [
-   [
-    "amine type",
-    "amine"
-   ]
-  ],
-  "needs": "N-H stretches plus the NH2 scissoring near 1620 (primary), or one N-H stretch plus a bend near 1500 (secondary) (Mayo Ch. 6 V.E)"
- },
- "anhydride": {
-  "label": "anhydride",
-  "groups": [
-   "carbonyl",
-   "anhydride_co"
-  ],
-  "asserts": [
-   [
-    "carbonyl type",
-    "anhydride"
-   ]
-  ],
-  "needs": "the coupled C=O doublet, 1810-1855 with 1740-1770 (Mayo Ch. 7 III.D)"
- },
- "acid_halide": {
-  "label": "acid halide",
-  "groups": [
-   "carbonyl"
-  ],
-  "asserts": [
-   [
-    "carbonyl type",
-    "acid halide"
-   ]
-  ],
-  "needs": "a carbonyl above 1800 (Mayo Table 7.7)"
- },
- "nitrile": {
-  "label": "nitrile (C#N)",
-  "groups": [
-   "nitrile",
-   "isonitrile",
-   "thiocyanate",
-   "cyanide_ion"
-  ],
-  "asserts": [],
-  "needs": "a sharp C#N stretch near 2250 (Mayo Ch. 4 II.A.1). The tool has no whole-spectrum rule for it, so it reports the band, not a confirmed group"
- },
- "alkyne": {
-  "label": "alkyne (C#C)",
-  "groups": [
-   "cc_triple",
-   "ch_sp",
-   "cc_triple_bend"
-  ],
-  "asserts": [],
-  "needs": "the C#C stretch near 2120-2225 with the acetylenic C-H stretch near 3300 (Mayo Ch. 4 I.A). No whole-spectrum rule, so the band is reported"
- },
- "alkene": {
-  "label": "alkene (C=C)",
-  "groups": [
-   "cc_stretch",
-   "ch_sp2",
-   "ch_olefin_terminal",
-   "ch_olefin_nonterminal",
-   "oop_vinylidene",
-   "oop_vinyl_terminal",
-   "oop_vinyl_trans",
-   "oop_trans",
-   "oop_cis",
-   "oop_trisub"
-  ],
-  "asserts": [
-   [
-    "alkene",
-    "c=c stretch"
+   "asserts": [
+    [
+     "carbonyl type",
+     "ester candidate"
+    ],
+    [
+     "carbonyl type",
+     "ester / ketone overlap"
+    ]
    ],
-   [
-    "alkene substitution",
-    "wag"
-   ]
-  ],
-  "needs": "the C=C stretch near 1640-1680 with an out-of-plane C-H wag (Mayo Ch. 3)"
- },
- "aromatic": {
-  "label": "aromatic ring",
-  "groups": [
-   "arom_ring",
-   "arom_pucker",
-   "arom_v6b",
-   "arom_1H",
-   "oop_arom_5H",
-   "oop_arom_4H",
-   "oop_arom_2H",
-   "oop_cis_arom",
-   "arom_sumtone"
-  ],
-  "asserts": [
-   [
-    "aromatic ring skeleton",
-    "ring"
+   "needs": "the carbonyl near 1735-1755 with two separated C-O regions (Mayo Ch. 7 Table 7.7, Ch. 8 III.C)"
+  },
+  "ketone": {
+   "label": "ketone",
+   "groups": [
+    "carbonyl"
    ],
-   [
-    "family evidence",
-    "aromatic ring candidate"
+   "asserts": [
+    [
+     "carbonyl type",
+     "open-chain ketone"
+    ],
+    [
+     "carbonyl type",
+     "conjugated ketone"
+    ],
+    [
+     "carbonyl type",
+     "ester / ketone overlap"
+    ]
    ],
-   [
-    "aromatic substitution",
-    "benzene"
-   ]
-  ],
-  "needs": "aromatic C-H near 3030, the ring vibrations near 1600 and 1500, and the out-of-plane bends (Mayo Ch. 5)"
- },
- "nitro": {
-  "label": "nitro (NO2)",
-  "groups": [
-   "nitro_asym",
-   "nitro_sym"
-  ],
-  "asserts": [
-   [
-    "nitrogen oxygen",
-    "nitro"
+   "needs": "a carbonyl at 1700-1725 (aliphatic) or 1675-1700 (conjugated), with no C-O partner (Mayo Table 7.7)"
+  },
+  "aldehyde": {
+   "label": "aldehyde",
+   "groups": [
+    "carbonyl",
+    "aldehyde_CH"
    ],
-   [
-    "carboxylate nitro",
-    "nitro"
-   ]
-  ],
-  "needs": "both NO2 stretches, antisymmetric near 1550 and symmetric near 1350 (Mayo Ch. 9 III.B)"
+   "asserts": [
+    [
+     "carbonyl type",
+     "possible aldehyde"
+    ]
+   ],
+   "needs": "the carbonyl near 1720-1735 with the aldehyde C-H Fermi doublet (Mayo Ch. 7, Table 7.7)"
+  },
+  "carboxylic_acid": {
+   "label": "carboxylic acid",
+   "groups": [
+    "carbonyl",
+    "acid_2600",
+    "acid_oh_oop"
+   ],
+   "asserts": [
+    [
+     "alcohol type",
+     "carboxylic acid"
+    ]
+   ],
+   "needs": "the carbonyl near 1710-1725 with the broad O-H, the 2600 cm^-1 sum tones and the dimer band near 950 (Mayo Ch. 6 IV.B)"
+  },
+  "amide": {
+   "label": "amide",
+   "groups": [
+    "amide_I",
+    "amide_II",
+    "nh2_scissor",
+    "nh_stretch",
+    "carbonyl"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "amide"
+    ],
+    [
+     "carbonyl below 1700",
+     "amide"
+    ],
+    [
+     "secondary amide",
+     "amide"
+    ]
+   ],
+   "needs": "Amide I plus Amide II, or Amide I plus NH2 scissoring for a primary amide (Mayo Ch. 8 I.A)"
+  },
+  "amine": {
+   "label": "amine",
+   "groups": [
+    "nh_stretch",
+    "nh2_scissor",
+    "nh2_wag",
+    "nh_bend_secondary"
+   ],
+   "asserts": [
+    [
+     "amine type",
+     "amine"
+    ]
+   ],
+   "needs": "N-H stretches plus the NH2 scissoring near 1620 (primary), or one N-H stretch plus a bend near 1500 (secondary) (Mayo Ch. 6 V.E)"
+  },
+  "anhydride": {
+   "label": "anhydride",
+   "groups": [
+    "carbonyl",
+    "anhydride_co"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "anhydride"
+    ]
+   ],
+   "needs": "the coupled C=O doublet, 1810-1855 with 1740-1770 (Mayo Ch. 7 III.D)"
+  },
+  "acid_halide": {
+   "label": "acid halide",
+   "groups": [
+    "carbonyl"
+   ],
+   "asserts": [
+    [
+     "carbonyl type",
+     "acid halide"
+    ]
+   ],
+   "needs": "a carbonyl above 1800 (Mayo Table 7.7)"
+  },
+  "nitrile": {
+   "label": "nitrile (C#N)",
+   "groups": [
+    "nitrile",
+    "isonitrile",
+    "thiocyanate",
+    "cyanide_ion"
+   ],
+   "asserts": [],
+   "needs": "a sharp C#N stretch near 2250 (Mayo Ch. 4 II.A.1). The tool has no whole-spectrum rule for it, so it reports the band, not a confirmed group"
+  },
+  "alkyne": {
+   "label": "alkyne (C#C)",
+   "groups": [
+    "cc_triple",
+    "ch_sp",
+    "cc_triple_bend"
+   ],
+   "asserts": [],
+   "needs": "the C#C stretch near 2120-2225 with the acetylenic C-H stretch near 3300 (Mayo Ch. 4 I.A). No whole-spectrum rule, so the band is reported"
+  },
+  "alkene": {
+   "label": "alkene (C=C)",
+   "groups": [
+    "cc_stretch",
+    "ch_sp2",
+    "ch_olefin_terminal",
+    "ch_olefin_nonterminal",
+    "oop_vinylidene",
+    "oop_vinyl_terminal",
+    "oop_vinyl_trans",
+    "oop_trans",
+    "oop_cis",
+    "oop_trisub"
+   ],
+   "asserts": [
+    [
+     "alkene",
+     "c=c stretch"
+    ],
+    [
+     "alkene substitution",
+     "wag"
+    ]
+   ],
+   "needs": "the C=C stretch near 1640-1680 with an out-of-plane C-H wag (Mayo Ch. 3)"
+  },
+  "aromatic": {
+   "label": "aromatic ring",
+   "groups": [
+    "arom_ring",
+    "arom_pucker",
+    "arom_v6b",
+    "arom_1H",
+    "oop_arom_5H",
+    "oop_arom_4H",
+    "oop_arom_2H",
+    "oop_cis_arom",
+    "arom_sumtone"
+   ],
+   "asserts": [
+    [
+     "aromatic ring skeleton",
+     "ring"
+    ],
+    [
+     "family evidence",
+     "aromatic ring candidate"
+    ],
+    [
+     "aromatic substitution",
+     "benzene"
+    ]
+   ],
+   "needs": "aromatic C-H near 3030, the ring vibrations near 1600 and 1500, and the out-of-plane bends (Mayo Ch. 5)"
+  },
+  "nitro": {
+   "label": "nitro (NO2)",
+   "groups": [
+    "nitro_asym",
+    "nitro_sym"
+   ],
+   "asserts": [
+    [
+     "nitrogen oxygen",
+     "nitro"
+    ],
+    [
+     "carboxylate nitro",
+     "nitro"
+    ]
+   ],
+   "needs": "both NO2 stretches, antisymmetric near 1550 and symmetric near 1350 (Mayo Ch. 9 III.B)"
+  },
+  "carboxylate": {
+   "label": "carboxylate ion (-COO-)",
+   "groups": [
+    "carboxylate",
+    "carboxylate_sym"
+   ],
+   "asserts": [
+    [
+     "carboxylate nitro",
+     "carboxylate"
+    ]
+   ],
+   "needs": "the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Mayo Ch. 8 I.D.2b)"
+  },
+  "alkyl_halide": {
+   "label": "alkyl halide (C-X)",
+   "groups": [
+    "ccl",
+    "cbr",
+    "ci",
+    "cf"
+   ],
+   "asserts": [],
+   "needs": "the C-X stretch in the fingerprint region (Mayo Ch. 9 HALOGEN). No whole-spectrum rule, so the band is reported"
+  },
+  "sulfur": {
+   "label": "sulfur group (S-H / C-S / S=O)",
+   "groups": [
+    "sh",
+    "cs",
+    "ss",
+    "so",
+    "so2_asym",
+    "so2_sym"
+   ],
+   "asserts": [],
+   "needs": "S-H near 2550 or S=O near 1050-1350 (Mayo Ch. 9 II). No whole-spectrum rule, so the band is reported"
+  },
+  "phosphorus": {
+   "label": "phosphorus group (P=O / P-O-C)",
+   "groups": [
+    "ph",
+    "po",
+    "po_c",
+    "po_op"
+   ],
+   "asserts": [],
+   "needs": "P=O near 1250 with P-O-C (Mayo Ch. 9 III). No whole-spectrum rule, so the band is reported"
+  },
+  "silicon": {
+   "label": "silicon group (Si-O-Si / Si-H)",
+   "groups": [
+    "silane",
+    "siloxane",
+    "sime_me"
+   ],
+   "asserts": [],
+   "needs": "Si-O-Si near 1050-1100 with Si-CH3 near 1260 (Mayo Ch. 9). No whole-spectrum rule, so the band is reported"
+  }
  },
- "carboxylate": {
-  "label": "carboxylate ion (-COO-)",
-  "groups": [
-   "carboxylate",
-   "carboxylate_sym"
-  ],
-  "asserts": [
-   [
-    "carboxylate nitro",
-    "carboxylate"
-   ]
-  ],
-  "needs": "the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Mayo Ch. 8 I.D.2b)"
- },
- "alkyl_halide": {
-  "label": "alkyl halide (C-X)",
-  "groups": [
-   "ccl",
-   "cbr",
-   "ci",
-   "cf"
-  ],
-  "asserts": [],
-  "needs": "the C-X stretch in the fingerprint region (Mayo Ch. 9 HALOGEN). No whole-spectrum rule, so the band is reported"
- },
- "sulfur": {
-  "label": "sulfur group (S-H / C-S / S=O)",
-  "groups": [
-   "sh",
-   "cs",
-   "ss",
-   "so",
-   "so2_asym",
-   "so2_sym"
-  ],
-  "asserts": [],
-  "needs": "S-H near 2550 or S=O near 1050-1350 (Mayo Ch. 9 II). No whole-spectrum rule, so the band is reported"
- },
- "phosphorus": {
-  "label": "phosphorus group (P=O / P-O-C)",
-  "groups": [
-   "ph",
-   "po",
-   "po_c",
-   "po_op"
-  ],
-  "asserts": [],
-  "needs": "P=O near 1250 with P-O-C (Mayo Ch. 9 III). No whole-spectrum rule, so the band is reported"
- },
- "silicon": {
-  "label": "silicon group (Si-O-Si / Si-H)",
-  "groups": [
-   "silane",
-   "siloxane",
-   "sime_me"
-  ],
-  "asserts": [],
-  "needs": "Si-O-Si near 1050-1100 with Si-CH3 near 1260 (Mayo Ch. 9). No whole-spectrum rule, so the band is reported"
- }
-},
  "regions": {
   "source": "Ning Ch. 5.3; the same six regions are used in Mayo Ch. 2-9",
   "note": "The fingerprint region begins below 1300 cm^-1.",
-
   "principle": "Ning Ch. 5.1: in the fingerprint region many bands show only an overall characteristic of the compound, like a human fingerprint, so the bands there are used to compare an unknown compound with a known compound. Mayo Ch. 1 II: below 1500 cm^-1 a band may be a group frequency or a fingerprint frequency, and a band at the right frequency does not prove the group is present, because it may be there by chance; a group frequency below 1500 cm^-1 should be characterized by something besides its frequency (very intense, unusually broad, unusually sharp, or a doublet); in the fingerprint region the absence of a group frequency is more reliable evidence than its presence; the best way to use the region is to raise specific questions in the high-wavenumber region and come here to seek the answers.",
-
   "boundary_note": "Mayo Ch. 1 II takes 1500 cm^-1 as the dividing point between the group-frequency region and the fingerprint region; Ning Ch. 5.3.2 puts the boundary at 1300 cm^-1, obtained by experiment. The six regions below follow Ning Ch. 5.3, so this walkthrough puts the fingerprint region below 1300 cm^-1.",
   "list": [
    {

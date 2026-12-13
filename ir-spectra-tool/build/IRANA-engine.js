@@ -479,8 +479,9 @@ function hasBand(peaks, lo, hi, tol) {
 }
 
 /* does a rule match? */
-function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map()) {
+function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new Map(), widths = null) {
   tol = rule.tolerance ?? tol;
+  widths = widths || new Map();
   if ((rule.exclude_significant || []).some(([lo, hi, floor]) =>
     bandMatches(peaks, lo, hi, tol).some(p => p.relative >= floor))) return null;
   if ((rule.exclude || []).some(w => hasBand(peaks, ...w, tol))) return null;
@@ -564,6 +565,32 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     for (const w of (signature.bands || [])) {
       if (!bandMatches(peaks, w[0], w[1], tol).length) { allPresent = false; break; }
     }
+    /* The signature may state how STRONG its bands must be and how WIDE
+       they must be.  Without those the signature is a window alone, and
+       a window alone is not a group: the carboxylic acid's O-H envelope
+       is 2500-3300, which also holds every C-H stretch, so a spectrum
+       with a C-H band at 2881 and an amide carbonyl was being read as
+       an acid.  Mayo Ch. 6 IV.B calls the acid's O-H "VERY broad", so
+       the signature asks for a BAND, and the measured width is what
+       tells it apart from a C-H stretch. */
+    if (allPresent && signature.min_relative !== undefined) {
+      let best = 0;
+      for (const w of (signature.bands || [])) {
+        for (const p of bandMatches(peaks, w[0], w[1], tol)) best = Math.max(best, p.relative || 0);
+      }
+      if (best < signature.min_relative) allPresent = false;
+    }
+    if (allPresent && (signature.max_width !== undefined || signature.min_width !== undefined)) {
+      let widest = 0;
+      for (const w of (signature.bands || [])) {
+        for (const p of bandMatches(peaks, w[0], w[1], tol)) {
+          const wd = widths.get ? widths.get(p.wavenumber) : widths[p.wavenumber];
+          widest = Math.max(widest, wd || 0);
+        }
+      }
+      if (signature.max_width !== undefined && widest <= signature.max_width) allPresent = false;
+      if (signature.min_width !== undefined && widest < signature.min_width) allPresent = false;
+    }
     if (allPresent) return null;
   }
   return matched;
@@ -575,7 +602,7 @@ function irDemotions(peak, tol) {
     .map(rule => [rule.demote_ir, rule.then]));
 }
 
-function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}) {
+function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {}, widths = {}) {
   const findings = [], seen = new Set();
   /* the classes the user said the sample contains (unknown keys are dropped) */
   const expect = (opts.expect || []).filter(key => Object.hasOwn(expectedClasses(), key));
@@ -622,7 +649,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
   const carbonyl = new Set(), amidePartners = new Set();
   for (const category of ["carbonyl_type", "carbonyl_below_1700"]) {
     for (const rule of KB.structural_diagnostics[category]?.rules || []) {
-      const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones);
+      const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones, widths);
       if (!matched) continue;
       matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => carbonyl.add(p.wavenumber));
       contour ||= rule.contour;
@@ -640,7 +667,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {})
         ? peaks.filter(p => !amidePartners.has(p.wavenumber)) : peaks;
       if (["carbonyl_type", "carbonyl_below_1700"].includes(category)) available = carbonylPeaks;
       if (spectrum !== "ir" && rule.demote_ir) continue;
-      const matched = ruleMatches(rule, available, tol, carbonyl, overtones);
+      const matched = ruleMatches(rule, available, tol, carbonyl, overtones, widths);
       if (!matched) continue;
       if (category === "aromatic_substitution") {
         if (!ringSupported) continue;
@@ -1028,7 +1055,7 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   }
   const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, opts, widths, shapes);
   for (const a of assignments) a.shape = shapes[a.wavenumber] || measureShape(px, py, a.wavenumber, fp.orientation);
-  const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts);
+  const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts, widths);
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
   /* what the user said the sample contains, checked against the evidence */
   const expectedCheck = checkExpected(assignments, findings, opts.expect);

@@ -15,8 +15,9 @@ the group differently ("sp3 C-H stretch (alkane)" for "CH2 and CH3 stretching
 vibrations"), so each ground-truth assignment carries the IRANA group names
 that satisfy it.
 
-Output: /Users/chenyiyi/.hermes/cache/scratch/thompson_figs.json is the input;
-the validation lives in tests/validate_thompson.py.
+Output: ~/ir-spectra-books/thompson_figs.json is the input (written by
+tests/extract_thompson.py); the validation lives in
+tests/validate_thompson.py.
 """
 import json
 import os
@@ -31,7 +32,7 @@ sys.path.insert(0, ROOT)
 from irana import interpret              # noqa: E402
 from irana import knowledge as kb        # noqa: E402
 
-FIGS = "/Users/chenyiyi/.hermes/cache/scratch/thompson_figs.json"
+FIGS = os.path.expanduser("~/ir-spectra-books/thompson_figs.json")
 
 # Ground-truth assignment (as Thompson words it) -> the IRANA groups that
 # satisfy it. A band passes when the tool's top candidate is in the list.
@@ -97,8 +98,19 @@ COMPATIBLE = {
 
 
 def classify(assignment):
-    """Map Thompson's wording to a ground-truth key."""
+    """Map Thompson's wording to a ground-truth key.
+
+    The book prints its bonds with an EN DASH ("O-H stretching vibration",
+    "C-O aryl stretching"), while the rules below are written with an
+    ASCII hyphen, so the dash is folded away first.  Without that, the
+    book says "O-H" and the rules look for "o-h" and miss it - which is
+    how 64 of the 87 annotated bands ended up unclassified.
+    """
     a = assignment.lower()
+    # the book's dashes: en dash, minus sign, figure dash, and the
+    # non-breaking hyphen it uses inside "S-H" and "N-H"
+    a = a.replace("\u2013", "-").replace("\u2212", "-").replace("\u2014", "-")
+    a = a.replace("\u2010", "-").replace("\u2011", "-").replace("\u00ad", "-")
     a = re.sub(r"\s+", " ", a)
     rules = [
         ("tert-butyl doublet", "tert-butyl doublet"),

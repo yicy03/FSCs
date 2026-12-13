@@ -37,12 +37,35 @@ sys.path.insert(0, ROOT)
 
 from irana import knowledge as kb          # noqa: E402
 
-BOOKS = {
-    "Mayo": "/Users/chenyiyi/Documents/Codex/2026-12-11/jie/work/mayo.txt",
-    "Ning": "/Users/chenyiyi/.hermes/cache/scratch/ir_extract/pages/ning/all.txt",
-    "Nakamoto": "/Users/chenyiyi/Documents/Codex/2026-12-11/jie/work/naka.txt",
-    "Thompson": "/Users/chenyiyi/Documents/Codex/2026-12-11/jie/work/smith.txt",
+# Each book is looked for in several places: the first that exists wins.
+# The extracted texts live outside the scratch directory on purpose - the
+# scratch directory is pruned after about 24 hours, and a pruned book text
+# used to make this suite CRASH on a KeyError instead of skipping the book.
+BOOK_CANDIDATES = {
+    "Mayo": [
+        "/Users/chenyiyi/ir-spectra-books/mayo.txt",
+        "/Users/chenyiyi/Documents/Codex/2026-12-11/jie/work/mayo.txt",
+    ],
+    "Ning": [
+        "/Users/chenyiyi/ir-spectra-books/ning.txt",
+        "/Users/chenyiyi/Documents/Codex/2026-12-11/jie/work/ning.txt",
+        "/Users/chenyiyi/.hermes/cache/scratch/ir_extract/pages/ning/all.txt",
+    ],
+    "Nakamoto": [
+        "/Users/chenyiyi/ir-spectra-books/naka.txt",
+        "/Users/chenyiyi/Documents/Codex/2026-12-11/jie/work/naka.txt",
+    ],
+    "Thompson": [
+        "/Users/chenyiyi/ir-spectra-books/smith.txt",
+        "/Users/chenyiyi/Documents/Codex/2026-12-11/jie/work/smith.txt",
+    ],
 }
+BOOKS = {}
+for _name, _paths in BOOK_CANDIDATES.items():
+    for _p in _paths:
+        if os.path.exists(_p):
+            BOOKS[_name] = _p
+            break
 
 FAILS = []
 CHECKS = 0
@@ -133,6 +156,10 @@ def findable(quote, book):
     words = re.findall(r"[a-z0-9]+", norm)
     if len(words) < 6:
         return True, "too short to check"
+    # the book text may not have been extracted on this machine: the check
+    # is then SKIPPED, not failed - and never a crash
+    if book not in NORM:
+        return True, "the %s text is not available, so the quote is not checked" % book
     # the book, as a list of its own words
     book_words = re.findall(r"[a-z0-9]+", NORM[book])
     if not book_words:
@@ -242,6 +269,8 @@ def test_quoted_numbers_are_printed():
             if book is None:
                 continue
             for q in QUOTE.findall(note):
+                if book not in NORM:
+                    continue          # the book text is not available here
                 for num in set(re.findall(r"\d{3,5}", q)):
                     check(num in NORM[book],
                           "%s quotes %s, a number %s prints" % (g["id"], book, num))

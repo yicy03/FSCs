@@ -47,8 +47,9 @@ def _strength_label(rel, intensity_hint):
     return measured
 
 
-def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
+def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None):
     """Return distinct witnesses for each required band, plus optional support."""
+    widths = widths or {}
     tol = rule.get("tolerance", tol)
     if any(_band_matches(peaks, *window, tol) for window in rule.get("exclude", [])):
         return False, []
@@ -145,6 +146,40 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=()):
             if not _band_matches(peaks, w[0], w[1], tol):
                 all_present = False
                 break
+        if all_present:
+            # The signature may state how STRONG its bands must be and how
+            # WIDE they must be.  Without those the signature is a window
+            # alone, and a window alone is not a group: the carboxylic
+            # acid's O-H envelope is 2500-3300, which also holds every
+            # C-H stretch, so a spectrum with a C-H band at 2881 and an
+            # amide carbonyl was being read as an acid.  Mayo Ch. 6 IV.B
+            # calls the acid's O-H "VERY broad", so the signature asks
+            # for a BAND, and the measured width is what tells it apart
+            # from a C-H stretch.
+            floor = signature.get("min_relative")
+            if floor is not None:
+                best = 0.0
+                for w in signature.get("bands", []):
+                    for p in _band_matches(peaks, w[0], w[1], tol):
+                        best = max(best, p.get("relative", 0.0))
+                if best < floor:
+                    all_present = False
+            maxw = signature.get("max_width")
+            if all_present and maxw is not None:
+                widest = 0.0
+                for w in signature.get("bands", []):
+                    for p in _band_matches(peaks, w[0], w[1], tol):
+                        widest = max(widest, widths.get(p["wavenumber"]) or 0.0)
+                if widest <= maxw:
+                    all_present = False
+            minw = signature.get("min_width")
+            if all_present and minw is not None:
+                widest = 0.0
+                for w in signature.get("bands", []):
+                    for p in _band_matches(peaks, w[0], w[1], tol):
+                        widest = max(widest, widths.get(p["wavenumber"]) or 0.0)
+                if widest < minw:
+                    all_present = False
         if all_present:
             return False, []
     return True, matched
@@ -517,9 +552,11 @@ def _lattice_note(wn):
     return None
 
 
-def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
+def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
+                    widths=None):
     """Structural conclusions following the book's diagnostic logic."""
     opts = opts or {}
+    widths = widths or {}
     findings = []
     seen = set()
     # the classes the user said the sample contains (unknown keys are dropped)
@@ -603,7 +640,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None):
                 available = carbonyl_peaks
             if rule.get("demote_ir") and spectrum != "ir":
                 continue
-            ok, matched = _rule_matches(rule, available, tol, carbonyl, overtones)
+            ok, matched = _rule_matches(rule, available, tol, carbonyl, overtones,
+                                       widths=widths)
             if not ok:
                 continue
             if category == "aromatic_substitution":
@@ -1048,7 +1086,7 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
             x, y, a["wavenumber"], orientation=orientation)
 
     findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
-                                opts=opts)
+                                opts=opts, widths=widths)
 
     # what the user said the sample contains, checked against the evidence
     expected_check = check_expected(assignments, findings, opts.get("expect"))

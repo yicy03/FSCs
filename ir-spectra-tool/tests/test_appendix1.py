@@ -29,7 +29,7 @@ sys.path.insert(0, ROOT)
 
 from irana import interpret              # noqa: E402
 
-RECORDS = "/Users/chenyiyi/.hermes/cache/scratch/appendix1.json"
+RECORDS = os.path.expanduser("~/ir-spectra-books/appendix1.json")
 
 FAILS = []
 CHECKS = 0

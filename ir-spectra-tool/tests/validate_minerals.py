@@ -31,7 +31,7 @@ sys.path.insert(0, ROOT)
 from irana import knowledge as kb        # noqa: E402
 from irana import interpret              # noqa: E402
 
-SPECTRA = "/Users/chenyiyi/.hermes/cache/scratch/mineral_spectra.json"
+SPECTRA = os.path.expanduser("~/ir-spectra-books/mineral_spectra.json")
 
 # Groups the mineral families must contain, keyed by a formula test.
 FORMULA_GROUPS = [

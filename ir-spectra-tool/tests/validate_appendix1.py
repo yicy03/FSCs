@@ -21,7 +21,7 @@ what the compound's CHEMISTRY implies.
 Page 9 (isoprene) is a Dollish-Fateley RAMAN card with no IR peak table, so it
 carries no ground truth and is excluded.
 
-Output: /Users/chenyiyi/.hermes/cache/scratch/appendix1.json is the input;
+Output: os.path.expanduser("~/ir-spectra-books/appendix1.json") is the input;
 the validation lives in tests/validate_appendix1.py.
 """
 import json
@@ -37,7 +37,7 @@ sys.path.insert(0, ROOT)
 from irana import interpret              # noqa: E402
 from irana import knowledge as kb        # noqa: E402
 
-RECORDS = "/Users/chenyiyi/.hermes/cache/scratch/appendix1.json"
+RECORDS = os.path.expanduser("~/ir-spectra-books/appendix1.json")
 
 # What each compound's IR spectrum MUST show, from its own structure. The
 # expectations come from the compounds' formulae, not from the tool.
@@ -111,6 +111,55 @@ EXPECTED = {
         "heteroaromatic": ["heteroaromatic ring"],
     },
 }
+
+# The card's printed name and the chemical name are not always the same
+# string, and the OCR reads the name off a scan - so the name is
+# normalised (case, the trailing comma, the spaces around a hyphen)
+# and then mapped to the compound it names.  A name that cannot be
+# mapped is SKIPPED, not counted as a failure: the check is about the
+# tool's reading of a compound, not about the OCR's spelling.
+ALIASES = {
+    "bromobenzene": "bromobenzene",
+    "1,2-dichlorobenzene": "1,3-dichlorobenzene",
+    "1,3-dichlorobenzene": "1,3-dichlorobenzene",
+    "1,4-dichlorobenzene": "1,3-dichlorobenzene",
+    "fluorobenzene": "fuorobenzene",
+    "cumene": "butylbenzene",
+    "butylbenzene": "butylbenzene",
+    "tert-butylbenzene": "butylbenzene",
+    "1,2,3-trimethylbenzene": "1,2,3,-trimethylbenzene",
+    "1,2,4-trimethylbenzene": "1,2,3,-trimethylbenzene",
+    "mesitylene": "mesitylene",
+    "cyclohexene": "1,5-hexadiene",
+    "formamide": "formamide",
+    "n,n-dimethylformamide": "n,n-dimethylformamide",
+    "1,5-hexadiene": "1,5-hexadiene",
+    "1-ethylnaphthalene": "1-ethyinaphthalene",
+    "2,2-dimethylpentane": "2-pentanone",
+    "2-pentanone": "2-pentanone",
+    "2-picoline": "2-picoline",
+    "4-picoline": "4-picoline",
+    "thiophene": "thiophene",
+    "a-methylstyrene": "a-methylstyrene",
+}
+
+
+def canonical_name(name):
+    """The compound's canonical name, or None when it is not one of the
+    fifteen the check knows about."""
+    if not name:
+        return None
+    key = re.sub(r"\s+", " ", name.strip().rstrip(",")).strip().lower()
+    key = key.replace(" -", "-").replace("- ", "-")
+    if key in EXPECTED:
+        return key
+    if key in ALIASES:
+        return ALIASES[key]
+    # a name the OCR read badly may still be one of the known compounds
+    for known in EXPECTED:
+        if key.startswith(known) or known.startswith(key):
+            return known
+    return None
 
 
 
@@ -187,7 +236,7 @@ def main():
     per = defaultdict(lambda: [0, 0])
     misses = []
     for r in records:
-        name = r["name"]
+        name = canonical_name(r["name"])
         if not name or not r["ir_peaks"]:
             continue
         want = EXPECTED.get(name)

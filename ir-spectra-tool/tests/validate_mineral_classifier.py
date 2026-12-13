@@ -21,7 +21,7 @@ sys.path.insert(0, ROOT)
 
 from irana import minerals as mineral_mod   # noqa: E402
 
-SPECTRA = "/Users/chenyiyi/.hermes/cache/scratch/mineral_spectra.json"
+SPECTRA = os.path.expanduser("~/ir-spectra-books/mineral_spectra.json")
 
 # formula substring -> family (first match wins; order matters)
 FORMULA_FAMILY = [
@@ -41,11 +41,19 @@ FORMULA_FAMILY = [
 ]
 
 
-def true_family(title):
-    """The mineral family implied by the chemical formula."""
-    # take the formula part: after the mineral name, in parentheses
-    m = re.search(r"\(([^()]*)\)", title)
-    formula = m.group(1) if m else title
+def true_family(spectrum):
+    """The mineral family implied by the chemical formula.
+
+    The formula is the ground truth, and the extractor stores it in its
+    own field.  The older form - the formula inside the title, in
+    parentheses - is still accepted, so a hand-made record keeps
+    working.
+    """
+    formula = spectrum.get("formula") or ""
+    if not formula:
+        title = spectrum.get("title") or ""
+        m = re.search(r"\(([^()]*)\)", title)
+        formula = m.group(1) if m else title
     for pat, fam in FORMULA_FAMILY:
         if re.search(pat, formula):
             return fam
@@ -57,6 +65,11 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
+    # the ground truth may not have been extracted on this machine: the
+    # check is then SKIPPED, not failed - and never a crash
+    if not os.path.exists(SPECTRA):
+        print("missing %s - run tests/extract_minerals.py first" % SPECTRA)
+        return 2
     with open(SPECTRA, encoding="utf-8") as fh:
         spectra = json.load(fh)
     if args.limit:
@@ -72,7 +85,7 @@ def main():
     top3 = 0
     tried = 0
     for s in spectra:
-        fam = true_family(s["title"])
+        fam = true_family(s)
         if not fam or fam not in mineral_mod.CLASSIFIER:
             continue
         tried += 1

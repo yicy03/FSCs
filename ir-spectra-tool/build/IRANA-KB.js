@@ -1341,15 +1341,20 @@ const KB = {
      "requires_min_relative": 0.2,
      "requires_note": "Mayo Ch. 8 I.D.1.b: in a primary amide the Amide II band IS the NH2 scissoring, and 'it may be hidden under amide I or may be only a shoulder on it'. So the scissoring may sit below 1630-1620 - an aryl amide's lands near 1560 - and the partner window is widened to 1590-1650. It must still be a real absorption (Mayo Ch. 8 I.A.1: these bands are all vs or s in the IR).",
      "exclude_signature": {
-      "name": "a carboxylic acid",
+      "name": "the carboxylic acid dimer",
       "bands": [
        [
-        2550,
-        3100
+        2900,
+        3200
+       ],
+       [
+        930,
+        960
        ]
       ],
       "min_relative": 0.15,
-      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000. An amide has no such band - its N-H stretches are at 3200-3400 and are sharp - so the acid's signature excludes the amide: the NIST acrylic acid vapour has a band at 3000 cm^-1 and its C=O at 1707 was being read as a primary amide."
+      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000, AND by the 'dimer band' near 950 cm^-1 - 'The band occurs ONLY for the dimer'.  The O-H window alone is not the acid: it also holds every C-H stretch, and a spectrum with a C-H band at 2881 and an amide carbonyl was being read as an acid, so the amide was dropped (the printed formamide spectrum has its amide at 1682 and 1604).  The acid is therefore excluded by the acid's TWO-BAND signature, the same one the ketone rule uses.",
+      "rules_note": "The signature is the acid's TWO-BAND signature, as the ketone rule uses: the broad O-H envelope AND the ~950 cm^-1 dimer band.  The O-H window on its own is not the acid, because it also holds every C-H stretch."
      }
     },
     {
@@ -1365,15 +1370,20 @@ const KB = {
      ],
      "tolerance": 25,
      "exclude_signature": {
-      "name": "a carboxylic acid",
+      "name": "the carboxylic acid dimer",
       "bands": [
        [
-        2550,
-        3100
+        2900,
+        3200
+       ],
+       [
+        930,
+        960
        ]
       ],
       "min_relative": 0.15,
-      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000. An amide has no such band - its N-H stretches are at 3200-3400 and are sharp - so the acid's signature excludes the amide: the NIST acrylic acid vapour has a band at 3000 cm^-1 and its C=O at 1707 was being read as a primary amide."
+      "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000, AND by the 'dimer band' near 950 cm^-1 - 'The band occurs ONLY for the dimer'.  The O-H window alone is not the acid: it also holds every C-H stretch, and a spectrum with a C-H band at 2881 and an amide carbonyl was being read as an acid, so the amide was dropped (the printed formamide spectrum has its amide at 1682 and 1604).  The acid is therefore excluded by the acid's TWO-BAND signature, the same one the ketone rule uses.",
+      "rules_note": "The signature is the acid's TWO-BAND signature, as the ketone rule uses: the broad O-H envelope AND the ~950 cm^-1 dimer band.  The O-H window on its own is not the acid, because it also holds every C-H stretch."
      }
     },
     {

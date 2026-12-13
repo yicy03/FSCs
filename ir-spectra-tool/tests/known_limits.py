@@ -54,13 +54,22 @@ CASES = [
     ("thiophene", "a carboxylate and a heteroaromatic ring",
      "the ring band at 1598 cm^-1 is inside the amide's window, and the "
      "thiophene's own ring stretches are the heteroaromatic ones."),
-    ("acetamide", "no amide",
-     "the Amide I at 1683 cm^-1 is inside the carboxylic acid's "
-     "signature window, and the amide's own N-H stretches sit in it too."),
+    ("acetamide", "no ester",
+     "the acetamide's Amide I at 1683 cm^-1 and its C-O stretch share "
+     "their windows with the acetate's, so an ester is offered as well."),
     ("dimethylformamide", "no amide",
      "the tertiary amide's Amide I at 1679 cm^-1 has no amide II and no "
      "N-H, so the C-N stretch at 1256 is the only partner, and that "
      "window is shared with several other groups."),
+    ("formamide", "no secondary amide, no two-amide reading",
+     "the amide region of a GAS-PHASE primary amide is one CONTINUOUS "
+     "envelope: every five cm^-1 from 1694 down to 1555 carries an "
+     "absorption between 24 % and 100 % of the spectrum's strongest "
+     "band, so there is no valley to separate the Amide I from the "
+     "NH2 scissoring.  The primary amide is read correctly, but the "
+     "secondary-amide and the two-amide rules find a 'band' in the "
+     "envelope and fire as well - a band-set rule needs a resolved "
+     "partner, and this spectrum cannot resolve one."),
 ]
 
 

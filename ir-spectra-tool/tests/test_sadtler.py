@@ -30,7 +30,7 @@ sys.path.insert(0, ROOT)
 
 from irana import interpret              # noqa: E402
 
-MATCHED = "/Users/chenyiyi/.hermes/cache/scratch/sadtler_matched.json"
+MATCHED = os.path.expanduser("~/ir-spectra-books/sadtler_matched.json")
 
 FAILS = []
 CHECKS = 0

@@ -48,7 +48,7 @@ sys.path.insert(0, ROOT)
 from irana import interpret              # noqa: E402
 from irana import knowledge as kb        # noqa: E402
 
-MATCHED = "/Users/chenyiyi/.hermes/cache/scratch/sadtler_matched.json"
+MATCHED = os.path.expanduser("~/ir-spectra-books/sadtler_matched.json")
 
 # The book's chapter numbers for this selection (from the Chapter 18
 # contents): 6 alkenes, 7 alkynes, 8 nitriles, 9 carbonyls, 10 amines,
