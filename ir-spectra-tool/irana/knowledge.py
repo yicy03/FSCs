@@ -176,10 +176,6 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
             # its window must be punished enough that the generic
             # "sp2 C-H" region 3100-3000 cannot beat the specific
             # terminal =CH2 stretch at 3080.
-            if span > MAX_GROUP_WIDTH:
-                width_factor = 60.0 / (60.0 + width)
-            else:
-                width_factor = (1.0 + 60.0 / (60.0 + width)) / 2.0
             # The score is a PENALTY: a LOWER score is the better match,
             # and the ranking sorts it ascending.  The formula is the
             # ORIGINAL one - (1 - 0.55*centrality^2) * (1 + width/60) *
@@ -261,13 +257,10 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
             partner_ex = group.get("exclude_signature_partner")
             blocked = set()
             if partner_ex and partner_ex.get("bands"):
-                present = True
-                for w in partner_ex["bands"]:
-                    lo, hi = min(w), max(w)
-                    if not any(lo - 12 <= wn <= hi + 12 for wn in others) \
-                       and not (lo - 12 <= band["lo"] <= hi + 12):
-                        present = False
-                        break
+                witnesses = [[wn for wn in list(others) + [wavenumber]
+                              if min(w) - 12 <= wn <= max(w) + 12]
+                             for w in partner_ex["bands"]]
+                present = distinct_matches(witnesses) is not None
                 if present:
                     for w in partner_ex["bands"]:
                         lo, hi = min(w), max(w)
@@ -295,6 +288,15 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
                     usable[index] = [wn for wn in row
                                      if relatives.get(wn) is None or relatives[wn] >= floor]
             supported = distinct_matches(usable) is not None
+            # Alternative windows corroborate the structure without granting
+            # the paired priority of a specific multi-band signature. By
+            # default they also gate the band reading; see standalone_reading.
+            alternatives = band.get("requires_any") or []
+            corroborated = not alternatives or any(
+                    min(pair) <= wn <= max(pair) and wn not in blocked
+                    and (not relatives or relatives.get(wn) is None
+                         or relatives[wn] >= (partner_floor or 0))
+                    for pair in alternatives for wn in others)
             # the band is TOO STRONG for this range's group, so this
             # range cannot claim it at all
             if too_strong:
@@ -352,24 +354,29 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
             # spectrum that shows an amide carbonyl.
             exclusion = group.get("exclude_signature")
             if exclusion and exclusion.get("bands"):
-                present = True
+                witnesses = []
                 # the signature may require a REAL band: a weak band in
                 # the signature's window is not the group it names.  The
                 # NIST diethyl ether vapour has weak rotational bands at
                 # 1688, 1729 and 1757 cm^-1, and a bare carbonyl
                 # signature excluded the ether from its own C-O-C band.
                 sig_floor = exclusion.get("min_relative")
-                for w in exclusion["bands"]:
+                sig_tol = exclusion.get("tolerance", 12)
+                for index, w in enumerate(exclusion["bands"]):
                     lo, hi = min(w), max(w)
-                    hits = [v for v in others if lo - 12 <= v <= hi + 12]
+                    hits = [v for v in others if lo - sig_tol <= v <= hi + sig_tol]
+                    # An overlapping required partner is not independent
+                    # evidence for the competing signature (e.g. SO2/NO2).
+                    excluded_windows = [windows[i] for i in
+                        exclusion.get("outside_requires", {}).get(str(index), [])]
+                    hits = [v for v in hits if not any(
+                        min(window) <= v <= max(window) for window in excluded_windows)]
                     if sig_floor and relatives:
                         hits = [v for v in hits
                                 if relatives.get(v) is None
                                 or relatives.get(v) >= sig_floor]
-                    if not hits:
-                        present = False
-                        break
-                if present:
+                    witnesses.append(hits)
+                if distinct_matches(witnesses) is not None:
                     supported = False
             # A single RANGE can carry its own exclusion: the nitrate window
             # (1640-1620) is where the primary amine's NH2 scissoring lies
@@ -379,7 +386,7 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
             # exclusion looks at every observed band, not only the others.
             range_exclusion = band.get("exclude_signature")
             if range_exclusion and range_exclusion.get("bands"):
-                present = True
+                witnesses = []
                 range_floor = range_exclusion.get("min_relative")
                 for w in range_exclusion["bands"]:
                     lo, hi = min(w), max(w)
@@ -389,17 +396,25 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
                         hits = [v for v in hits
                                 if relatives.get(v) is None
                                 or relatives.get(v) >= range_floor]
-                    if not hits:
-                        present = False
-                        break
-                if present:
+                    witnesses.append(hits)
+                if distinct_matches(witnesses) is not None:
                     supported = False
+            # A narrow band reading need not establish the whole structure.
+            # Only the alternative corroboration may be optional for that
+            # reading; required partners, shape/intensity and vetoes still apply.
+            reading_supported = supported and (corroborated or band.get("standalone_reading"))
             out.append({"group": group, "range": band, "score": score, "distance": distance,
                         "specificity": span, "region_only": span > MAX_GROUP_WIDTH,
-                        "supported": supported, "caution": caution, "broad": bool(caution or
+                        "supported": supported and corroborated, "caution": caution, "broad": bool(caution or
                             band.get("tentative") or
-                            (band.get("region") and _region_has_specific(out, group, band))
-                            or span > MAX_GROUP_WIDTH or not supported)})
+                            span > MAX_GROUP_WIDTH or not reading_supported)})
+
+    # Evaluate against one complete, unchanged candidate set. Applying a
+    # demotion must not change the evidence seen by a later region.
+    regions_to_demote = [hit for hit in out if hit["range"].get("region")
+                         and _region_has_specific(out, hit["group"], hit["range"])]
+    for hit in regions_to_demote:
+        hit["broad"] = True
 
     overtone = any(hit["group"]["id"] == "oop_overtone" and hit["supported"] for hit in out)
     nitrile = any(hit["group"]["id"] == "nitrile" for hit in out)
@@ -499,13 +514,10 @@ def diagnostic_hits(wavenumber):
     out = []
     for dname, block in DIAG.items():
         for rule in block["rules"]:
-            windows = rule.get("bands", [])
-            if not windows:
-                continue
-            lo, hi = windows[0]
-            if lo > hi:
-                lo, hi = hi, lo
-            if lo - 12 <= wavenumber <= hi + 12:
+            windows = rule.get("strong_band") or rule.get("bands", [])[:1]
+            if windows and isinstance(windows[0], (int, float)):
+                windows = [windows]
+            if any(min(w) - 12 <= wavenumber <= max(w) + 12 for w in windows):
                 out.append({"category": dname, "then": rule["then"],
                             "source": block.get("source", "")})
     return out

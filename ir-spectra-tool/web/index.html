@@ -53,7 +53,7 @@
   td.wn { font-family:var(--mono); color:var(--accent); white-space:nowrap; }
   td.cand { color:var(--fg); }
   td.cand .meta { color:var(--muted); font-size:11.5px; display:block; margin-top:2px; }
-  td.cand .caution { color:var(--warn); font-size:11.5px; display:block; margin-top:3px; }
+  .caution { color:var(--warn); font-size:11.5px; display:block; margin-top:3px; }
   td.cand .src { margin:0; font-size:11px; }
   .none { color:var(--muted); font-style:italic; }
   .finding { border-left:3px solid var(--accent2); padding:8px 0 8px 13px; margin-bottom:13px; }
@@ -119,6 +119,7 @@
     <h2 id="plotTitle">Absorbance spectrum</h2>
     <canvas id="plot"></canvas>
     <div class="note" id="plotNote"></div>
+    <div id="prepNotes" class="caution" aria-live="polite"></div>
   </div>
 
   <div class="card" id="walkCard" style="display:none">
@@ -172,26 +173,25 @@ drop.addEventListener("drop", e => handleFiles([...e.dataTransfer.files]));
 
 function handleFiles(list) {
   if (!list.length) return;
-  const wantRaman = document.getElementById("raman").checked;
-  if (wantRaman) {
-    if (list.length >= 2) { irFile = list[0]; ramanFile = list[1]; }
-    else { irFile = list[0]; ramanFile = null; }
-  } else {
-    irFile = list[0];
-    ramanFile = list.length > 1 ? list[1] : null;
-  }
-  filesDiv.innerHTML = `IR: <b>${esc(irFile.name)}</b>` +
-    (ramanFile ? ` &nbsp; Raman: <b>${esc(ramanFile.name)}</b>` : "");
+  irFile = list[0];
+  ramanFile = list.length >= 2 ? list[1] : null;
+  updateFilesLabel();
   analyze();
 }
 
-["optAutoAbs","optBaseline","optAtr","optOrganomet"].forEach(id => {
-  document.getElementById(id).addEventListener("change", () => { if (irFile) analyze(); });
+function updateFilesLabel() {
+  filesDiv.innerHTML = irFile ? `IR: <b>${esc(irFile.name)}</b>` +
+    (ramanFile && document.getElementById("raman").checked ? ` &nbsp; Raman: <b>${esc(ramanFile.name)}</b>` : "") : "";
+}
+
+["optAutoAbs","optBaseline","optAtr","optOrganomet","tol","raman"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => { updateFilesLabel(); if (irFile) analyze(); });
 });
 
 document.getElementById("reset").onclick = () => {
+  document.getElementById("prepNotes").textContent = "";
   irFile = ramanFile = null; fileInput.value = ""; filesDiv.innerHTML = "";
-  ["plotCard","findCard","assignCard"].forEach(id => document.getElementById(id).style.display="none");
+  ["plotCard","findCard","assignCard","walkCard"].forEach(id => document.getElementById(id).style.display="none");
   errDiv.textContent = "";
 };
 
@@ -200,7 +200,7 @@ async function analyze() {
   errDiv.textContent = "";
   const fd = new FormData();
   fd.append("spectrum", irFile);
-  if (ramanFile) fd.append("raman", ramanFile);
+  if (ramanFile && document.getElementById("raman").checked) fd.append("raman", ramanFile);
   fd.append("tolerance", document.getElementById("tol").value || "6");
   fd.append("auto_abs", document.getElementById("optAutoAbs").checked ? "1" : "0");
   fd.append("baseline", document.getElementById("optBaseline").checked ? "1" : "0");
@@ -217,6 +217,7 @@ async function analyze() {
 }
 
 function render(res) {
+  document.getElementById("prepNotes").textContent = (res.prep_notes || []).join(" · ");
   document.getElementById("plotTitle").textContent =
     res.orientation === "transmittance" ? "Transmittance spectrum (%T)" : "Absorbance spectrum";
   document.getElementById("plotCard").style.display = "";
@@ -233,48 +234,49 @@ function render(res) {
   ctx.clearRect(0, 0, w, h);
   if (!res.spectrum || res.spectrum.length < 2) {
     document.getElementById("plotNote").textContent = "no plottable data";
-    return;
+  } else {
+    const xs = res.spectrum.map(p => p[0]), ys = res.spectrum.map(p => p[1]);
+    const xmin = Math.min(...xs), xmax = Math.max(...xs);
+    const ymin = Math.min(...ys), ymax = Math.max(...ys);
+    const X = v => 44 + (xmax - v) / ((xmax - xmin) || 1) * (w - 60);
+    const Y = v => h - 34 - (v - ymin) / ((ymax - ymin) || 1) * (h - 50);
+
+    // axes
+    ctx.strokeStyle = "#2b303b"; ctx.fillStyle = "#949cad";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(40, 12); ctx.lineTo(40, h - 32); ctx.lineTo(w - 12, h - 32); ctx.stroke();
+    for (let v = 4000; v >= 400; v -= 400) {
+      if (v > xmax || v < xmin) continue;
+      const x = X(v);
+      ctx.beginPath(); ctx.moveTo(x, h - 32); ctx.lineTo(x, h - 27); ctx.stroke();
+      ctx.fillText(String(v), x - 14, h - 15);
+    }
+    ctx.fillText("wavenumber / cm⁻¹", w - 130, h - 15);
+
+    // curve
+    ctx.strokeStyle = "#6ea8fe"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    res.spectrum.forEach((p, i) => { const x = X(p[0]), y = Y(p[1]); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); });
+    ctx.stroke();
+
+    // peak markers
+    ctx.fillStyle = "#7ee0b8";
+    res.peaks.forEach(p => {
+      /* mark the peak on the PLOTTED curve: the server sends the
+         coordinates of the plotted point, because the curve is downsampled
+         and the peak's index into the full spectrum does not index it. The
+         intensity belongs to the original spectrum, which is not on this
+         axis once the spectrum has been converted or baseline-corrected. */
+      const px = (p.plot_x !== undefined) ? p.plot_x : p.wavenumber;
+      const py = (p.plot_y !== undefined) ? p.plot_y : p.intensity;
+      ctx.beginPath(); ctx.arc(X(px), Y(py), 3, 0, 7); ctx.fill();
+    });
+    document.getElementById("plotNote").textContent =
+      `${res.n_peaks} peaks detected in ${res.total_points ?? res.spectrum.length} points` +
+      (res.raman_points ? `; Raman spectrum with ${res.raman_points} points` : "");
+
   }
-  const xs = res.spectrum.map(p => p[0]), ys = res.spectrum.map(p => p[1]);
-  const xmin = Math.min(...xs), xmax = Math.max(...xs);
-  const ymin = Math.min(...ys), ymax = Math.max(...ys);
-  const X = v => 44 + (xmax - v) / (xmax - xmin) * (w - 60);
-  const Y = v => h - 34 - (v - ymin) / ((ymax - ymin) || 1) * (h - 50);
-
-  // axes
-  ctx.strokeStyle = "#2b303b"; ctx.fillStyle = "#949cad";
-  ctx.font = "11px ui-monospace, monospace";
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(40, 12); ctx.lineTo(40, h - 32); ctx.lineTo(w - 12, h - 32); ctx.stroke();
-  for (let v = 4000; v >= 400; v -= 400) {
-    if (v > xmax || v < xmin) continue;
-    const x = X(v);
-    ctx.beginPath(); ctx.moveTo(x, h - 32); ctx.lineTo(x, h - 27); ctx.stroke();
-    ctx.fillText(String(v), x - 14, h - 15);
-  }
-  ctx.fillText("wavenumber / cm⁻¹", w - 130, h - 15);
-
-  // curve
-  ctx.strokeStyle = "#6ea8fe"; ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  res.spectrum.forEach((p, i) => { const x = X(p[0]), y = Y(p[1]); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); });
-  ctx.stroke();
-
-  // peak markers
-  ctx.fillStyle = "#7ee0b8";
-  res.peaks.forEach(p => {
-    /* mark the peak on the PLOTTED curve: the server sends the
-       coordinates of the plotted point, because the curve is downsampled
-       and the peak's index into the full spectrum does not index it. The
-       intensity belongs to the original spectrum, which is not on this
-       axis once the spectrum has been converted or baseline-corrected. */
-    const px = (p.plot_x !== undefined) ? p.plot_x : p.wavenumber;
-    const py = (p.plot_y !== undefined) ? p.plot_y : p.intensity;
-    ctx.beginPath(); ctx.arc(X(px), Y(py), 3, 0, 7); ctx.fill();
-  });
-  document.getElementById("plotNote").textContent =
-    `${res.n_peaks} peaks detected in ${res.spectrum.length} points` +
-    (res.raman_points ? `; Raman spectrum with ${res.raman_points} points` : "");
 
   // --- region walkthrough ---
   const walk = document.getElementById("walkthrough");
@@ -298,7 +300,7 @@ function render(res) {
     }).join("");
   }
 
-  <!-- --- findings --- -->
+  // --- findings ---
   const f = document.getElementById("findings");
   if (!res.findings.length) {
     f.innerHTML = '<div class="none">No structural conclusions from the bands found.</div>';
@@ -323,7 +325,7 @@ function render(res) {
       return `<tr><td class="wn">${esc(a.wavenumber.toFixed(1))}</td>
               <td class="cand"><span class="none">no group frequency matches</span>${notes}</td></tr>`;
     }
-    const cands = a.candidates.map(c => {
+    const renderCandidate = c => {
       const meta = `${esc(c.range)} cm⁻¹ · stated ${esc(c.stated_intensity||"?")} · measured ${esc(c.measured)}` +
                    (a.shape && a.shape.shape && a.shape.shape !== 'unknown'
                       ? ` · ${esc(a.shape.shape)} (FWHM ${esc(a.shape.width)} cm⁻¹)` : "") +
@@ -331,7 +333,14 @@ function render(res) {
                    (c.caution ? `<span class="caution">⚠ ${esc(c.caution)}</span>` : "") +
                    (c.source ? `<span class="meta src">source: ${esc(c.source)}</span>` : "");
       return `<div><span class="hit">${esc(c.name)}</span><span class="meta">${meta}</span></div>`;
-    }).join("");
+    };
+    const groups = [
+      ["Primary candidates", a.candidates.filter(c => !c.broad && !c.mineral)],
+      ["Also possible (broad ranges; not proof on their own)", a.candidates.filter(c => c.broad && !c.mineral)],
+      ["Mineral candidates (require supporting bands)", a.candidates.filter(c => c.mineral)]
+    ];
+    const cands = groups.filter(([,items]) => items.length).map(([label,items]) =>
+      `<div class="meta">${esc(label)}</div>${items.map(renderCandidate).join("")}`).join("");
     const notes = (a.structure_notes||[]).map(n => `<span class="meta">→ ${esc(n.then)}</span>`).join("");
     return `<tr><td class="wn">${esc(a.wavenumber.toFixed(1))}</td><td class="cand">${cands}${notes}</td></tr>`;
   }).join("");

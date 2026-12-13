@@ -53,8 +53,8 @@ class RawOrientation(unittest.TestCase):
             with self.subTest(path=path.name):
                 unit = re.search(r'^##YUNITS=(.*)$', path.read_text().split('##XYDATA=')[0], re.M)[1].strip()
                 expected = units[unit] or (DOWN if path.stem in ('pyridine', 'thiophene') else UP)
-                old = self.check_readers(path, js, units[unit], expected)
-                self.assertEqual(old, UP if path.stem == 'methyl_phenyl_sulfone' else expected)
+                inferred = self.check_readers(path, js, units[unit], expected)
+                self.assertEqual(inferred, expected)
 
     def test_header_precedence(self):
         rows = '\n'.join(f'{2000 - index} {int(index == 8)}' for index in range(20))

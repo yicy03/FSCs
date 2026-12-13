@@ -30,7 +30,10 @@ class RoundSeven(unittest.TestCase):
     def test_retained_verdicts(self):
         for sample in ("blind/methyl_phenyl_sulfone", "blind2/benzenesulfonamide", "nist/thiophene"):
             with self.subTest(sample=sample):
-                self.assertEqual(verdict(sample, "sulfur")["status"], "overlapped")
+                # The complete NH2/SO2/N-H signature now supplies a structural
+                # candidate without promoting the sulfur subtype's band rank.
+                expected = "found" if sample == "blind2/benzenesulfonamide" else "overlapped"
+                self.assertEqual(verdict(sample, "sulfur")["status"], expected)
         amide = verdict("nist/dimethylformamide", "amide")
         self.assertEqual(amide["status"], "possible")
         for subclass in ("Primary:", "Secondary:", "Tertiary:"):

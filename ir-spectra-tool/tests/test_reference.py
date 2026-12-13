@@ -61,7 +61,9 @@ class ReferenceTableTests(unittest.TestCase):
     def test_one_row_per_group(self):
         rows = knowledge.reference_table("ir")
         self.assertEqual(sorted(r["id"] for r in rows),
-                         sorted(g["id"] for g in knowledge.GROUPS))
+                         sorted(g["id"] for g in knowledge.GROUPS
+                                if g.get("spectrum", "ir") == "ir"))
+        self.assertNotIn("arom_v12_raman", {r["id"] for r in rows})
 
     def test_rows_run_from_the_high_wavenumber_end_down(self):
         tops = [max(r["hi"] for r in row["ranges"])
@@ -143,7 +145,7 @@ class CliReferenceTests(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         import json
         rows = json.loads(out.stdout)
-        self.assertEqual(len(rows), len(knowledge.GROUPS))
+        self.assertEqual(rows, knowledge.reference_table("ir"))
 
 
 if __name__ == "__main__":

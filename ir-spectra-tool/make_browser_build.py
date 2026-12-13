@@ -77,9 +77,6 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          suite (tests/experiment_score.py).  A range wider than
          max_group_width is a REGION rather than a band, and it is capped
          so that it cannot dominate. */
-      const widthFactor = specificity > MAX_GROUP_WIDTH
-        ? 60.0 / (60.0 + width)
-        : (1.0 + 60.0 / (60.0 + width)) / 2.0;
       let score = ((1 - 0.75 * Math.pow(centrality, 1.5))
                  * (1.0 + Math.pow(width / 60.0, 1.5)) * 100);
       /* The score is a PENALTY: a LOWER score is the better match, and
@@ -117,13 +114,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       const partnerEx = group.exclude_signature_partner;
       const blocked = new Set();
       if (partnerEx && partnerEx.bands) {
-        let present = true;
-        for (const w of partnerEx.bands) {
-          const lo = Math.min(...w), hi = Math.max(...w);
-          const inOthers = others.some(value => value >= lo - 12 && value <= hi + 12);
-          const inSelf = range.lo >= lo - 12 && range.lo <= hi + 12;
-          if (!inOthers && !inSelf) { present = false; break; }
-        }
+        const witnesses = partnerEx.bands.map(w => [...others, wn].filter(value =>
+          value >= Math.min(...w) - 12 && value <= Math.max(...w) + 12));
+        const present = distinctMatches(witnesses) !== null;
         if (present) {
           for (const w of partnerEx.bands) {
             const lo = Math.min(...w), hi = Math.max(...w);
@@ -156,7 +149,13 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
           return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
         });
       }
+      // Alternative windows corroborate the structure without paired priority.
+      // By default they also gate the band reading; see standalone_reading.
+      const alternatives = range.requires_any || [];
       const supported = distinctMatches(partnerOptions) !== null;
+      const corroborated = !alternatives.length || alternatives.some(pair => others.some(value =>
+          value >= Math.min(...pair) && value <= Math.max(...pair) && !blocked.has(value) &&
+          (!relatives || relatives[value] == null || relatives[value] >= (partnerFloor || 0))));
       /* the band is TOO STRONG for this range's group, so this range
          cannot claim it at all */
       let ownSupported = tooStrong ? false : supported;
@@ -174,7 +173,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          (Mayo Ch. 6 III.A), so the free-O-H range carries a floor: a
          WEAK band above 3600 is not an O-H. */
       const rangeFloor = range.min_relative;
-      const floor = rangeFloor !== undefined ? rangeFloor : ownFloor;
+      const floor = rangeFloor ?? ownFloor;
       if (floor && relatives) {
         const rel = relatives[wn];
         if (rel !== undefined && rel < floor) ownSupported = false;
@@ -201,22 +200,28 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       const groupExclusion = group.exclude_signature;
       let groupSupported = ownSupported;
       if (groupExclusion && groupExclusion.bands && groupExclusion.bands.length) {
-        let present = true;
+        const witnesses = [];
         /* the signature may require a REAL band: a weak band in the
            signature's window is not the group it names. */
         const sigFloor = groupExclusion.min_relative;
-        for (const w of groupExclusion.bands) {
+        const sigTol = groupExclusion.tolerance ?? 12;
+        for (const [index, w] of groupExclusion.bands.entries()) {
           const lo = Math.min(...w), hi = Math.max(...w);
-          let hits = others.filter(value => value >= lo - 12 && value <= hi + 12);
+          let hits = others.filter(value => value >= lo - sigTol && value <= hi + sigTol);
+          // Overlapping required partners are not independent signature evidence.
+          const excludedWindows = (groupExclusion.outside_requires?.[index] || [])
+            .map(i => range.requires[i]);
+          hits = hits.filter(value => !excludedWindows.some(window =>
+            Math.min(...window) <= value && value <= Math.max(...window)));
           if (sigFloor && relatives) {
             hits = hits.filter(value => {
               const rel = relatives[value];
               return rel === undefined || rel >= sigFloor;
             });
           }
-          if (!hits.length) { present = false; break; }
+          witnesses.push(hits);
         }
-        if (present) groupSupported = false;
+        if (distinctMatches(witnesses) !== null) groupSupported = false;
       }
       /* A single RANGE can carry its own exclusion: the nitrate window
          (1640-1620) is where the primary amine's NH2 scissoring lies
@@ -224,7 +229,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          amine's own signature is present. */
       const rangeExclusion = range.exclude_signature;
       if (rangeExclusion && rangeExclusion.bands && rangeExclusion.bands.length) {
-        let present = true;
+        const witnesses = [];
         const rangeFloor = rangeExclusion.min_relative;
         for (const w of rangeExclusion.bands) {
           const lo = Math.min(...w), hi = Math.max(...w);
@@ -237,9 +242,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
               return rel === undefined || rel >= rangeFloor;
             });
           }
-          if (!hits.length) { present = false; break; }
+          witnesses.push(hits);
         }
-        if (present) groupSupported = false;
+        if (distinctMatches(witnesses) !== null) groupSupported = false;
       }
       const regionOnly = specificity > MAX_GROUP_WIDTH;
       /* A group may require the band to be NARROW: Mayo Ch. 4 gives the
@@ -247,26 +252,28 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          which share the 2250 cm^-1 region. */
       let widthSupported = groupSupported;
       const maxWidth = range.max_width;
-      if (maxWidth !== undefined && bandWidth !== undefined && bandWidth !== null
+      if (maxWidth != null && maxWidth !== 0 && bandWidth != null
           && bandWidth > maxWidth) {
         widthSupported = false;
       }
-      /* A range marked `region` claims a wide window (the sp2 C-H region
-         3100-3000) and is only a possible reading when some NARROWER
-         group also matches the band. */
-      const regionDemoted = Boolean(range.region)
-        && out.some(other => other.group.id !== group.id
-          && (Math.max(other.range.lo, other.range.hi)
-              - Math.min(other.range.lo, other.range.hi)
-              + 2 * (other.range.tolerance || 0)) < specificity
-          && other.supported && !other.broad);
+      // Optional structural corroboration must not veto a standalone band
+      // reading. All required partners, shape/intensity and vetoes still apply.
+      const readingSupported = widthSupported && (corroborated || range.standalone_reading);
       out.push({group, range, score, distance, specificity, regionOnly,
-                supported: widthSupported,
+                supported: widthSupported && corroborated,
                 caution, broad: Boolean(caution || range.tentative
-                  || (range.region && regionDemoted) || regionOnly
-                  || !widthSupported)});
+                  || regionOnly || !readingSupported)});
     }
   }
+  /* Match Python's _region_has_specific against the complete, unchanged
+     candidate set. Collect every demotion before changing any broad flag,
+     so a later region sees the same evidence regardless of JSON order. */
+  const regionsToDemote = out.filter(hit => hit.range.region
+    && out.some(other => other.group.id !== hit.group.id
+      && other.specificity < hit.specificity
+      && other.supported && !other.broad));
+  for (const hit of regionsToDemote) hit.broad = true;
+
   const overtone = out.some(hit => hit.group.id === "oop_overtone" && hit.supported);
   const nitrile = out.some(hit => hit.group.id === "nitrile");
   for (const hit of out) {
@@ -424,6 +431,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         measured: strengthLabel(p.relative, h.range[spectrum] || h.range.intensity),
         specificity: h.specificity,
         broad: h.broad,
+        paired: Boolean(h.supported && h.range.requires?.length && !h.group.partners_veto_only),
         ramanStrong: KB.ir_raman_complementarity.weak_ir_strong_raman.includes(h.group.raman_mode)
       };
       if (referenceOnly) {
@@ -491,19 +499,20 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
          acetonitrile vapour's C#N is at relative 0.036 - under the floor -
          but it is a sharp, isolated band that rises well above the trace's
          own noise, and a C#N is a strong band (Mayo Ch. 4 II.A.1). */
-      const noiseMultiple = p.noiseMultiple;
       const strongAgainstNoise = Boolean(p.aboveNoise);
       if (strongAgainstNoise) {
         for (const c of candidates) {
+          if (c.caution || c.broad || c.unreliable) continue;
           c.caution = ("this band is weak beside the strongest band in the "
             + "spectrum, but it stands well above the noise");
         }
       } else {
         for (const c of candidates) {
-          if (c.needsAlso) continue;
+          if (c.paired) continue;
           c.broad = true;
-          c.caution = ("this band is at or below the noise (relative height " +
-            p.relative.toFixed(2) + "), so it cannot establish a group on its own");
+          if (!Object.hasOwn(c, "caution"))
+            c.caution = ("this band is at or below the noise (relative height " +
+              p.relative.toFixed(2) + "), so it cannot establish a group on its own");
         }
       }
     }
@@ -698,7 +707,8 @@ def js(obj):
     return json.dumps(obj, ensure_ascii=False, indent=1)
 
 
-def main():
+def render_engine():
+    """Render current sources without writing build artifacts (also used by tests)."""
     def load(name):
         with open(os.path.join(HERE, "data", name + ".json"), encoding="utf-8") as source:
             return json.load(source)
@@ -707,6 +717,11 @@ def main():
     engine = ENGINE.replace("__KB__", js(kb)).replace("__MINCLASS__", js(load("mineral_classifier")))
     engine = engine.replace("__MINPAT__", js(load("mineral_patterns")))
 
+    return engine
+
+
+def main():
+    engine = render_engine()
     path = os.path.join(OUT, "IRANA-KB.js")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("/* IRANA knowledge base + shared engine.\n"
@@ -716,10 +731,11 @@ def main():
         fh.write(engine)
     print("wrote %s (%.1f KB)" % (path, os.path.getsize(path) / 1024.0))
 
-    # also emit the raw knowledge base, for anyone who wants the data alone
+    # Emit the exact source bytes so the standalone data cannot drift.
     raw = os.path.join(OUT, "irana-kb.json")
-    with open(raw, "w", encoding="utf-8") as fh:
-        json.dump(kb, fh, ensure_ascii=False, indent=1)
+    with open(raw, "wb") as fh:
+        with open(os.path.join(HERE, "data", "group_frequencies.json"), "rb") as source:
+            fh.write(source.read())
     print("wrote %s (%.1f KB)" % (raw, os.path.getsize(raw) / 1024.0))
 
 

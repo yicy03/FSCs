@@ -103,7 +103,7 @@ const KB = {
      "lo": 3100,
      "hi": 3000,
      "intensity": "w-m",
-     "note": "C-H stretches for a hydrogen on an unsaturated carbon are above 3000; saturated below 3000. This is a REGION, not a band: the 3100-3000 cm^-1 window holds the sp2 and aromatic C-H stretches generally, and a specific claim inside it - the terminal =CH2 antisymmetric stretch at 3080, the cyclopropyl CH2 at 3085 - is the better reading of the band. So the range is marked region and is only ever a POSSIBLE reading.",
+     "note": "C-H stretches for a hydrogen on an unsaturated carbon are above 3000; saturated below 3000. The 3100-3000 cm^-1 region gives the general sp2 C-H reading. A supported narrower assignment takes precedence where it matches; otherwise the general reading remains reliable without identifying an olefinic or aromatic subtype.",
      "region": true
     },
     {
@@ -155,9 +155,9 @@ const KB = {
     {
      "lo": 3080,
      "hi": 3080,
-     "tolerance": 30,
+     "tolerance": 5,
      "intensity": "w",
-     "note": "=CH2 coupled stretches split"
+     "note": "Mayo Ch. 3 I.B.4 places the terminal =CH2 antisymmetric stretch near 3080 cm^-1. The +/- 5 cm^-1 matching tolerance is a conservative implementation window, not a printed uncertainty; it avoids assigning the surrounding aromatic C-H envelope to terminal =CH2. Shifted terminal groups can still be identified by their C=C and out-of-plane bands (Ch. 3 II.B.3)."
     }
    ],
    "source": "Ch. 3 I.B"
@@ -397,32 +397,101 @@ const KB = {
      "hi": 1600,
      "tolerance": 12,
      "intensity": "m-s",
-     "note": "v8a. Mayo Ch. 5 II.B: the aromatic ring C-C stretches are the 1600/1580 pair and the 1500/1450 pair. A single band near 1500 or 1600 is shared with many other groups (a nitroso, a carboxylate, a nitro), so the ring is best established by the SET of bands. The partner is therefore SUPPORT, not a requirement: Mayo Ch. 5 II.B notes that in symmetric benzene 'the 1600 cm^-1 pair becomes very weak' - the NIST benzene vapour's 1600 and 1580 bands are seven times the noise but sixty-five times weaker than the degenerate 1485 band - so the v19a/v19b band can be the ring's only evidence.",
-     "requires": null
+     "note": "v8a. A single band near 1600 is not ring evidence: require aromatic C-H, ring puckering, or another ring skeletal mode (Mayo Ch. 5; Ning Ch. 5.4.1).",
+     "requires_any": [
+      [
+       3010,
+       3110
+      ],
+      [
+       680,
+       710
+      ],
+      [
+       1568,
+       1592
+      ],
+      [
+       1480,
+       1510
+      ]
+     ]
     },
     {
      "lo": 1580,
      "hi": 1580,
      "tolerance": 12,
      "intensity": "m",
-     "note": "v8b. Mayo Ch. 5 II.B: the aromatic ring C-C stretches are the 1600/1580 pair and the 1500/1450 pair. The partner is SUPPORT, not a requirement, because in symmetric benzene the 1600/1580 pair becomes very weak.",
-     "requires": null
+     "note": "v8b. This narrow ring skeletal band can be read reliably on its own (Mayo Ch. 5 III, Table 5.4; Lin-Vien Appendix 1). Independent aromatic C-H, ring puckering, or another ring skeletal mode corroborates the structure; lack of corroboration does not invalidate the band reading.",
+     "standalone_reading": true,
+     "requires_any": [
+      [
+       3010,
+       3110
+      ],
+      [
+       680,
+       710
+      ],
+      [
+       1588,
+       1612
+      ],
+      [
+       1480,
+       1510
+      ]
+     ]
     },
     {
      "lo": 1485,
      "hi": 1485,
      "tolerance": 25,
      "intensity": "m",
-     "note": "v19a. Mayo Ch. 5 II.B.3: the v19a and v19b modes are degenerate in benzene and 'produce a very strong IR band near 1485 cm^-1'; substitution splits the pair, and the two bands of a substituted ring lie near 1500 and 1450 cm^-1 (Mayo Ch. 5 II.B.6). The window is therefore 1485 +/- 25 cm^-1, which covers the benzene band and the split pair of a substituted ring. The partner is SUPPORT, not a requirement: in symmetric benzene this band is the ring's strongest evidence, because the 1600/1580 pair becomes very weak.",
-     "requires": null
+     "note": "v19a. The 1485 +/- 25 window includes benzene and the substituted-ring split pair. Aromatic C-H or ring puckering can corroborate symmetric benzene even when its 1600/1580 pair is weak (Mayo Ch. 5 II.B).",
+     "requires_any": [
+      [
+       3010,
+       3110
+      ],
+      [
+       680,
+       710
+      ],
+      [
+       1568,
+       1612
+      ],
+      [
+       1425,
+       1460
+      ]
+     ]
     },
     {
      "lo": 1450,
      "hi": 1450,
      "tolerance": 25,
      "intensity": "m",
-     "note": "v19b. Mayo Ch. 5 II.B.6: the v19b band of a substituted ring lies near 1450 cm^-1, and 'v19b usually occurs slightly lower than v19a near 1450 cm^-1'. The window is 1450 +/- 25 cm^-1 and the partner is SUPPORT, not a requirement.",
-     "requires": null
+     "note": "v19b. Require independent aromatic C-H, ring puckering, or another ring skeletal mode (Mayo Ch. 5 II.B.6).",
+     "requires_any": [
+      [
+       3010,
+       3110
+      ],
+      [
+       680,
+       710
+      ],
+      [
+       1568,
+       1612
+      ],
+      [
+       1480,
+       1510
+      ]
+     ]
     }
    ],
    "source": "Ch. 5 III, Table 5.4",
@@ -535,7 +604,15 @@ const KB = {
       [
        1950,
        2400
+      ],
+      [
+       3250,
+       3355
       ]
+     ],
+     "partner_floors": [
+      0.015,
+      0.1
      ]
     },
     {
@@ -549,7 +626,15 @@ const KB = {
       [
        1950,
        2400
+      ],
+      [
+       3250,
+       3355
       ]
+     ],
+     "partner_floors": [
+      0.015,
+      0.1
      ]
     }
    ],
@@ -865,6 +950,35 @@ const KB = {
      "max_relative": null,
      "min_relative": 0.15,
      "require_shape": null
+    },
+    {
+     "lo": 3200,
+     "hi": 3200,
+     "tolerance": 50,
+     "intensity": "s",
+     "require_shape": "blunt",
+     "min_relative": 0.1,
+     "requires": [
+      [
+       1000,
+       1260
+      ]
+     ],
+     "requires_min_relative": 0.2,
+     "exclude_signature": {
+      "bands": [
+       [
+        3310,
+        3420
+       ],
+       [
+        1630,
+        1690
+       ]
+      ],
+      "min_relative": 0.25
+     },
+     "note": "Strongly hydrogen-bonded or chelated O-H, corroborated by C-O; exclude the primary-amide N-H/Amide I signature (Mayo Ch. 6 IV.A; Ch. 8 III.C)."
     }
    ],
    "source": "Ch. 6 III.A",
@@ -888,11 +1002,11 @@ const KB = {
      "tolerance": 50,
      "intensity": "s",
      "note": "General O-H bend, raised by hydrogen bonding; phenols typically 1360 +/- 30 cm^-1 (Mayo Ch. 6 III.B, IV.A).",
-     "requires_min_relative": 0.15,
+     "requires_min_relative": 0.1,
      "require_shape": "blunt",
      "requires": [
       [
-       3200,
+       3150,
        3650
       ],
       [
@@ -907,11 +1021,11 @@ const KB = {
      "tolerance": 10,
      "intensity": "s",
      "note": "alkyl alcohol, broad",
-     "requires_min_relative": 0.15,
+     "requires_min_relative": 0.1,
      "require_shape": "blunt",
      "requires": [
       [
-       3200,
+       3150,
        3650
       ],
       [
@@ -1014,6 +1128,45 @@ const KB = {
    "vibration": "stretch",
    "ranges": [
     {
+     "lo": 3330,
+     "hi": 3390,
+     "intensity": "m",
+     "require_shape": "blunt",
+     "requires": [
+      [
+       3270,
+       3330
+      ],
+      [
+       1590,
+       1650
+      ]
+     ],
+     "min_relative": 0.04,
+     "requires_min_relative": 0.04,
+     "note": "A resolved primary-amine N-H doublet plus NH2 scissoring can corroborate weak, blunt N-H bands. Neither a lone X-H band nor its position establishes an amine (Mayo Ch. 6 V.C, V.E; Ning Ch. 5.5.1.1)."
+    },
+    {
+     "lo": 3300,
+     "hi": 3300,
+     "tolerance": 30,
+     "intensity": "m",
+     "require_shape": "blunt",
+     "requires": [
+      [
+       3330,
+       3390
+      ],
+      [
+       1590,
+       1650
+      ]
+     ],
+     "min_relative": 0.04,
+     "requires_min_relative": 0.04,
+     "note": "Mayo Ch. 6 V.B gives the free alkyl primary-amine N-H doublet as 3390 and 3330 cm^-1; Ch. 6 V.C gives the aliphatic primary-amine symmetric stretch as 3300 +/- 30 cm^-1, the nominal value and tolerance used here. A resolved primary-amine N-H doublet plus NH2 scissoring can corroborate weak, blunt N-H bands. Neither a lone X-H band nor its position establishes an amine (Mayo Ch. 6 V.C, V.E; Ning Ch. 5.5.1.1)."
+    },
+    {
      "lo": 3500,
      "hi": 3410,
      "intensity": "m",
@@ -1031,11 +1184,11 @@ const KB = {
      "lo": 3480,
      "hi": 3395,
      "intensity": "m",
-     "note": "free aryl amine primary",
+     "note": "free aryl amine primary. Require NH2 scissoring at 1620 +/- 30 cm^-1 (Mayo Ch. 6 V.C.2, V.E).",
      "requires": [
       [
-       1600,
-       1660
+       1590,
+       1650
       ]
      ],
      "min_relative": 0.1,
@@ -1060,11 +1213,11 @@ const KB = {
      "hi": 3450,
      "tolerance": 60,
      "intensity": "m",
-     "note": "aromatic amine antisymmetric",
+     "note": "aromatic amine antisymmetric. Require NH2 scissoring at 1620 +/- 30 cm^-1 (Mayo Ch. 6 V.C.2, V.E).",
      "requires": [
       [
-       1600,
-       1660
+       1590,
+       1650
       ]
      ],
      "min_relative": 0.1,
@@ -1075,11 +1228,11 @@ const KB = {
      "hi": 3375,
      "tolerance": 45,
      "intensity": "m",
-     "note": "aromatic amine symmetric",
+     "note": "aromatic amine symmetric. Require NH2 scissoring at 1620 +/- 30 cm^-1 (Mayo Ch. 6 V.C.2, V.E); an unrelated band above 1650 does not corroborate N-H.",
      "requires": [
       [
-       1600,
-       1660
+       1590,
+       1650
       ]
      ],
      "min_relative": 0.1,
@@ -1147,15 +1300,37 @@ const KB = {
     },
     {
      "lo": 3350,
-     "hi": 3180,
-     "intensity": "m",
-     "note": "hydrogen-bonded primary amide, two bands",
+     "hi": 3350,
+     "tolerance": 35,
+     "intensity": "s",
+     "note": "Antisymmetric N-H stretch of a hydrogen-bonded primary amide (Mayo Ch. 8 I.B.1).",
      "requires": [
       [
        1630,
        1700
       ]
-     ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.2
+    },
+    {
+     "lo": 3180,
+     "hi": 3180,
+     "tolerance": 35,
+     "intensity": "s",
+     "note": "Symmetric N-H stretch of a hydrogen-bonded primary amide; require both Amide I and the antisymmetric N-H partner. Mayo Ch. 8 I.B.1 gives two bands between 3350 and 3180 cm^-1; 3180 is the printed lower bound used here, with a matching tolerance of 35 cm^-1.",
+     "requires": [
+      [
+       1630,
+       1700
+      ],
+      [
+       3310,
+       3420
+      ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.2
     },
     {
      "lo": 3300,
@@ -1384,7 +1559,7 @@ const KB = {
        1650
       ]
      ],
-     "requires_min_relative": 0.2,
+     "requires_min_relative": 0.15,
      "requires_note": "Mayo Ch. 8 I.D.1.b: in a primary amide the Amide II band IS the NH2 scissoring, and 'it may be hidden under amide I or may be only a shoulder on it'. So the scissoring may sit below 1630-1620 - an aryl amide's lands near 1560 - and the partner window is widened to 1590-1650. It must still be a real absorption (Mayo Ch. 8 I.A.1: these bands are all vs or s in the IR).",
      "exclude_signature": {
       "name": "the carboxylic acid dimer",
@@ -1401,7 +1576,8 @@ const KB = {
       "min_relative": 0.15,
       "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000, AND by the 'dimer band' near 950 cm^-1 - 'The band occurs ONLY for the dimer'.  The O-H window alone is not the acid: it also holds every C-H stretch, and a spectrum with a C-H band at 2881 and an amide carbonyl was being read as an acid, so the amide was dropped (the printed formamide spectrum has its amide at 1682 and 1604).  The acid is therefore excluded by the acid's TWO-BAND signature, the same one the ketone rule uses.",
       "rules_note": "The signature is the acid's TWO-BAND signature, as the ketone rule uses: the broad O-H envelope AND the ~950 cm^-1 dimer band.  The O-H window on its own is not the acid, because it also holds every C-H stretch."
-     }
+     },
+     "min_relative": 0.15
     },
     {
      "lo": 1650,
@@ -1430,7 +1606,9 @@ const KB = {
       "min_relative": 0.15,
       "note": "Mayo Ch. 6 IV.B: a carboxylic acid is identified by its C=O together with its characteristic VERY broad O-H stretch, which runs from about 2500 to 3300 cm^-1 with its maximum near 3000, AND by the 'dimer band' near 950 cm^-1 - 'The band occurs ONLY for the dimer'.  The O-H window alone is not the acid: it also holds every C-H stretch, and a spectrum with a C-H band at 2881 and an amide carbonyl was being read as an acid, so the amide was dropped (the printed formamide spectrum has its amide at 1682 and 1604).  The acid is therefore excluded by the acid's TWO-BAND signature, the same one the ketone rule uses.",
       "rules_note": "The signature is the acid's TWO-BAND signature, as the ketone rule uses: the broad O-H envelope AND the ~950 cm^-1 dimer band.  The O-H window on its own is not the acid, because it also holds every C-H stretch."
-     }
+     },
+     "min_relative": 0.15,
+     "requires_min_relative": 0.15
     },
     {
      "lo": 1630,
@@ -1445,7 +1623,9 @@ const KB = {
        1200,
        1300
       ]
-     ]
+     ],
+     "min_relative": 0.4,
+     "requires_min_relative": 0.15
     }
    ],
    "source": "Ch. 8 I.A",
@@ -1489,7 +1669,9 @@ const KB = {
        1650,
        1690
       ]
-     ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.06
     },
     {
      "lo": 1570,
@@ -1501,7 +1683,9 @@ const KB = {
        1640,
        1650
       ]
-     ]
+     ],
+     "min_relative": 0.1,
+     "requires_min_relative": 0.06
     }
    ],
    "source": "Ch. 8 I.A, I.D",
@@ -1529,7 +1713,18 @@ const KB = {
        1330,
        1370
       ]
-     ]
+     ],
+     "min_relative": 0.2,
+     "requires_min_relative": 0.06,
+     "exclude_signature": {
+      "bands": [
+       [
+        1665,
+        1800
+       ]
+      ],
+      "min_relative": 0.35
+     }
     }
    ],
    "source": "Ch. 8 II.B",
@@ -1552,7 +1747,18 @@ const KB = {
        1560,
        1600
       ]
-     ]
+     ],
+     "min_relative": 0.15,
+     "requires_min_relative": 0.2,
+     "exclude_signature": {
+      "bands": [
+       [
+        1665,
+        1800
+       ]
+      ],
+      "min_relative": 0.35
+     }
     }
    ],
    "source": "Ch. 8 II.B",
@@ -2404,6 +2610,68 @@ const KB = {
    ]
   },
   {
+   "id": "sulfonamide_nh2_bend",
+   "partners_veto_only": true,
+   "name": "Sulfonamide NH2 scissoring",
+   "category": "sulfur",
+   "vibration": "bend",
+   "ranges": [
+    {
+     "lo": 1650,
+     "hi": 1590,
+     "intensity": "w-s",
+     "min_relative": 0.05,
+     "requires": [
+      [
+       1310,
+       1340
+      ],
+      [
+       1135,
+       1165
+      ],
+      [
+       3310,
+       3420
+      ],
+      [
+       3200,
+       3300
+      ]
+     ],
+     "partner_floors": [
+      0.5,
+      0.5,
+      0.1,
+      0.1
+     ],
+     "note": "NH2 bending candidate requires distinct strong SO2 partners and two distinct N-H stretches. The SO2 windows and floors follow sulfonyl_pair; requires uses distinct_matches so no peak can fill two partner windows. Partners only veto, never boost ranking over ordinary NH2 scissoring (Mayo Ch. 6 V.C; Ch. 9 Sulfur III.D)."
+    }
+   ],
+   "exclude_signature": {
+    "bands": [
+     [
+      1500,
+      1570
+     ],
+     [
+      1330,
+      1370
+     ]
+    ],
+    "min_relative": 0.5,
+    "tolerance": 0,
+    "outside_requires": {
+     "1": [
+      0
+     ]
+    },
+    "note": "Require both NO2 stretches; the symmetric NO2 witness must lie outside the mandatory upper SO2 window. An overlapping SO2 peak or a carbonyl alone cannot veto the complete sulfonamide candidate."
+   },
+   "source": "Mayo Ch. 6 V.C; Ch. 9 Sulfur III.D",
+   "commonness": 0.3
+  },
+  {
    "id": "so2_asym",
    "name": "S=O antisymmetric stretch (sulfone / sulfonate / sulfate / sulfonamide)",
    "category": "sulfur",
@@ -2843,7 +3111,14 @@ const KB = {
      "tolerance": 60,
      "intensity": "m",
      "note": "OVERTONE of the H-O-H bending vibration: isolated water shows the bending fundamental at 1630 cm-1 and an overtone at about 3300 cm-1, which may interfere with the detection of hydroxyls (Ning Ch. 5.3.1.1). Trace moisture in a KBr disk may produce a small band here (Ning Ch. 5.3.1.1, Ch. 5.4.1.1).",
-     "source": "Ning Ch. 5.3.1.1, Ch. 5.4.1.1"
+     "source": "Ning Ch. 5.3.1.1, Ch. 5.4.1.1",
+     "requires": [
+      [
+       1618,
+       1642
+      ]
+     ],
+     "tentative": "Moisture is only a possible interference here; this shared N-H/O-H region cannot establish water from peak position alone."
     }
    ],
    "source": "Ning Ch. 5 (independent cross-check source)",
@@ -3069,12 +3344,12 @@ const KB = {
      "note": "Mayo Ch. 6 IV.A.3.b: the alcohol's C-O band is the 1160-1040 cm^-1 band. Mayo Ch. 6 IV.A: the C-O band is used WITH THE BROAD O-H BAND to confirm an alcohol, so this window requires that partner: an ether has no O-H, and the NIST dimethyl ether vapour's C-O-C band at 1118 cm^-1 was being read as an alcohol's C-O. The band is only medium (Ch. 6 IV.A), where an ether's C-O-C is VERY STRONG (Ch. 8 III.B), so the range carries max_relative and a very strong band in this window is not an alcohol's C-O. Ning Ch. 5.4.1.5 gives the alkyl alcohols 1250-1040 cm^-1 and the phenols 1250-1150 cm^-1.",
      "requires": [
       [
-       3200,
+       3150,
        3700
       ]
      ],
      "max_relative": 0.5,
-     "requires_min_relative": 0.15
+     "requires_min_relative": 0.1
     },
     {
      "lo": 1200,
@@ -3084,12 +3359,12 @@ const KB = {
      "note": "Mayo Ch. 6 IV.A.3.b: the alcohol's C-O band is the 1160-1040 cm^-1 band. Mayo Ch. 6 IV.A: the C-O band is used WITH THE BROAD O-H BAND to confirm an alcohol, so this window requires that partner: an ether has no O-H, and the NIST dimethyl ether vapour's C-O-C band at 1118 cm^-1 was being read as an alcohol's C-O. The band is only medium (Ch. 6 IV.A), where an ether's C-O-C is VERY STRONG (Ch. 8 III.B), so the range carries max_relative and a very strong band in this window is not an alcohol's C-O. Ning Ch. 5.4.1.5 gives the alkyl alcohols 1250-1040 cm^-1 and the phenols 1250-1150 cm^-1.",
      "requires": [
       [
-       3200,
+       3150,
        3700
       ]
      ],
      "max_relative": 0.5,
-     "requires_min_relative": 0.15
+     "requires_min_relative": 0.1
     }
    ],
    "source": "Ning Ch. 5.4.1.5; Ch. 6 IV.A",
@@ -3229,6 +3504,7 @@ const KB = {
   },
   {
    "id": "arom_v12_raman",
+   "spectrum": "raman",
    "name": "aromatic ring breathing, in-plane (v12)",
    "category": "aromatic ring",
    "vibration": "ring vibration",
@@ -4159,8 +4435,8 @@ const KB = {
      ],
      "support": [
       [
-       710,
-       690
+       698,
+       682
       ]
      ],
      "then": "monosubstituted benzene: the all-in-phase out-of-plane bend of 5 adjacent C-H at 770-730, plus the ring-puckering band near 690 (Table 5.2, 5.3)",
@@ -4189,8 +4465,8 @@ const KB = {
      ],
      "support": [
       [
-       710,
-       690
+       698,
+       682
       ]
      ],
      "then": "1,3-disubstituted (meta) benzene: 3 adjacent C-H at 810-750, plus the ring-puckering band near 690 (Table 5.2, 5.3)",
@@ -4613,6 +4889,69 @@ const KB = {
      "confidence": "medium",
      "then": "Secondary amide with free N-H in the gas phase. The shifted Amide I and II bands and a fingerprint band in the Amide III region support this reading.",
      "source": "Hayashi et al. (2005), Table 6, and Forsting et al. (2017), Table 1. Isolated secondary alkylamide reference."
+    },
+    {
+     "bands": [
+      [
+       1755,
+       1735
+      ],
+      [
+       1150,
+       1250
+      ],
+      [
+       1000,
+       1125
+      ]
+     ],
+     "assigned_groups": {
+      "0": "carbonyl",
+      "1": "ester_co"
+     },
+     "require_above_noise": true,
+     "exclude_significant": [
+      [
+       1000,
+       1125,
+       0.15
+      ]
+     ],
+     "min_relative": 0.25,
+     "partner_min_relative": [
+      0.3,
+      0.08
+     ],
+     "confidence": "medium",
+     "then": "Ester candidate: assigned carbonyl and acyl C-O with a weaker, separated alkoxy C-O band above the measured noise (Mayo Ch. 7 Table 7.7; Ch. 8 III.C).",
+     "note_partner_check": "This alternative requires reliable carbonyl/acyl C-O assignments and all three bands above noise. It applies only below the ordinary alkoxy partner floor, avoiding a duplicate finding when the original two-C-O rule already matches. It does not infer an ester from carbonyl alone."
+    },
+    {
+     "bands": [
+      [
+       1670,
+       1695
+      ],
+      [
+       1190,
+       1315
+      ],
+      [
+       3150,
+       3260
+      ]
+     ],
+     "assigned_groups": {
+      "0": "carbonyl",
+      "2": "oh_stretch"
+     },
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.4,
+      0.1
+     ],
+     "confidence": "medium",
+     "then": "Intramolecularly hydrogen-bonded (chelated) ester candidate: carbonyl lowered near 1680 cm^-1 with strong acyl C-O and broad chelated O-H (e.g. salicylate; Mayo Ch. 7, Ch. 8 III.C)."
     }
    ],
    "note": "A band that is the harmonic of an olefin out-of-plane bend (2 x 910 = 1820, 2 x 890 = 1780) is an OVERTONE, not a carbonyl, so the carbonyl reading is suppressed when that relation holds (Ch. 3 III.B)."
@@ -4670,7 +5009,44 @@ const KB = {
      "assigned_groups": {
       "0": "nh_stretch"
      },
-     "assignment_note": "Mayo Ch. 6 V.D: \">N-H stretch. There is only one, ~3300 cm-1, b.\" Require an assigned N-H stretch as the witness."
+     "assignment_note": "Mayo Ch. 6 V.D: \">N-H stretch. There is only one, ~3300 cm-1, b.\" Require an assigned N-H stretch as the witness.",
+     "exclude_assigned": [
+      "amide_I"
+     ]
+    },
+    {
+     "bands": [
+      [
+       3330,
+       3390
+      ],
+      [
+       3270,
+       3330
+      ],
+      [
+       1590,
+       1650
+      ]
+     ],
+     "assigned_groups": {
+      "0": "nh_stretch",
+      "2": "nh2_scissor"
+     },
+     "supported_groups": {
+      "1": "nh_stretch"
+     },
+     "require_above_noise": true,
+     "exclude_assigned": [
+      "amide_I"
+     ],
+     "min_relative": 0.04,
+     "partner_min_relative": [
+      0.04,
+      0.04
+     ],
+     "confidence": "medium",
+     "then": "Primary amine candidate: two resolved N-H stretches with NH2 scissoring, all above the measured noise (Mayo Ch. 6 V.E; Ning Ch. 5.5.1.1)."
     }
    ]
   },
@@ -4765,6 +5141,50 @@ const KB = {
       "note": "Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring). The amide's carbonyl sits inside the acid's carbonyl window and its 960 cm^-1 aromatic out-of-plane bend inside the dimer-band window, so an amide would be read as an acid (acetanilide: 1660 and 961). The amide's own signature excludes the acid."
      },
      "requires_acid_envelope": true
+    },
+    {
+     "bands": [
+      [
+       3150,
+       3400
+      ],
+      [
+       1000,
+       1260
+      ]
+     ],
+     "assigned_groups": {
+      "0": "oh_stretch"
+     },
+     "min_relative": 0.1,
+     "partner_min_relative": [
+      0.2
+     ],
+     "confidence": "medium",
+     "exclude_primary_signature": {
+      "bands": [
+       [
+        3310,
+        3500
+       ],
+       [
+        3150,
+        3300
+       ],
+       [
+        1590,
+        1650
+       ]
+      ],
+      "min_relative": 0.1,
+      "partner_min_relative": [
+       0.1,
+       0.05
+      ],
+      "tolerance": 0,
+      "note": "The upper member of an NH2 stretch pair with a scissoring partner is not independent O-H evidence. Keep a separate lower-frequency hydrogen-bonded O-H eligible."
+     },
+     "then": "Alcohol / phenol candidate: strongly hydrogen-bonded O-H with C-O absorption (Mayo Ch. 6 IV.A)."
     }
    ]
   },
@@ -5070,7 +5490,11 @@ const KB = {
        1365
       ]
      ],
-     "then": "the methyl umbrella band is split into a doublet about 20 cm^-1 apart (1385 and 1365): an isopropyl or gem-dimethyl group; a tert-butyl group splits with a weak upper leg near 1395 and a stronger lower leg near 1365 (Ch. 2 G.3)"
+     "then": "the methyl umbrella band is split into a doublet about 20 cm^-1 apart (1385 and 1365): an isopropyl or gem-dimethyl group; a tert-butyl group splits with a weak upper leg near 1395 and a stronger lower leg near 1365 (Ch. 2 G.3)",
+     "min_relative": 0.2,
+     "partner_min_relative": [
+      0.2
+     ]
     },
     {
      "bands": [
@@ -5084,7 +5508,12 @@ const KB = {
       ]
      ],
      "then": "a tert-butyl group: the umbrella doublet has a weak upper leg near 1395 and a stronger lower leg near 1365 cm^-1 (Ch. 2 G.3)",
-     "weaker_first": true
+     "weaker_first": true,
+     "min_relative": 0.15,
+     "partner_min_relative": [
+      0.25
+     ],
+     "confidence": "medium"
     },
     {
      "bands": [
@@ -5311,6 +5740,54 @@ const KB = {
      ],
      "confidence": "medium",
      "then": "Split upper band and strong lower partner support coupled SO2 stretches; the pair alone does not distinguish the sulfur derivative."
+    }
+   ]
+  },
+  "sulfonamide_pattern": {
+   "source": "Mayo Ch. 6 V.C; Ch. 9 Sulfur III.D",
+   "rules": [
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1590,
+       1650
+      ],
+      [
+       1310,
+       1340
+      ],
+      [
+       1135,
+       1165
+      ],
+      [
+       3310,
+       3420
+      ],
+      [
+       3200,
+       3300
+      ]
+     ],
+     "min_relative": 0.05,
+     "partner_min_relative": [
+      0.5,
+      0.5,
+      0.1,
+      0.1
+     ],
+     "supported_groups": {
+      "0": "sulfonamide_nh2_bend"
+     },
+     "witness_groups": [
+      "nh2_scissor"
+     ],
+     "additional_witness": true,
+     "note": "The complete signature supports the general NH2 scissor assignment at the shared bend. The sulfur subtype is reported as a structural candidate, not promoted over nh2_scissor.",
+     "confidence": "medium",
+     "then": "Primary sulfonamide candidate: an NH2 bend, two strong SO2 stretches and two N-H stretches support the combined pattern (Mayo Ch. 6 V.C; Ch. 9 Sulfur III.D)."
     }
    ]
   },
@@ -5541,6 +6018,10 @@ const KB = {
     [
      "alcohol type",
      "alcohol candidate"
+    ],
+    [
+     "alcohol type",
+     "alcohol / phenol candidate"
     ]
    ],
    "needs": "an O-H stretch together with the C-O band (Mayo Ch. 6 IV.A)"
@@ -5642,7 +6123,8 @@ const KB = {
     "amide_II",
     "nh2_scissor",
     "nh_stretch",
-    "carbonyl"
+    "carbonyl",
+    "sulfonamide_nh2_bend"
    ],
    "asserts": [
     [
@@ -5656,6 +6138,10 @@ const KB = {
     [
      "secondary amide",
      "amide"
+    ],
+    [
+     "sulfonamide pattern",
+     "sulfonamide candidate"
     ]
    ],
    "needs": "Primary: two N-H stretches; the NH2 scissor (Amide II) may be hidden under Amide I. Secondary: one N-H stretch; open-chain trans amides usually show Amide II near 1550. Tertiary: Amide I without N-H or Amide II; a generic carbonyl alone does not identify an amide (Mayo Ch. 8 I.A-D)."
@@ -5832,7 +6318,8 @@ const KB = {
     "ss",
     "so",
     "so2_asym",
-    "so2_sym"
+    "so2_sym",
+    "sulfonamide_nh2_bend"
    ],
    "asserts": [
     [
@@ -5842,6 +6329,10 @@ const KB = {
     [
      "sulfoxide pattern",
      "supports a sulfoxide"
+    ],
+    [
+     "sulfonamide pattern",
+     "sulfonamide candidate"
     ]
    ],
    "needs": "S-H near 2550, or a corroborated S=O reading. For sulfoxides look for strong S=O near 1050 with C-S-C partners near 689 and 672. SO2 gives two strong stretches, the higher with several maxima. C-S and S-S are much more useful in Raman (Mayo Ch. 9, Sulfur I-III)."
@@ -8946,9 +9437,6 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          suite (tests/experiment_score.py).  A range wider than
          max_group_width is a REGION rather than a band, and it is capped
          so that it cannot dominate. */
-      const widthFactor = specificity > MAX_GROUP_WIDTH
-        ? 60.0 / (60.0 + width)
-        : (1.0 + 60.0 / (60.0 + width)) / 2.0;
       let score = ((1 - 0.75 * Math.pow(centrality, 1.5))
                  * (1.0 + Math.pow(width / 60.0, 1.5)) * 100);
       /* The score is a PENALTY: a LOWER score is the better match, and
@@ -8986,13 +9474,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       const partnerEx = group.exclude_signature_partner;
       const blocked = new Set();
       if (partnerEx && partnerEx.bands) {
-        let present = true;
-        for (const w of partnerEx.bands) {
-          const lo = Math.min(...w), hi = Math.max(...w);
-          const inOthers = others.some(value => value >= lo - 12 && value <= hi + 12);
-          const inSelf = range.lo >= lo - 12 && range.lo <= hi + 12;
-          if (!inOthers && !inSelf) { present = false; break; }
-        }
+        const witnesses = partnerEx.bands.map(w => [...others, wn].filter(value =>
+          value >= Math.min(...w) - 12 && value <= Math.max(...w) + 12));
+        const present = distinctMatches(witnesses) !== null;
         if (present) {
           for (const w of partnerEx.bands) {
             const lo = Math.min(...w), hi = Math.max(...w);
@@ -9025,7 +9509,13 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
           return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
         });
       }
+      // Alternative windows corroborate the structure without paired priority.
+      // By default they also gate the band reading; see standalone_reading.
+      const alternatives = range.requires_any || [];
       const supported = distinctMatches(partnerOptions) !== null;
+      const corroborated = !alternatives.length || alternatives.some(pair => others.some(value =>
+          value >= Math.min(...pair) && value <= Math.max(...pair) && !blocked.has(value) &&
+          (!relatives || relatives[value] == null || relatives[value] >= (partnerFloor || 0))));
       /* the band is TOO STRONG for this range's group, so this range
          cannot claim it at all */
       let ownSupported = tooStrong ? false : supported;
@@ -9043,7 +9533,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          (Mayo Ch. 6 III.A), so the free-O-H range carries a floor: a
          WEAK band above 3600 is not an O-H. */
       const rangeFloor = range.min_relative;
-      const floor = rangeFloor !== undefined ? rangeFloor : ownFloor;
+      const floor = rangeFloor ?? ownFloor;
       if (floor && relatives) {
         const rel = relatives[wn];
         if (rel !== undefined && rel < floor) ownSupported = false;
@@ -9070,22 +9560,28 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
       const groupExclusion = group.exclude_signature;
       let groupSupported = ownSupported;
       if (groupExclusion && groupExclusion.bands && groupExclusion.bands.length) {
-        let present = true;
+        const witnesses = [];
         /* the signature may require a REAL band: a weak band in the
            signature's window is not the group it names. */
         const sigFloor = groupExclusion.min_relative;
-        for (const w of groupExclusion.bands) {
+        const sigTol = groupExclusion.tolerance ?? 12;
+        for (const [index, w] of groupExclusion.bands.entries()) {
           const lo = Math.min(...w), hi = Math.max(...w);
-          let hits = others.filter(value => value >= lo - 12 && value <= hi + 12);
+          let hits = others.filter(value => value >= lo - sigTol && value <= hi + sigTol);
+          // Overlapping required partners are not independent signature evidence.
+          const excludedWindows = (groupExclusion.outside_requires?.[index] || [])
+            .map(i => range.requires[i]);
+          hits = hits.filter(value => !excludedWindows.some(window =>
+            Math.min(...window) <= value && value <= Math.max(...window)));
           if (sigFloor && relatives) {
             hits = hits.filter(value => {
               const rel = relatives[value];
               return rel === undefined || rel >= sigFloor;
             });
           }
-          if (!hits.length) { present = false; break; }
+          witnesses.push(hits);
         }
-        if (present) groupSupported = false;
+        if (distinctMatches(witnesses) !== null) groupSupported = false;
       }
       /* A single RANGE can carry its own exclusion: the nitrate window
          (1640-1620) is where the primary amine's NH2 scissoring lies
@@ -9093,7 +9589,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          amine's own signature is present. */
       const rangeExclusion = range.exclude_signature;
       if (rangeExclusion && rangeExclusion.bands && rangeExclusion.bands.length) {
-        let present = true;
+        const witnesses = [];
         const rangeFloor = rangeExclusion.min_relative;
         for (const w of rangeExclusion.bands) {
           const lo = Math.min(...w), hi = Math.max(...w);
@@ -9106,9 +9602,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
               return rel === undefined || rel >= rangeFloor;
             });
           }
-          if (!hits.length) { present = false; break; }
+          witnesses.push(hits);
         }
-        if (present) groupSupported = false;
+        if (distinctMatches(witnesses) !== null) groupSupported = false;
       }
       const regionOnly = specificity > MAX_GROUP_WIDTH;
       /* A group may require the band to be NARROW: Mayo Ch. 4 gives the
@@ -9116,26 +9612,28 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
          which share the 2250 cm^-1 region. */
       let widthSupported = groupSupported;
       const maxWidth = range.max_width;
-      if (maxWidth !== undefined && bandWidth !== undefined && bandWidth !== null
+      if (maxWidth != null && maxWidth !== 0 && bandWidth != null
           && bandWidth > maxWidth) {
         widthSupported = false;
       }
-      /* A range marked `region` claims a wide window (the sp2 C-H region
-         3100-3000) and is only a possible reading when some NARROWER
-         group also matches the band. */
-      const regionDemoted = Boolean(range.region)
-        && out.some(other => other.group.id !== group.id
-          && (Math.max(other.range.lo, other.range.hi)
-              - Math.min(other.range.lo, other.range.hi)
-              + 2 * (other.range.tolerance || 0)) < specificity
-          && other.supported && !other.broad);
+      // Optional structural corroboration must not veto a standalone band
+      // reading. All required partners, shape/intensity and vetoes still apply.
+      const readingSupported = widthSupported && (corroborated || range.standalone_reading);
       out.push({group, range, score, distance, specificity, regionOnly,
-                supported: widthSupported,
+                supported: widthSupported && corroborated,
                 caution, broad: Boolean(caution || range.tentative
-                  || (range.region && regionDemoted) || regionOnly
-                  || !widthSupported)});
+                  || regionOnly || !readingSupported)});
     }
   }
+  /* Match Python's _region_has_specific against the complete, unchanged
+     candidate set. Collect every demotion before changing any broad flag,
+     so a later region sees the same evidence regardless of JSON order. */
+  const regionsToDemote = out.filter(hit => hit.range.region
+    && out.some(other => other.group.id !== hit.group.id
+      && other.specificity < hit.specificity
+      && other.supported && !other.broad));
+  for (const hit of regionsToDemote) hit.broad = true;
+
   const overtone = out.some(hit => hit.group.id === "oop_overtone" && hit.supported);
   const nitrile = out.some(hit => hit.group.id === "nitrile");
   for (const hit of out) {
@@ -9293,6 +9791,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         measured: strengthLabel(p.relative, h.range[spectrum] || h.range.intensity),
         specificity: h.specificity,
         broad: h.broad,
+        paired: Boolean(h.supported && h.range.requires?.length && !h.group.partners_veto_only),
         ramanStrong: KB.ir_raman_complementarity.weak_ir_strong_raman.includes(h.group.raman_mode)
       };
       if (referenceOnly) {
@@ -9360,19 +9859,20 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
          acetonitrile vapour's C#N is at relative 0.036 - under the floor -
          but it is a sharp, isolated band that rises well above the trace's
          own noise, and a C#N is a strong band (Mayo Ch. 4 II.A.1). */
-      const noiseMultiple = p.noiseMultiple;
       const strongAgainstNoise = Boolean(p.aboveNoise);
       if (strongAgainstNoise) {
         for (const c of candidates) {
+          if (c.caution || c.broad || c.unreliable) continue;
           c.caution = ("this band is weak beside the strongest band in the "
             + "spectrum, but it stands well above the noise");
         }
       } else {
         for (const c of candidates) {
-          if (c.needsAlso) continue;
+          if (c.paired) continue;
           c.broad = true;
-          c.caution = ("this band is at or below the noise (relative height " +
-            p.relative.toFixed(2) + "), so it cannot establish a group on its own");
+          if (!Object.hasOwn(c, "caution"))
+            c.caution = ("this band is at or below the noise (relative height " +
+              p.relative.toFixed(2) + "), so it cannot establish a group on its own");
         }
       }
     }

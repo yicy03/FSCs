@@ -41,10 +41,21 @@ def to_absorbance(y, scale=None):
     detected when not given.
     """
     y = np.asarray(y, float)
+    if not len(y):
+        return y.copy()
     if scale is None:
         scale = 100.0 if float(np.max(y)) > 2.0 else 1.0
     t = np.clip(y / scale, MIN_TRANSMITTANCE, None)
     return -np.log10(t)
+
+
+def _baseline_chunks(sx, n_points):
+    """Nonempty bins of equal physical wavenumber width, on a unique axis."""
+    count = min(len(sx), int(n_points))
+    edges = sx[0] + (sx[-1] - sx[0]) * np.arange(count + 1) / count
+    cuts = np.searchsorted(sx, edges)
+    cuts[-1] = len(sx)
+    return [np.arange(a, b) for a, b in zip(cuts[:-1], cuts[1:]) if b > a]
 
 
 def rubberband_baseline(x, y, n_points=64):
@@ -54,54 +65,43 @@ def rubberband_baseline(x, y, n_points=64):
     the minimum of each, join the minima with straight lines, and stretch a
     rubber band under them. The band that touches is the baseline.
 
-    The hull is computed in index space, which is valid here because the
-    wavenumber axis is monotonic (the reader sorts it), so a hull edge in
-    index space is a straight line in wavenumber space too.
+    Hull edges use physical wavenumbers, including for nonuniform sampling.
+    Both ends are anchored so interpolation never extrapolates a hull edge.
     """
     x = np.asarray(x, float)
     y = np.asarray(y, float)
+    if x.ndim != 1 or y.ndim != 1 or len(x) != len(y):
+        raise ValueError("x and y must be one-dimensional arrays of equal length")
+    if (isinstance(n_points, bool) or not isinstance(n_points, (int, float, np.integer, np.floating))
+            or not np.isfinite(n_points) or int(n_points) != n_points or n_points < 2):
+        raise ValueError("baseline_points must be an integer of at least 2")
     n = len(x)
     if n < 10:
-        return y.copy()
-
-    # the minima of the equal ranges (Wartewig: "the minimum y-value of each
-    # range is determined")
-    step = max(1, n // int(n_points))
-    points = []
-    for start in range(0, n, step):
-        stop = min(n, start + step)
-        if stop <= start:
-            continue
-        idx = start + int(np.argmin(y[start:stop]))
-        points.append((idx, float(y[idx])))
-    if not points or points[-1][0] != n - 1:
-        points.append((n - 1, float(y[n - 1])))
-
-    # lower convex hull: pop while the turn is not counter-clockwise
+        return np.zeros_like(y)
+    order = np.argsort(x)
+    sx, sy = x[order], y[order]
+    sx, starts = np.unique(sx, return_index=True)
+    sy = np.minimum.reduceat(sy, starts)
+    n = len(sx)
+    if n < 10:
+        return np.zeros_like(y)
+    # Wartewig Sec. 10.1: retain each range's minimum and stretch the
+    # rubber band underneath them in the physical coordinate system.
+    indices = {0, n - 1}
+    for chunk in _baseline_chunks(sx, n_points):
+        indices.add(int(chunk[np.argmin(sy[chunk])]))
     hull = []
-    for idx, val in points:
+    for idx in sorted(indices):
+        point = (sx[idx], sy[idx])
         while len(hull) >= 2:
             (ax, ay), (bx, by) = hull[-2], hull[-1]
-            cross = (bx - ax) * (val - ay) - (by - ay) * (idx - ax)
-            if cross <= 0:
-                hull.pop()
-            else:
+            cross = (bx - ax) * (point[1] - ay) - (by - ay) * (point[0] - ax)
+            if cross > 0:
                 break
-        hull.append((idx, val))
-
-    # the baseline under every point
-    baseline = np.empty(n, float)
-    h = 0
-    for i in range(n):
-        while h + 1 < len(hull) - 1 and hull[h + 1][0] < i:
-            h += 1
-        (ax, ay) = hull[h]
-        (bx, by) = hull[min(h + 1, len(hull) - 1)]
-        if bx == ax:
-            baseline[i] = ay
-        else:
-            baseline[i] = ay + (by - ay) * (i - ax) / (bx - ax)
-    return baseline
+            hull.pop()
+        hull.append(point)
+    hx, hy = np.asarray(hull).T
+    return np.interp(x, hx, hy)
 
 
 def correct_baseline(x, y, n_points=64):
@@ -130,11 +130,13 @@ def preprocess(x, y, opts=None):
     Returns {"x", "y", "orientation", "notes"}.
     """
     opts = opts or {}
-    orientation = detect_orientation(y)
+    orientation = detect_orientation(y, x)
     dispersion = getattr(y, "dispersion", False)
     x = np.asarray(x, float)
     y = np.asarray(y, float)
     notes = []
+    if not len(y):
+        return {"x": x, "y": y, "orientation": orientation, "notes": notes}
 
     if dispersion:
         if opts.get("auto_abs", True):
@@ -151,8 +153,14 @@ def preprocess(x, y, opts=None):
 
     # 2. rubberband baseline (Wartewig Sec. 10.1)
     if opts.get("baseline") and orientation == "absorbance":
-        y = correct_baseline(x, y, opts.get("baseline_points", 64))
-        notes.append("rubberband baseline subtracted (64 baseline points, Wartewig Sec. 10.1)")
+        n_pts = 64 if opts.get("baseline_points") is None else opts["baseline_points"]
+        y = correct_baseline(x, y, n_pts)
+        sx = np.unique(x)
+        if len(sx) < 10:
+            notes.append("rubberband baseline skipped (<10 points)")
+        else:
+            used = len(_baseline_chunks(sx, n_pts))
+            notes.append("rubberband baseline subtracted (%d baseline points, Wartewig Sec. 10.1)" % used)
 
     # 3. ATR penetration depth (Wartewig Sec. 10.9.3-10.9.4)
     if opts.get("atr") and orientation == "absorbance":

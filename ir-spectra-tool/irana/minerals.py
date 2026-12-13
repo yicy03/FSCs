@@ -146,6 +146,8 @@ def identify(peaks, tol=TOL, limit=4):
     counts for less; a family with no pattern at all can still be proposed on
     likelihood alone.
     """
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
+        raise ValueError("limit must be a positive integer")
     out = []
     for family in CLASSIFIER:
         s = score_family(peaks, family, tol=tol)

@@ -5,6 +5,8 @@ Usage: python3.12 irana/server.py [--port 8765]
 """
 import argparse
 import json
+import math
+import numpy as np
 import os
 import sys
 import tempfile
@@ -60,46 +62,51 @@ class Handler(BaseHTTPRequestHandler):
         if "multipart/form-data" not in ctype:
             return self._json({"error": "expected multipart/form-data"}, 400)
 
+        # Reject unbounded/negative reads before touching the request body.
+        try:
+            content_length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            return self._json({"error": "invalid Content-Length"}, 400)
+        if not 0 < content_length <= MAX_UPLOAD:
+            return self._json({"error": "invalid upload size"},
+                              413 if content_length > MAX_UPLOAD else 400)
+
+        paths, temporary_paths = {}, []
         try:
             from email.parser import BytesParser
             from email.policy import default
-            raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-            if len(raw) > MAX_UPLOAD:
-                return self._json({"error": "file too large"}, 413)
+            raw = self.rfile.read(content_length)
+            if len(raw) != content_length:
+                raise ValueError("incomplete upload")
             msg = BytesParser(policy=default).parsebytes(
                 b"Content-Type: " + ctype.encode() + b"\r\nMIME-Version: 1.0\r\n\r\n" + raw)
-        except Exception as exc:
-            return self._json({"error": "could not parse upload: %s" % exc}, 400)
-
-        paths = {}
-        for part in msg.iter_parts():
-            name = part.get_param("name", header="content-disposition")
-            filename = part.get_filename()
-            if not filename:
-                continue
-            data = part.get_payload(decode=True) or b""
-            suffix = os.path.splitext(filename)[1] or ".txt"
-            fd, path = tempfile.mkstemp(suffix=suffix)
-            with os.fdopen(fd, "wb") as fh:
-                fh.write(data)
-            paths[name] = path
-            tol = None
-
-        tol = 6.0
-        opts = {"auto_abs": True, "baseline": False, "atr": False,
-                "organometallic": False}
-        for part in msg.iter_parts():
-            name = part.get_param("name", header="content-disposition")
-            if name == "tolerance" and not part.get_filename():
-                try:
-                    tol = float(part.get_content())
-                except (TypeError, ValueError):
-                    tol = 6.0
-            elif name in opts and not part.get_filename():
-                value = (part.get_content() or "").strip().lower()
-                opts[name] = value in ("1", "true", "on", "yes")
-
-        try:
+            if not msg.is_multipart() or msg.defects:
+                raise ValueError("invalid multipart upload")
+            tol = 6.0
+            opts = {"auto_abs": True, "baseline": False, "atr": False,
+                    "organometallic": False}
+            for part in msg.iter_parts():
+                name = part.get_param("name", header="content-disposition")
+                filename = part.get_filename()
+                if filename is not None:
+                    if name not in ("spectrum", "raman") or name in paths:
+                        raise ValueError("unknown or repeated file field")
+                    suffix = os.path.splitext(filename)[1].lower()
+                    if suffix not in (".dx", ".jdx", ".jcm", ".csv", ".txt", ".dat"):
+                        raise ValueError("unsupported file suffix")
+                    fd, path = tempfile.mkstemp(suffix=suffix)
+                    temporary_paths.append(path)
+                    with os.fdopen(fd, "wb") as fh:
+                        fh.write(part.get_payload(decode=True) or b"")
+                    paths[name] = path
+                elif name == "tolerance":
+                    tol = float((part.get_payload(decode=True) or b"").decode("utf-8"))
+                elif name in opts:
+                    opts[name] = (part.get_payload(decode=True) or b"").decode("utf-8").strip().lower() in ("1", "true", "on", "yes")
+                else:
+                    raise ValueError("unknown form field")
+            if not math.isfinite(tol) or not 0 < tol <= 30:
+                raise ValueError("tolerance must be finite and in (0, 30]")
             spec = paths.get("spectrum")
             if not spec:
                 return self._json({"error": "no spectrum file uploaded"}, 400)
@@ -117,29 +124,31 @@ class Handler(BaseHTTPRequestHandler):
             step = max(1, len(px) // 4000)
             curve = [[float(a), float(b)] for a, b in zip(px[::step], py[::step])]
 
-            # Each peak carries the coordinates of the POINT THAT WAS
-            # PLOTTED. The curve is downsampled, so a peak's index into the
-            # FULL spectrum does not index the plotted curve; sending the
-            # plotted coordinates means the browser cannot place a marker on
-            # the wrong point. The intensity is the ORIGINAL one, which is
-            # not on the plotted axis after a %T -> absorbance conversion or
-            # a baseline subtraction.
+            # Exact band coordinates are independent of curve decimation.
+            # Merged bands use their centroid, interpolated on the full trace.
+            order = np.argsort(px)
+            sx, sy = np.asarray(px)[order], np.asarray(py)[order]
             for peak in res["peaks"]:
-                i = peak.get("index")
-                plotted = i // step if isinstance(i, int) and 0 <= i < len(px) else None
-                if plotted is not None and plotted < len(curve):
-                    peak["plot_x"] = curve[plotted][0]
-                    peak["plot_y"] = curve[plotted][1]
-                else:
-                    peak["plot_x"] = peak["wavenumber"]
-                    peak["plot_y"] = peak.get("intensity", 0.0)
+                peak["plot_x"] = peak["wavenumber"]
+                peak["plot_y"] = float(np.interp(peak["wavenumber"], sx, sy))
+            if step > 1:
+                curve = sorted(curve + [[p["plot_x"], p["plot_y"]] for p in res["peaks"]],
+                           key=lambda point: -point[0])
+            res["total_points"] = len(px)
             res["spectrum"] = curve
             res["raman_points"] = len(rx) if rx is not None else None
             return self._json(res)
-        except Exception as exc:
-            return self._json({"error": "%s: %s" % (type(exc).__name__, exc)}, 400)
+        except (ValueError, UnicodeError) as exc:
+            # Reader errors can contain private temporary paths.
+            message = str(exc)
+            for temporary in temporary_paths:
+                message = message.replace(temporary, "uploaded spectrum")
+            return self._json({"error": message}, 400)
+        except Exception:
+            self.log_error("internal analysis failure")
+            return self._json({"error": "internal analysis failure"}, 500)
         finally:
-            for p in paths.values():
+            for p in temporary_paths:
                 try:
                     os.unlink(p)
                 except OSError:

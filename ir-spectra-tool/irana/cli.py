@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from irana import knowledge as kb          # noqa: E402
 from irana import peakfind                 # noqa: E402
+from irana import preprocess
 from irana import interpret                # noqa: E402
 
 BANNER = ("IRANA - IR/Raman spectrum interpreter\n"
@@ -136,17 +137,7 @@ def cmd_analyze(args):
 def cmd_lookup(args):
     hits = kb.lookup(args.wavenumber)
     # show the structured diagnostic rules whose primary band covers this position
-    diags = []
-    for block in kb.DIAG.values():
-        for rule in block["rules"]:
-            windows = rule.get("bands") or rule.get("strong_band")
-            if not windows:
-                continue
-            lo, hi = windows[0]
-            if lo > hi:
-                lo, hi = hi, lo
-            if lo - 12 <= args.wavenumber <= hi + 12:
-                diags.append(rule)
+    diags = kb.diagnostic_hits(args.wavenumber)
     if args.json:
         print(json.dumps({"hits": [{"group": h["group"]["name"],
                                     "category": h["group"].get("category"),
@@ -201,8 +192,9 @@ def cmd_minerals(args):
     from irana import minerals as mineral_mod
 
     x, y = peakfind.load_spectrum(args.spectrum)
-    orientation = peakfind.detect_orientation(y)
-    peaks = peakfind.find_peaks(x, y, orientation=orientation)
+    processed = preprocess.preprocess(x, y)
+    x, y = processed["x"], processed["y"]
+    peaks = peakfind.find_peaks(x, y, orientation=processed["orientation"])
     res = mineral_mod.identify(peaks, limit=args.limit)
     print(BANNER)
     print("file: %s" % args.spectrum)
@@ -341,6 +333,14 @@ def main(argv=None):
     a.set_defaults(func=cmd_serve)
 
     args = p.parse_args(argv)
+    if hasattr(args, "tolerance") and not 0 < args.tolerance <= 30:
+        p.error("tolerance must be finite and in (0, 30]")
+    if getattr(args, "prominence", None) is not None and not (0 <= args.prominence < float("inf")):
+        p.error("prominence must be finite and nonnegative")
+    if hasattr(args, "prominence_percent") and not 0 <= args.prominence_percent <= 100:
+        p.error("prominence_percent must be finite and in [0, 100]")
+    if hasattr(args, "limit") and args.limit <= 0:
+        p.error("limit must be a positive integer")
     return args.func(args)
 
 

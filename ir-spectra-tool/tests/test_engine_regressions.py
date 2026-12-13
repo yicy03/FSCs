@@ -1,4 +1,5 @@
 """Counterexamples to scoring and structural inference, independent of JS parity."""
+import json
 import sys
 import tempfile
 import unittest
@@ -278,19 +279,35 @@ class SignalsAndBuild(unittest.TestCase):
                 {"windows": [[100, 110], [105, 115]], "margin": .9}]}}):
             self.assertEqual(minerals._match_patterns(peaks(106), "synthetic"), ([], 0))
 
-    def test_shipped_browser_is_built_from_current_sources(self):
+    def test_browser_assembly_is_built_from_current_sources(self):
+        # Generated, ignored files are not source inputs. Stage the real build
+        # in /tmp so this contract also works on a clean checkout.
         build = ROOT / "build"
-        with tempfile.TemporaryDirectory() as tmp, patch.object(make_browser_build, "OUT", tmp):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(make_browser_build, "OUT", tmp), patch.object(assemble_html, "BUILD", tmp):
             make_browser_build.main()
-            for filename in ("irana-kb.json", "IRANA-KB.js"):
-                self.assertEqual((build / filename).read_bytes(), (Path(tmp) / filename).read_bytes())
-        html = (build / "template.html").read_text().replace("/*__IRANA_KB__*/", (build / "IRANA-KB.js").read_text())
-        html = html.replace("/*__IRANA_ENGINE__*/", (build / "IRANA-engine.js").read_text())
-        self.assertTrue(html == shipped_html().read_text(), "standalone HTML is stale")
+            staged = Path(tmp)
+            kb_source = (staged / "IRANA-KB.js").read_text()
+            self.assertTrue(kb_source.endswith(make_browser_build.render_engine()))
+            # The standalone data file is a BYTE COPY of the source knowledge
+            # base, so it cannot drift - but its formatting is the source
+            # file's, not json.dump()'s.  Compare the CONTENT, not the bytes.
+            self.assertEqual(json.loads((staged / "irana-kb.json").read_text()),
+                             knowledge.KB)
+            engine_source = (build / "IRANA-engine.js").read_text()
+            (staged / "IRANA-engine.js").write_text(engine_source)
+            output = staged / "app.html"
+            with patch.object(sys, "argv", ["assemble_html.py", "--out", str(output),
+                                           "--template", str(build / "template.html")]):
+                assemble_html.main()  # Includes node --check of every script.
+            expected = (build / "template.html").read_text().replace("/*__IRANA_KB__*/", kb_source)
+            expected = expected.replace("/*__IRANA_ENGINE__*/", engine_source)
+            self.assertEqual(output.read_text(), expected)
 
     def test_default_assembly_targets_the_shipped_app(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(make_browser_build, "OUT", tmp), patch.object(assemble_html, "BUILD", tmp):
             staging = Path(tmp)
+            make_browser_build.main()
+            (staging / "IRANA-engine.js").write_text((ROOT / "build/IRANA-engine.js").read_text())
             with patch.object(assemble_html, "HERE", str(staging / "tool")), patch.object(
                     sys, "argv", ["assemble_html.py", "--template", str(ROOT / "build/template.html")]):
                 assemble_html.main()

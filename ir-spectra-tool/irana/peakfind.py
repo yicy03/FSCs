@@ -57,12 +57,12 @@ def _read_jcamp(path):
 
 
 def _numbers(line):
-    parts = re.split(r"[,;\s]+", line.strip())
+    parts = [p for p in re.split(r"[,;\s]+", line.strip()) if p]
     try:
         values = [float(part) for part in parts]
     except ValueError:
         return []
-    return values if all(np.isfinite(values)) else []
+    return values[:2] if all(np.isfinite(values)) else []
 
 
 def _read_delimited(path):
@@ -98,7 +98,7 @@ def load_spectrum(path):
 
 
 # ---------------------------------------------------------------- orientation
-def detect_orientation(y):
+def detect_orientation(y, x=None):
     """Return 'absorbance' if bands point up, 'transmittance' if they point down.
 
     Bands occupy a narrow part of the intensity scale; the baseline occupies the
@@ -110,6 +110,28 @@ def detect_orientation(y):
     y = np.asarray(y, float)
     if len(y) < 10:
         return "absorbance"
+    # Fit a smooth background, trimming the largest residuals so broad bands
+    # do not determine the trend. Use physical coordinates when available.
+    axis = np.arange(len(y), dtype=float) if x is None else np.asarray(x, float)
+    span = float(np.max(axis) - np.min(axis))
+    if span > 0:
+        t = 2 * (axis - np.min(axis)) / span - 1
+        design = np.column_stack((np.ones(len(y)), t, t * t))
+        keep = np.ones(len(y), dtype=bool)
+        residual = y.copy()
+        for _ in range(5):
+            d = design[keep]
+            try:
+                coefficients = np.linalg.solve(d.T @ d, d.T @ y[keep])
+            except np.linalg.LinAlgError:
+                break
+            residual = y - design @ coefficients
+            keep = np.abs(residual) <= np.percentile(np.abs(residual), 75)
+        residual -= np.median(residual)
+        up, down = float(np.max(residual)), float(-np.min(residual))
+        floor = 1e-10 * max(1.0, float(np.max(np.abs(y))))
+        if max(up, down) > floor and max(up, down) > 2.5 * min(up, down):
+            return "absorbance" if up > down else "transmittance"
     lo, hi = np.percentile(y, [5, 95])
     if hi <= lo:
         lo, hi = y.min(), y.max()
@@ -197,7 +219,7 @@ def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
             previous = out[-1]
             # the peaks are ordered by DECREASING wavenumber, so the next
             # peak is at a LOWER wavenumber
-            gap = previous["wavenumber"] - peak["wavenumber"]
+            gap = abs(previous["wavenumber"] - peak["wavenumber"])
             # The gap limit must be TIGHT.  At 60 cm^-1 the merge joined
             # the NIST acetonitrile's C#N (whose maximum is at 2267) to a
             # neighbouring maximum and reported the band at 2282 - 15
@@ -209,8 +231,8 @@ def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
                 # the lowest point BETWEEN the two maxima - the mask must
                 # be restricted to the gap, or the minimum is taken from
                 # elsewhere in the spectrum
-                hi = max(previous["index"], peak["index"])
-                lo_i = min(previous["index"], peak["index"])
+                hi = max(previous.get("_last_index", previous["index"]), peak["index"])
+                lo_i = min(previous.get("_last_index", previous["index"]), peak["index"])
                 between = yp[lo_i + 1:hi]
                 if len(between) == 0:
                     out.append(peak)
@@ -219,7 +241,6 @@ def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
                 lo = lo_i + 1 + offset
                 dip = float(yp[lo])
                 higher = max(previous["intensity"], peak["intensity"])
-                lower = min(previous["intensity"], peak["intensity"])
                 # A shallow dip: the valley between the two maxima must be
                 # shallow COMPARED WITH THE NOISE.  The criterion is the
                 # depth of the valley BELOW THE STRAIGHT LINE joining the
@@ -240,13 +261,13 @@ def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
                 # vapour apart: on a sloping trace the raw dip depth says
                 # nothing, and the whole C-H cluster of acetonitrile was
                 # being collapsed into a single band.
-                span_x = x[hi] - x[lo]
-                if span_x > 0:
+                span_x = x[hi] - x[lo_i]
+                if span_x != 0:
                     frac = (x[lo] - x[lo_i]) / span_x
                     baseline_here = yp[lo_i] + frac * (yp[hi] - yp[lo_i])
                 else:
                     baseline_here = min(yp[lo_i], yp[hi])
-                depth = lower - (baseline_here - dip)
+                depth = max(0.0, baseline_here - dip)
                 if depth <= 12.0 * noise_floor:
                     # The merged band is reported at the CENTROID of the
                     # absorption, not at the dip.  The dip is the bottom of
@@ -254,7 +275,7 @@ def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
                     # that is not the centre: the NIST acetonitrile vapour's
                     # C#N has its dip at 2302 but its centroid at 2286, and
                     # the dip sits on the high-wavenumber side.
-                    hi_i = max(previous["index"], peak["index"])
+                    hi_i = max(previous.get("_hi_index", previous["index"]), peak["index"])
                     lo_i = min(previous["index"], peak["index"])
                     # The centroid weights must be BASELINE-CORRECTED.  The
                     # raw trace carries the baseline, and the baseline is
@@ -277,10 +298,12 @@ def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
                     out[-1] = {
                         "wavenumber": round(centre, 2),
                         "intensity": round(higher, 6),
-                        "relative": previous["relative"],
+                        "relative": max(previous["relative"], peak["relative"]),
                         # the START of the merged window, so the browser
                         # engine and this one report the same index
                         "index": lo_i,
+                        "_last_index": peak["index"],
+                        "_hi_index": hi_i,
                         "prominence": round(max(previous["prominence"],
                                                 peak["prominence"]), 6),
                         "noise_multiple": max(
@@ -291,6 +314,9 @@ def _merge_split_bands(peaks, x, yp, noise_floor=0.0):
                     }
                     continue
         out.append(peak)
+    for item in out:
+        item.pop("_last_index", None)
+        item.pop("_hi_index", None)
     return out
 
 
@@ -329,8 +355,14 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
     Returns a list of dicts: wavenumber, intensity, relative height, index.
     """
     x = np.asarray(x, float)
+    if x.ndim != 1 or np.ndim(y) != 1 or len(x) != len(y):
+        raise ValueError("x and y must be one-dimensional arrays of equal length")
+    if prominence is not None and not (0 <= prominence < float("inf")):
+        raise ValueError("prominence must be finite and nonnegative")
+    if not len(x):
+        return []
     if orientation is None:
-        orientation = detect_orientation(y)
+        orientation = detect_orientation(y, x)
     y = np.asarray(y, float)
     yp = _as_peaks_up(y, orientation)
 
@@ -370,8 +402,8 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
         index = int(idx[pos])
         if blocked[index]:
             continue
-        blocked[max(0, index - dist_pts + 1):index + dist_pts] = True
         if props["prominences"][pos] >= prominence:
+            blocked[max(0, index - dist_pts + 1):index + dist_pts] = True
             selected.append(pos)
 
     peaks = []
@@ -400,13 +432,13 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
                 float(props["prominences"][pos]) / noise)
             if noise > 0 else None,
             "above_noise": (bool(props["prominences"][pos] >= NOISE_FLOOR_MULTIPLE * noise)
-                            if noise > 0 else False),
+                            if noise > 0 else bool(props["prominences"][pos] > 0)),
         })
 
     peaks = _merge_split_bands(peaks, x, yp, noise_floor=noise)
 
     if len(peaks) > max_peaks:
-        peaks.sort(key=lambda p: -p["intensity"])
+        peaks.sort(key=lambda p: -p["prominence"])
         peaks = peaks[:max_peaks]
     peaks.sort(key=lambda p: -p["wavenumber"])
     return peaks
@@ -415,6 +447,6 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
 def load_and_find(path, **kw):
     """Convenience: load a spectrum and return (x, y, peaks, orientation)."""
     x, y = load_spectrum(path)
-    orientation = kw.pop("orientation", None) or detect_orientation(y)
+    orientation = kw.pop("orientation", None) or detect_orientation(y, x)
     peaks = find_peaks(x, y, orientation=orientation, **kw)
     return x, y, peaks, orientation

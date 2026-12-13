@@ -11,16 +11,16 @@
 function parseSpectrum(text, fileName) {
   const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   const isJcamp = /\.(dx|jdx|jcm)$/i.test(fileName || "") ||
-                  /##(XYDATA|TITLE)/i.test(text.slice(0, 4000));
+                  /##(XY|XYDATA|TITLE)/i.test(text.slice(0, 4000));
   if (isJcamp) return parseJcamp(text, fileName);
 
   const xs = [], ys = [];
   for (const line of text.split(/\r?\n/)) {
     const row = line.trim();
     if (!row) continue;
-    const parts = row.split(/[,;\s]+/);
+    const parts = row.split(/[,;\s]+/).filter(Boolean);
     if (parts.length < 2) continue;
-    if (!parts.every(token => number.test(token))) continue;
+    if (!parts.every(token => number.test(token) && Number.isFinite(Number(token)))) continue;
     const a = Number(parts[0]), b = Number(parts[1]);
     if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
     xs.push(a); ys.push(b);
@@ -49,8 +49,11 @@ function parseSpectrum(text, fileName) {
 function parseJcamp(text, fileName) {
   const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   const head = {};
-  for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith("##XYDATA=")) break;
+  const lines = text.split(/\r?\n/);
+  let tableIndex = -1, table = "";
+  for (const [i, raw] of lines.entries()) {
+    const line = raw.split("$$")[0].trim();
+    if (/^##XYDATA=/i.test(line)) { tableIndex = i; table = line.slice(9).trim().toUpperCase(); break; }
     if (!line.startsWith("##")) continue;
     const eq = line.indexOf("=");
     if (eq < 0) continue;
@@ -58,11 +61,11 @@ function parseJcamp(text, fileName) {
     head[key] = line.slice(eq + 1).trim();
   }
   const num = (key) => {
-    if (!(key in head)) return null;
+    if (!head[key] || !number.test(head[key])) return null;
     const v = Number(head[key]);
     return Number.isFinite(v) ? v : null;
   };
-  const xfactor = num("XFACTOR") !== null ? num("XFACTOR") : (num("XFACT") !== null ? num("XFACT") : 1);
+  const xfactor = (num("XFACTOR") ?? num("XFACT")) || 1;
   let xfactorApplied = xfactor;
   const yfactor = num("YFACTOR") !== null ? num("YFACTOR") : (num("YFACT") !== null ? num("YFACT") : 1);
   const xunits = (head["XUNITS"] || "1/CM").toUpperCase();
@@ -71,10 +74,7 @@ function parseJcamp(text, fileName) {
   let lastx = num("LASTX");
   const npoints = num("NPOINTS");
 
-  const parts = text.split("##XYDATA=");
-  if (parts.length < 2) throw new Error("no XYDATA table in " + (fileName || "the file"));
-  const body = parts[1];
-  const table = (body.split(/\r?\n/)[0] || "").trim();
+  if (tableIndex < 0) throw new Error("no XYDATA table in " + (fileName || "the file"));
   const packed = /\(\s*X\s*\+\+\s*\(/.test(table);
   const yonly = /\(\s*\.\.\s*Y/.test(table);
 
@@ -93,7 +93,7 @@ function parseJcamp(text, fileName) {
       if (number.test(token)) { out.push(Number(token)); continue; }
       const parts = token.match(numberAnywhere);
       numberAnywhere.lastIndex = 0;
-      if (parts && parts.length >= 2 && parts.join("") === token) {
+      if (parts && parts.length >= 2 && parts.join("") === token && parts.slice(1).every(p => /^[+-]/.test(p))) {
         for (const p of parts) out.push(Number(p));
         continue;
       }
@@ -101,12 +101,12 @@ function parseJcamp(text, fileName) {
     }
     return out;
   };
-  for (const line of body.split(/\r?\n/).slice(1)) {
+  for (const [offset, line] of lines.slice(tableIndex + 1).entries()) {
     const row = line.split("$$")[0].trim();
     if (!row) continue;
     if (row.startsWith("##")) break;
     const values = parseRow(row);
-    if (!values) break;
+    if (!values || !values.length || !values.every(Number.isFinite)) throw new Error("invalid JCAMP data at line " + (tableIndex + offset + 2));
     rows.push(values);
   }
 
@@ -121,16 +121,18 @@ function parseJcamp(text, fileName) {
     const n = values.length;
     if (!n) throw new Error("no Y values in " + (fileName || "the file"));
     if (deltax === null && firstx !== null && lastx !== null && npoints === n && n > 1) {
-      firstx /= xfactor; lastx /= xfactor;
       deltax = (lastx - firstx) / (n - 1);
+    } else if (deltax !== null && firstx !== null && lastx !== null && (lastx - firstx) * deltax < 0) {
+      // Unsigned DELTAX: endpoints determine the file direction.
+      deltax = -deltax;
     }
     const candA = [];
     for (const row of rows) {
       if (!row.length) continue;
-      for (let j = 0; j < row.length - 1; j++) candA.push(row[0] + j * (deltax || 0));
+      for (let j = 0; j < row.length - 1; j++) candA.push(row[0] * xfactor + j * (deltax || 0));
     }
     let candB = null;
-    if (firstx !== null && deltax !== null) {
+    if (firstx !== null && deltax) {
       candB = [];
       for (let i = 0; i < n; i++) candB.push(firstx + i * deltax);
     }
@@ -143,8 +145,10 @@ function parseJcamp(text, fileName) {
       } else xs = candA;
     } else if (candB) xs = candB; else xs = candA;
     ys = values;
+    xfactorApplied = 1;
   } else if (yonly) {
     if (deltax === null) throw new Error("Y-only JCAMP data need ##DELTAX");
+    if (firstx !== null && lastx !== null && (lastx - firstx) * deltax < 0) deltax = -deltax;
     for (const row of rows) for (const v of row) ys.push(v);
     /* FIRSTX and DELTAX are already in the final units */
     const first = firstx !== null ? firstx : 0;
@@ -160,6 +164,7 @@ function parseJcamp(text, fileName) {
   xs = xs.map(v => v * xfactorApplied);
   ys = ys.map(v => v * yfactor);
   if (xunits.indexOf("MICRO") >= 0 || xunits.indexOf("WAVELENGTH") >= 0) {
+    if (xs.some(v => v <= 0)) throw new Error("wavelength must be positive");
     xs = xs.map(v => 10000 / v);
   }
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
@@ -196,9 +201,46 @@ function decimalRound(value, digits) {
   return Number(value.toFixed(digits));
 }
 
-function detectOrientation(y) {
+function detectOrientation(y, x = null) {
   if (y.declaredOrientation) return y.declaredOrientation;
   if (y.length < 10) return "absorbance";
+  // Robust quadratic background, using physical coordinates when supplied.
+  const axis=x || y.map((_,i)=>i);
+  let xmin=Infinity,xmax=-Infinity,scale=1;
+  for(let i=0;i<y.length;i++) { xmin=Math.min(xmin,axis[i]); xmax=Math.max(xmax,axis[i]); scale=Math.max(scale,Math.abs(y[i])); }
+  if(xmax>xmin) {
+    const rows=axis.map(v=>{const t=2*(v-xmin)/(xmax-xmin)-1; return [1,t,t*t];});
+    let keep=y.map(()=>true), residual=y.slice();
+    for(let iteration=0;iteration<5;iteration++) {
+      const matrix=Array.from({length:3},()=>[0,0,0,0]);
+      for(let i=0;i<y.length;i++) if(keep[i]) for(let j=0;j<3;j++) {
+        for(let k=0;k<3;k++) matrix[j][k]+=rows[i][j]*rows[i][k];
+        matrix[j][3]+=rows[i][j]*y[i];
+      }
+      let singular=false;
+      for(let j=0;j<3;j++) {
+        let pivot=j;
+        for(let k=j+1;k<3;k++) if(Math.abs(matrix[k][j])>Math.abs(matrix[pivot][j])) pivot=k;
+        [matrix[j],matrix[pivot]]=[matrix[pivot],matrix[j]];
+        const divisor=matrix[j][j];
+        if(Math.abs(divisor)<1e-14) {singular=true;break;}
+        for(let k=j;k<4;k++) matrix[j][k]/=divisor;
+        for(let i=0;i<3;i++) if(i!==j) {
+          const factor=matrix[i][j];
+          for(let k=j;k<4;k++) matrix[i][k]-=factor*matrix[j][k];
+        }
+      }
+      if(singular) break;
+      residual=y.map((v,i)=>v-rows[i].reduce((sum,t,j)=>sum+t*matrix[j][3],0));
+      const cutoff=quantile(residual.map(Math.abs).sort((a,b)=>a-b),0.75);
+      keep=residual.map(v=>Math.abs(v)<=cutoff);
+    }
+    const median=quantile(residual.slice().sort((a,b)=>a-b),0.5);
+    let up=0,down=0;
+    for(const v of residual) {up=Math.max(up,v-median);down=Math.max(down,median-v);}
+    if(Math.max(up,down)>1e-10*scale && Math.max(up,down)>2.5*Math.min(up,down))
+      return up>down ? "absorbance" : "transmittance";
+  }
   const sorted = y.slice().sort((a,b) => a-b);
   let low = quantile(sorted, 0.05), high = quantile(sorted, 0.95);
   if (high <= low) { low = sorted[0]; high = sorted[sorted.length - 1]; }
@@ -247,7 +289,11 @@ function noiseBucket(ratio) {
   return Math.pow(2, Math.round(Math.log2(ratio)));
 }
 
-function findPeaks(x, y, orientation = detectOrientation(y), prominencePercent = 0) {
+function findPeaks(x, y, orientation = detectOrientation(y, x), prominencePercent = 0, prominence = null) {
+  if (prominence != null && (!Number.isFinite(prominence) || prominence < 0)) throw new Error("prominence must be finite and nonnegative");
+  if (x.length !== y.length) throw new Error("x and y must have equal length");
+  if (!Number.isFinite(prominencePercent) || prominencePercent < 0 || prominencePercent > 100) throw new Error("prominencePercent must be in [0, 100]");
+  if (!x.length) return {peaks: [], orientation};
   const signal = orientation === "transmittance" ? y.map(v => -v) : y;
   let low = Infinity, high = -Infinity;
   for (const value of signal) { low = Math.min(low, value); high = Math.max(high, value); }
@@ -259,7 +305,7 @@ function findPeaks(x, y, orientation = detectOrientation(y), prominencePercent =
      at 1.07e-4, a hundredth of the span, so the whole ring disappeared.
      The floors were chosen by MEASUREMENT (tests/experiment_floors2.py). */
   const minHeight = low + Math.max(4.0 * noise, 0.004 * span);
-  const minProm = Math.max(4.0 * noise, 0.004 * span, span * prominencePercent / 100);
+  const minProm = Math.max(prominence ?? Math.max(4.0 * noise, 0.004 * span), span * prominencePercent / 100);
   const spacing = x.length > 1 ? quantile(steps(x), 0.5) : 1;
   const distance = Math.max(1, roundEven(3 / (spacing || 1)));
   const maxima = [];
@@ -271,14 +317,9 @@ function findPeaks(x, y, orientation = detectOrientation(y), prominencePercent =
     start = end;
   }
   maxima.sort((a,b) => signal[b] - signal[a] || b-a);
-  const chosen = [], blocked = new Uint8Array(signal.length);
+  const blocked = new Uint8Array(signal.length), peaks = [];
   for (const index of maxima) {
     if (blocked[index]) continue;
-    chosen.push(index);
-    blocked.fill(1, Math.max(0,index-distance+1), Math.min(signal.length,index+distance));
-  }
-  const peaks = [];
-  for (const index of chosen.sort((a,b) => a-b)) {
     const bases = [-1,1].map(direction => {
       let base = signal[index];
       for (let pos = index + direction; pos >= 0 && pos < signal.length && signal[pos] <= signal[index]; pos += direction)
@@ -287,6 +328,7 @@ function findPeaks(x, y, orientation = detectOrientation(y), prominencePercent =
     });
     const prom = signal[index] - Math.max(...bases);
     if (prom < minProm) continue;
+    blocked.fill(1, Math.max(0,index-distance+1), Math.min(signal.length,index+distance));
     peaks.push({wavenumber: decimalRound(x[index], 2), intensity: decimalRound(signal[index], 6),
                 relative: decimalRound(((signal[index]-low)/span), 4), index,
                 prominence: decimalRound(prom, 6),
@@ -302,10 +344,10 @@ function findPeaks(x, y, orientation = detectOrientation(y), prominencePercent =
                 /* the DECISION, taken once here so that the two engines
                    cannot disagree about it */
                 aboveNoise: noise > 0
-                  ? prom >= NOISE_FLOOR_MULTIPLE * noise : false});
+                  ? prom >= NOISE_FLOOR_MULTIPLE * noise : prom > 0});
   }
-  const merged = mergeSplitBands(peaks, x, signal, noise);
-  if (merged.length > 150) { merged.sort((a,b) => b.intensity-a.intensity); merged.length = 150; }
+  const merged = mergeSplitBands(peaks.sort((a,b) => a.index-b.index), x, signal, noise);
+  if (merged.length > 150) { merged.sort((a,b) => b.prominence-a.prominence); merged.length = 150; }
   merged.sort((a,b) => b.wavenumber-a.wavenumber);
   return {peaks: merged, orientation};
 }
@@ -325,39 +367,41 @@ function mergeSplitBands(peaks, x, signal, noiseFloor = 0) {
   for (const peak of peaks) {
     if (out.length) {
       const previous = out[out.length - 1];
-      const gap = previous.wavenumber - peak.wavenumber;
+      const gap = Math.abs(previous.wavenumber - peak.wavenumber);
       /* The gap limit must be TIGHT: at 60 cm^-1 the merge joined the
          NIST acetonitrile's C#N (whose maximum is at 2267) to a
          neighbouring maximum and reported the band at 2282 - 15 cm^-1
          off, and outside the 2250 +/- 10 window the book prints. */
       if (gap > 0 && gap <= 20) {
-        const hi = Math.max(previous.index, peak.index);
-        const loI = Math.min(previous.index, peak.index);
-        let dip = signal[loI], dipIndex = loI;
+        const hi = Math.max(previous._lastIndex ?? previous.index, peak.index);
+        let loI = Math.min(previous._lastIndex ?? previous.index, peak.index);
+        if (hi <= loI + 1) { out.push(peak); continue; }
+        let dip = Infinity, dipIndex = loI;
         for (let pos = loI + 1; pos < hi; pos++) {
           if (signal[pos] < dip) { dip = signal[pos]; dipIndex = pos; }
         }
         const higher = Math.max(previous.intensity, peak.intensity);
-        const lower = Math.min(previous.intensity, peak.intensity);
         const spanX = x[hi] - x[loI];
-        const baselineHere = spanX > 0
+        const baselineHere = spanX !== 0
           ? signal[loI] + ((x[dipIndex] - x[loI]) / spanX) * (signal[hi] - signal[loI])
           : Math.min(signal[loI], signal[hi]);
-        const depth = lower - (baselineHere - dip);
+        const depth = Math.max(0, baselineHere - dip);
         if (depth <= 12.0 * noiseFloor) {
           /* the centroid weights must be BASELINE-CORRECTED */
+          loI = Math.min(previous.index, peak.index);
+          const hi = Math.max(previous._hiIndex ?? previous.index, peak.index);
           let sum = 0, weighted = 0, base = Infinity;
           for (let pos = loI; pos <= hi; pos++) base = Math.min(base, signal[pos]);
           for (let pos = loI; pos <= hi; pos++) {
             const weight = signal[pos] - base;
             sum += weight; weighted += x[pos] * weight;
           }
-          const centre = sum > 0 ? weighted / sum : x[loI];
+          const centre = sum > 0 ? weighted / sum : x[dipIndex];
           out[out.length - 1] = {
             wavenumber: decimalRound(centre, 2),
             intensity: decimalRound(higher, 6),
-            relative: previous.relative,
-            index: loI,
+            relative: Math.max(previous.relative, peak.relative),
+            index: loI, _lastIndex: peak.index, _hiIndex: hi,
             prominence: decimalRound(Math.max(previous.prominence, peak.prominence), 6),
             noiseMultiple: Math.max(previous.noiseMultiple || 0,
                                     peak.noiseMultiple || 0) || null,
@@ -369,31 +413,163 @@ function mergeSplitBands(peaks, x, signal, noiseFloor = 0) {
     }
     out.push(peak);
   }
+  for (const item of out) { delete item._lastIndex; delete item._hiIndex; }
   return out;
 }
 
-function measureShape(x, y, wavenumber, orientation = detectOrientation(y)) {
-  const unknown = {width: null, asymmetry: null, shape: "unknown"};
-  if (x.length < 10) return unknown;
-  const index = x.reduce((best, value, pos) =>
-    Math.abs(value - wavenumber) < Math.abs(x[best] - wavenumber) ? pos : best, 0);
-  const sign = orientation === "transmittance" ? -1 : 1;
-  const local = y.filter((_,pos) => Math.abs(x[pos]-x[index]) <= 48).map(value => value*sign).sort((a,b) => a-b);
-  if (local.length < 5) return unknown;
-  const base = quantile(local, 0.1), peak = sign * y[index];
-  if (peak <= base) return unknown;
-  const half = (base+peak)/2, edges = [];
-  for (const direction of [-1,1]) {
-    let pos = index;
-    while (pos+direction >= 0 && pos+direction < x.length && sign*y[pos+direction] >= half) pos += direction;
-    const other = pos+direction;
-    if (other < 0 || other >= x.length) return unknown;
-    edges.push(x[pos]+(x[other]-x[pos])*(half-sign*y[pos])/(sign*(y[other]-y[pos])));
+function shapeContext(x, y, orientation = detectOrientation(y, x), baseline = null) {
+  orientation = orientation || detectOrientation(y, x);
+  const sign=orientation === "transmittance" ? -1 : 1;
+  let sx=x, sy=y.map(v=>sign*v);
+  let base=baseline === null ? null : typeof baseline === "number" ? y.map(()=>sign*baseline) : baseline.map(v=>sign*v);
+  if(x.length && x[0]>x[x.length-1]) {
+    sx=x.slice().reverse(); sy=sy.slice().reverse(); if(base!==null) base=base.slice().reverse();
   }
-  const left = Math.min(...edges), right = Math.max(...edges), width = right-left;
-  const asym = width ? ((x[index]-left)-(right-x[index]))/width : 0;
-  return {width: decimalRound(width, 1), asymmetry: decimalRound(asym, 3),
-          shape: width < 22 ? "sharp" : width < 55 ? "blunt" : "broad"};
+  let scale=1;
+  for(const v of sy) scale=Math.max(scale,Math.abs(v));
+  const dx=steps(sx).filter(v=>v>0);
+  const differences=sy.slice(2).map((v,i)=>Math.abs(v-2*sy[i+1]+sy[i])).sort((a,b)=>a-b);
+  return {x:sx,y:sy,base,floor:1e-12*scale,step:dx.length?quantile(dx,0.5):1,
+    noise:differences.length?quantile(differences,0.5)/1.65:0};
+}
+function shapeTrace(ctx, centre, radius) {
+  const {x,y,base}=ctx;
+  if(base!==null) return [x,y.map((v,i)=>v-base[i])];
+  const search=(v,right=false)=> {
+    let lo=0,hi=x.length;
+    while(lo<hi) {const m=(lo+hi)>>1;if(x[m]<v || (right && x[m]===v)) lo=m+1;else hi=m;}
+    return lo;
+  };
+  let span=Math.max(64,4*ctx.step),previous=null;
+  const maxSpan=Math.max(span,Math.min(centre-x[0],x[x.length-1]-centre));
+  const valleys=[null,null];
+  while(true) {
+    const lo=search(centre-span),hi=search(centre+span,true);
+    if(hi-lo<5 || (previous && previous[0]===lo && previous[1]===hi)) return null;
+    previous=[lo,hi];
+    const sx=x.slice(lo,hi),sy=y.slice(lo,hi),strip=Math.max(2*ctx.step,0.1*span);
+    const left=[],right=[];
+    for(let i=0;i<sx.length;i++) {if(sx[i]<=sx[0]+strip) left.push(i);if(sx[i]>=sx[sx.length-1]-strip) right.push(i);}
+    const anchors=[left,right].map(indices=>{
+      const mx=indices.reduce((s,i)=>s+sx[i],0)/indices.length,my=indices.reduce((s,i)=>s+sy[i],0)/indices.length;
+      let denominator=0,numerator=0;
+      for(const i of indices) {denominator+=(sx[i]-mx)**2;numerator+=(sx[i]-mx)*(sy[i]-my);}
+      const variance=denominator/indices.length;
+      const skew=denominator?indices.reduce((sum,i)=>sum+(sx[i]-mx)**3,0)/denominator:0;
+      let qq=0,qy=0;
+      for(const i of indices) {const dx=sx[i]-mx,q=dx*dx-variance-skew*dx;qq+=q*q;qy+=q*(sy[i]-my);}
+      return [mx,my,denominator?numerator/denominator:0,qq>ctx.floor?qy/qq:0,variance,skew];
+    });
+    let [[ax,ay,al,ak,av,askew],[bx,by,bl,bk,bv,bskew]]=anchors;
+    if(bx<=ax) return null;
+    let slope=(by-ay)/(bx-ax),signal=sy.map((v,i)=>v-(ay+slope*(sx[i]-ax)));
+    const local=[];
+    for(let i=0;i<sx.length;i++) if(Math.abs(sx[i]-centre)<=radius) local.push(i);
+    let height=0;
+    for(const i of local) height=Math.max(height,signal[i]);
+    if(!local.length) return null;
+    const maxima=local.filter(i=>i>0 && i<sx.length-1 && signal[i]>signal[i-1] && signal[i]>=signal[i+1]
+      && signal[i]>=Math.max(0.25*height,6*ctx.noise,ctx.floor));
+    maxima.sort((a,b)=>Math.abs(sx[a]-centre)-Math.abs(sx[b]-centre) || a-b);
+    let pivot=local[0];for(const i of local) if(signal[i]>signal[pivot]) pivot=i;
+    if(maxima.length) pivot=maxima[0];
+    const backgroundSlope=slope;
+    for(const [side,direction] of [[0,-1],[1,1]]) {
+      if(valleys[side]!==null) continue;
+      let top=signal[pivot],low=top,lowIndex=pivot;
+      for(let pos=pivot+direction;pos>=0 && pos<sx.length;pos+=direction) {
+        const value=signal[pos];
+        if(value>top) {top=low=value;lowIndex=pos;}
+        else if(value<low) {low=value;lowIndex=pos;}
+        if(low<=0.2*height && top-low>=Math.max(0.8*height,4*ctx.noise,ctx.floor) && value-low>Math.max(0.05*height,4*ctx.noise,ctx.floor)) {
+          valleys[side]=[sx[lowIndex],sy[lowIndex]];break;
+        }
+      }
+    }
+    if(valleys[0]!==null) [ax,ay]=valleys[0];
+    if(valleys[1]!==null) [bx,by]=valleys[1];
+    if(bx<=ax) return null;
+    slope=(by-ay)/(bx-ax);signal=sy.map((v,i)=>v-(ay+slope*(sx[i]-ax)));
+    height=0;
+    for(const i of local) height=Math.max(height,signal[i]);
+    const distance=Math.min(span,bx-ax);
+    let allowance=Math.max(0.02*height,4*ctx.noise*distance/strip,ctx.floor);
+    if(span>=maxSpan) allowance=Math.max(allowance,0.1*height);
+    // A valley can sit on a broad tail; the discarded endpoint can instead
+    // sit on a neighbour. Accept a quiet flank against either anchor line.
+    const slopes=valleys.some(v=>v!==null)?[backgroundSlope,slope]:[slope];
+    let quiet=[al,bl].every((gradient,side)=>valleys[side]!==null || Math.min(...slopes.map(s=>Math.abs(gradient-s)))*distance<=allowance);
+    if(!quiet && valleys.every(v=>v===null)) {
+      // Endpoint curvature must also explain both endpoint derivatives.
+      const curvature=(ak+bk)/2;
+      ay-=curvature*av;by-=curvature*bv;slope=(by-ay)/(bx-ax);
+      const curved=sy.map((v,i)=>v-(ay+slope*(sx[i]-ax)+curvature*(sx[i]-ax)*(sx[i]-bx)));
+      height=0;for(const i of local) height=Math.max(height,curved[i]);
+      allowance=Math.max(0.02*height,4*ctx.noise*distance/strip,ctx.floor);
+      const errors=[Math.abs(al-curvature*askew-(slope+curvature*(ax-bx)))*distance,
+                    Math.abs(bl-curvature*bskew-(slope+curvature*(bx-ax)))*distance];
+      if(span>=maxSpan) allowance=Math.max(allowance,0.1*height);
+      quiet=Math.max(...errors)<=allowance;
+      if(quiet) signal=curved;
+    }
+    if(quiet) {
+      const inside=sx.map((v,i)=>i).filter(i=>sx[i]>=ax && sx[i]<=bx);
+      return [inside.map(i=>sx[i]),inside.map(i=>signal[i])];
+    }
+    span=Math.min(span*2,maxSpan);
+  }
+}
+function measureShape(x, y, wavenumber, orientation = detectOrientation(y, x), context = null, window = 12) {
+  const unknown={width:null,asymmetry:null,shape:"unknown"};
+  if(x.length<10) return unknown;
+  orientation = orientation || detectOrientation(y,x);
+  const ctx=context || shapeContext(x,y,orientation),radius=Math.min(Math.max(window,2*ctx.step),25);
+  const trace=shapeTrace(ctx,wavenumber,radius);
+  if(trace===null) return unknown;
+  let signal; [x,signal]=trace;
+  const floor=ctx.floor,offset=ctx.x.indexOf(x[0]),raw=ctx.y.slice(offset,offset+x.length);
+  let maximum=-Infinity;
+  for(let i=0;i<x.length;i++) if(Math.abs(x[i]-wavenumber)<=radius) maximum=Math.max(maximum,signal[i]);
+  if(maximum===-Infinity) return unknown;
+  const threshold=Math.max(6*ctx.noise,floor),candidates=[];
+  let i=1;
+  while(i<x.length-1) {
+    let end=i;
+    // Raw detector saturation remains a plateau after a tilted baseline.
+    while(end+1<x.length && (Math.abs(signal[end+1]-signal[i])<=floor || Math.abs(raw[end+1]-raw[i])<=floor)) end++;
+    const apex=(x[i]+x[end])/2;
+    // Test a raw flat top in raw coordinates; subtracting a sloped
+    // background can tilt it. FWHM still uses the corrected signal.
+    const rawPlateau=end>i && raw.slice(i,end+1).every(value=>Math.abs(value-raw[i])<=floor);
+    const contour=rawPlateau?raw:signal;
+    if(end<x.length-1 && Math.abs(apex-wavenumber)<=radius && contour[i]>contour[i-1]+floor
+       && contour[end]>contour[end+1]+floor && signal[i]>=Math.max(0.25*maximum,threshold)) {
+      const peakHeight=Math.max(contour[i],contour[end]),minima=[];
+      for(const [start,direction] of [[i,-1],[end,1]]) {
+        let low=contour[start],pos=start+direction;
+        while(pos>=0 && pos<x.length && contour[pos]<=peakHeight+floor) {low=Math.min(low,contour[pos]);pos+=direction;}
+        minima.push(low);
+      }
+      if(peakHeight-Math.max(...minima)>=threshold) candidates.push({distance:Math.abs(apex-wavenumber),idx:i,end,apex});
+    }
+    i=end+1;
+  }
+  if(!candidates.length) return unknown;
+  candidates.sort((a,b)=>a.distance-b.distance || a.idx-b.idx);
+  const {idx,end}=candidates[0],half=(signal[idx]+signal[end])/4,edges=[];
+  for(const [start,direction] of [[idx,-1],[end,1]]) {
+    let pos=start;
+    while(pos+direction>=0 && pos+direction<x.length && signal[pos+direction]>=half) pos+=direction;
+    const other=pos+direction;
+    if(other<0 || other>=x.length) return unknown;
+    edges.push(x[pos]+(x[other]-x[pos])*(half-signal[pos])/(signal[other]-signal[pos]));
+  }
+  const [left,right]=edges;
+  const tied=candidates.filter(p=>p.apex>=left && p.apex<=right && Math.abs(signal[p.idx]-signal[idx])<=Math.max(floor,0.01*signal[idx],2*ctx.noise));
+  let first=Infinity,last=-Infinity;
+  for(const p of tied) {first=Math.min(first,p.apex);last=Math.max(last,p.apex);}
+  const apex=(first+last)/2,width=right-left,asym=width?((apex-left)-(right-apex))/width:0;
+  return {width:decimalRound(width,1),asymmetry:decimalRound(asym,3),shape:width<22?"sharp":width<55?"blunt":"broad"};
 }
 
 /* ---------------------------------------------------------------------
@@ -419,51 +595,63 @@ function toAbsorbance(y, scale) {
      (min(1, ...)), so the two engines read DIFFERENT spectra and the
      relative intensities diverged. Clip from below only, as Wartewig
      Sec. 10.3 asks for. */
-  const maxY = Math.max(...y);
+  let maxY = -Infinity;
+  for (const value of y) maxY = Math.max(maxY, value);
   const s = scale === undefined ? (maxY > 2 ? 100 : 1) : scale;
   return y.map(v => -Math.log10(Math.max(MIN_TRANSMITTANCE, v / s)));
 }
 
-function rubberbandBaseline(x, y, nPoints = 64) {
-  const n = x.length;
-  const baseline = new Array(n).fill(0);
-  if (n < 10) return y.slice();
-  const step = Math.max(1, Math.floor(n / nPoints));
-  const points = [];
-  for (let start = 0; start < n; start += step) {
-    const stop = Math.min(n, start + step);
-    if (stop <= start) continue;
-    let minIdx = start, minVal = y[start];
-    for (let j = start + 1; j < stop; j++)
-      if (y[j] < minVal) { minVal = y[j]; minIdx = j; }
-    points.push({i: minIdx, y: minVal});
+function baselineChunks(sx, nPoints) {
+  const count=Math.min(sx.length,nPoints), chunks=[];
+  let start=0;
+  for(let k=0;k<count;k++) {
+    const edge=sx[0]+(sx[sx.length-1]-sx[0])*(k+1)/count;
+    let stop=start;
+    while(stop<sx.length && (k===count-1 || sx[stop]<edge)) stop++;
+    if(stop>start) chunks.push([start,stop]);
+    start=stop;
   }
-  if (!points.length || points[points.length - 1].i !== n - 1)
-    points.push({i: n - 1, y: y[n - 1]});
-  /* lower convex hull in index space (the axis is monotonic, so a hull edge
-     in index space is a straight line in wavenumber space too) */
-  const hull = [];
-  for (const p of points) {
-    while (hull.length >= 2) {
-      const a = hull[hull.length - 2], b = hull[hull.length - 1];
-      const cross = (b.i - a.i) * (p.y - a.y) - (b.y - a.y) * (p.i - a.i);
-      if (cross <= 0) hull.pop(); else break;
+  return chunks;
+}
+function rubberbandBaseline(x, y, nPoints = 64) {
+  if (x.length !== y.length) throw new Error("x and y must have equal length");
+  if (!Number.isInteger(nPoints) || nPoints < 2) throw new Error("baseline_points must be an integer of at least 2");
+  if (x.length < 10) return x.map(() => 0);
+  const sorted = x.map((v,i) => [v,y[i]]).sort((a,b) => a[0]-b[0]), points = [];
+  for (const p of sorted) {
+    if (points.length && points[points.length-1][0] === p[0]) points[points.length-1][1] = Math.min(points[points.length-1][1], p[1]);
+    else points.push(p.slice());
+  }
+  const n = points.length, indices = new Set([0,n-1]);
+  if(n<10) return x.map(()=>0);
+  for (const [start,stop] of baselineChunks(points.map(p=>p[0]),nPoints)) {
+    let best=start;
+    for(let j=start+1;j<stop;j++) if(points[j][1]<points[best][1]) best=j;
+    indices.add(best);
+  }
+  const hull=[];
+  for (const i of [...indices].sort((a,b)=>a-b)) {
+    const p=points[i];
+    while(hull.length>=2) {
+      const a=hull[hull.length-2], b=hull[hull.length-1];
+      if ((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>0) break;
+      hull.pop();
     }
     hull.push(p);
   }
-  let h = 0;
-  for (let i = 0; i < n; i++) {
-    while (h + 1 < hull.length - 1 && hull[h + 1].i < i) h++;
-    const a = hull[h], b = hull[Math.min(h + 1, hull.length - 1)];
-    baseline[i] = (b.i === a.i) ? a.y : a.y + (b.y - a.y) * (i - a.i) / (b.i - a.i);
-  }
-  return baseline;
+  return x.map(v => {
+    let lo=0,hi=hull.length-1;
+    while(hi-lo>1) { const m=(lo+hi)>>1; if(hull[m][0]<=v) lo=m; else hi=m; }
+    const a=hull[lo],b=hull[hi];
+    return a[0]===b[0] ? a[1] : a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+  });
 }
 
 function preprocessSpectrum(x, y, opts = {}) {
   const notes = [];
-  let orientation = detectOrientation(y);
+  let orientation = detectOrientation(y, x);
   let procY = y.slice();
+  if (!y.length) return {x, y:procY, orientation, notes};
   if (y.dispersion) {
     if (opts.auto_abs ?? true) {
       const down = orientation === 'transmittance';
@@ -484,7 +672,9 @@ function preprocessSpectrum(x, y, opts = {}) {
   if (opts.baseline && orientation === "absorbance") {
     const base = rubberbandBaseline(x, procY, opts.baseline_points ?? 64);
     procY = procY.map((v, i) => v - base[i]);
-    notes.push("rubberband baseline subtracted (64 baseline points, Wartewig Sec. 10.1)");
+    const sx=[...new Set(x)].sort((a,b)=>a-b);
+    notes.push(sx.length<10 ? "rubberband baseline skipped (<10 points)" :
+      `rubberband baseline subtracted (${baselineChunks(sx,opts.baseline_points ?? 64).length} baseline points, Wartewig Sec. 10.1)`);
   }
   /* 3. ATR penetration depth (Wartewig 10.9.3-10.9.4, eq. 10.14) */
   if (opts.atr && orientation === "absorbance") {
@@ -515,8 +705,8 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     bandMatches(peaks, lo, hi, tol).some(p => p.relative >= floor))) return null;
   if ((rule.exclude || []).some(w => hasBand(peaks, ...w, tol))) return null;
   if (rule.single_amide_nh && [...(assigned || [])].filter(([wn, group]) =>
-      wn >= 3180 && wn <= 3550 && group === "nh_stretch").length !== 1) return null;
-  if (rule.nh_count && new Set(bandMatches(peaks, 3200, 3500, tol).map(p => p.wavenumber)).size !== rule.nh_count) return null;
+      wn >= 3150 && wn <= 3550 && group === "nh_stretch").length !== 1) return null;
+  if (rule.nh_count != null && new Set(bandMatches(peaks, 3150, 3500, tol).map(p => p.wavenumber)).size !== rule.nh_count) return null;
   if (rule.no_olefin_oop && [[885, 895], [905, 915], [960, 970], [985, 995]].some(
       w => hasBand(peaks, ...w, tol))) return null;
   const windows = rule.strong_band ? [rule.strong_band] : (rule.bands || []).map(w => [w]);
@@ -525,18 +715,34 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
   const optional = [];
   for (const w of rule.support || []) (rule.support_optional ? optional : windows).push([w]);
   const options = [];
+  const primaryExclusion = rule.exclude_primary_signature;
+  const blockedPrimary = new Set();
+  if (primaryExclusion && ruleMatches(primaryExclusion, peaks, tol) !== null) {
+    for (const p of bandMatches(peaks, ...primaryExclusion.bands[0], primaryExclusion.tolerance ?? tol))
+      blockedPrimary.add(p.wavenumber);
+  }
   for (const [index, alternatives] of [...windows, ...optional].entries()) {
     let hits = [...new Map(alternatives.flatMap(w => bandMatches(peaks, ...w, tol))
       .map(p => [p.wavenumber, p])).values()];
     if (rule.require_above_noise) hits = hits.filter(p => p.aboveNoise);
+    if (index === 0) hits = hits.filter(p => !blockedPrimary.has(p.wavenumber));
     const group = rule.assigned_groups?.[index];
     if (group) hits = hits.filter(p => assigned?.get(p.wavenumber) === group);
+    // A complete multi-band signature can support a structural candidate
+    // without forcing its group to win the assignment of a shared band.
+    const supportedGroup = rule.supported_groups?.[index];
+    if (supportedGroup) {
+      const relatives = Object.fromEntries(peaks.map(p => [p.wavenumber, p.relative]));
+      hits = hits.filter(p => lookup(p.wavenumber, "ir", Object.keys(relatives).map(Number),
+        undefined, {}, relatives, widths instanceof Map ? widths.get(p.wavenumber) : widths[p.wavenumber]).some(h =>
+          h.group.id === supportedGroup && h.supported && !h.broad));
+    }
     const compatible = rule.compatible_assignment?.[index];
     if (compatible) hits = hits.filter(p => !assigned?.has(p.wavenumber) || assigned.get(p.wavenumber) === compatible);
     if (rule.no_carbonyl || (index === 1 && rule.require_c_c))
       hits = hits.filter(p => !carbonyl.has(p.wavenumber));
     if (index === 0 && rule.no_overtone) hits = hits.filter(p => !overtones.has(p.wavenumber));
-    if (index === 0 && (rule.count || rule.strong_fraction)) {
+    if (index === 0 && (rule.count != null || rule.strong_fraction != null)) {
       if (hits.length < (rule.count ?? 1)) return null;
       const strong = hits.filter(p => p.relative >= (rule.min_relative ?? 0.6)).length;
       if (strong < (rule.strong_fraction ?? 0) * hits.length) return null;
@@ -558,6 +764,26 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     hits = hits.filter(p => p.relative >= floor && p.relative <= (rule.max_relative ?? 1));
     options.push(new Map(hits.sort((a,b) => b.relative - a.relative).map(p => [p.wavenumber, p])));
   }
+  /* A rule's PARTNER band may be excluded by a signature: the partner
+     window of the amide rule (the NH2 scissoring, 1590-1640) also holds
+     the aromatic v8a band of a benzene ring, so a ring could otherwise
+     satisfy it and an aryl ketone's C=O be read as an amide. */
+  const partnerEx = rule.exclude_signature_partner;
+  if (partnerEx) {
+    const witnesses=(partnerEx.bands || []).map(w=>bandMatches(peaks,...w,tol).map(p=>p.wavenumber));
+    const present=witnesses.length>0 && distinctMatches(witnesses)!==null;
+    if (present) {
+      const blocked = new Set();
+      for (const w of (partnerEx.bands || [])) {
+        for (const pk of bandMatches(peaks, w[0], w[1], tol)) blocked.add(pk.wavenumber);
+      }
+      for (let wi = 1; wi < options.length; wi++) {
+        const kept = new Map();
+        for (const [wn, v] of options[wi]) if (!blocked.has(wn)) kept.set(wn, v);
+        options[wi] = kept;
+      }
+    }
+  }
   const required = options.slice(0, windows.length).map(opts => [...opts.keys()]);
   let chosen = null;
   if (rule.broader_than_primary) {
@@ -576,7 +802,7 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
   }
   if (chosen === null) return null;
   const matched = chosen.map((wn, index) => [options[index].get(wn)]);
-  if (rule.count || rule.strong_fraction) {
+  if (rule.count != null || rule.strong_fraction != null) {
     matched[0] = [...options[0].values()];
     if (matched[0].length < (rule.count ?? 1)) return null;
   }
@@ -596,25 +822,6 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     matched[0].push(...lobes);
   }
   if (rule.exclude_carbonate && familyOfPeaks(peaks) === "carbonate") return null;
-  /* A rule's PARTNER band may be excluded by a signature: the partner
-     window of the amide rule (the NH2 scissoring, 1590-1640) also holds
-     the aromatic v8a band of a benzene ring, so a ring could otherwise
-     satisfy it and an aryl ketone's C=O be read as an amide. */
-  const partnerEx = rule.exclude_signature_partner;
-  if (partnerEx) {
-    const present = (partnerEx.bands || []).every(w => bandMatches(peaks, w[0], w[1], tol).length);
-    if (present) {
-      const blocked = new Set();
-      for (const w of (partnerEx.bands || [])) {
-        for (const pk of bandMatches(peaks, w[0], w[1], tol)) blocked.add(pk.wavenumber);
-      }
-      for (let wi = 1; wi < windows.length; wi++) {
-        const kept = new Map();
-        for (const [wn, v] of options[wi]) if (!blocked.has(wn)) kept.set(wn, v);
-        options[wi] = kept;
-      }
-    }
-  }
   /* a rule may be excluded by a SIGNATURE: a set of bands that together
      identify a different group (the ketone rule is excluded by the
      carboxylic-acid dimer signature). The rule is excluded only when the
@@ -622,37 +829,13 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
      absent, so the rule still applies. */
   const signature = rule.exclude_signature;
   if (signature) {
-    let allPresent = true;
-    for (const w of (signature.bands || [])) {
-      if (!bandMatches(peaks, w[0], w[1], tol).length) { allPresent = false; break; }
-    }
-    /* The signature may state how STRONG its bands must be and how WIDE
-       they must be.  Without those the signature is a window alone, and
-       a window alone is not a group: the carboxylic acid's O-H envelope
-       is 2500-3300, which also holds every C-H stretch, so a spectrum
-       with a C-H band at 2881 and an amide carbonyl was being read as
-       an acid.  Mayo Ch. 6 IV.B calls the acid's O-H "VERY broad", so
-       the signature asks for a BAND, and the measured width is what
-       tells it apart from a C-H stretch. */
-    if (allPresent && signature.min_relative !== undefined) {
-      let best = 0;
-      for (const w of (signature.bands || [])) {
-        for (const p of bandMatches(peaks, w[0], w[1], tol)) best = Math.max(best, p.relative || 0);
-      }
-      if (best < signature.min_relative) allPresent = false;
-    }
-    if (allPresent && (signature.max_width !== undefined || signature.min_width !== undefined)) {
-      let widest = 0;
-      for (const w of (signature.bands || [])) {
-        for (const p of bandMatches(peaks, w[0], w[1], tol)) {
-          const wd = widths.get ? widths.get(p.wavenumber) : widths[p.wavenumber];
-          widest = Math.max(widest, wd || 0);
-        }
-      }
-      if (signature.max_width !== undefined && widest <= signature.max_width) allPresent = false;
-      if (signature.min_width !== undefined && widest < signature.min_width) allPresent = false;
-    }
-    if (allPresent) return null;
+    const qualifies = p => {
+      const width = widths instanceof Map ? widths.get(p.wavenumber) : widths[p.wavenumber];
+      return (p.relative || 0) >= (signature.min_relative ?? 0)
+        && (signature.min_width == null || (width != null && width >= signature.min_width))
+        && (signature.max_width == null || (width != null && width <= signature.max_width));
+    };
+    if (signature.bands?.length && distinctMatches(signature.bands.map(w => bandMatches(peaks,...w,tol).filter(qualifies).map(p=>p.wavenumber))) !== null) return null;
   }
   return matched;
 }
@@ -756,6 +939,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     }
   }
   let aromatic = null;
+  const aromaticPatterns = [];
   const olefinPatterns = new Map();
   const ringSupported = hasRingSupport(peaks, tol);
   for (const [category, block] of Object.entries(KB.structural_diagnostics)) {
@@ -771,6 +955,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       if (!matched) continue;
       if (category === "aromatic_substitution") {
         if (!ringSupported) continue;
+        aromaticPatterns.push({rule, matched});
         const strength = matched[0][0].relative;
         if (!aromatic || strength > aromatic.strength ||
             (strength === aromatic.strength && matched.length > aromatic.matched.length))
@@ -786,7 +971,31 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     const ambiguous = new Set(patterns.map(p => p.rule.alkene_pattern)).size > 1;
     for (const p of patterns) record("alkene_substitution", p.rule, p.matched, ambiguous);
   }
-  if (aromatic) record("aromatic substitution", aromatic.rule, aromatic.matched);
+  if (aromatic) {
+    const sameBand = aromaticPatterns.filter(p =>
+      p.matched[0][0].wavenumber === aromatic.matched[0][0].wavenumber);
+    let rule = aromatic.rule;
+    // The lower tolerance skirt belongs to the 690 core; the upper skirt
+    // overlaps polar interference. Use each rule's effective tolerance,
+    // with half a wavenumber for the table's integer-rounded endpoint.
+    const coreWindows = KB.structural_diagnostics.aromatic_substitution.rules
+      .filter(candidate => ["monosubstituted", "meta"].includes(candidate.pattern))
+      .flatMap(candidate => (candidate.support || []).map(window =>
+        [Math.min(...window) - (candidate.tolerance ?? tol), Math.max(...window) + 0.5]));
+    const inCore = wn => coreWindows.some(([lo, hi]) => lo <= wn && wn < hi);
+    const coreSupport = sameBand.some(p => p.matched.slice(1).some(group =>
+      group.some(b => inCore(b.wavenumber))));
+    const interferingSupport = sameBand.some(p => p.rule.pattern === "1,2,3-trisubstituted" &&
+      (p.rule.support || []).some((window, i) =>
+        (p.matched[i + 1] || []).some(b =>
+          Math.min(...window) - (p.rule.tolerance ?? tol) <= b.wavenumber &&
+          b.wavenumber <= Math.max(...window) + (p.rule.tolerance ?? tol) && !inCore(b.wavenumber))));
+    if (!coreSupport && interferingSupport) {
+      rule = {...rule, confidence: "medium", then: rule.then +
+        " Strongly polar substituents may introduce interfering bands at 700-725 cm^-1; ortho disubstitution cannot be excluded (Ning Ch. 5)."};
+    }
+    record("aromatic substitution", rule, aromatic.matched);
+  }
   /* ---- the 3300 cm^-1 band SHAPE (Ning Ch. 5.5.1.1) -------------------
      "an alkyne group, a hydroxyl group, or a primary amine group produces
      an absorption band at about 3300 cm^-1. However, they can be recognized
@@ -797,10 +1006,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
      about 3300 cm^-1, the conclusion that a primary amino group exist can be
      drawn immediately." */
   const xh = (assignments || []).filter(a =>
-    a.wavenumber >= 3200 && a.wavenumber <= 3500 && (a.relative ?? 1) >= 0.15);
+    a.wavenumber >= 3150 && a.wavenumber <= 3500 && (a.relative ?? 1) >= 0.15);
   if (xh.length >= 2) {
     add("3300 cm^-1 band shape",
-      "Two bands in 3200-3500 cm^-1 (" + xh.map(a => wnText(a.wavenumber)).join(", ") +
+      "Two bands in 3150-3500 cm^-1 (" + xh.map(a => wnText(a.wavenumber)).join(", ") +
       " cm^-1) form the doublet of a primary -NH2 group: the two N-H bonds give a " +
       "symmetric and an antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
   } else if (xh.length === 1) {
@@ -870,10 +1079,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
      pair, while every organic compound does. */
   /* The Python side uses two different tests: the CH bending PAIR is an
      exact window test, while the aromatic-ring test goes through _has and
-     so carries the +/- 8 cm^-1 tolerance.  They must match exactly, or the
+     so carries the configured tolerance.  They must match exactly, or the
      two engines gate the mineral classifier on different bands. */
   function anyIn(lo, hi) { return positions.some(w => w >= lo && w <= hi); }
-  function anyNear(lo, hi) { return positions.some(w => w >= lo - 8 && w <= hi + 8); }
+  function anyNear(lo, hi) { return hasBand(peaks, lo, hi, tol); }
   const hasChPair = anyIn(1360, 1400) && anyIn(1435, 1480);
   /* The envelope test must NOT require a strong band: a gas-phase organic
      has a WEAK C-H stretch (ethanol's 2978 cm^-1 band is relative 0.89 of
@@ -977,7 +1186,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     if (reportable) {
       /* The OBSERVED bands, not the family's reference bins: the reader must
          be able to see which peaks of THEIR spectrum drove the call. */
-      const observed = [...new Set(peaks.map(p => Math.round(p.wavenumber)))].sort((a,b) => a-b);
+      const observed = [...new Set(peaks.map(p => roundEven(p.wavenumber)))].sort((a,b) => a-b);
       const bands = observed.slice(0, 8).join(", ");
       /* How far ahead of the runner-up is this family? A call that is only
          just ahead of the second family is NOT a confident one, however good
@@ -1039,8 +1248,11 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       " cm^-1 points to a vinyl, cis or vinylidene olefin (Ch. 3 II.A).", "medium");
   } else if (weakOlefin.length) {
     const oop = peaks.filter(p => p.relative >= 0.08);
+    // Reuse the KB's reliable substituent-shifted terminal =CH2 wag.
+    const shiftedTerminal = weakOlefin.some(p => p.relative >= 0.04 && assigned.get(p.wavenumber) === "cc_stretch") &&
+      oop.some(p => assigned.get(p.wavenumber) === "oop_vinyl_terminal");
     const paired = weakOlefin.some(p => p.relative >= 0.04) &&
-      (hasBand(oop, 885, 915, tol) || hasBand(oop, 960, 995, tol));
+      (hasBand(oop, 885, 915, tol) || hasBand(oop, 960, 995, tol) || shiftedTerminal);
     const ambiguous = weakOlefin.some(p => new Set((olefinPatterns.get(p.wavenumber) || [])
       .map(item => item.rule.alkene_pattern)).size > 1);
     add("alkene",
@@ -1091,6 +1303,7 @@ function scoreMineralFamily(peaks, family, tol = MINERAL_POLICY.tol) {
 }
 
 function identifyMineral(peaks, tol = MINERAL_POLICY.tol, limit = 4) {
+  if (!Number.isInteger(limit) || limit <= 0) throw new Error("limit must be a positive integer");
   const out = [];
   for (const family of Object.keys(MINERAL_CLASSIFIER)) {
     const ranked = scoreMineralFamily(peaks, family, tol);
@@ -1114,13 +1327,14 @@ function familyOfPeaks(peaks, tol) {
    --------------------------------------------------------------------- */
 function regionWalkthrough(peaks, assignments) {
   const out = [], previous = new Set();
+  const byWavenumber = new Map(assignments.map(a => [a.wavenumber, a]));
   for (const region of (KB.regions ? KB.regions.list : [])) {
     const lo = Math.min(region.lo, region.hi), hi = Math.max(region.lo, region.hi);
     const inRegion = peaks.filter(p => p.wavenumber >= lo && p.wavenumber <= hi && !previous.has(p.wavenumber));
     inRegion.forEach(p => previous.add(p.wavenumber));
     const bands = [];
     for (const p of inRegion) {
-      const a = assignments.find(x => x.wavenumber === p.wavenumber);
+      const a = byWavenumber.get(p.wavenumber);
       const prim = a ? a.candidates.filter(c => !c.broad).map(c => c.name) : [];
       bands.push({ wavenumber: p.wavenumber, relative: p.relative,
                    assignments: prim, shape: a && a.shape ? a.shape.shape : "" });
@@ -1152,21 +1366,22 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   spectrum = spectrum || "ir";
   /* the preprocessing switches (Wartewig Ch. 10) apply to the IR spectrum */
   const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)
-                                      : {x: x, y: y, orientation: detectOrientation(y), notes: []};
+                                      : {x: x, y: y, orientation: detectOrientation(y, x), notes: []};
   const px = processed.x, py = processed.y;
-  const fp = findPeaks(px, py, processed.orientation, opts.prominence_percent || 0);
+  const fp = findPeaks(px, py, processed.orientation, opts.prominence_percent ?? 0, opts.prominence ?? null);
   /* Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all agree.
      The shape is measured BEFORE the assignment, because the assignment
      reads it: the width is what separates an isocyanate from a nitrile,
      and the two share the 2250 cm^-1 region (Mayo Ch. 4). */
   const widths = {};
   const shapes = {};
+  const shapeData = fp.peaks.length ? shapeContext(px,py,fp.orientation) : null;
   for (const p of fp.peaks) {
-    shapes[p.wavenumber] = measureShape(px, py, p.wavenumber, fp.orientation);
+    shapes[p.wavenumber] = measureShape(px, py, p.wavenumber, fp.orientation, shapeData);
     widths[p.wavenumber] = shapes[p.wavenumber].width;
   }
   const assignments = assignBands(fp.peaks, spectrum, ramanPeaks, tol, opts, widths, shapes);
-  for (const a of assignments) a.shape = shapes[a.wavenumber] || measureShape(px, py, a.wavenumber, fp.orientation);
+  for (const a of assignments) a.shape = shapes[a.wavenumber] || measureShape(px, py, a.wavenumber, fp.orientation, shapeData);
   const findings = inferStructure(fp.peaks, assignments, tol, spectrum, opts, widths,
                                   acidEnvelope(px, py, fp.orientation));
   const walkthrough = regionWalkthrough(fp.peaks, assignments);

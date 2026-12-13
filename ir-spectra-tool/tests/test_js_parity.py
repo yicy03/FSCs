@@ -10,6 +10,9 @@ Requires node (for the JS side). Usage: python3.12 tests/test_js_parity.py
 import json
 import os
 import subprocess
+import shutil
+
+import pytest
 
 import numpy as np
 from pathlib import Path
@@ -20,6 +23,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from irana import interpret, peakfind, knowledge, minerals      # noqa: E402
+
+from browser_runtime import runtime_env, parity_script
 
 JS_HARNESS = os.path.join(ROOT, "build", "parity_harness.js")
 
@@ -92,10 +97,13 @@ def normalize(value):
 
 
 def main():
+    global CHECKS
+    CHECKS = 0
+    FAILS.clear()
     if not os.path.exists(JS_HARNESS):
         print("missing %s" % JS_HARNESS)
         return 2
-    if not subprocess.run(["which", "node"], capture_output=True).returncode == 0:
+    if shutil.which("node") is None:
         print("SKIP: node is not installed")
         return 0
 
@@ -152,8 +160,8 @@ def main():
         for mode in ("ir", "raman"):
             lookups.append([wn, mode, [910, 1820, 1570, 1650, 1240, 2600, 1710]])
     payload = {"cases": CASES, "samples": samples, "lookups": lookups}
-    result = subprocess.run(["node", JS_HARNESS], input=json.dumps(payload), capture_output=True,
-                            text=True, timeout=180, check=True)
+    result = subprocess.run(["node", "-e", parity_script()], input=json.dumps(payload), capture_output=True,
+                            text=True, timeout=180, check=True, cwd=ROOT, env=runtime_env())
     browser = json.loads(result.stdout)
     js = browser["cases"]
     check(len(js) == len(py), "same number of cases")
@@ -245,6 +253,12 @@ def main():
         return 1
     print("THE JAVASCRIPT ENGINE AGREES WITH THE PYTHON ENGINE")
     return 0
+
+
+def test_js_python_parity():
+    if shutil.which("node") is None:
+        pytest.skip("node is not installed")
+    assert main() == 0
 
 
 if __name__ == "__main__":

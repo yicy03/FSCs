@@ -64,9 +64,9 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         if any(p["relative"] >= floor for p in _band_matches(peaks, lo, hi, tol)):
             return False, []
     if rule.get("single_amide_nh") and sum(group == "nh_stretch" for wn, group in (assigned or {}).items()
-                                           if 3180 <= wn <= 3550) != 1:
+                                           if 3150 <= wn <= 3550) != 1:
         return False, []
-    if "nh_count" in rule and len({p["wavenumber"] for p in _band_matches(peaks, 3200, 3500, tol)}) != rule["nh_count"]:
+    if rule.get("nh_count") is not None and len({p["wavenumber"] for p in _band_matches(peaks, 3150, 3500, tol)}) != rule["nh_count"]:
         return False, []
     if rule.get("no_olefin_oop") and any(_band_matches(peaks, *window, tol) for window in
             ((885, 895), (905, 915), (960, 970), (985, 995))):
@@ -80,12 +80,28 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     for window in rule.get("support", []):
         (optional if rule.get("support_optional") else windows).append([window])
     options = []
+    primary_exclusion = rule.get("exclude_primary_signature")
+    blocked_primary = set()
+    if primary_exclusion and _rule_matches(primary_exclusion, peaks, tol)[0]:
+        blocked_primary = {p["wavenumber"] for p in _band_matches(
+            peaks, *primary_exclusion["bands"][0], primary_exclusion.get("tolerance", tol))}
     for index, alternatives in enumerate(windows + optional):
         hits = {p["wavenumber"]: p for window in alternatives for p in _band_matches(peaks, *window, tol)
                 if not rule.get("require_above_noise") or p.get("above_noise")}
+        if index == 0:
+            hits = {wn: p for wn, p in hits.items() if wn not in blocked_primary}
         group = rule.get("assigned_groups", {}).get(str(index))
         if group:
             hits = {wn: p for wn, p in hits.items() if assigned and assigned.get(wn) == group}
+        # A complete multi-band signature can support a structural candidate
+        # without forcing its group to win the assignment of a shared band.
+        supported_group = rule.get("supported_groups", {}).get(str(index))
+        if supported_group:
+            relatives = {p["wavenumber"]: p["relative"] for p in peaks}
+            hits = {wn: p for wn, p in hits.items() if any(
+                h["group"]["id"] == supported_group and h["supported"] and not h["broad"]
+                for h in kb.lookup(wn, wavenumbers=list(relatives), relatives=relatives,
+                                   band_width=widths.get(wn)))}
         compatible = rule.get("compatible_assignment", {}).get(str(index))
         if compatible and assigned:
             hits = {wn: p for wn, p in hits.items() if assigned.get(wn, compatible) == compatible}
@@ -93,11 +109,11 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
             hits = {wn: p for wn, p in hits.items() if wn not in carbonyl}
         if index == 0 and rule.get("no_overtone"):
             hits = {wn: p for wn, p in hits.items() if wn not in overtones}
-        if index == 0 and ("count" in rule or "strong_fraction" in rule):
-            if len(hits) < rule.get("count", 1):
+        if index == 0 and (rule.get("count") is not None or rule.get("strong_fraction") is not None):
+            if len(hits) < (1 if rule.get("count") is None else rule["count"]):
                 return False, []
             strong = sum(p["relative"] >= rule.get("min_relative", 0.6) for p in hits.values())
-            if strong < rule.get("strong_fraction", 0) * len(hits):
+            if strong < (rule.get("strong_fraction") or 0) * len(hits):
                 return False, []
         # min_relative qualifies the PRIMARY band (window 0). It must not
         # floor the PARTNER windows: a partner band is evidence that the
@@ -117,6 +133,24 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         hits = sorted((p for p in hits.values() if floor <= p["relative"] <= ceiling),
                       key=lambda p: -p["relative"])
         options.append({p["wavenumber"]: p for p in hits})
+    # A rule's PARTNER band may be excluded by a signature: the partner
+    # window of the amide rule (the NH2 scissoring, 1590-1640) also holds
+    # the aromatic v8a band of a benzene ring, so a ring could otherwise
+    # satisfy it and an aryl ketone's C=O be read as an amide.
+    partner_ex = rule.get("exclude_signature_partner")
+    if partner_ex:
+        witnesses = [[p["wavenumber"] for p in _band_matches(peaks, *w, tol)]
+                     for w in partner_ex.get("bands", [])]
+        signature_present = bool(witnesses) and kb.distinct_matches(witnesses) is not None
+        if signature_present:
+            # every band that could fill the partner windows is excluded
+            blocked = set()
+            for w in partner_ex.get("bands", []):
+                for p in _band_matches(peaks, w[0], w[1], tol):
+                    blocked.add(p["wavenumber"])
+            for wi in range(1, len(options)):
+                options[wi] = {wn: v for wn, v in options[wi].items()
+                               if wn not in blocked}
     required = options[:len(windows)]
     broader = rule.get("broader_than_primary")
     if broader:
@@ -125,7 +159,7 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         chosen = None
         for wn in required[0]:
             width = widths.get(wn)
-            if not width or ("max_primary_width" in rule and width >= rule["max_primary_width"]):
+            if not width or (rule.get("max_primary_width") is not None and width >= rule["max_primary_width"]):
                 continue
             eligible = [[wn]] + [
                 [w for w in hits if (widths.get(w) or 0) > width] if i in broader else hits
@@ -138,9 +172,9 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     if chosen is None:
         return False, []
     matched = [[opts[wn]] for opts, wn in zip(options, chosen)]
-    if "count" in rule or "strong_fraction" in rule:
+    if rule.get("count") is not None or rule.get("strong_fraction") is not None:
         matched[0] = list(options[0].values())
-        if len(matched[0]) < rule.get("count", 1):
+        if len(matched[0]) < (1 if rule.get("count") is None else rule["count"]):
             return False, []
     for index, opts in enumerate(options[len(windows):], len(windows)):
         extra = next((wn for wn in opts if wn not in chosen and
@@ -160,23 +194,6 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         matched[0].extend(lobes)
     if rule.get("exclude_carbonate") and mineral_mod.family_of_peaks(peaks) == "carbonate":
         return False, []
-    # A rule's PARTNER band may be excluded by a signature: the partner
-    # window of the amide rule (the NH2 scissoring, 1590-1640) also holds
-    # the aromatic v8a band of a benzene ring, so a ring could otherwise
-    # satisfy it and an aryl ketone's C=O be read as an amide.
-    partner_ex = rule.get("exclude_signature_partner")
-    if partner_ex:
-        signature_present = all(
-            _band_matches(peaks, w[0], w[1], tol) for w in partner_ex.get("bands", []))
-        if signature_present:
-            # every band that could fill the partner windows is excluded
-            blocked = set()
-            for w in partner_ex.get("bands", []):
-                for p in _band_matches(peaks, w[0], w[1], tol):
-                    blocked.add(p["wavenumber"])
-            for wi in range(1, len(windows)):
-                options[wi] = {wn: v for wn, v in options[wi].items()
-                               if wn not in blocked}
     # a rule may be excluded by a SIGNATURE: a set of bands that together
     # identify a different group (the ketone rule is excluded by the
     # carboxylic-acid dimer signature). The rule is excluded only when the
@@ -184,45 +201,18 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     # absent, so the rule still applies.
     signature = rule.get("exclude_signature")
     if signature:
-        all_present = True
-        for w in signature.get("bands", []):
-            if not _band_matches(peaks, w[0], w[1], tol):
-                all_present = False
-                break
-        if all_present:
-            # The signature may state how STRONG its bands must be and how
-            # WIDE they must be.  Without those the signature is a window
-            # alone, and a window alone is not a group: the carboxylic
-            # acid's O-H envelope is 2500-3300, which also holds every
-            # C-H stretch, so a spectrum with a C-H band at 2881 and an
-            # amide carbonyl was being read as an acid.  Mayo Ch. 6 IV.B
-            # calls the acid's O-H "VERY broad", so the signature asks
-            # for a BAND, and the measured width is what tells it apart
-            # from a C-H stretch.
-            floor = signature.get("min_relative")
-            if floor is not None:
-                best = 0.0
-                for w in signature.get("bands", []):
-                    for p in _band_matches(peaks, w[0], w[1], tol):
-                        best = max(best, p.get("relative", 0.0))
-                if best < floor:
-                    all_present = False
-            maxw = signature.get("max_width")
-            if all_present and maxw is not None:
-                widest = 0.0
-                for w in signature.get("bands", []):
-                    for p in _band_matches(peaks, w[0], w[1], tol):
-                        widest = max(widest, widths.get(p["wavenumber"]) or 0.0)
-                if widest <= maxw:
-                    all_present = False
-            minw = signature.get("min_width")
-            if all_present and minw is not None:
-                widest = 0.0
-                for w in signature.get("bands", []):
-                    for p in _band_matches(peaks, w[0], w[1], tol):
-                        widest = max(widest, widths.get(p["wavenumber"]) or 0.0)
-                if widest < minw:
-                    all_present = False
+        # Every signature window needs a single band satisfying all of
+        # its strength/width limits; one strong window cannot rescue another.
+        def qualifies(p):
+            width = widths.get(p["wavenumber"])
+            return (p.get("relative", 0) >= (signature.get("min_relative") or 0)
+                    and (signature.get("min_width") is None or
+                         (width is not None and width >= signature["min_width"]))
+                    and (signature.get("max_width") is None or
+                         (width is not None and width <= signature["max_width"])))
+        witnesses = [[p["wavenumber"] for p in _band_matches(peaks, *w, tol) if qualifies(p)]
+                     for w in signature.get("bands", [])]
+        all_present = bool(witnesses) and kb.distinct_matches(witnesses) is not None
         if all_present:
             return False, []
     return True, matched
@@ -459,6 +449,7 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
                 "measured": _strength_label(p["relative"], stated),
                 "specificity": h["specificity"],
                 "broad": h["broad"],
+                "paired": bool(h["supported"] and r.get("requires") and not g.get("partners_veto_only")),
             }
             if reference_only:
                 # a group the book says cannot be identified from the IR
@@ -536,21 +527,22 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
             # that rises well above the trace's own noise, and a C#N is a
             # strong band (Mayo Ch. 4 II.A.1).  So the floor is waived
             # when the band is at least this many times the noise.
-            noise_multiple = entry.get("noise_multiple")
             strong_against_noise = bool(entry.get("above_noise"))
             if strong_against_noise:
                 for c in entry["candidates"]:
+                    if c.get("caution") or c["broad"] or c.get("unreliable"):
+                        continue
                     c["caution"] = ("this band is weak beside the strongest "
                                      "band in the spectrum, but it stands "
                                      "well above the noise")
             else:
                 for c in entry["candidates"]:
-                    if c.get("needs_also"):
+                    if c.get("paired"):
                         continue
                     c["broad"] = True
-                    c["caution"] = ("this band is at or below the noise (relative "
+                    c.setdefault("caution", ("this band is at or below the noise (relative "
                                      "height %.2f), so it cannot establish a group "
-                                     "on its own" % p["relative"])
+                                     "on its own" % p["relative"]))
 
         # mineral anion and metal-oxygen bands live in the fingerprint region.
         # In an organic spectrum they are only "possible": their narrow
@@ -765,6 +757,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                 if rule.get("amide_pair"):
                     amide_partners.update(p["wavenumber"] for p in matched[1])
     aromatic = None
+    aromatic_patterns = []
     olefin_patterns = {}
     # An out-of-plane band alone is nonspecific. A weak ring stretch can
     # corroborate it if an aromatic C-H stretch is also resolved.
@@ -790,6 +783,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             if category == "aromatic_substitution":
                 if not ring_supported:
                     continue
+                aromatic_patterns.append((rule, matched))
                 score = (matched[0][0]["relative"], len(matched))
                 if aromatic is None or score > aromatic[0]:
                     aromatic = (score, rule, matched)
@@ -803,7 +797,31 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         for rule, matched in patterns:
             record("alkene_substitution", rule, matched, ambiguous)
     if aromatic:
-        record("aromatic substitution", aromatic[1], aromatic[2])
+        _, rule, matched = aromatic
+        same_band = [pattern for pattern in aromatic_patterns
+                     if pattern[1][0][0]["wavenumber"] == matched[0][0]["wavenumber"]]
+        # The low-frequency tolerance skirt belongs to the 690 core. Its
+        # upper skirt overlaps the polar interference region and cannot
+        # establish that core. Use each rule's effective matching tolerance,
+        # retaining half a wavenumber for the table's integer-rounded endpoint.
+        core_windows = [(min(window) - candidate.get("tolerance", tol), max(window) + 0.5)
+                        for candidate in kb.DIAG["aromatic_substitution"]["rules"]
+                        if candidate.get("pattern") in ("monosubstituted", "meta")
+                        for window in candidate.get("support", [])]
+        def in_core(wn):
+            return any(lo <= wn < hi for lo, hi in core_windows)
+        core_support = any(in_core(p["wavenumber"])
+                           for _, bands in same_band for group in bands[1:] for p in group)
+        interfering_support = any(
+            min(window) - other_rule.get("tolerance", tol) <= p["wavenumber"]
+            <= max(window) + other_rule.get("tolerance", tol) and not in_core(p["wavenumber"])
+            for other_rule, other_matched in same_band
+            if other_rule.get("pattern") == "1,2,3-trisubstituted"
+            for window, group in zip(other_rule.get("support", []), other_matched[1:]) for p in group)
+        if not core_support and interfering_support:
+            rule = {**rule, "confidence": "medium", "then": rule["then"] +
+                    " Strongly polar substituents may introduce interfering bands at 700-725 cm^-1; ortho disubstitution cannot be excluded (Ning Ch. 5)."}
+        record("aromatic substitution", rule, matched)
 
     # ---- the 3300 cm^-1 band SHAPE (Ning Ch. 5.5.1.1) -------------------
     # "an alkyne group, a hydroxyl group, or a primary amine group produces
@@ -817,10 +835,10 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     # drawn immediately."  Two bands => primary amine / primary amide.
     # One blunt band => hydroxyl or secondary amine.
     xh = [a for a in (assignments or [])
-          if 3200 <= a["wavenumber"] <= 3500 and a.get("relative", 1) >= 0.15]
+          if 3150 <= a["wavenumber"] <= 3500 and a.get("relative", 1) >= 0.15]
     if len(xh) >= 2:
         add("3300 cm^-1 band shape",
-            "Two bands in 3200-3500 cm^-1 (%s cm^-1) form the doublet of a "
+            "Two bands in 3150-3500 cm^-1 (%s cm^-1) form the doublet of a "
             "primary -NH2 group: the two N-H bonds give a symmetric and an "
             "antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1)."
             % ", ".join(_wn_text(a["wavenumber"]) for a in xh), "medium")
@@ -1063,8 +1081,16 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             % ", ".join(str(int(b["wavenumber"])) for b in strong_olefin), "medium")
     elif weak_olefin:
         oop = [p for p in peaks if p["relative"] >= 0.08]
+        # The KB includes substituent-shifted terminal =CH2 wags (e.g. 942
+        # for methacrylate). Reuse a reliable assignment instead of requiring
+        # every terminal wag to lie in the unsubstituted 910/990 windows.
+        shifted_terminal = (any(assigned.get(p["wavenumber"]) == "cc_stretch"
+                                and p["relative"] >= 0.04 for p in weak_olefin)
+                            and any(assigned.get(p["wavenumber"]) == "oop_vinyl_terminal"
+                                    for p in oop))
         paired = (any(p["relative"] >= 0.04 for p in weak_olefin)
-                  and (_has(oop, 885, 915, tol) or _has(oop, 960, 995, tol)))
+                  and (_has(oop, 885, 915, tol) or _has(oop, 960, 995, tol)
+                       or shifted_terminal))
         ambiguous = any(len({rule["alkene_pattern"] for rule, _ in olefin_patterns.get(p["wavenumber"], [])}) > 1
                         for p in weak_olefin)
         add("alkene",
@@ -1078,52 +1104,221 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     return findings
 
 
-def measure_shape(x, y, wavenumber, window=12.0, orientation=None):
-    """Measure the shape of a band, as Ning Ch. 5.5.1.1 requires.
+def _shape_context(x, y, orientation=None, baseline=None):
+    """Cache ascending samples and noise; baseline uses the original y units."""
+    orientation = orientation or detect_orientation(y, x)
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    sign = -1 if orientation == "transmittance" else 1
+    y = sign * y
+    base = None if baseline is None else sign * np.broadcast_to(np.asarray(baseline, float), y.shape)
+    if len(x) and x[0] > x[-1]:
+        x, y = x[::-1], y[::-1]
+        if base is not None:
+            base = base[::-1]
+    floor = 1e-12 * max(1.0, float(np.max(np.abs(y))) if len(y) else 0.0)
+    dx = np.diff(x)
+    step = float(np.median(dx[dx > 0])) if np.any(dx > 0) else 1.0
+    noise = float(np.median(np.abs(np.diff(y, n=2)))) / 1.65 if len(y) > 2 else 0.0
+    return {"x": x, "y": y, "base": base, "floor": floor, "step": step, "noise": noise}
 
-    Returns a dict with:
-      "width"    - full width at half maximum, in cm^-1
-      "asymmetry" - (left width - right width) / total width
-      "shape"    - "sharp", "blunt" or "broad"
 
-    Ning's rule: an alkyne gives a sharp band near 3300, a hydroxyl a blunt
-    band, and a primary amine a blunt and branched (saddle-shaped) band.
+def _shape_trace(ctx, centre, radius):
+    """Expand local flanks until a linear or quadratic background fits.
+
+    Independently fitted endpoint derivatives distinguish slow curvature from
+    peak wings. Resolved neighbour valleys bound the local measurement.
     """
-    x = np.asarray(x, float)
-    orientation = orientation or detect_orientation(y)
-    y = np.asarray(y, float)
-    if len(x) < 10:
-        return {"width": None, "asymmetry": None, "shape": "unknown"}
+    x, y, base = (ctx[k] for k in ("x", "y", "base"))
+    if base is not None:
+        return x, y - base
+    span = max(64.0, 4 * ctx["step"])
+    max_span = max(span, min(centre - x[0], x[-1] - centre))
+    previous = None
+    valleys = [None, None]
+    while True:
+        lo = max(0, int(np.searchsorted(x, centre - span)))
+        hi = min(len(x), int(np.searchsorted(x, centre + span, side="right")))
+        if hi - lo < 5 or previous == (lo, hi):
+            return None
+        previous = (lo, hi)
+        sx, sy = x[lo:hi], y[lo:hi]
+        strip = max(2 * ctx["step"], 0.1 * span)
+        left = np.flatnonzero(sx <= sx[0] + strip)
+        right = np.flatnonzero(sx >= sx[-1] - strip)
+        anchors = []
+        for indices in (left, right):
+            tx, ty = sx[indices], sy[indices]
+            mx, my = float(np.mean(tx)), float(np.mean(ty))
+            denominator = float(np.sum((tx - mx) ** 2))
+            slope = float(np.sum((tx - mx) * (ty - my))) / denominator if denominator else 0.0
+            # Orthogonal quadratic term estimates local background curvature
+            # without conflating it with the endpoint's first derivative.
+            dx = tx - mx
+            variance = float(np.mean(dx ** 2))
+            skew = float(np.sum(dx ** 3)) / denominator if denominator else 0.0
+            q = dx ** 2 - variance - skew * dx
+            qq = float(np.sum(q ** 2))
+            curvature = float(np.sum(q * (ty - my))) / qq if qq > ctx["floor"] else 0.0
+            anchors.append((mx, my, slope, curvature, variance, skew))
+        (ax, ay, al, ak, av, askew), (bx, by, bl, bk, bv, bskew) = anchors
+        if bx <= ax:
+            return None
+        slope = (by - ay) / (bx - ax)
+        signal = sy - (ay + slope * (sx - ax))
+        local = np.flatnonzero(np.abs(sx - centre) <= radius)
+        height = max(0.0, float(np.max(signal[local]))) if len(local) else 0.0
+        if not len(local):
+            return None
+        maxima = [i for i in local if 0 < i < len(sx) - 1
+                  and signal[i] > signal[i - 1] and signal[i] >= signal[i + 1]
+                  and signal[i] >= max(0.25 * height, 6 * ctx["noise"], ctx["floor"])]
+        # Prefer the queried resolved band over a taller neighbour in radius.
+        pivot = min(maxima, key=lambda i: (abs(sx[i] - centre), i)) if maxima else int(local[np.argmax(signal[local])])
+        background_slope = slope
+        # A resolved valley before a neighbouring band is also a background
+        # anchor. Keep each side independently as the other flank expands.
+        for side, direction in enumerate((-1, 1)):
+            if valleys[side] is not None:
+                continue
+            top = low = float(signal[pivot])
+            low_index = pivot
+            for pos in range(pivot + direction, len(sx) if direction > 0 else -1, direction):
+                value = float(signal[pos])
+                if value > top:
+                    top = low = value
+                    low_index = pos
+                elif value < low:
+                    low, low_index = value, pos
+                if (low <= 0.2 * height and top - low >= max(0.8 * height, 4 * ctx["noise"], ctx["floor"])
+                        and value - low > max(0.05 * height, 4 * ctx["noise"], ctx["floor"])):
+                    valleys[side] = (float(sx[low_index]), float(sy[low_index]))
+                    break
+        if valleys[0] is not None:
+            ax, ay = valleys[0]
+        if valleys[1] is not None:
+            bx, by = valleys[1]
+        if bx <= ax:
+            return None
+        slope = (by - ay) / (bx - ax)
+        signal = sy - (ay + slope * (sx - ax))
+        height = max(0.0, float(np.max(signal[local]))) if len(local) else 0.0
+        distance = min(span, bx - ax)
+        allowance = max(0.02 * height, 4 * ctx["noise"] * distance / strip, ctx["floor"])
+        if span >= max_span:
+            allowance = max(allowance, 0.1 * height)
+        # A neighbour valley can sit on a broad band's tail, so retain the
+        # remote-background slope check. Also allow the actual anchor line:
+        # the discarded endpoint may instead sit on the neighbouring peak.
+        slopes = (background_slope, slope) if any(v is not None for v in valleys) else (slope,)
+        quiet = all(valleys[side] is not None or min(abs(gradient - s) for s in slopes) * distance <= allowance
+                    for side, gradient in enumerate((al, bl)))
+        if not quiet and all(v is None for v in valleys):
+            # Fit the slow quadratic trend from the endpoint strips. Checking
+            # its derivatives on BOTH sides rejects peak wings, including a
+            # symmetric peak that would fool a slope-sum-only criterion.
+            curvature = (ak + bk) / 2
+            ay -= curvature * av
+            by -= curvature * bv
+            slope = (by - ay) / (bx - ax)
+            curved = sy - (ay + slope * (sx - ax) + curvature * (sx - ax) * (sx - bx))
+            height = max(0.0, float(np.max(curved[local])))
+            allowance = max(0.02 * height, 4 * ctx["noise"] * distance / strip, ctx["floor"])
+            errors = [abs(al - curvature * askew - (slope + curvature * (ax - bx))) * distance,
+                      abs(bl - curvature * bskew - (slope + curvature * (bx - ax))) * distance]
+            # At the observed limits, tolerate low residual Lorentzian tails,
+            # but never a steep truncated flank. Half-height crossings below
+            # remain mandatory; reaching an edge alone is not convergence.
+            if span >= max_span:
+                allowance = max(allowance, 0.1 * height)
+            quiet = max(errors) <= allowance
+            if quiet:
+                signal = curved
+        if quiet:
+            inside = (sx >= ax) & (sx <= bx)
+            # Explicit baselines use the entire trace; inferred baselines
+            # must cross half height within their observed background anchors.
+            return sx[inside], signal[inside]
+        span = min(span * 2, max_span)
 
-    if orientation == "transmittance":
-        y = -y
-    idx = int(np.argmin(np.abs(x - wavenumber)))
-    local = np.abs(x - x[idx]) <= window * 4
-    if local.sum() < 5:
-        return {"width": None, "asymmetry": None, "shape": "unknown"}
-    base = float(np.percentile(y[local], 10))
-    if y[idx] <= base:
-        return {"width": None, "asymmetry": None, "shape": "unknown"}
-    half = (base + y[idx]) / 2
+
+def measure_shape(x, y, wavenumber, window=12.0, orientation=None, baseline=None,
+                  context=None):
+    """Measure interpolated FWHM above a local flank baseline.
+
+    Apex recovery is limited to 25 cm^-1 and rejects insignificant shoulder
+    maxima. Equal plateaus use their physical midpoint. An external baseline
+    is in the original intensity coordinate system, including transmittance.
+    """
+    unknown = {"width": None, "asymmetry": None, "shape": "unknown"}
+    if len(x) < 10:
+        return unknown
+    ctx = context if context is not None else _shape_context(x, y, orientation, baseline)
+    radius = min(max(float(window), 2 * ctx["step"]), 25.0)
+    trace = _shape_trace(ctx, wavenumber, radius)
+    if trace is None:
+        return unknown
+    x, signal = trace
+    offset = int(np.searchsorted(ctx["x"], x[0]))
+    raw = ctx["y"][offset:offset + len(x)]
+    local = np.flatnonzero(np.abs(x - wavenumber) <= radius)
+    if not len(local):
+        return unknown
+    maximum = float(np.max(signal[local]))
+    floor = ctx["floor"]
+    threshold = max(6 * ctx["noise"], floor)
+    candidates = []
+    i = 1
+    while i < len(x) - 1:
+        end = i
+        # Detector saturation is flat in the raw trace even when subtracting
+        # a sloped baseline tilts it; use its geometric midpoint in that case.
+        while end + 1 < len(x) and (abs(signal[end + 1] - signal[i]) <= floor
+                                   or abs(raw[end + 1] - raw[i]) <= floor):
+            end += 1
+        apex = float((x[i] + x[end]) / 2)
+        # A raw flat top can tilt after background subtraction. Test its
+        # maximum and prominence in the same raw coordinates that defined
+        # the plateau; keep the corrected signal for the half-height width.
+        raw_plateau = end > i and np.all(np.abs(raw[i:end + 1] - raw[i]) <= floor)
+        contour = raw if raw_plateau else signal
+        if (end < len(x) - 1 and abs(apex - wavenumber) <= radius
+                and contour[i] > contour[i - 1] + floor and contour[end] > contour[end + 1] + floor
+                and signal[i] >= max(0.25 * maximum, threshold)):
+            peak_height = max(contour[i], contour[end])
+            minima = []
+            for start, direction in ((i, -1), (end, 1)):
+                low = contour[start]
+                pos = start + direction
+                while 0 <= pos < len(x) and contour[pos] <= peak_height + floor:
+                    low = min(low, contour[pos])
+                    pos += direction
+                minima.append(low)
+            if peak_height - max(minima) >= threshold:
+                candidates.append((abs(apex - wavenumber), i, end, apex))
+        i = end + 1
+    if not candidates:
+        return unknown
+    _, idx, end, apex = min(candidates)
+    # Endpoint mean evaluates a tilted saturation plateau at its midpoint.
+    half = (signal[idx] + signal[end]) / 4
     edges = []
-    for direction in (-1, 1):
-        pos = idx
-        while 0 <= pos + direction < len(x) and y[pos + direction] >= half:
+    for pos, direction in ((idx, -1), (end, 1)):
+        while 0 <= pos + direction < len(x) and signal[pos + direction] >= half:
             pos += direction
         other = pos + direction
         if not 0 <= other < len(x):
-            return {"width": None, "asymmetry": None, "shape": "unknown"}
-        edges.append(float(x[pos] + (x[other] - x[pos]) * (half - y[pos]) / (y[other] - y[pos])))
-    left, right = sorted(edges)
+            return unknown
+        edges.append(float(x[pos] + (x[other] - x[pos])
+                           * (half - signal[pos]) / (signal[other] - signal[pos])))
+    left, right = edges
+    # Equally high lobes in one connected half-height envelope share a
+    # centre, just as a flat plateau does; choosing either lobe invents skew.
+    tied = [p[3] for p in candidates if left <= p[3] <= right
+            and abs(signal[p[1]] - signal[idx]) <= max(floor, 0.01 * signal[idx], 2 * ctx["noise"])]
+    apex = (min(tied) + max(tied)) / 2
     width = right - left
-    asym = ((x[idx] - left) - (right - x[idx])) / width if width else 0.0
-
-    if width < 22:
-        shape = "sharp"
-    elif width < 55:
-        shape = "blunt"
-    else:
-        shape = "broad"
+    asym = float(((apex - left) - (right - apex)) / width) if width else 0.0
+    shape = "sharp" if width < 22 else "blunt" if width < 55 else "broad"
     return {"width": round(width, 1), "asymmetry": round(asym, 3), "shape": shape}
 
 
@@ -1137,6 +1332,7 @@ def region_walkthrough(peaks, assignments):
     """
     out = []
     previous = set()
+    by_wavenumber = {a["wavenumber"]: a for a in assignments}
     for region in kb.KB.get("regions", {}).get("list", []):
         lo, hi = region["lo"], region["hi"]
         if lo > hi:
@@ -1152,7 +1348,7 @@ def region_walkthrough(peaks, assignments):
             "summary": "",
         }
         for p in in_region:
-            a = next((x for x in assignments if x["wavenumber"] == p["wavenumber"]), None)
+            a = by_wavenumber.get(p["wavenumber"])
             names = []
             if a:
                 names = [c["name"] for c in a["candidates"] if not c["broad"]]
@@ -1215,32 +1411,33 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         orientation = processed["orientation"]
         prep_notes = processed["notes"]
     else:
-        orientation = detect_orientation(y)
+        orientation = detect_orientation(y, x)
         prep_notes = []
 
     peaks = find_peaks(x, y, orientation=orientation, prominence=prominence,
-                       prominence_percent=opts.get("prominence_percent", 0.0))
+                       prominence_percent=0.0 if opts.get("prominence_percent") is None else opts["prominence_percent"])
     raman_peaks = None
     if raman_x is not None:
-        raman_orientation = detect_orientation(raman_y)
+        raman_orientation = detect_orientation(raman_y, raman_x)
         raman_peaks = find_peaks(raman_x, raman_y, orientation=raman_orientation,
                                  prominence=prominence)
     # Ning Ch. 5.5.1.1: frequency, intensity AND band shape must all agree.
     # The shape is measured BEFORE the assignment, because the assignment
     # reads it: the width is what separates an isocyanate from a nitrile,
     # and the two share the 2250 cm^-1 region (Mayo Ch. 4).
+    shape_context = _shape_context(x, y, orientation) if peaks else None
     shapes = {}
     widths = {}
     for p in peaks:
         shapes[p["wavenumber"]] = measure_shape(
-            x, y, p["wavenumber"], orientation=orientation)
+            x, y, p["wavenumber"], orientation=orientation, context=shape_context)
         widths[p["wavenumber"]] = shapes[p["wavenumber"]]["width"]
     assignments = assign_bands(peaks, raman_peaks, tol=tol, spectrum=spectrum,
                                opts=opts, widths=widths, shapes=shapes)
 
     for a in assignments:
         a["shape"] = shapes.get(a["wavenumber"]) or measure_shape(
-            x, y, a["wavenumber"], orientation=orientation)
+            x, y, a["wavenumber"], orientation=orientation, context=shape_context)
 
     findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
                                 opts=opts, widths=widths,

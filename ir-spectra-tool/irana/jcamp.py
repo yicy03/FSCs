@@ -25,6 +25,7 @@ published spectrum unreadable or mis-read:
 The reader returns plain Python lists so no caller can hit the numpy
 serialisation trap.
 """
+import math
 import re
 
 _NUM = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
@@ -49,11 +50,14 @@ def _numbers(line):
         # a sign with no delimiter before it: the token holds TWO
         # values, and the sign belongs to the second one.
         parts = _NUM_ANYWHERE.findall(token)
-        if len(parts) >= 2 and "".join(parts) == token:
+        if (len(parts) >= 2 and "".join(parts) == token
+                and all(p[0] in "+-" for p in parts[1:])):
             out.append(float(parts[0]))
             out.extend(float(p) for p in parts[1:])
             continue
         raise ValueError("not a number: %r" % token)
+    if not all(math.isfinite(v) for v in out):
+        raise ValueError("non-finite JCAMP data")
     return out
 
 
@@ -61,7 +65,8 @@ def _header(text):
     """The JCAMP header fields this reader needs."""
     head = {}
     for line in text.splitlines():
-        if line.startswith("##XYDATA="):
+        line = line.partition("$$")[0].strip()
+        if line.upper().startswith("##XYDATA="):
             break
         if not line.startswith("##"):
             continue
@@ -92,29 +97,39 @@ def _declared_orientation(head):
 def _float(head, *names):
     for name in names:
         if name in head:
+            raw = head[name].partition("$$")[0].strip()
+            if not raw.isascii() or not _NUM.fullmatch(raw):
+                continue
             try:
-                return float(head[name])
+                value = float(raw)
+                if math.isfinite(value):
+                    return value
             except ValueError:
-                return None
+                continue
     return None
 
 
 def _table_rows(text):
     """The data rows of the ##XYDATA table, as lists of numbers."""
-    if "##XYDATA=" not in text:
-        return []
-    body = text.split("##XYDATA=", 1)[1]
     rows = []
-    for line in body.splitlines()[1:]:
+    active = False
+    for lineno, line in enumerate(text.splitlines(), 1):
         line = line.partition("$$")[0].strip()
+        if not active:
+            active = line.upper().startswith("##XYDATA=")
+            continue
         if not line:
             continue
         if line.startswith("##"):
             break
         try:
-            rows.append(_numbers(line))
-        except ValueError:
-            break
+            row = _numbers(line)
+            if len(row) < 1:
+                raise ValueError("empty data row")
+            rows.append(row)
+        except ValueError as exc:
+            raise ValueError("invalid JCAMP data at line %d (SQZ/DIF not supported): %s"
+                             % (lineno, exc)) from exc
     return rows
 
 
@@ -136,9 +151,8 @@ def read_jcamp_text(path):
     npoints = _float(head, "NPOINTS")
 
     rows = _table_rows(text)
-    table = ""
-    if "##XYDATA=" in text:
-        table = text.split("##XYDATA=", 1)[1].splitlines()[0]
+    match = re.search(r"^\s*##XYDATA=([^\r\n]*)", text, re.I | re.M)
+    table = match.group(1).partition("$$")[0].upper() if match else ""
     packed = bool(re.search(r"\(\s*X\s*\+\+\s*\(", table))
     pairs = bool(re.search(r"\(\s*X\s*\.\.\s*Y", table))
     yonly = bool(re.search(r"\(\s*\.\.\s*Y", table))
@@ -158,8 +172,10 @@ def read_jcamp_text(path):
             raise ValueError("no Y values in %s" % path)
 
         if deltax is None and firstx is not None and lastx is not None and npoints == n and n > 1:
-            firstx, lastx = firstx / xfactor, lastx / xfactor
             deltax = (lastx - firstx) / (n - 1)
+        elif deltax is not None and firstx is not None and lastx is not None and (lastx - firstx) * deltax < 0:
+            # Some JCAMP writers store an unsigned step; the endpoints set direction.
+            deltax = -deltax
 
         # candidate A: the printed X, stepped by DELTAX within each line
         cand_a = []
@@ -170,7 +186,7 @@ def read_jcamp_text(path):
             per = len(row) - 1
             step = deltax if deltax else 0.0
             for j in range(per):
-                cand_a.append(row[0] + j * step)
+                cand_a.append(row[0] * xfactor + j * step)
             i += per
 
         # candidate B: uniform, from the header
@@ -198,6 +214,8 @@ def read_jcamp_text(path):
     elif yonly:
         if deltax is None:
             raise ValueError("Y-only JCAMP data need ##DELTAX")
+        if firstx is not None and lastx is not None and (lastx - firstx) * deltax < 0:
+            deltax = -deltax
         for row in rows:
             ys.extend(row)
         # FIRSTX and DELTAX are already in the final units
@@ -218,11 +236,14 @@ def read_jcamp_text(path):
         raise ValueError("no numeric data found in %s" % path)
 
     # ---- apply the factors ----------------------------------------------
-    xs = [v * xfactor for v in xs]
+    if not packed and not yonly:
+        xs = [v * xfactor for v in xs]
     ys = [v * yfactor for v in ys]
 
     # ---- a wavelength axis becomes a wavenumber axis --------------------
     if "MICRO" in xunits or "WAVELENGTH" in xunits:
+        if any(not v > 0 for v in xs):
+            raise ValueError("wavelength values must be positive")
         xs = [10000.0 / v for v in xs]
 
     # ---- sort by decreasing wavenumber ----------------------------------
