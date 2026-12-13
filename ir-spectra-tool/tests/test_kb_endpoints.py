@@ -44,7 +44,7 @@ CHECKS = 0
 
 # The other books each verify their own values; this suite checks the ones
 # that come from Mayo and Ning.
-OTHER_SOURCES = ("Ning", "Lin-Vien", "Sadtler", "Chukanov", "Thompson", "Nakamoto")
+OTHER_SOURCES = ("Ning", "Lin-Vien", "Sadtler", "Chukanov", "Thompson", "Nakamoto", "Hayashi et al.")
 
 
 def check(ok, label, detail=""):

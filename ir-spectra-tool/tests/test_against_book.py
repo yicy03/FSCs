@@ -76,7 +76,7 @@ def verify_values(text):
             # a range may itself come from another book
             if any(k in r.get("source", "")
                    for k in ("Ning", "Lin-Vien", "Sadtler", "Chukanov", "Thompson",
-                             "Nakamoto")):
+                             "Nakamoto", "Hayashi et al.")):
                 continue
             for val in (r["lo"], r["hi"]):
                 if int(val) < 100:

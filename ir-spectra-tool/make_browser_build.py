@@ -63,6 +63,7 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
     if ((group.spectrum ?? spectrum) !== spectrum) continue;
     if (category && category !== group.category) continue;
     for (const range of group.ranges) {
+      if (range.phase && range.phase !== opts.phase) continue;
       const low = Math.min(range.lo, range.hi), high = Math.max(range.lo, range.hi);
       const tol = range.tolerance || 0;
       if (wn < low - tol || wn > high + tol) continue;

@@ -14,7 +14,10 @@ class EvidenceTests(unittest.TestCase):
     def test_two_small_features_do_not_establish_an_amide(self):
         bands = [(2950,1),(1645,.025),(1550,.03)]
         self.assertFalse(any(r["topic"]=="secondary amide" for r in findings(bands)))
-        self.assertTrue(any(r["topic"]=="secondary amide" for r in findings([(1650,.8),(1550,.3)])))
+        pair = [(1650, .8), (1550, .3)]
+        for extra in ([], [(3100, .6)], [(3285, .6), (3315, .6)]):
+            self.assertFalse(any(r["topic"] == "secondary amide" for r in findings(pair + extra)))
+        self.assertTrue(any(r["topic"] == "secondary amide" for r in findings(pair + [(3300, .6)])))
 
     def test_ester_requires_separate_fingerprint_regions(self):
         def ester(bands):

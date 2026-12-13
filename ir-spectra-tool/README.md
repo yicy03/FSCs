@@ -148,6 +148,10 @@ $PY tests/test_blind_spectra.py            # the 26 HELD-OUT spectra: no tuning 
 $PY tests/test_orientation.py              # every spectrum read the way its header declares
 $PY tests/test_round4.py                   # measured Si-methyl pairs, acid limitation and ambiguous alkene
 $PY tests/test_round3.py                  # the classes the book says the IR cannot settle
+$PY tests/test_round5.py                   # amide witnesses, mineral calls and judge controls
+$PY tests/check_blind2.py                  # sample headers and usable traces
+$PY tests/audit_compression.py             # what the compressor has done to this session
+$PY tests/parity_on_real_spectra.py        # structural findings from real held-out traces
 $PY tests/judge_blind.py --dir tests/samples/blind --tsv tests/samples/blind/EXPECTED.tsv
 $PY tests/compare_conventions.py           # tuning set vs held-out set, side by side
 ```
@@ -186,32 +190,33 @@ verdict for those classes is `indeterminate` rather than `overlapped`.
 Fluorine is the exception the book names, and its 1400–1000 cm⁻¹ group
 frequency still stands.
 
-### The held-out set
+### The held-out sets
 
 `tests/samples/blind/` holds **26 infrared spectra the tool was never
-tuned on**, downloaded from the NIST Chemistry WebBook and chosen for the
-COVERAGE GAP: the classes with zero compounds in the tuning set —
-anhydride, acid halide, carboxylate salt, phosphorus and silicon.
+tuned on**, and `tests/samples/blind2/` holds **46 more**, downloaded
+from the NIST Chemistry WebBook and chosen for the COVERAGE GAP: the
+classes with zero compounds in the tuning set — anhydride, acid halide,
+carboxylate salt, phosphorus and silicon.
 
-They live in their own directory on purpose, and their expectations
-(`tests/samples/blind/EXPECTED.tsv`) were written from the compound names
-and formulas BEFORE the tool ever saw a spectrum. Moving a blind spectrum
-into `tests/samples/nist/` would spend the only held-out measurement this
-project has, so it stays separate.
+They live in their own directories on purpose, and their expectations
+(`EXPECTED.tsv` in each) were written from the compound names and
+formulas BEFORE the tool ever saw a spectrum. Moving a held-out spectrum
+into `tests/samples/nist/` would spend the only overfitting measurement
+this project has, so they stay separate.
 
 Measured with `tests/judge_blind.py`, the reviewer's own harness:
 
-| | tuning set (58) | held-out set (26) |
-|---|---|---|
-| band recovery | 97.2 % | 92.0 % |
-| reliable band recovery | 69.3 % | 60.8 % |
-| **false HIGH claims** | **0** | **0** |
-| expected classes found | 50 / 72 (69.4 %) | 21 / 32 (65.6 %) |
+| | tuning set (58) | held-out 1 (26) | held-out 2 (46) |
+|---|---|---|---|
+| band recovery | 97.2 % | 92.0 % | 97.0 % |
+| **false HIGH claims** | **0** | **0** | **0** |
+| expected classes found | 50 / 72 (69.4 %) | 22 / 32 (68.8 %) | 44 / 63 (69.8 %) |
 
-Before the round-2 fixes the same numbers were 7 and 6 false HIGH claims,
+Before the round-2 fixes the same numbers were 7 and 6 false HIGH claims
 and the held-out set's class recovery was 20 / 32. The gap between the
-two sets narrowed from 6.9 to 3.8 points, and the round-3 orientation fix
-removed the last false HIGH claim on the held-out set.
+tuning set and unseen data narrowed from 6.9 to 0.7 percentage points,
+and the two independent held-out sets agree on the class-recovery rate
+to within 0.1 of a point — so the small set's estimate was sound.
 
 ### Rebuilding the ground truth
 

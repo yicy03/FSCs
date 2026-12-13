@@ -56,7 +56,7 @@ function parseJcamp(text, fileName) {
     const eq = line.indexOf("=");
     if (eq < 0) continue;
     const key = line.slice(2, eq).trim().toUpperCase();
-    if (beforeTable || !["YUNITS", "YLABEL"].includes(key)) head[key] = line.slice(eq + 1).trim();
+    if (beforeTable || !["YUNITS", "YLABEL", "STATE"].includes(key)) head[key] = line.slice(eq + 1).trim();
   }
   const num = (key) => {
     if (!(key in head)) return null;
@@ -161,6 +161,7 @@ function parseJcamp(text, fileName) {
   }
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
   const y = idx.map(i => ys[i]);
+  if (/^gas\b/i.test(head.STATE || "")) y.phase = "gas";
   const unit = (head.YUNITS || "").split("$$")[0].trim().toLowerCase();
   const label = (head.YLABEL || "").split("$$")[0].trim().toLowerCase();
   // Mayo Ch. 1 IX.A.1: “log10(1/T) = A = εcl”; low T means high A.
@@ -219,8 +220,8 @@ function estimateNoise(y) {
   if (y.length < 10) return 0;
   const diffs = steps(y);
   if (!diffs.length) return 0;
-  const mad = diffs[Math.floor((diffs.length - 1) * 0.5)] * 1.4826;
-  const burst = diffs[Math.floor((diffs.length - 1) * 0.75)] * 1.4826;
+  const mad = quantile(diffs, 0.5) * 1.4826;
+  const burst = quantile(diffs, 0.75) * 1.4826;
   return Math.max(mad, burst * 0.5);
 }
 
@@ -298,8 +299,8 @@ function findPeaks(x, y, orientation = detectOrientation(y), prominencePercent =
                 aboveNoise: noise > 0
                   ? prom >= NOISE_FLOOR_MULTIPLE * noise : false});
   }
-  if (peaks.length > 150) { peaks.sort((a,b) => b.intensity-a.intensity); peaks.length = 150; }
   const merged = mergeSplitBands(peaks, x, signal, noise);
+  if (merged.length > 150) { merged.sort((a,b) => b.intensity-a.intensity); merged.length = 150; }
   merged.sort((a,b) => b.wavenumber-a.wavenumber);
   return {peaks: merged, orientation};
 }
@@ -497,6 +498,8 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
   if ((rule.exclude_significant || []).some(([lo, hi, floor]) =>
     bandMatches(peaks, lo, hi, tol).some(p => p.relative >= floor))) return null;
   if ((rule.exclude || []).some(w => hasBand(peaks, ...w, tol))) return null;
+  if (rule.single_amide_nh && [...(assigned || [])].filter(([wn, group]) =>
+      wn >= 3180 && wn <= 3550 && group === "nh_stretch").length !== 1) return null;
   if (rule.nh_count && new Set(bandMatches(peaks, 3200, 3500, tol).map(p => p.wavenumber)).size !== rule.nh_count) return null;
   if (rule.no_olefin_oop && [[885, 895], [905, 915], [960, 970], [985, 995]].some(
       w => hasBand(peaks, ...w, tol))) return null;
@@ -682,7 +685,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     if (wns.length > 1) conclusion += "  (bands at " + wns.join(", ") + " cm^-1)";
     else if (!/^(possible|a weak band)/i.test(conclusion)) conclusion = "Possible interpretation: " + conclusion;
     if (ambiguous) conclusion = "Alternative substitution pattern (shared C=C band): " + conclusion;
-    add(category.replace(/_/g, " "), conclusion, wns.length > 1 && !ambiguous ? (rule.confidence || "high") : "low");
+    let confidence = wns.length > 1 && !ambiguous ? (rule.confidence || "high") : "low";
+    if (confidence === "high" && rule.high_assigned_groups?.some((group, i) =>
+        assigned.get(matched[i][0].wavenumber) !== group)) confidence = "medium";
+    add(category.replace(/_/g, " "), conclusion, confidence);
     for (const assignment of assignments || []) if (wns.includes(assignment.wavenumber))
       assignment.structureNotes.push({then: conclusion, bands: wns});
   }
@@ -710,6 +716,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   const carbonyl = new Set(), amidePartners = new Set();
   for (const category of ["carbonyl_type", "carbonyl_below_1700"]) {
     for (const rule of KB.structural_diagnostics[category]?.rules || []) {
+      if (rule.spectrum && rule.spectrum !== spectrum) continue;
+      if (rule.phase && rule.phase !== opts.phase) continue;
       const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones, widths, assigned);
       if (!matched) continue;
       matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => carbonyl.add(p.wavenumber));
@@ -723,6 +731,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   for (const [category, block] of Object.entries(KB.structural_diagnostics)) {
     for (const rule of block.rules) {
       if (rule.spectrum && rule.spectrum !== spectrum) continue;
+      if (rule.phase && rule.phase !== opts.phase) continue;
       if (rule.requires_acid_envelope && !hasAcidEnvelope) continue;
       let available = ["nitrogen_oxygen", "carboxylate_nitro", "amine_type"].includes(category)
         ? peaks.filter(p => !amidePartners.has(p.wavenumber)) : peaks;
@@ -767,7 +776,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   } else if (xh.length === 1) {
     const band = xh[0];
     const shape = band.shape ? band.shape.shape : null;
-    const width = band.shape ? band.shape.width : null;
+    const width = band.shape?.width?.toFixed(1);
     const wn = band.wavenumber;
     if (shape === "sharp" && wn >= 3260 && wn <= 3350) {
       add("3300 cm^-1 band shape",
@@ -914,7 +923,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   const hasCHorNH = peaks.some(p => p.wavenumber >= 2800 && p.wavenumber <= 3100);
   const hasPolarDoubleBond = hasCHorNH && peaks.some(p =>
       p.wavenumber >= 1000 && p.wavenumber <= 1200 && p.relative >= 0.45);
-  const isOrganic = hasChPair || hasChStretch || hasSH || hasAromaticRing ||
+  const hasSiliconMethyl = findings.some(f => f.topic === "silicon methyl");
+  const isOrganic = hasSiliconMethyl || hasChPair || hasChStretch || hasSH || hasAromaticRing ||
       hasCarbonyl || hasFreeOH || hasPolarDoubleBond;
 
   const fam = isOrganic ? [] : identifyMineral(peaks);
@@ -926,9 +936,14 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
        says so - otherwise three of the nine families, one of them 224
        reference minerals, could never be reported at all. */
     const hasPattern = Boolean(f.patterns && f.patterns.length);
-    const reportable = hasPattern
+    let reportable = hasPattern
       ? f.pattern_margin >= MINERAL_POLICY.report_margin
       : f.combined >= (MINERAL_POLICY.report_margin_without_pattern ?? 0.9);
+    if (f.family === "borate") {
+      const stretch = MINERAL_POLICY.borate_stretch;
+      const floor = stretch.min_relative * Math.max(...peaks.map(p => p.relative));
+      reportable = reportable && bandMatches(peaks, ...stretch.window, 0).some(p => p.relative >= floor);
+    }
     if (reportable) {
       /* The OBSERVED bands, not the family's reference bins: the reader must
          be able to see which peaks of THEIR spectrum drove the call. */
@@ -1103,6 +1118,7 @@ function wnText(wn) {
    The full analysis
    --------------------------------------------------------------------- */
 function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
+  opts = {phase: y.phase, ...opts};
   spectrum = spectrum || "ir";
   /* the preprocessing switches (Wartewig Ch. 10) apply to the IR spectrum */
   const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)

@@ -149,6 +149,8 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
         if category and group.get("category") != category:
             continue
         for band in group["ranges"]:
+            if "phase" in band and band["phase"] != (opts or {}).get("phase"):
+                continue
             low, high = sorted((band["lo"], band["hi"]))
             tolerance = band.get("tolerance", 0)
             if not low - tolerance <= wavenumber <= high + tolerance:

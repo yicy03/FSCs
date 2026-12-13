@@ -167,8 +167,8 @@ class StructuralRules(unittest.TestCase):
         self.assertTrue(topic("hybridisation", 3300, 2120, 2930))
         self.assertFalse(topic("hybridisation", 3300, 2930))
         self.assertIn("2999.999", topic("hybridisation", 2999.999, 3000.001)[0])
-        self.assertFalse(topic("secondary amide", 1645, 1527, tol=1))
-        self.assertTrue(topic("secondary amide", 1645, 1527, tol=6))
+        self.assertFalse(topic("secondary amide", 3300, 1645, 1527, tol=1))
+        self.assertTrue(topic("secondary amide", 3300, 1645, 1527, tol=6))
 
     def test_strength_and_band_counts(self):
         self.assertFalse(topic("strength and shape", 1100))

@@ -61,6 +61,9 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     for lo, hi, floor in rule.get("exclude_significant", []):
         if any(p["relative"] >= floor for p in _band_matches(peaks, lo, hi, tol)):
             return False, []
+    if rule.get("single_amide_nh") and sum(group == "nh_stretch" for wn, group in (assigned or {}).items()
+                                           if 3180 <= wn <= 3550) != 1:
+        return False, []
     if "nh_count" in rule and len({p["wavenumber"] for p in _band_matches(peaks, 3200, 3500, tol)}) != rule["nh_count"]:
         return False, []
     if rule.get("no_olefin_oop") and any(_band_matches(peaks, *window, tol) for window in
@@ -688,8 +691,11 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             conclusion = "Possible interpretation: " + conclusion
         if ambiguous:
             conclusion = "Alternative substitution pattern (shared C=C band): " + conclusion
-        add(category.replace("_", " "), conclusion,
-            rule.get("confidence", "high") if len(wns) > 1 and not ambiguous else "low")
+        confidence = rule.get("confidence", "high") if len(wns) > 1 and not ambiguous else "low"
+        if confidence == "high" and any(assigned.get(bands[0]["wavenumber"]) != group
+                for group, bands in zip(rule.get("high_assigned_groups", []), matched)):
+            confidence = "medium"
+        add(category.replace("_", " "), conclusion, confidence)
         for assignment in assignments or []:
             if assignment["wavenumber"] in wns:
                 assignment["structure_notes"].append({"then": conclusion, "bands": wns})
@@ -725,6 +731,10 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     carbonyl_categories = ("carbonyl_type", "carbonyl_below_1700")
     for category in carbonyl_categories:
         for rule in kb.DIAG.get(category, {}).get("rules", []):
+            if rule.get("spectrum", spectrum) != spectrum:
+                continue
+            if rule.get("phase") and rule["phase"] != opts.get("phase"):
+                continue
             ok, matched = _rule_matches(rule, carbonyl_peaks, tol, overtones=overtones,
                                         widths=widths, assigned=assigned)
             if ok:
@@ -741,6 +751,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     for category, block in kb.DIAG.items():
         for rule in block["rules"]:
             if rule.get("spectrum", spectrum) != spectrum:
+                continue
+            if rule.get("phase") and rule["phase"] != opts.get("phase"):
                 continue
             if rule.get("requires_acid_envelope") and not acid_envelope:
                 continue
@@ -946,7 +958,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     # 1100 cm^-1 C-O window keep the two apart.
     has_free_oh = any(p["wavenumber"] > 3600 for p in peaks) and \
         any(1040 <= p["wavenumber"] <= 1100 for p in peaks)
-    fam_hits = [] if (has_ch_pair or has_ch_stretch or has_sh or has_aromatic_ring
+    has_silicon_methyl = any(f["topic"] == "silicon methyl" for f in findings)
+    fam_hits = [] if (has_silicon_methyl or has_ch_pair or has_ch_stretch or has_sh or has_aromatic_ring
                       or has_carbonyl or has_free_oh or has_polar_double_bond
                       ) else mineral_mod.identify(peaks)
     for f in fam_hits[:1]:
@@ -959,6 +972,11 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         reportable = (f["pattern_margin"] >= mineral_mod.POLICY["report_margin"]
                       if has_pattern else
                       f["combined"] >= mineral_mod.POLICY.get("report_margin_without_pattern", 0.9))
+        if f["family"] == "borate":
+            stretch = mineral_mod.POLICY["borate_stretch"]
+            floor = stretch["min_relative"] * max(p["relative"] for p in peaks)
+            reportable = reportable and any(
+                p["relative"] >= floor for p in _band_matches(peaks, *stretch["window"], tol=0))
         if not reportable:
             continue
         # The OBSERVED bands, not the family's reference bins: the reader must
@@ -1168,7 +1186,7 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
       atr           ATR penetration-depth correction
       organometallic  include the Nakamoto organometallic groups
     """
-    opts = opts or {}
+    opts = {"phase": getattr(y, "phase", None), **(opts or {})}
     if spectrum == "ir":
         processed = prep.preprocess(x, y, opts)
         x, y = processed["x"], processed["y"]

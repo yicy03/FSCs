@@ -70,7 +70,7 @@ def _header(text):
             continue
         key, value = line[2:].split("=", 1)
         key = key.strip().upper()
-        if before_table or key not in ("YUNITS", "YLABEL"):
+        if before_table or key not in ("YUNITS", "YLABEL", "STATE"):
             head[key] = value.strip()
     return head
 
@@ -226,6 +226,7 @@ def read_jcamp_text(path):
     # ---- sort by decreasing wavenumber ----------------------------------
     order = sorted(range(len(xs)), key=lambda i: -xs[i])
     values = Intensities(ys[i] for i in order)
+    values.phase = "gas" if re.match(r"gas\b", head.get("STATE", ""), re.I) else None
     values.declared_orientation = _declared_orientation(head)
     return [xs[i] for i in order], values
 

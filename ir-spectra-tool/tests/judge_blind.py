@@ -31,6 +31,7 @@ Usage:
     python3.12 tests/judge_blind.py --dir tests/samples/blind [--tsv PATH]
     python3.12 tests/judge_blind.py --dir tests/samples/nist  --baseline
 """
+from collections import Counter
 import argparse
 import json
 import os
@@ -101,6 +102,21 @@ CLASS_WORDS = {
     "phosphorus":   ["P=O", "P-O"],
     "silicon":      ["Si-O", "Si-H", "silicon"],
 }
+# Necessary elemental inventories for the anion families. The compact
+# molecular formulas on the expectation cards do not encode connectivity.
+MINERAL_ATOMS = {
+    "carbonate": {"C": 1, "O": 3}, "silicate": {"Si": 1, "O": 2},
+    "sulphate": {"S": 1, "O": 4}, "phosphate": {"P": 1, "O": 4},
+    "chloride": {"Cl": 1}, "fluoride": {"F": 1},
+    "borate": {"B": 1, "O": 2}, "nitrate": {"N": 1, "O": 3},
+    "vanadate": {"V": 1, "O": 4}, "arsenate": {"As": 1, "O": 4},
+    "chromate": {"Cr": 1, "O": 4}, "tungstate": {"W": 1, "O": 4},
+    "hydroxide": {"O": 1, "H": 1},
+}
+CLASS_WORDS.update({family: [family] for family in MINERAL_ATOMS})
+CLASS_WORDS["sulphate"].append("sulfate")
+CLASS_WORDS["hydroxide"].append("hydroxyl group OH(-)")
+
 # A claim that merely OFFERS a reading is not a claim that the group is
 # there.  The tool says "possible" for a candidate and "X candidate:" for
 # a weak reading; only an assertive reading is a claim.  These markers
@@ -138,7 +154,7 @@ FORMULA_FREE = {"carboxylic_acid", "carboxylate", "nitro", "amine", "amide",
 IMPLIED = {"amine": {"amide"}}
 
 
-def classify_false_claim(text, expectations):
+def classify_false_claim(text, expectations, topic=None):
     """The class a claim names, when the compound does not contain it.
 
     `expectations` carries the compound's classes (from the name) and its
@@ -154,8 +170,31 @@ def classify_false_claim(text, expectations):
     low = text.lower()
     formula = expectations.get("formula", "")
     have = set(expectations.get("classes") or [])
+    # The first clause names the winning family. The score explanation
+    # can mention carbonate as an example even when another family wins.
+    claim = low.partition(" (log-likelihood")[0]
+    mineral_finding = topic == "mineral family" or claim != low
+    if not mineral_finding:
+        # These are names of covalent compounds rather than anion claims.
+        claim = re.sub(r"\b(?:acid|acyl|sulfonyl|sulphonyl|alkyl) (?:chloride|fluoride)\b|\bphosphate ester\b", "", claim)
+    mineral_formula = expectations.get("mineral_formula") or formula
+    for family in MINERAL_ATOMS:
+        for word in CLASS_WORDS[family]:
+            if not re.search(r"(?<![a-z0-9])" + re.escape(word.lower()) + r"(?![a-z0-9])", claim):
+                continue
+            if not mineral_finding and _is_an_offer(claim):
+                continue
+            impossible = bool(mineral_formula) and not _formula_allows(mineral_formula, family)
+            # An elemental inventory cannot distinguish a phosphate ester
+            # from a phosphate salt. Use the independent class card when
+            # available, even when the atom counts alone are compatible.
+            if impossible or (have and family not in have):
+                return family, word
+            if mineral_finding:
+                low = low.replace(word.lower(), "")
+
     for cls, words in CLASS_WORDS.items():
-        if cls in have:
+        if cls in MINERAL_ATOMS or cls in have:
             continue
         # a class another expected class implies is not a false claim:
         # an amide's NH2 scissoring is an amide, not an amine claim
@@ -188,6 +227,20 @@ def classify_false_claim(text, expectations):
 def _formula_allows(formula, cls):
     """May the formula contain this class, whatever the name said?"""
     f = formula.replace(" ", "")
+    if cls in MINERAL_ATOMS:
+        groups = [Counter()]
+        for token, count in re.findall(r"([A-Z][a-z]?|[()])([0-9]*)", f):
+            multiplier = int(count or 1)
+            if token == "(":
+                groups.append(Counter())
+            elif token == ")" and len(groups) > 1:
+                nested = groups.pop()
+                for element, number in nested.items():
+                    groups[-1][element] += number * multiplier
+            else:
+                groups[-1][token] += multiplier
+        atoms = groups[0]
+        return all(atoms[element] >= count for element, count in MINERAL_ATOMS[cls].items())
     if cls in ("nitrile",):
         return "CN" in f
     if cls in ("alkyl_halide",):
@@ -240,6 +293,16 @@ def read_expectations(path):
 def measure(path, expectations, engine=None):
     """The measurement for one spectrum."""
     interpret, _jcamp, peakfind = engine
+    if not expectations.get("formula"):
+        # Unlabelled spectra still have chemistry. Read their own JCAMP
+        # formula for the audit only, never as an input to interpretation.
+        with open(path, encoding="utf-8", errors="replace") as source:
+            for line in source:
+                if line.startswith("##MOLFORM="):
+                    expectations = {**expectations, "mineral_formula": line.partition("=")[2].strip()}
+                    break
+                if line.startswith("##XYDATA="):
+                    break
     x, y = peakfind.load_spectrum(path)
     res = interpret.analyze(x, y)
 
@@ -256,7 +319,7 @@ def measure(path, expectations, engine=None):
             continue
         highs += 1
         text = f.get("conclusion") or ""
-        cls, word = classify_false_claim(text, expectations)
+        cls, word = classify_false_claim(text, expectations, f.get("topic"))
         if cls:
             false_highs.append((f.get("topic"), text, cls, word))
 

@@ -1158,6 +1158,26 @@
        1700
       ]
      ]
+    },
+    {
+     "lo": 3498,
+     "hi": 3498,
+     "tolerance": 20,
+     "phase": "gas",
+     "intensity": "m",
+     "requires": [
+      [
+       1710,
+       1740
+      ],
+      [
+       1480,
+       1510
+      ]
+     ],
+     "requires_min_relative": 0.15,
+     "source": "Hayashi et al., J. Phys. Chem. A 109 (2005), Table 6, experimental gas-phase row",
+     "note": "Free N-H in an isolated secondary alkylamide, corroborated by its shifted Amide I and II bands."
     }
    ],
    "source": "Ch. 6 V.B, V.C, Ch. 8 I.B",
@@ -4351,6 +4371,10 @@
       [
        1570,
        1530
+      ],
+      [
+       3280,
+       3320
       ]
      ],
      "then": "secondary amide, Amide I plus Amide II (Ch. 8 I.A)",
@@ -4360,7 +4384,12 @@
      "min_relative": 0.15,
      "partner_min_relative": [
       0.05
-     ]
+     ],
+     "assigned_groups": {
+      "2": "nh_stretch"
+     },
+     "single_amide_nh": true,
+     "assignment_note": "Mayo Ch. 8 I.B.2.a and I.E.2: the trans secondary amide has one N-H stretch near 3300 cm^-1. The band near 3100 is the Amide II overtone."
     },
     {
      "bands": [
@@ -4418,6 +4447,42 @@
       ]
      ],
      "then": "Possible acid halide: isolated high-frequency carbonyl; seek independent confirmation (Mayo Table 7.7)."
+    },
+    {
+     "bands": [
+      [
+       1710,
+       1740
+      ],
+      [
+       1480,
+       1510
+      ],
+      [
+       3478,
+       3518
+      ],
+      [
+       1233,
+       1259
+      ]
+     ],
+     "assigned_groups": {
+      "2": "nh_stretch"
+     },
+     "single_amide_nh": true,
+     "phase": "gas",
+     "spectrum": "ir",
+     "amide_pair": true,
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.15,
+      0,
+      0.1
+     ],
+     "confidence": "medium",
+     "then": "Secondary amide with free N-H in the gas phase. The shifted Amide I and II bands and a fingerprint band in the Amide III region support this reading.",
+     "source": "Hayashi et al. (2005), Table 6, and Forsting et al. (2017), Table 1. Isolated secondary alkylamide reference."
     }
    ],
    "note": "A band that is the harmonic of an olefin out-of-plane bend (2 x 910 = 1820, 2 x 890 = 1780) is an OVERTONE, not a carbonyl, so the carbonyl reading is suppressed when that relation holds (Ch. 3 III.B)."
@@ -4498,7 +4563,11 @@
      "partner_min_relative": [
       0.2
      ],
-     "note_partner_check": "Mayo Ch. 6 IV.A.1.a: the hydrogen-bonded alcohol O-H stretch is '3350 cm^-1, vs, vb' - very strong and very broad, so a band at the noise cannot be an O-H stretch. But a FREE O-H (Ch. 6 III.A.1) is 'sharp and varies within narrow limits according to the nature of the OH' and the book gives NO intensity for it - the NIST ethanol vapour's free O-H at 3674 cm^-1 is at relative 0.19 against its own strongest band. So the floor is low enough for a free O-H and the window is 3400-3700 to cover both the free form and the hydrogen-bonded one. The partner is the C-O stretch (Ch. 6 IV.A.3.b), which must be a real absorption."
+     "note_partner_check": "Mayo Ch. 6 IV.A.1.a: the hydrogen-bonded alcohol O-H stretch is '3350 cm^-1, vs, vb' - very strong and very broad, so a band at the noise cannot be an O-H stretch. But a FREE O-H (Ch. 6 III.A.1) is 'sharp and varies within narrow limits according to the nature of the OH' and the book gives NO intensity for it - the NIST ethanol vapour's free O-H at 3674 cm^-1 is at relative 0.19 against its own strongest band. So the floor is low enough for a free O-H and the window is 3400-3700 to cover both the free form and the hydrogen-bonded one. The partner is the C-O stretch (Ch. 6 IV.A.3.b), which must be a real absorption.",
+     "high_assigned_groups": [
+      "oh_stretch",
+      "alcohol_co"
+     ]
     },
     {
      "bands": [
@@ -4719,6 +4788,10 @@
       [
        1570,
        1540
+      ],
+      [
+       3280,
+       3320
       ]
      ],
      "then": "a C=O below 1700 with a band near 1550: a secondary amide (Ch. 8 I.A)",
@@ -4727,7 +4800,12 @@
      "amide_pair": true,
      "partner_min_relative": [
       0.15
-     ]
+     ],
+     "assigned_groups": {
+      "2": "nh_stretch"
+     },
+     "single_amide_nh": true,
+     "assignment_note": "Mayo Ch. 8 I.B.2.a and I.E.2: the trans secondary amide has one N-H stretch near 3300 cm^-1. The band near 3100 is the Amide II overtone."
     },
     {
      "bands": [
@@ -6250,7 +6328,15 @@
    "min_minerals": 40,
    "tol": 12,
    "report_margin_without_pattern": 0.9,
-   "note": "report_margin applies to a family that HAS a co-occurrence pattern. A family with no pattern (fluoride, chloride, hydroxide) is reported when its combined score clears report_margin_without_pattern, and the finding says that the reading rests on the likelihood alone."
+   "note": "report_margin applies to a family that HAS a co-occurrence pattern. A family with no pattern (fluoride, chloride, hydroxide) is reported when its combined score clears report_margin_without_pattern, and the finding says that the reading rests on the likelihood alone.",
+   "borate_stretch": {
+    "window": [
+     800,
+     1500
+    ],
+    "min_relative": 0.55,
+    "source": "Weir and Schroeder (1964), doi:10.6028/jres.068A.045. Tetrahedral and trigonal borates have strong B-O stretching bands. Require corroboration before reporting a borate in an unknown sample."
+   }
   },
   "organometallic": {
    "default_enabled": false,

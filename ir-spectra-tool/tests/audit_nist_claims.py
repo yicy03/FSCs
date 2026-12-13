@@ -15,6 +15,7 @@ needs O and C but not N, a halide needs Cl/Br/F/I, and so on.
 
 Usage: python3.12 tests/audit_nist_claims.py [--verbose]
 """
+import csv
 import glob
 import json
 import os
@@ -113,6 +114,15 @@ def compound_from_formula(formula):
 def main():
     verbose = "--verbose" in sys.argv
     manifest = read_manifest()
+    # Molecular formulas such as C2H4O2 omit the COOH connectivity.
+    # The reference cards independently establish the compound's groups.
+    with open(os.path.join(SAMPLES, "EXPECTED.tsv"), encoding="utf-8") as source:
+        known = {row["slug"]: set(row["classes"].split(",")) for row in csv.DictReader(source, delimiter="\t")}
+    # Only connectivity-dependent tests need this alternative. An acid or
+    # ester still needs two O atoms. A label cannot supply a missing atom.
+    oxygen_classes = {"carboxylic acid": ("carboxylic_acid", 2), "ester": ("ester", 2),
+                      "alcohol": ("alcohol", 1), "ether": ("ether", 1)}
+
     files = sorted(glob.glob(os.path.join(SAMPLES, "*.dx")))
     print("NIST claim audit")
     print("spectra: %d" % len(files))
@@ -129,6 +139,11 @@ def main():
             print("  %-24s ERROR %s" % (name[:24], exc))
             continue
         formula = manifest.get(name, "")
+        elements = re.findall(r"([A-Z][a-z]?)(\d*)", formula.replace(" ", ""))
+        oxygens = sum(int(n or 1) for symbol, n in elements if symbol == "O")
+        has_carbon = any(symbol == "C" for symbol, _ in elements)
+        reference_groups = {kind for kind, (key, count) in oxygen_classes.items()
+                            if has_carbon and oxygens >= count and key in known.get(name, set())}
         claims = []
         for f in res.get("findings", []):
             conf = (f.get("confidence") or "").lower()
@@ -145,9 +160,10 @@ def main():
             # compound's formula does not contain
             low = text.lower()
             for kind, _pattern, keywords in MUST_HAVE:
-                if formula_has(formula, kind):
+                if kind in reference_groups or formula_has(formula, kind):
                     continue
-                if any(k.lower() in low for k in keywords):
+                if any(re.search(r"(?<![a-z0-9])" + re.escape(k.lower()) + r"(?![a-z0-9])", low)
+                       for k in keywords):
                     false_highs.append((name, formula, topic, text))
                     break
     print()
