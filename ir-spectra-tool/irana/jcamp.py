@@ -60,14 +60,35 @@ def _numbers(line):
 def _header(text):
     """The JCAMP header fields this reader needs."""
     head = {}
+    before_table = True
     for line in text.splitlines():
+        if line.startswith("##XYDATA="):
+            before_table = False
         if not line.startswith("##"):
             continue
         if "=" not in line:
             continue
         key, value = line[2:].split("=", 1)
-        head[key.strip().upper()] = value.strip()
+        key = key.strip().upper()
+        if before_table or key not in ("YUNITS", "YLABEL"):
+            head[key] = value.strip()
     return head
+
+
+class Intensities(list):
+    """Raw JCAMP ordinates, still JSON lists for existing (x, y) callers."""
+
+
+def _declared_orientation(head):
+    # Mayo Ch. 1 IX.A.1: “log10(1/T) = A = εcl”; low T means high A.
+    unit = head.get("YUNITS", "").partition("$$")[0].strip().lower()
+    if unit == "transmittance":
+        return "transmittance"
+    if unit in ("absorbance", "(micromol/mol)-1m-1 (base 10)", "reflectance"):
+        return "absorbance"
+    if not unit and head.get("YLABEL", "").partition("$$")[0].strip().lower() == "% transmission":
+        return "transmittance"
+    return None
 
 
 def _float(head, *names):
@@ -204,7 +225,9 @@ def read_jcamp_text(path):
 
     # ---- sort by decreasing wavenumber ----------------------------------
     order = sorted(range(len(xs)), key=lambda i: -xs[i])
-    return [xs[i] for i in order], [ys[i] for i in order]
+    values = Intensities(ys[i] for i in order)
+    values.declared_orientation = _declared_orientation(head)
+    return [xs[i] for i in order], values
 
 
 def read_jcamp(path):

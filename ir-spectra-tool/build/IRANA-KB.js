@@ -2140,6 +2140,7 @@ const KB = {
   },
   {
    "id": "ph",
+   "reference_only": "phosphorus",
    "name": "P-H stretch",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2155,6 +2156,7 @@ const KB = {
   },
   {
    "id": "po",
+   "reference_only": "phosphorus",
    "name": "P=O (phosphoryl) stretch",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2177,6 +2179,7 @@ const KB = {
   },
   {
    "id": "po_c",
+   "reference_only": "phosphorus",
    "name": "P-O-C stretch (alkyl / aryl phosphinate ester)",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2206,6 +2209,7 @@ const KB = {
   },
   {
    "id": "po_op",
+   "reference_only": "phosphorus",
    "name": "P-O-P out-of-phase stretch (pyrophosphate)",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2416,6 +2420,7 @@ const KB = {
   },
   {
    "id": "ccl",
+   "reference_only": "alkyl_halide",
    "name": "C-Cl stretch",
    "category": "halogen",
    "vibration": "stretch",
@@ -2439,6 +2444,7 @@ const KB = {
   },
   {
    "id": "cbr",
+   "reference_only": "alkyl_halide",
    "name": "C-Br stretch",
    "category": "halogen",
    "vibration": "stretch",
@@ -2467,6 +2473,7 @@ const KB = {
   },
   {
    "id": "ci",
+   "reference_only": "alkyl_halide",
    "name": "C-I stretch",
    "category": "halogen",
    "vibration": "stretch",
@@ -5018,9 +5025,13 @@ const KB = {
       0.15
      ],
      "then": "trimethylsilyl groups on a siloxane: Si-CH3 deformation, Si-O-Si stretch and the SiMe3 pair near 840 and 760 cm^-1 (Mayo Ch. 9, Fig. 9.4).",
-     "rules_note": "Mayo Fig. 9.4: \"Note the characteristic IR bands near 1250, 1050, 845, and 760 cm-1.\" All four must be distinct. The lower SiMe3 maximum on the printed IR trace is about 755 cm-1 (nearest 5), versus 760 in the caption. Mayo Ch. 9, Silicon Compounds III.B.2: \"broader than 1270 cm-1\". Require measured widths for both members of the SiMe3 pair.",
+     "rules_note": "Mayo Fig. 9.4: \"Note the characteristic IR bands near 1250, 1050, 845, and 760 cm-1.\" All four must be distinct. The lower SiMe3 maximum on the printed IR trace is about 755 cm-1 (nearest 5), versus 760 in the caption. Mayo Ch. 9, Silicon Compounds III.B.2: \"broader than 1270 cm-1\". IV.A describes Si-O-Si as \"vvs, vb in IR\": require the stretch, like the lower pair, to be broader than the sharp deformation; do not reuse a band reliably assigned to another group.",
+     "compatible_assignment": {
+      "1": "siloxane"
+     },
      "spectrum": "ir",
      "broader_than_primary": [
+      1,
       2,
       3
      ]
@@ -5366,7 +5377,8 @@ const KB = {
     "cf"
    ],
    "asserts": [],
-   "needs": "the C-X stretch in the fingerprint region (Mayo Ch. 9 HALOGEN). No whole-spectrum rule, so the band is reported"
+   "without_evidence": "indeterminate",
+   "needs": "C-F is the exception. A fingerprint band alone cannot establish Cl, Br or I; independent halogen evidence is needed (Mayo Ch. 9, Halogen I)."
   },
   "sulfur": {
    "label": "sulfur group (S-H / C-S / S=O)",
@@ -5390,7 +5402,8 @@ const KB = {
     "po_op"
    ],
    "asserts": [],
-   "needs": "P=O near 1250 with P-O-C (Mayo Ch. 9 III). No whole-spectrum rule, so the band is reported"
+   "without_evidence": "indeterminate",
+   "needs": "Independent evidence of phosphorus is needed before assigning P-containing bands. IR alone cannot establish P (Mayo Ch. 9, Phosphorous Compounds I.B)."
   },
   "silicon": {
    "label": "silicon group (Si-O-Si / Si-H)",
@@ -8755,7 +8768,19 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
                         shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
+    const limitations = new Set();
     for (const h of hits) {
+      // Mayo Ch. 9: "One usually cannot identify the presence of P from
+      // the IR spectrum."  "Except for fluorine, the halogens do not have
+      // good group frequencies."
+      //
+      // Such a group is still WORTH MENTIONING - the band is in the right
+      // window and the reader may know from other means that P is present
+      // - but it can never be the reliable reading of the band.  So it is
+      // listed as a candidate and FORCED to be unreliable, and the class
+      // it belongs to is recorded as a limitation.
+      const referenceOnly = h.group.reference_only;
+      if (referenceOnly) limitations.add(referenceOnly);
       const c = {
         groupId: h.group.id,
         name: h.group.name,
@@ -8772,6 +8797,13 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         broad: h.broad,
         ramanStrong: KB.ir_raman_complementarity.weak_ir_strong_raman.includes(h.group.raman_mode)
       };
+      if (referenceOnly) {
+        // a group the book says cannot be identified from the IR can
+        // never be the reliable reading of a band
+        c.broad = true;
+        c.caution = "the book says this group cannot be identified from the "
+                   + "IR spectrum alone (Mayo Ch. 9), so it is a reference only";
+      }
       /* a group that needs a second band (or bands) cannot be established
          on one band alone */
       if (c.ramanStrong && ramanPeaks && ramanPeaks.length)
@@ -8864,6 +8896,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
                 prominence slightly differently, so a ratio that sat on a
                 bucket edge could differ while the decision agreed. */
              aboveNoise: Boolean(p.aboveNoise),
+             ...(limitations.size ? {limitations: [...limitations]} : {}),
              candidates: candidates, structureNotes: [] };
   });
 }
@@ -8999,6 +9032,7 @@ function checkExpected(assignments, findings, expect) {
     if (strong.length) status = "found";
     else if (asserted.length) status = "possible";
     else if (evidence.length) status = "band";
+    else if (spec.without_evidence) status = spec.without_evidence;
     else if (overlapped.length) status = "overlapped";
     else status = "missing";
     const competing = [];

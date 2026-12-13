@@ -369,7 +369,19 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
                         shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
+    const limitations = new Set();
     for (const h of hits) {
+      // Mayo Ch. 9: "One usually cannot identify the presence of P from
+      // the IR spectrum."  "Except for fluorine, the halogens do not have
+      // good group frequencies."
+      //
+      // Such a group is still WORTH MENTIONING - the band is in the right
+      // window and the reader may know from other means that P is present
+      // - but it can never be the reliable reading of the band.  So it is
+      // listed as a candidate and FORCED to be unreliable, and the class
+      // it belongs to is recorded as a limitation.
+      const referenceOnly = h.group.reference_only;
+      if (referenceOnly) limitations.add(referenceOnly);
       const c = {
         groupId: h.group.id,
         name: h.group.name,
@@ -386,6 +398,13 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
         broad: h.broad,
         ramanStrong: KB.ir_raman_complementarity.weak_ir_strong_raman.includes(h.group.raman_mode)
       };
+      if (referenceOnly) {
+        // a group the book says cannot be identified from the IR can
+        // never be the reliable reading of a band
+        c.broad = true;
+        c.caution = "the book says this group cannot be identified from the "
+                   + "IR spectrum alone (Mayo Ch. 9), so it is a reference only";
+      }
       /* a group that needs a second band (or bands) cannot be established
          on one band alone */
       if (c.ramanStrong && ramanPeaks && ramanPeaks.length)
@@ -478,6 +497,7 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
                 prominence slightly differently, so a ratio that sat on a
                 bucket edge could differ while the decision agreed. */
              aboveNoise: Boolean(p.aboveNoise),
+             ...(limitations.size ? {limitations: [...limitations]} : {}),
              candidates: candidates, structureNotes: [] };
   });
 }
@@ -613,6 +633,7 @@ function checkExpected(assignments, findings, expect) {
     if (strong.length) status = "found";
     else if (asserted.length) status = "possible";
     else if (evidence.length) status = "band";
+    else if (spec.without_evidence) status = spec.without_evidence;
     else if (overlapped.length) status = "overlapped";
     else status = "missing";
     const competing = [];

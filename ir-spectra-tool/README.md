@@ -74,8 +74,11 @@ $PY irana/cli.py analyze spectrum.dx --json > result.json
 ```
 
 Input formats: JCAMP-DX (`.dx`, `.jdx`) and any two-column CSV / whitespace
-delimited text (wavenumber, intensity). Absorbance and %T conventions are
-detected automatically.
+delimited text (wavenumber, intensity). JCAMP uses the first data table's
+`##YUNITS` (or `##YLABEL=% Transmission` if the unit is absent). When
+the convention is unknown, including dispersion-index data and plain CSV,
+the reader falls back to the original shape heuristic. A dispersion index
+is not an absorption measurement.
 
 Preprocessing (Wartewig Ch. 10):
 
@@ -133,6 +136,7 @@ $PY tests/test_nist_expanded.py         # 95 checks: the tool on 57 real NIST sp
 $PY tests/test_demo.py                 # worked 1-hexene demo
 $PY tests/test_engine_regressions.py   # counterexamples and reproducible browser build
 $PY tests/test_js_parity.py            # ranked candidates, spectra, findings and mineral scores
+$PY tests/test_round3.py               # raw orientation in both readers, all 84 files and class limits
 $PY tests/validate_mineral_classifier.py   # accuracy on 246 formula-labelled minerals
 $PY tests/validate_sadtler.py              # accuracy over the Sadtler Raman cards
 $PY tests/validate_appendix1.py            # accuracy over the Appendix 1 IR peaks
@@ -141,9 +145,45 @@ $PY tests/test_ground_truth.py             # every source can be rebuilt from it
 $PY tests/audit_nist_claims.py             # no new false HIGH claim over the 58 real spectra
 $PY tests/known_limits.py                  # the cases the tool does NOT read, and why
 $PY tests/test_blind_spectra.py            # the 26 HELD-OUT spectra: no tuning on these
+$PY tests/test_orientation.py              # every spectrum read the way its header declares
+$PY tests/test_round3.py                  # the classes the book says the IR cannot settle
 $PY tests/judge_blind.py --dir tests/samples/blind --tsv tests/samples/blind/EXPECTED.tsv
 $PY tests/compare_conventions.py           # tuning set vs held-out set, side by side
 ```
+
+### Which way round is the spectrum?
+
+A JCAMP-DX file says what it is: `##YUNITS=TRANSMITTANCE` means the bands
+point **down**, `##YUNITS=ABSORBANCE` means they point **up**, and a
+decadic extinction coefficient or a reflectance points up like an
+absorbance. The tool used to GUESS the orientation from the shape of the
+data — whichever side of the intensity midpoint held fewer points held the
+bands — and for a solid mull, whose long flat transparent baseline holds
+more points than its narrow absorptions do, that guess was wrong. Every
+intensity comparison in that spectrum was then inverted: a sulfone's two
+C=O at 1758 and 1843 cm⁻¹ were read as an anhydride's coupled doublet.
+
+The header now wins whenever it says something that applies, and the
+shape heuristic is only the fallback for a file with no declaration or
+one that is not an absorption spectrum at all (`dispersion index`). Of the
+84 spectra in the corpus, exactly one changes direction.
+
+### The classes the IR cannot settle
+
+Mayo Ch. 9 says two things that the tool now enforces:
+
+> "One usually cannot identify the presence of P from the IR spectrum."
+> (Phosphorous Compounds I.B)
+
+> "Except for fluorine, the halogens do not have good group frequencies…
+> It is seldom possible to tell from the IR or Raman spectrum that a
+> halogen is present." (Halogen Group Frequencies I)
+
+So a phosphorus or a C–Cl/C–Br/C–I reading is offered for reference but
+can never be the **reliable** reading of a band, and the expected-class
+verdict for those classes is `indeterminate` rather than `overlapped`.
+Fluorine is the exception the book names, and its 1400–1000 cm⁻¹ group
+frequency still stands.
 
 ### The held-out set
 
@@ -163,13 +203,14 @@ Measured with `tests/judge_blind.py`, the reviewer's own harness:
 | | tuning set (58) | held-out set (26) |
 |---|---|---|
 | band recovery | 97.2 % | 92.0 % |
-| reliable band recovery | 69.3 % | 61.5 % |
-| **false HIGH claims** | **0** | **1** |
+| reliable band recovery | 69.3 % | 60.8 % |
+| **false HIGH claims** | **0** | **0** |
 | expected classes found | 50 / 72 (69.4 %) | 21 / 32 (65.6 %) |
 
 Before the round-2 fixes the same numbers were 7 and 6 false HIGH claims,
 and the held-out set's class recovery was 20 / 32. The gap between the
-two sets narrowed from 6.9 to 3.8 points.
+two sets narrowed from 6.9 to 3.8 points, and the round-3 orientation fix
+removed the last false HIGH claim on the held-out set.
 
 ### Rebuilding the ground truth
 
@@ -386,9 +427,10 @@ These are enforced in the code, not just documented:
 1. **A single band never confirms a group.** The book pairs bands deliberately
    (amide I with amide II, C=O with C–O, the 1550 band with its carboxylate or
    nitro partner). A rule only fires when its partner band is present.
-2. **Broad fingerprint ranges are marked "possible", not "assigned".** C–F,
-   C–Cl, P–O and S=O spans are 200–400 cm⁻¹ wide; the book says explicitly
-   that such bands are not proof of a group.
+2. **A fingerprint window is not proof of an element.** C–F remains a group
+   frequency. P bands and C–Cl/Br/I bands remain in the reference tables,
+   not in the candidate list. Without independent evidence the expected-class
+   verdict is `indeterminate`, not a positive or even a possible identification.
 3. **Narrow, diagnostic bands are ranked first.** A 890 cm⁻¹ vinylidene wag
    outranks a 400 cm⁻¹ C–F window that happens to cover it.
 4. **Overtones are checked before carbonyls.** A band at 1820 cm⁻¹ next to a

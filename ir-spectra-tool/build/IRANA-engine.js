@@ -49,11 +49,14 @@ function parseSpectrum(text, fileName) {
 function parseJcamp(text, fileName) {
   const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
   const head = {};
+  let beforeTable = true;
   for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith("##XYDATA=")) beforeTable = false;
     if (!line.startsWith("##")) continue;
     const eq = line.indexOf("=");
     if (eq < 0) continue;
-    head[line.slice(2, eq).trim().toUpperCase()] = line.slice(eq + 1).trim();
+    const key = line.slice(2, eq).trim().toUpperCase();
+    if (beforeTable || !["YUNITS", "YLABEL"].includes(key)) head[key] = line.slice(eq + 1).trim();
   }
   const num = (key) => {
     if (!(key in head)) return null;
@@ -157,7 +160,15 @@ function parseJcamp(text, fileName) {
     xs = xs.map(v => 10000 / v);
   }
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
-  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]), yUnits: head.YUNITS || "" };
+  const y = idx.map(i => ys[i]);
+  const unit = (head.YUNITS || "").split("$$")[0].trim().toLowerCase();
+  const label = (head.YLABEL || "").split("$$")[0].trim().toLowerCase();
+  // Mayo Ch. 1 IX.A.1: “log10(1/T) = A = εcl”; low T means high A.
+  if (unit === "transmittance" || (!unit && label === "% transmission"))
+    y.declaredOrientation = "transmittance";
+  else if (["absorbance", "(micromol/mol)-1m-1 (base 10)", "reflectance"].includes(unit))
+    y.declaredOrientation = "absorbance";
+  return { x: idx.map(i => xs[i]), y, yUnits: head.YUNITS || "" };
 }
 
 /* ---------------------------------------------------------------------
@@ -180,6 +191,7 @@ function decimalRound(value, digits) {
 }
 
 function detectOrientation(y) {
+  if (y.declaredOrientation) return y.declaredOrientation;
   if (y.length < 10) return "absorbance";
   const sorted = y.slice().sort((a,b) => a-b);
   let low = quantile(sorted, 0.05), high = quantile(sorted, 0.95);
@@ -499,6 +511,8 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
       .map(p => [p.wavenumber, p])).values()];
     const group = rule.assigned_groups?.[index];
     if (group) hits = hits.filter(p => assigned?.get(p.wavenumber) === group);
+    const compatible = rule.compatible_assignment?.[index];
+    if (compatible) hits = hits.filter(p => !assigned?.has(p.wavenumber) || assigned.get(p.wavenumber) === compatible);
     if (rule.no_carbonyl || (index === 1 && rule.require_c_c))
       hits = hits.filter(p => !carbonyl.has(p.wavenumber));
     if (index === 0 && rule.no_overtone) hits = hits.filter(p => !overtones.has(p.wavenumber));
@@ -981,6 +995,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       " cm^-1. A weak stretch alone does not resolve substitution (Ch. 3 II.A).", paired ? "medium" : "low");
   }
 
+  for (const key of [...new Set(readings.flatMap(band => band.limitations || []))].sort())
+    add("assignment limit", expectedClasses()[key].needs, "advisory");
   return findings;
 }
 

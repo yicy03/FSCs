@@ -23,6 +23,10 @@ except ImportError:                                  # pragma: no cover
 
 
 # --------------------------------------------------------------------- input
+class _RawIntensities(np.ndarray):
+    """Carry the file's declaration on the raw trace, not on derived signals."""
+
+
 def _read_jcamp(path):
     """Read a JCAMP-DX file.
 
@@ -44,7 +48,9 @@ def _read_jcamp(path):
     from irana.jcamp import read_jcamp_text
 
     x, y = read_jcamp_text(path)
-    return np.asarray(x, float), np.asarray(y, float)
+    raw = np.asarray(y, float).view(_RawIntensities)
+    raw.declared_orientation = y.declared_orientation
+    return np.asarray(x, float), raw
 
 
 def _numbers(line):
@@ -74,12 +80,12 @@ def load_spectrum(path):
         raise FileNotFoundError(path)
     ext = os.path.splitext(path)[1].lower()
     if ext in (".dx", ".jdx", ".jcm"):
-        x, y = _read_jcamp(path)
+        return _read_jcamp(path)
     else:
         with open(path, "rb") as source:
             head = source.read(4000).upper()
         if b"##XY" in head or b"##XYDATA" in head or b"##TITLE" in head:
-            x, y = _read_jcamp(path)
+            return _read_jcamp(path)
         else:
             x, y = _read_delimited(path)
     if len(x) == 0:
@@ -95,6 +101,9 @@ def detect_orientation(y):
     Bands occupy a narrow part of the intensity scale; the baseline occupies the
     rest. Whichever side of the midpoint holds fewer points holds the bands.
     """
+    declared = getattr(y, "declared_orientation", None)
+    if declared:
+        return declared
     y = np.asarray(y, float)
     if len(y) < 10:
         return "absorbance"
@@ -317,9 +326,9 @@ def find_peaks(x, y, orientation=None, min_intensity=None, prominence=None,
     Returns a list of dicts: wavenumber, intensity, relative height, index.
     """
     x = np.asarray(x, float)
-    y = np.asarray(y, float)
     if orientation is None:
         orientation = detect_orientation(y)
+    y = np.asarray(y, float)
     yp = _as_peaks_up(y, orientation)
 
     span = float(np.max(yp) - np.min(yp)) or 1.0

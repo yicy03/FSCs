@@ -130,10 +130,10 @@ def preprocess(x, y, opts=None):
     Returns {"x", "y", "orientation", "notes"}.
     """
     opts = opts or {}
+    orientation = detect_orientation(y)
     x = np.asarray(x, float)
     y = np.asarray(y, float)
     notes = []
-    orientation = detect_orientation(y)
 
     # 1. transmittance -> absorbance (Wartewig Sec. 10.3)
     if orientation == "transmittance" and opts.get("auto_abs", True):

@@ -75,6 +75,9 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         group = rule.get("assigned_groups", {}).get(str(index))
         if group:
             hits = {wn: p for wn, p in hits.items() if assigned and assigned.get(wn) == group}
+        compatible = rule.get("compatible_assignment", {}).get(str(index))
+        if compatible and assigned:
+            hits = {wn: p for wn, p in hits.items() if assigned.get(wn, compatible) == compatible}
         if rule.get("no_carbonyl") or (index == 1 and rule.get("require_c_c")):
             hits = {wn: p for wn, p in hits.items() if wn not in carbonyl}
         if index == 0 and rule.get("no_overtone"):
@@ -107,6 +110,7 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     broader = rule.get("broader_than_primary")
     if broader:
         # Mayo Ch. 9 III.B.2: the SiMe3 pair is "broader than 1270 cm-1".
+        # IV.A: the Si-O-Si stretch is “1100–1000 cm-1 (vvs, vb in IR, w in the Raman)”.
         chosen = None
         for wn in required[0]:
             width = widths.get(wn)
@@ -276,6 +280,8 @@ def check_expected(assignments, findings, expect):
             status = "possible"
         elif evidence:
             status = "band"
+        elif spec.get("without_evidence"):
+            status = spec["without_evidence"]
         elif overlapped:
             status = "overlapped"
         else:
@@ -381,6 +387,24 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
         demotions = _ir_demotions(p, tol) if spectrum == "ir" else {}
         for h in hits:
             g = h["group"]
+            # Mayo Ch. 9: "One usually cannot identify the presence of P from
+            # the IR spectrum."  "Except for fluorine, the halogens do not
+            # have good group frequencies."
+            #
+            # Such a group is still WORTH MENTIONING - the band is in the
+            # right window and the reader may know from other means that P
+            # is present - but it can never be the reliable reading of the
+            # band.  So it is listed as a candidate and FORCED to be
+            # unreliable, and the class it belongs to is recorded as a
+            # limitation.  Dropping the candidate entirely would lose the
+            # information the book keeps, and the knowledge base's own
+            # test for Appendix 1 asks for exactly this: the halogen is
+            # OFFERED, and it is NOT ranked as reliable.
+            reference_only = g.get("reference_only")
+            if reference_only:
+                limits = entry.setdefault("limitations", [])
+                if reference_only not in limits:
+                    limits.append(reference_only)
             r = h["range"]
             stated = r.get(spectrum, r.get("intensity", ""))
             cand = {
@@ -398,6 +422,14 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
                 "specificity": h["specificity"],
                 "broad": h["broad"],
             }
+            if reference_only:
+                # a group the book says cannot be identified from the IR
+                # can never be the reliable reading of a band
+                cand["broad"] = True
+                cand["caution"] = (
+                    "the book says this group cannot be identified from the "
+                    "IR spectrum alone (Mayo Ch. 9), so it is a reference "
+                    "only")
             # a group that needs a second band (or bands) cannot be
             # established on one band alone
             if not h["supported"]:
@@ -972,6 +1004,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             "Possible C=C stretch at %s cm^-1. A weak stretch alone does not resolve substitution (Ch. 3 II.A)."
             % ", ".join(str(int(b["wavenumber"])) for b in weak_olefin), "medium" if paired else "low")
 
+    for key in sorted({key for band in readings for key in band.get("limitations", [])}):
+        add("assignment limit", expected_classes()[key]["needs"], "advisory")
     return findings
 
 
@@ -987,11 +1021,12 @@ def measure_shape(x, y, wavenumber, window=12.0, orientation=None):
     band, and a primary amine a blunt and branched (saddle-shaped) band.
     """
     x = np.asarray(x, float)
+    orientation = orientation or detect_orientation(y)
     y = np.asarray(y, float)
     if len(x) < 10:
         return {"width": None, "asymmetry": None, "shape": "unknown"}
 
-    if (orientation or detect_orientation(y)) == "transmittance":
+    if orientation == "transmittance":
         y = -y
     idx = int(np.argmin(np.abs(x - wavenumber)))
     local = np.abs(x - x[idx]) <= window * 4

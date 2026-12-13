@@ -87,15 +87,20 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(check[0]["competing"])
 
     def test_a_band_in_the_window_but_read_as_another_group(self):
-        # chlorobenzene: the C-Cl stretch sits under the ring out-of-plane bend
+        # chlorobenzene: the C-Cl stretch sits under the ring out-of-plane
+        # bend.  Mayo Ch. 9, Halogen Group Frequencies I: "It is seldom
+        # possible to tell from the IR or Raman spectrum that a halogen is
+        # present" - so the class is not merely overlapped, it is
+        # INDETERMINATE: the IR cannot settle it either way.
         peaks = [{"wavenumber": wn, "relative": rel}
                  for wn, rel in [(3060, 0.5), (1586, 0.6), (1486, 0.7),
                                  (736, 0.8), (711, 0.5)]]
         assignments = interpret.assign_bands(peaks)
         result = interpret.infer_structure(peaks, assignments)
         check = interpret.check_expected(assignments, result, ["alkyl_halide"])
-        self.assertEqual(check[0]["status"], "overlapped")
-        self.assertTrue(check[0]["overlapped"])
+        self.assertEqual(check[0]["status"], "indeterminate")
+        # the class still says what it would need
+        self.assertTrue(check[0]["needs"])
 
     def test_unknown_keys_are_dropped(self):
         check = interpret.check_expected([], [], ["not_a_class"])

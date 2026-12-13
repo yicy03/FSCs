@@ -2130,6 +2130,7 @@
   },
   {
    "id": "ph",
+   "reference_only": "phosphorus",
    "name": "P-H stretch",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2145,6 +2146,7 @@
   },
   {
    "id": "po",
+   "reference_only": "phosphorus",
    "name": "P=O (phosphoryl) stretch",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2167,6 +2169,7 @@
   },
   {
    "id": "po_c",
+   "reference_only": "phosphorus",
    "name": "P-O-C stretch (alkyl / aryl phosphinate ester)",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2196,6 +2199,7 @@
   },
   {
    "id": "po_op",
+   "reference_only": "phosphorus",
    "name": "P-O-P out-of-phase stretch (pyrophosphate)",
    "category": "phosphorus",
    "vibration": "stretch",
@@ -2406,6 +2410,7 @@
   },
   {
    "id": "ccl",
+   "reference_only": "alkyl_halide",
    "name": "C-Cl stretch",
    "category": "halogen",
    "vibration": "stretch",
@@ -2429,6 +2434,7 @@
   },
   {
    "id": "cbr",
+   "reference_only": "alkyl_halide",
    "name": "C-Br stretch",
    "category": "halogen",
    "vibration": "stretch",
@@ -2457,6 +2463,7 @@
   },
   {
    "id": "ci",
+   "reference_only": "alkyl_halide",
    "name": "C-I stretch",
    "category": "halogen",
    "vibration": "stretch",
@@ -5008,9 +5015,11 @@
       0.15
      ],
      "then": "trimethylsilyl groups on a siloxane: Si-CH3 deformation, Si-O-Si stretch and the SiMe3 pair near 840 and 760 cm^-1 (Mayo Ch. 9, Fig. 9.4).",
-     "rules_note": "Mayo Fig. 9.4: \"Note the characteristic IR bands near 1250, 1050, 845, and 760 cm-1.\" All four must be distinct. The lower SiMe3 maximum on the printed IR trace is about 755 cm-1 (nearest 5), versus 760 in the caption. Mayo Ch. 9, Silicon Compounds III.B.2: \"broader than 1270 cm-1\". Require measured widths for both members of the SiMe3 pair.",
+     "rules_note": "Mayo Fig. 9.4: \"Note the characteristic IR bands near 1250, 1050, 845, and 760 cm-1.\" All four must be distinct. The lower SiMe3 maximum on the printed IR trace is about 755 cm-1 (nearest 5), versus 760 in the caption. Mayo Ch. 9, Silicon Compounds III.B.2: \"broader than 1270 cm-1\". IV.A describes Si-O-Si as \"vvs, vb in IR\": require the stretch, like the lower pair, to be broader than the sharp deformation; do not reuse a band reliably assigned to another group.",
+     "compatible_assignment": {"1": "siloxane"},
      "spectrum": "ir",
      "broader_than_primary": [
+      1,
       2,
       3
      ]
@@ -5356,7 +5365,8 @@
     "cf"
    ],
    "asserts": [],
-   "needs": "the C-X stretch in the fingerprint region (Mayo Ch. 9 HALOGEN). No whole-spectrum rule, so the band is reported"
+   "without_evidence": "indeterminate",
+   "needs": "C-F is the exception. A fingerprint band alone cannot establish Cl, Br or I; independent halogen evidence is needed (Mayo Ch. 9, Halogen I)."
   },
   "sulfur": {
    "label": "sulfur group (S-H / C-S / S=O)",
@@ -5380,7 +5390,8 @@
     "po_op"
    ],
    "asserts": [],
-   "needs": "P=O near 1250 with P-O-C (Mayo Ch. 9 III). No whole-spectrum rule, so the band is reported"
+   "without_evidence": "indeterminate",
+   "needs": "Independent evidence of phosphorus is needed before assigning P-containing bands. IR alone cannot establish P (Mayo Ch. 9, Phosphorous Compounds I.B)."
   },
   "silicon": {
    "label": "silicon group (Si-O-Si / Si-H)",
