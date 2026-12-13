@@ -168,7 +168,8 @@ textarea{min-height:100px;margin:9px 0}
 .focusCard h4{margin:0 0 4px;font-size:15px}
 .focusCard .mini{color:var(--muted);font-size:12px}
 .focusCard .inline{justify-content:flex-end}
-#studyStrip b{color:var(--thu)}
+#studyStrip b{color:var(--thu);display:block;margin-bottom:2px}
+#studyStrip b+.gap,#studyStrip b+*{display:block}
 #tabs{gap:18px}
 #panel .matchTag{color:var(--thu);background:var(--thu-pale);padding:1px 5px;border-radius:5px;white-space:nowrap;font-size:12px}
 #panel .matchTag.maybe{background:#fff1d8;color:#875824}
@@ -216,8 +217,14 @@ header{background:var(--bg);border:0}
 .version{font-size:11px;color:var(--muted);letter-spacing:.06em}
 .header .actions{justify-content:center;flex-wrap:wrap;margin:12px auto 0}
 .analysis,.graph,.bandBox>*{min-width:0}
-.graph .titleRow,.contextLine{flex-wrap:wrap}
+.graph .titleRow{flex-wrap:wrap}
 .graph .tools{flex-wrap:wrap}
+/* The context line holds a free-text strip between buttons. Wrapping the row
+   would collapse that strip to a narrow column, so it keeps the full width
+   and the buttons wrap instead. */
+.contextLine{flex-wrap:wrap}
+.contextLine span{flex:1 1 260px;min-width:0}
+.contextLine>button{flex:0 0 auto}
 .card>h2,.settings h2,.notes h3{font-size:12.5px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
 aside .card{background:var(--panel);color:#fff;border-color:var(--panel)}
 aside input,aside select,aside button{color:var(--text)}
