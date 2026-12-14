@@ -25,8 +25,9 @@ sys.path.insert(0, ROOT)
 from irana import knowledge as kb        # noqa: E402
 from irana import interpret              # noqa: E402
 
-DEFAULT_PDF = ("/Users/chenyiyi/Downloads/Infrared_and_Raman_Spectra_of_Inorganic_and_"
-               "Coordi..._----_(2._Applications_in_Organometallic_Chemistry) (1).pdf")
+DEFAULT_PDF = "/Users/chenyiyi/ir-spectra-books/naka.txt"
+# The extracted text layer of the same source. The PDF in ~/Downloads is
+# unreadable on this machine, so the text layer is the default source.
 
 FAILS = []
 CHECKS = 0
@@ -47,9 +48,15 @@ def org_met_groups():
 
 
 def load_source_text(pdf_path):
-    import fitz
-    doc = fitz.open(pdf_path)
-    text = "\n".join(page.get_text() for page in doc)
+    if pdf_path.lower().endswith(".pdf"):
+        import fitz
+        doc = fitz.open(pdf_path)
+        text = "\n".join(page.get_text() for page in doc)
+    else:
+        # The extracted text layer of the same source, for machines where the
+        # PDF itself is not readable.
+        with open(pdf_path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
     return (text.replace("\u2212", "-").replace("\u2013", "-")
                 .replace("\u2014", "-"))
 

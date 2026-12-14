@@ -1,0 +1,190 @@
+slug	name	aliases	classes	downloaded	why
+fb_1133_tetramethyldisiloxane	1,1,3,3-Tetramethyldisiloxane	1,1,3,3-tetramethyldisiloxane|disiloxane, 1,1,3,3-tetramethyl-	silicon	yes	hydride-terminated siloxane (Si-H ~2125 + Si-O-Si ~1060 + Si-CH3 ~1255); exercises silicon hydride + siloxane + methyl
+fb_14_dichlorobenzene	1,4-Dichlorobenzene	1,4-dichlorobenzene|p-dichlorobenzene|benzene, 1,4-dichloro-	alkyl_halide,aromatic	yes	symmetric para-dichlorobenzene; tests alkene weak-band floor and para 2H OOP ring pattern without false alkene
+fb_1_bromopentane	1-Bromopentane	1-bromopentane|pentane, 1-bromo-	alkyl_halide,alkane	yes	primary alkyl bromide; tests conservative alkyl_halide stance and weak-band floors
+fb_1_butanethiol	1-Butanethiol	1-butanethiol|butanethiol	sulfur	no	aliphatic thiol (gas); probes weak S-H (~2570) conservative sulfur boundary without false S=O or SO2
+fb_1_butanol_gas	1-Butanol	1-butanol	alcohol	yes	primary alcohol with a free O-H
+fb_1_chlorobutane	1-Chlorobutane	1-chlorobutane|butane, 1-chloro-	alkyl_halide,alkane	no	primary alkyl chloride (solution); tests conservative C-Cl stance alongside saturated alkyl chain
+fb_1_chloronaphthalene	1-Chloronaphthalene	1-chloronaphthalene|naphthalene, 1-chloro-	alkyl_halide,aromatic	yes	bicyclic aryl chloride; tests alkene weak-band floor on bicyclic aromatic ring while keeping C-Cl conservative
+fb_1_decanol	1-Decanol	1-decanol	alcohol	yes	C10 linear primary alcohol (broad O-H + primary C-O ~1055); positive control for alcohol without false alkene from long alkyl chain
+fb_1_heptanol	1-Heptanol	1-heptanol	alcohol	yes	linear C7 primary aliphatic alcohol (broad O-H + primary C-O ~1055); positive control for condensed-phase alcohol confirmation
+fb_1_heptene	1-Heptene	1-heptene	alkene	yes	terminal C7 aliphatic alkene (C=C ~1642 + 990/910 vinyl wags); positive control for alkene confirmation under weak-band floors
+fb_1_heptyne	1-Heptyne	1-heptyne	alkyne	yes	liquid terminal alkyne; tests D3 co-existence of alkyne C#C-H vs oh_stretch in condensed phase with narrower band shape
+fb_1_hexanol	1-Hexanol	1-hexanol	alcohol	yes	linear primary aliphatic alcohol (broad O-H + primary C-O ~1055); positive control for alcohol confirmation
+fb_1_hexene	1-Hexene	1-hexene	alkene	yes	terminal aliphatic alkene (C=C ~1642 + 990/910 vinyl wags); positive control for alkene confirmation under weak-band floors
+fb_1_hexylamine	1-Hexylamine	1-hexylamine|1-hexanamine|hexylamine	amine	yes	primary aliphatic amine (-NH2 doublet + ~1610 scissor); positive control for real primary amine confirmation
+fb_1_hexyne	1-Hexyne	1-hexyne	alkyne	yes	terminal alkyne; C-H and C#C must both be present
+fb_1_methylcyclohexene	1-Methylcyclohexene	1-methylcyclohexene|cyclohexene, 1-methyl-	alkene	yes	trisubstituted alkene (R2C=CHR); directly exercises the 820 +/- 20 trisubstituted wag rule that over-claimed in D1
+fb_1_nitrobutane	1-Nitrobutane	1-nitrobutane|butane, 1-nitro-	nitro	yes	primary aliphatic nitroalkane (NO2 asym ~1555 + sym ~1380); probes nitro coverage without aromatic interference
+fb_1_nitronaphthalene	1-Nitronaphthalene	1-nitronaphthalene|naphthalene, 1-nitro-	nitro,aromatic	no	bicyclic aromatic nitro compound (solution); tests solution-phase NO2 pair alongside fused bicyclic aromatic ring
+fb_1_nitropropane	1-Nitropropane	1-nitropropane|propane, 1-nitro-	nitro	yes	non-aromatic primary nitroalkane; exercises aliphatic NO2 antisymmetric (~1550) and symmetric (~1380) pair
+fb_1_octanol	1-Octanol	1-octanol	alcohol	yes	condensed-phase C8 primary alcohol; positive control that weak-band floors do not break real alcohol confirmation
+fb_1_octene	1-Octene	1-octene	alkene	yes	vinyl terminal alkene (R-CH=CH2); tests C=C stretch near 1640 with 990/910 =CH/=CH2 wags after min_relative gates
+fb_1_octyne	1-Octyne	1-octyne|octyne-1	alkyne	yes	condensed-phase terminal alkyne (solution); tests D3 co-existence of C#C-H stretch vs oh_stretch in non-gas phase
+fb_1_pentanol	1-Pentanol	1-pentanol	alcohol	yes	real primary aliphatic alcohol without carbonyl; must still confirm alcohol after D2 carbonyl exclusion and D3 changes
+fb_1_pentyne	1-Pentyne	1-pentyne	alkyne	yes	short-chain terminal alkyne (gas/vapor); tests D3 fix so ~3330 cm^-1 C#C-H stretch stays in alkyne evidence instead of oh_stretch exclusivity
+fb_1_phenylethanol	1-Phenylethanol	1-phenylethanol|benzenemethanol, alpha-methyl-	alcohol,aromatic	yes	secondary benzylic alcohol; positive control for alcohol + monosubstituted aromatic under weak-band floors
+fb_2_butanol	2-Butanol	2-butanol|sec-butyl alcohol	alcohol	yes	secondary aliphatic alcohol (broad O-H + secondary C-O ~1100); positive control for condensed-phase alcohol confirmation
+fb_2_butyne	2-Butyne	2-butyne	alkyne	yes	symmetric internal alkyne (weak/IR-forbidden C#C, no =C-H or sp C-H); verifies non-terminal alkyne does not false-trigger alcohol or amine
+fb_2_chlorobenzoyl_chloride	2-Chlorobenzoyl chloride	2-chlorobenzoyl chloride|o-chlorobenzoyl chloride|benzoyl chloride, 2-chloro-	acid_halide,aromatic,alkyl_halide	no	ortho-chloro aromatic acyl chloride (gas); tests high C=O + ortho ring without false ester or anhydride
+fb_2_chlorotoluene	2-Chlorotoluene	2-chlorotoluene|o-chlorotoluene|benzene, 1-chloro-2-methyl-	alkyl_halide,aromatic	yes	ortho-chlorotoluene; tests alkene weak-band floor on ortho aromatic ring while keeping aryl C-Cl conservative
+fb_2_ethyl_1_hexanol	2-Ethyl-1-hexanol	2-ethyl-1-hexanol|1-hexanol, 2-ethyl-	alcohol	yes	branched primary aliphatic alcohol; positive control for condensed-phase alcohol under weak-band floors
+fb_2_heptanone	2-Heptanone	2-heptanone|methyl amyl ketone	ketone	yes	aliphatic methyl ketone; negative control against weak-band alkene or alcohol over-claims
+fb_2_hexanone	2-Hexanone	2-hexanone	ketone	yes	open-chain aliphatic ketone without C=C or O-H; tests D1/D2 negative controls against weak fingerprint bands
+fb_2_methyl_1_pentene	2-Methyl-1-pentene	2-methyl-1-pentene|1-pentene, 2-methyl-	alkene	yes	vinylidene alkene (R2C=CH2); tests 890 cm^-1 =CH2 wag rule with D1 min_relative threshold
+fb_2_methyl_2_butanol	2-Methyl-2-butanol	2-methyl-2-butanol|2-butanol, 2-methyl-	alcohol	yes	real tertiary alcohol without carbonyl; tests alcohol confirmation via tertiary C-O (~1150) + O-H
+fb_2_naphthol	2-Naphthol	2-naphthol|2-naphthalenol	alcohol,aromatic	no	solid bicyclic phenol (solid); tests solid-phase broad H-bonded O-H + phenolic C-O + naphthalene ring
+fb_2_nitropropane	2-Nitropropane	2-nitropropane|propane, 2-nitro-	nitro	yes	secondary aliphatic nitroalkane (NO2 asym ~1555 + sym ~1360); probes nitro coverage/boundary without aromatic ring
+fb_2_pentyne	2-Pentyne	2-pentyne	alkyne	yes	unsymmetric internal alkyne (weak C#C ~2230 without sp C-H); verifies internal alkyne boundary vs terminal alkyne
+fb_3_hexyne	3-Hexyne	3-hexyne	alkyne	yes	symmetric internal alkyne lacking acetylenic C-H; tests conservative stance (must not confirm terminal alkyne)
+fb_3_nitrophthalic_anhydride	3-Nitrophthalic anhydride	3-nitrophthalic anhydride|1,3-isobenzofurandione, 4-nitro-	anhydride,nitro,aromatic	no	solid nitro-substituted cyclic aromatic anhydride (mineral oil mull); tests coupled anhydride C=O doublet alongside NO2 in solid phase
+fb_4_bromobenzonitrile	4-Bromobenzonitrile	4-bromobenzonitrile|p-bromobenzonitrile|benzonitrile, 4-bromo-	nitrile,aromatic,alkyl_halide	yes	para-bromo aromatic nitrile (2225 C#N + para ring + aryl C-Br); tests nitrile + aromatic + halobenzene weak-band floor while keeping C-Br conservative
+fb_4_chlorobenzaldehyde	4-Chlorobenzaldehyde	4-chlorobenzaldehyde|p-chlorobenzaldehyde|benzaldehyde, 4-chloro-	aldehyde,aromatic,alkyl_halide	yes	para-chloro aromatic aldehyde (gas); tests conjugated aldehyde + para ring while keeping aryl C-Cl conservative
+fb_4_chlorobenzoyl_chloride	4-Chlorobenzoyl chloride	4-chlorobenzoyl chloride|benzoyl chloride, 4-chloro-	acid_halide,aromatic,alkyl_halide	yes	para-substituted aromatic acyl chloride; tests aromatic acid_halide vs anhydride separation while keeping aryl C-Cl conservative
+fb_4_chloronitrobenzene	4-Chloronitrobenzene	4-chloronitrobenzene|p-chloronitrobenzene|benzene, 1-chloro-4-nitro-	nitro,aromatic,alkyl_halide	yes	para-chloronitrobenzene; probes aromatic nitro + para 2H OOP ring while keeping aryl C-Cl conservative and testing weak-band floors
+fb_4_chlorotoluene	4-Chlorotoluene	4-chlorotoluene|p-chlorotoluene|benzene, 1-chloro-4-methyl-	alkyl_halide,aromatic	yes	para-disubstituted aryl chloride; tests alkene weak-band floor on para aromatic ring while keeping C-Cl conservative
+fb_4_hydroxybenzaldehyde	4-Hydroxybenzaldehyde	4-hydroxybenzaldehyde|benzaldehyde, 4-hydroxy-	aldehyde,alcohol,aromatic	yes	solid phenolic conjugated aldehyde (split mull); probes aldehyde + phenolic O-H + para aromatic ring in solid phase
+fb_4_methoxyacetophenone	4-Methoxyacetophenone	4-methoxyacetophenone|ethanone, 1-(4-methoxyphenyl)-	ketone,ether,aromatic	no	para-methoxy aryl ketone (solution); tests conjugated ketone + aryl ether C-O-C + para aromatic coexistence
+fb_4_methyl_2_pentanone	4-Methyl-2-pentanone	4-methyl-2-pentanone|2-pentanone, 4-methyl-|methyl isobutyl ketone	ketone	no	branched aliphatic methyl ketone (gas); tests gas-phase ketone C=O (~1725) without false ester or alkene
+fb_4_methylphthalic_anhydride	4-Methylphthalic anhydride	4-methylphthalic anhydride|1,3-isobenzofurandione, 5-methyl-	anhydride,aromatic	no	substituted cyclic aromatic anhydride (gas); tests coupled C=O doublet + 1,2,4-ring pattern
+fb_4_nitroanisole	4-Nitroanisole	4-nitroanisole|p-nitroanisole|benzene, 1-methoxy-4-nitro-	nitro,ether,aromatic	yes	aryl alkyl ether + aromatic nitro; exercises multi-class separation of nitro vs aryl C-O-C vs para ring
+fb_4_nitrobenzoic_acid	4-Nitrobenzoic acid	4-nitrobenzoic acid|p-nitrobenzoic acid|benzoic acid, 4-nitro-	nitro,carboxylic_acid,aromatic	yes	solid aromatic nitro carboxylic acid; probes nitro + para aromatic + carboxylic_acid in solid phase without false alkene
+fb_4_nitrotoluene	4-Nitrotoluene	4-nitrotoluene|p-nitrotoluene|benzene, 1-methyl-4-nitro-	nitro,aromatic	yes	para-nitrotoluene; probes aromatic nitro + para 2H OOP ring pattern and weak-band floors
+fb_acetic_acid_calcium_salt	Acetic acid, calcium salt	acetic acid, calcium salt|calcium acetate	carboxylate	no	divalent metal carboxylate salt (solid mineral oil mull); tests -COO- pair (~1560/1420) in mineral oil mull
+fb_acetophenone_4_methyl	4-Methylacetophenone	4-methylacetophenone|p-methylacetophenone|ethanone, 1-(4-methylphenyl)-	ketone,aromatic	no	para-substituted conjugated aryl ketone (solution); tests conjugated ketone C=O (~1685) + para 2H aromatic ring
+fb_acetophenone_ether	Phenetole	benzene, ethoxy-	ether,aromatic	yes	aryl alkyl ether
+fb_acetophenone_gas	Acetophenone	acetophenone	ketone,aromatic	yes	aromatic ketone
+fb_acrylonitrile_gas	Acrylonitrile	2-propenenitrile	nitrile,alkene	yes	nitrile next to an alkene; the two must be told apart
+fb_adiponitrile	Adiponitrile	adiponitrile|hexanedinitrile	nitrile	yes	aliphatic dinitrile (C#N ~2250); tests nitrile coverage and weak-band floors with zero C=C or aromatic ring
+fb_adipoyl_chloride	Adipoyl chloride	adipoyl chloride|adipoyl dichloride|hexanedioyl dichloride	acid_halide	no	aliphatic diacyl chloride (solution); tests ~1800 cm^-1 C=O in condensed phase without false anhydride or oop_overtone
+fb_allyl_alcohol	Allyl alcohol	allyl alcohol|2-propen-1-ol	alcohol,alkene	yes	bifunctional primary alcohol + terminal alkene; positive control that weak-band floors preserve both alkene and alcohol
+fb_anisole	Anisole	anisole|benzene, methoxy-	ether,aromatic	no	prototypical aryl methyl ether (gas); tests aryl-O-C (~1250/1040) alongside monosubstituted aromatic ring
+fb_barium_acetate	Acetic acid, barium salt	acetic acid, barium salt|barium acetate	carboxylate	no	barium acetate (solid mineral oil mull); tests -COO- pair (~1550/1410) without false nitro or amide
+fb_benzamide	Benzamide	benzamide	amide,aromatic	yes	primary aromatic amide (solid Nujol mull); tests primary amide NH2 doublet + Amide I/II alongside monosubstituted ring
+fb_benzenesulfonyl_chloride	Benzenesulfonyl chloride	benzenesulfonyl chloride|phenylsulfonyl chloride	sulfur,aromatic	no	aromatic sulfonyl chloride (solution); tests high-frequency SO2 pair (~1375/1185) + monosubstituted ring
+fb_benzofuran	Benzofuran	benzofuran	ether,aromatic	no	bicyclic heteroaromatic ether (solution); tests condensed-phase aryl ether + aromatic separation
+fb_benzoic_anhydride	Benzoic anhydride	benzoic anhydride|benzoic acid, anhydride	anhydride,aromatic	yes	acyclic conjugated aromatic anhydride (coupled C=O doublet ~1785/1725 + C-O); positive control that Possible anhydride second-carbonyl check keeps real anhydrides
+fb_benzotrifluoride	Benzotrifluoride	benzotrifluoride|alpha,alpha,alpha-trifluorotoluene|benzene, (trifluoromethyl)-	alkyl_halide,aromatic	no	aryl CF3 compound (solution); tests strong C-F bands (~1325/1130) + aromatic ring without false ether or silicon
+fb_benzyl_amine	Benzylamine	benzenemethanamine	amine,aromatic	no	primary amine on an aromatic ring
+fb_benzyl_benzoate	Benzyl benzoate	benzyl benzoate|benzoic acid, phenylmethyl ester	ester,aromatic	yes	liquid aromatic ester; positive control for ester + aromatic without triggering false alcohol or anhydride
+fb_benzyl_chloride	Benzyl chloride	benzyl chloride|benzene, (chloromethyl)-	alkyl_halide,aromatic	yes	benzylic chloride; tests alkene weak-band floor on monosubstituted ring while keeping C-Cl conservative
+fb_bromobenzene	Bromobenzene	bromobenzene|benzene, bromo-	alkyl_halide,aromatic	yes	monosubstituted aryl bromide; tests alkene weak-band floor (~880/1600 overtones must not trigger alkene) while keeping C-Br conservative
+fb_butanal	Butanal	butanal|butyraldehyde	aldehyde	yes	aliphatic aldehyde with strong C=O + Fermi doublet, no C=C or O-H; tests aldehyde confirmation and D1/D2 negative control
+fb_butanamide	Butyramide	butanamide|butyramide	amide	yes	primary aliphatic amide (solid split mull); tests NH2 doublet + Amide I/II in condensed phase without false amine
+fb_butyl_butyrate	Butyl butyrate	butyl butyrate|butanoic acid, butyl ester	ester	yes	symmetric aliphatic ester; positive control for ester without triggering alcohol or alkene
+fb_butylamine	Butylamine	butylamine|1-butanamine|n-butylamine|n-butyl amine	amine	yes	real primary aliphatic amine (-NH2 doublet + ~1620 scissor); must still confirm amine after D3 blocks false -NH2 on alkynes
+fb_butyric_anhydride	Butyric anhydride	butyric anhydride|butanoic acid, anhydride	anhydride	yes	acyclic aliphatic anhydride (coupled C=O doublet ~1815/1750 + C-O, no aromatic); tests Possible anhydride second-carbonyl requirement on open-chain anhydride
+fb_caprolactam	Caprolactam	caprolactam|2h-azepin-2-one, hexahydro-	amide,alkane	yes	7-membered cyclic lactam (solution); probes cis secondary amide where Amide II is weak/absent
+fb_chlorobenzene	Chlorobenzene	chlorobenzene|benzene, chloro-	alkyl_halide,aromatic	yes	monosubstituted aryl chloride; tests alkene weak-band floor on halobenzene while keeping C-Cl conservative and aromatic confirmed
+fb_cinnamonitrile	Cinnamonitrile	cinnamonitrile|benzeneacrylonitrile	nitrile,aromatic	no	conjugated aromatic nitrile; exercises the 2225 +/- 15 conjugated window
+fb_cis_cyclooctene	cis-Cyclooctene	cis-cyclooctene|cyclooctene|cyclooctene, (z)-	alkene	yes	cis-disubstituted cyclic alkene; tests cis wag near 700 cm^-1 with C=C stretch under D1 thresholds
+fb_cyclohexane	Cyclohexane	cyclohexane	alkane	no	unsubstituted cyclic alkane without CH3 (liquid neat); tests CH2 scissor/rock without CH3 umbrella false triggers
+fb_cyclohexanecarboxaldehyde	Cyclohexanecarboxaldehyde	cyclohexanecarboxaldehyde|cyclohexylmethanal	aldehyde,alkane	yes	alicyclic non-conjugated aldehyde (gas); probes aldehyde Fermi doublet on saturated ring without aromatic ring
+fb_cyclohexanone_gas	Cyclohexanone	cyclohexanone	ketone	yes	cyclic ketone, no aromatic ring
+fb_cyclohexyl_bromide	Cyclohexyl bromide	bromocyclohexane	alkyl_halide,alkane	yes	C-Br fingerprint band
+fb_cyclohexylamine	Cyclohexylamine	cyclohexylamine|cyclohexanamine	amine	yes	real primary alicyclic amine; tests primary -NH2 doublet + NH2 scissoring/wagging recognition after D3
+fb_cyclopentanol	Cyclopentanol	cyclopentanol	alcohol	yes	real secondary cyclic alcohol without carbonyl; tests alcohol confirmation via secondary C-O (~1070) + O-H
+fb_cyclopentanone	Cyclopentanone	cyclopentanone	ketone	yes	strained 5-ring ketone (~1745 cm^-1) without C=C or O-H; must NOT false-trigger alkene (D1), ester, or alcohol (D2)
+fb_cyclopentene	Cyclopentene	cyclopentene	alkene	yes	strained cyclic cis-alkene with genuinely weak C=C (~1615) and =C-H (~3060); positive control that weak-band floors do not break real alkenes
+fb_decamethylcyclopentasiloxane	Decamethylcyclopentasiloxane	decamethylcyclopentasiloxane|cyclopentasiloxane, decamethyl-	silicon	yes	10-membered cyclic saturated siloxane (D5); tests aromatic weak-band floor alongside octamethylcyclotetrasiloxane
+fb_decamethyltetrasiloxane	Decamethyltetrasiloxane	decamethyltetrasiloxane|tetrasiloxane, decamethyl-	silicon	yes	linear saturated tetrasiloxane; tests aromatic weak-band floor on longer siloxane chain and probes silicon boundary/coverage
+fb_decanenitrile	Decanenitrile	decanenitrile|caprinitrile	nitrile	yes	linear C10 aliphatic nitrile (C#N ~2250); extends aliphatic nitrile chain-length survey for C#N intensity vs alkene weak-band floor
+fb_dibutyl_ether	Dibutyl ether	dibutyl ether|butane, 1,1'-oxybis-|butyl ether	ether	no	linear long-chain dialkyl ether (gas); tests aliphatic C-O-C (~1120) against long alkyl C-H without carbonyl
+fb_dibutyl_sulfone	Dibutyl sulfone	dibutyl sulfone|n-butyl sulfone|butane, 1,1'-sulfonylbis-	sulfur	yes	aliphatic sulfone (SO2 ~1315/1135 without aromatic ring); isolates sulfonyl pair from aromatic bands
+fb_dibutylamine	Dibutylamine	dibutylamine|1-butanamine, n-butyl-|di-n-butylamine	amine	yes	real secondary aliphatic amine (single N-H stretch + bend); probes weak secondary amine coverage (replaced dipropylamine)
+fb_diethoxydimethylsilane	Diethoxydimethylsilane	diethoxydimethylsilane|dimethyl diethoxy silane|silane, diethoxydimethyl-	silicon	no	alkoxydimethylsilane (liquid neat); provides neat-liquid silicon sample with Si-Me (~1260/805) and Si-O-C (~1080)
+fb_diethyl_chlorophosphate	Diethyl chlorophosphate	diethyl chlorophosphate|phosphorochloridic acid, diethyl ester	phosphorus	no	dialkyl phosphorochloridate; tests P=O (~1290) + P-O-C (~1030) conservative phosphorus handling
+fb_diethyl_oxalate	Diethyl oxalate	diethyl oxalate|ethanedioic acid, diethyl ester|oxalic acid, diethyl ester	ester	yes	two acyl C-O partners, a two-part ester signature without C=C or O-H
+fb_diethyl_phosphite	Diethyl phosphite	diethyl phosphite|phosphonic acid, diethyl ester	phosphorus	no	dialkyl phosphonate with P-H (~2430) + P=O (~1260) + P-O-C (solution); tests P-H vs nitrile/alkyne/thiol separation
+fb_diethylamine	Diethylamine	diethylamine|ethylamine, n-|ethanamine, n-ethyl-	amine	yes	secondary amine; exercises single N-H stretch + C-N without false primary -NH2 or alkyne
+fb_diisopropyl_ether	Diisopropyl ether	diisopropyl ether|isopropyl ether|propane, 2,2'-oxybis-	ether	yes	secondary dialkyl ether; exercises C-O-C ether stretch without carbonyl or O-H
+fb_dimethyl_methylphosphonate	Dimethyl methylphosphonate	dimethyl methylphosphonate|phosphonic acid, methyl-, dimethyl ester	phosphorus	no	alkyl phosphonate (liquid neat); tests neat-phase P=O + P-O-C + P-CH3 (~1315) without false silicon or nitro
+fb_dimethyl_phthalate	Dimethyl phthalate	dimethyl phthalate|1,2-benzenedicarboxylic acid, dimethyl ester	ester,aromatic	no	ortho aromatic diester (solution); tests conjugated aryl ester C=O + acyl C-O + ortho 4H ring
+fb_dimethyl_sulfate	Dimethyl sulfate	dimethyl sulfate|sulfuric acid, dimethyl ester	sulfur	yes	dialkyl sulfate (SO2 asym ~1385 + sym ~1195); probes sulfur coverage without aromatic ring
+fb_dimethyl_sulfide	Dimethyl sulfide	dimethyl sulfide|methane, thiobis-	sulfur	no	simple aliphatic thioether (liquid neat); negative control for C-S without S=O/SO2 or false ether/alkene
+fb_diphenyl_sulfone	Diphenyl sulfone	diphenyl sulfone|benzene, 1,1'-sulfonylbis-	sulfur,aromatic	yes	aromatic sulfone (SO2 asym ~1320 + sym ~1155); exercises sulfonyl pair rule + aromatic ring (replaced sulfolane)
+fb_diphenyl_sulfoxide	Diphenyl sulfoxide	diphenyl sulfoxide|benzene, 1,1'-sulfinylbis-	sulfur,aromatic	yes	aromatic sulfoxide (strong S=O ~1045 without SO2 pair); exercises sulfoxide_pattern rule + aromatic ring
+fb_diphenylacetylene	Diphenylacetylene	diphenylacetylene|benzene, 1,1'-(1,2-ethynediyl)bis-	alkyne,aromatic	no	symmetric internal diaryl alkyne (solution); tests conservative internal alkyne stance alongside monosubstituted aromatic
+fb_diphenylamine	Diphenylamine	diphenylamine|benzenamine, n-phenyl-	amine,aromatic	no	solid secondary diaryl amine (solid); tests single sharp N-H (~3380) + C-N (~1315) + monosubstituted aromatic in solid phase
+fb_dodecamethylpentasiloxane	Dodecamethylpentasiloxane	dodecamethylpentasiloxane|pentasiloxane, dodecamethyl-	silicon	yes	linear saturated pentasiloxane; tests aromatic weak-band floor against weak combination bands near 1600 cm^-1
+fb_ethyl_acetate_gas	Ethyl acetate	ethyl acetate	ester	yes	ester with a clear acyl C-O partner
+fb_ethyl_butyrate	Ethyl butyrate	ethyl butyrate|butanoic acid, ethyl ester	ester	yes	aliphatic ester (C=O ~1740 + acyl C-O ~1180); positive control for ester without triggering alcohol or alkene
+fb_ethyl_lactate	Ethyl lactate	2-hydroxypropanoic acid, ethyl ester	ester,alcohol	no	ester and hydroxyl together
+fb_ethyl_phenyl_acetate	Ethyl phenylacetate	benzeneacetic acid, ethyl ester	ester,aromatic	yes	aromatic ester
+fb_ethyl_vinyl_ether	Ethyl vinyl ether	ethyl vinyl ether|ethene, ethoxy-	ether,alkene	no	enol ether (solution); tests conjugated C=C (~1615/1640) + vinyl C-O-C (~1200) coexistence
+fb_heptanal	Heptanal	heptanal|heptaldehyde	aldehyde	yes	C7 aliphatic aldehyde (solution); tests condensed-phase aldehyde C=O + Fermi doublet vs C-H envelope
+fb_heptane	Heptane	heptane|n-heptane	alkane	no	linear C7 saturated alkane (liquid neat); negative control against weak-band alkene/aromatic over-claims
+fb_heptanoic_acid	Heptanoic acid	heptanoic acid	carboxylic_acid	yes	C7 aliphatic carboxylic acid; positive control for carboxylic acid dimer O-H + C=O without false alkene
+fb_heptylamine	Heptylamine	heptylamine|1-heptanamine|n-heptylamine	amine	yes	C7 primary aliphatic amine (-NH2 doublet + scissor); positive control for primary amine confirmation
+fb_hexahydro_phthalic_anhydride	1,2-Cyclohexanedicarboxylic anhydride	1,2-cyclohexanedicarboxylic anhydride|hexahydrophthalic anhydride|1,3-isobenzofurandione, hexahydro-	anhydride	no	non-aromatic saturated 5-ring cyclic anhydride; isolates cyclic anhydride C=O doublet (~1860/1785) from aromatic modes
+fb_hexane	Hexane	hexane|n-hexane	alkane	no	linear C6 saturated alkane (liquid neat); negative control verifying alkyl C-H/CH2/CH3 does not false-trigger alkene, ether, or aromatic
+fb_hexanenitrile	Hexanenitrile	hexanenitrile|capronitrile	nitrile	yes	linear unconjugated aliphatic nitrile (2250 +/- 10); contributes C#N relative intensity data to D4 survey (replaced butyronitrile npts=0)
+fb_hexanoyl_chloride	Hexanoyl chloride	hexanoyl chloride|n-caproyl chloride|caproyl chloride	acid_halide	yes	aliphatic acyl chloride (single high C=O >1800 cm^-1, no second carbonyl); tests Possible anhydride second-carbonyl check blocks false anhydride
+fb_iodobenzene	Iodobenzene	benzene, iodo-	alkyl_halide,aromatic	yes	C-I is a fingerprint band; IR alone cannot establish it
+fb_isobutyramide	Isobutyramide	isobutyramide|propanamide, 2-methyl-	amide	yes	branched primary aliphatic amide (solid split mull); probes solid-phase primary amide NH2 stretch + Amide I/II
+fb_isobutyric_acid	Isobutyric acid	2-methylpropanoic acid	carboxylic_acid,alkane	yes	branched acid
+fb_isobutyronitrile	Isobutyronitrile	isobutyronitrile|propanenitrile, 2-methyl-	nitrile	yes	branched aliphatic nitrile; probes D4 C#N relative intensity near the 0.03 candidate floor
+fb_isobutyryl_chloride	Isobutyryl chloride	isobutyryl chloride|isobutryl chloride|propanoyl chloride, 2-methyl-	acid_halide	yes	branched aliphatic acyl chloride (single high C=O >1800 cm^-1); tests Possible anhydride must not fire without second carbonyl
+fb_isooctane	2,2,4-Trimethylpentane	2,2,4-trimethylpentane|pentane, 2,2,4-trimethyl-|isooctane	alkane	no	highly branched saturated alkane (gas); tests tert-butyl/isopropyl C-H bends without false functional-group claims
+fb_m_nitrotoluene	m-Nitrotoluene	m-nitrotoluene|benzene, 1-methyl-3-nitro-	nitro,aromatic	yes	aromatic nitro compound (meta-disubstituted); exercises nitro + aromatic + 3H/1H ring pattern
+fb_m_tolunitrile	m-Tolunitrile	m-tolunitrile|benzonitrile, 3-methyl-	nitrile,aromatic	yes	meta-methyl aromatic nitrile; tests conjugated C#N + meta aromatic ring without false alkene
+fb_malononitrile	Malononitrile	malononitrile|propanedinitrile	nitrile	no	aliphatic dinitrile (liquid neat); tests neat-liquid unconjugated C#N (~2270) without false aromatic or alkene
+fb_methacrylonitrile	Methacrylonitrile	methacrylonitrile|2-propenenitrile, 2-methyl-	nitrile,alkene	yes	conjugated vinylidene nitrile + alkene; probes both D4 nitrile intensity and D1 vinylidene wag
+fb_methanesulfonyl_chloride	Methanesulfonyl chloride	methanesulfonyl chloride|methylsulfonyl chloride	sulfur	no	aliphatic sulfonyl chloride (gas); tests strong SO2 (~1380/1175) shift without aromatic bands
+fb_methyl_isobutyrate	Methyl isobutyrate	methyl isobutyrate|propanoic acid, 2-methyl-, methyl ester	ester	yes	branched aliphatic ester without C=C or O-H; tests D1 (no alkene from weak bands near 800) and D2 (strong C=O+C-O must not trigger alcohol)
+fb_methyl_methacrylate	Methyl methacrylate	methyl methacrylate|2-propenoic acid, 2-methyl-, methyl ester|2-methylacrylic, methyl ester	ester,alkene	no	conjugated vinylidene ester (gas); tests ester + vinylidene alkene coexistence without false alcohol
+fb_methyl_octanoate	Methyl octanoate	methyl octanoate|octanoic acid, methyl ester	ester	yes	long-chain aliphatic methyl ester; positive control for ester without triggering false alcohol or alkene
+fb_morpholine	Morpholine	morpholine	amine,ether	yes	cyclic secondary amine + ether; probes secondary amine alongside C-O-C ether
+fb_n_ethylacetamide	N-Ethylacetamide	n-ethylacetamide|acetamide, n-ethyl-	amide	yes	secondary acyclic aliphatic amide (solution); tests single N-H stretch + Amide I (~1650) + Amide II (~1550)
+fb_n_methylacetamide_gas	N-Methylacetamide	n-methylacetamide	amide	yes	secondary amide; one N-H stretch only, so the window list must be honest
+fb_n_methylbenzamide	N-Methylbenzamide	n-methylbenzamide|benzamide, n-methyl-	amide,aromatic	yes	secondary aromatic amide (solution); tests secondary amide N-H + Amide I/II separation from aromatic ring modes
+fb_naphthalic_anhydride	1,8-Naphthalic anhydride	naphthalic anhydride|1,8-naphthalic anhydride|1h,3h-naphtho[1,8-cd]pyran-1,3-dione	anhydride,aromatic	yes	fused aromatic cyclic anhydride (coupled C=O doublet + naphthalene ring); tests Possible anhydride second-carbonyl requirement in condensed/solid phase
+fb_nn_dimethylacetamide	N,N-Dimethylacetamide	n,n-dimethylacetamide|acetamide, n,n-dimethyl-	amide	yes	tertiary aliphatic amide lacking N-H (gas); tests conservative amide boundary when N-H and Amide II are absent
+fb_nn_dimethylaniline	N,N-Dimethylaniline	n,n-dimethylaniline|benzenamine, n,n-dimethyl-	amine,aromatic	yes	tertiary aromatic amine lacking N-H stretch; probes honest conservative handling of tertiary amine + aromatic ring
+fb_nonanenitrile	Nonanenitrile	nonanenitrile|pelargononitrile	nitrile	yes	linear C9 aliphatic nitrile (C#N ~2250); tests alkene weak-band floor so weak ~1630 bands cannot trigger false alkene while probing nitrile coverage
+fb_o_nitrotoluene	o-Nitrotoluene	o-nitrotoluene|benzene, 1-methyl-2-nitro-	nitro,aromatic	yes	ortho-nitrotoluene; probes aromatic nitro + ortho ring pattern and weak-band floors
+fb_o_tolunitrile	o-Tolunitrile	o-tolunitrile|benzonitrile, 2-methyl-	nitrile,aromatic	yes	ortho-methyl aromatic nitrile; tests conjugated C#N + ortho aromatic ring without false alkene
+fb_octamethylcyclotetrasiloxane	Octamethylcyclotetrasiloxane	octamethylcyclotetrasiloxane|cyclotetrasiloxane, octamethyl-	silicon	yes	cyclic siloxane (Si-O-Si ~1080 + Si-CH3 ~1260/800); exercises silicon/siloxane rules without Si-H
+fb_octamethyltrisiloxane	Octamethyltrisiloxane	octamethyltrisiloxane|trisiloxane, octamethyl-	silicon	yes	linear saturated trisiloxane (Si-O-Si ~1060 + Si-CH3 ~1260/800); tests aromatic weak-band floor so weak ~1600/1550 bands do not trigger false aromatic
+fb_octanoic_acid	Octanoic acid	octanoic acid|caprylic acid	carboxylic_acid	no	C8 aliphatic carboxylic acid (solution); tests condensed-phase acid dimer O-H + C=O (~1710) + 940 OOP bend
+fb_octanoyl_chloride	Octanoyl chloride	octanoyl chloride	acid_halide	yes	aliphatic acyl chloride; exercises acid_halide rule (carbonyl > 1800 cm^-1) without false ester or alkene (replaced butyryl/propionyl chloride)
+fb_octylamine	Octylamine	octylamine|1-octanamine|n-octylamine	amine	yes	C8 primary aliphatic amine (-NH2 doublet + scissor); positive control for primary amine on long alkyl chain without false alkene
+fb_oleic_acid	Oleic acid	oleic acid|9-octadecenoic acid (z)-	carboxylic_acid,alkene	no	long-chain unsaturated fatty acid (liquid neat); tests carboxylic_acid + weak internal cis alkene in neat liquid
+fb_p_cresol	p-Cresol	p-cresol|phenol, 4-methyl-	alcohol,aromatic	yes	para-substituted phenol; tests alcohol/phenol + aromatic confirmation and 2H para OOP ring pattern
+fb_p_tolualdehyde	4-Methylbenzaldehyde	4-methylbenzaldehyde|p-tolualdehyde|benzaldehyde, 4-methyl-	aldehyde,aromatic	yes	para-substituted conjugated aromatic aldehyde (solution); tests lowered conjugated C=O (~1700) + Fermi doublet + para 2H ring
+fb_p_toluenesulfonamide	p-Toluenesulfonamide	p-toluenesulfonamide|benzenesulfonamide, 4-methyl-	sulfur,aromatic,amide	no	solid primary aromatic sulfonamide (split mull); tests sulfonamide NH2 doublet + SO2 pair + para aromatic ring
+fb_p_toluidine	p-Toluidine	p-toluidine|benzenamine, 4-methyl-	amine,aromatic	no	primary para-substituted arylamine (solution); tests aniline NH2 doublet + scissor + para 2H ring
+fb_p_tolunitrile	p-Tolunitrile	p-tolunitrile|benzonitrile, 4-methyl-	nitrile,aromatic	yes	conjugated aromatic nitrile (2225 +/- 15) with para 2H substitution; tests nitrile + aromatic in D4 survey
+fb_p_toluoyl_chloride	4-Methylbenzoyl chloride	4-methylbenzoyl chloride|p-toluoyl chloride|p-toluyl chloride|benzoyl chloride, 4-methyl-	acid_halide,aromatic	no	para-methyl aromatic acyl chloride (gas); tests Fermi-split aroyl chloride doublet (~1775/1735) does not trigger ester or anhydride
+fb_pentanal	Pentanal	pentanal|valeraldehyde	aldehyde	yes	linear C5 aliphatic aldehyde (vapor); probes aldehyde Fermi C-H doublet persistence across chain lengths
+fb_phenylacetonitrile	Phenylacetonitrile	phenylacetonitrile|benzeneacetonitrile|benzyl cyanide	nitrile,aromatic	yes	unconjugated benzylic nitrile (2250 C#N + monosubstituted aromatic); tests nitrile + aromatic separation without alkene over-claim
+fb_phenylacetylene	Phenylacetylene	ethynylbenzene|benzene, ethynyl-	alkyne,aromatic	yes	terminal alkyne on an aromatic ring
+fb_phenylsilane	Phenylsilane	phenylsilane|silane, phenyl-	silicon,aromatic	no	aromatic silane with SiH3 (~2155/915) (solution); tests Si-H + monosubstituted aromatic ring
+fb_phthalic_anhydride	Phthalic anhydride	phthalic anhydride|1,3-isobenzofurandione	anhydride,aromatic	yes	conjugated aromatic cyclic anhydride; exercises anhydride coupled C=O doublet + ortho aromatic ring
+fb_phthalimide	Phthalimide	phthalimide|1h-isoindole-1,3(2h)-dione	amide,aromatic	yes	solid cyclic imide (coupled C=O + N-H); tests imide carbonyl doublet does not false-trigger anhydride or alcohol
+fb_propanal	Propanal	propanal|propionaldehyde	aldehyde	yes	short C3 aliphatic aldehyde (gas); tests aldehyde C=O (~1735) + Fermi C-H doublet (2720/2820) without ketone over-claim
+fb_propargyl_alcohol	Propargyl alcohol	propargyl alcohol|2-propyn-1-ol	alkyne,alcohol	yes	bifunctional terminal alkyne + primary alcohol; tests D3 coexistence when both alkyne and alcohol are genuinely present
+fb_propionic_acid	Propionic acid	propanoic acid	carboxylic_acid	yes	carboxylic acid, dimer vs monomer question
+fb_propyl_acetate	Propyl acetate	propyl acetate|acetic acid, propyl ester	ester	no	short linear aliphatic acetate (solution); tests solution-phase ester C=O (~1740) + C-O (~1240/1045)
+fb_propylene_glycol	Propylene glycol	1,2-propanediol	alcohol	yes	diol; two O-H bands
+fb_pyromellitic_dianhydride	Pyromellitic dianhydride	pyromellitic dianhydride|1,2,4,5-benzenetetracarboxylic dianhydride|1h,3h-benzo[1,2-c:4,5-c']difuran-1,3,5,7-tetrone	anhydride,aromatic	no	symmetric aromatic dianhydride (gas); tests high-frequency 5-ring anhydride doublet (~1855/1795) without false ester
+fb_salicylic_acid	Salicylic acid	salicylic acid|benzoic acid, 2-hydroxy-	carboxylic_acid,alcohol,aromatic	no	intramolecularly H-bonded phenolic acid (solid KBr pellet); tests shifted C=O (~1660) + phenolic O-H + ortho ring
+fb_sodium_butyrate	Sodium butyrate	sodium butyrate|butanoic acid, sodium salt	carboxylate	no	aliphatic carboxylate salt (solid split mull); tests -COO- antisymmetric (~1560) and symmetric (~1410) pair
+fb_sodium_oxalate	Sodium oxalate	sodium oxalate|ethanedioic acid, disodium salt	carboxylate	no	dicarboxylate salt lacking C-H (solid split mull); isolates -COO- stretches (~1630/1335) without alkyl C-H
+fb_succinic_acid	Succinic acid	butanedioic acid	carboxylic_acid	yes	dicarboxylic acid
+fb_terephthalonitrile	Terephthalonitrile	terephthalonitrile|1,4-benzenedicarbonitrile	nitrile,aromatic	yes	solid para-dinitrile; probes conjugated nitrile + para aromatic in solid phase without false alkene
+fb_terephthaloyl_chloride	Terephthaloyl chloride	terephthaloyl chloride|1,4-benzenedicarbonyl dichloride	acid_halide,aromatic	no	para-aromatic diacyl chloride (solution); tests condensed-phase aroyl chloride vs ester/anhydride separation
+fb_tert_butanol	tert-Butanol	2-methyl-2-propanol	alcohol	yes	tertiary alcohol; no C-H adjacent to O
+fb_tetrachlorophthalic_anhydride	Tetrachlorophthalic anhydride	tetrachlorophthalic anhydride|1,3-isobenzofurandione, 4,5,6,7-tetrachloro-|1,3-isobenzofurandione, tetrachloro-	anhydride,aromatic,alkyl_halide	no	perchlorinated cyclic aromatic anhydride lacking aromatic C-H (split mull); tests anhydride doublet when ring C-H is absent
+fb_tetraethoxysilane	Tetraethoxysilane	tetraethoxysilane|tetraethyl orthosilicate|silicic acid, tetraethyl ester	silicon	yes	tetraalkoxysilane (Si-O-C ~1080-1100 without Si-CH3 or aromatic ring); probes silicon coverage and aromatic weak-band floor
+fb_tetrahydropyran	Tetrahydropyran	tetrahydropyran|2h-pyran, tetrahydro-	ether	no	unstrained 6-ring cyclic aliphatic ether (gas); tests cyclic C-O-C (~1095) without false alcohol or ester
+fb_tetravinylsilane	Tetravinylsilane	tetravinylsilane|silane, tetraethenyl-	silicon,alkene	no	vinylsilane lacking Si-O or Si-Me (solid between salts); tests solid-phase silicon + vinyl alkene coexistence
+fb_thiophenol	Benzenethiol	benzenethiol|thiophenol	sulfur,aromatic	no	aromatic thiol (gas); probes weak S-H (~2570) + monosubstituted aromatic ring
+fb_trans_3_hexene	trans-3-Hexene	trans-3-hexene|3-hexene, (e)-|3-hexene, (trans)-	alkene	yes	trans-disubstituted internal alkene; tests weak IR C=C stretch alongside strong ~965 cm^-1 trans =CH wag
+fb_trans_stilbene	trans-Stilbene	trans-stilbene|benzene, 1,1'-(1,2-ethenediyl)bis-, (e)-|stilbene	alkene,aromatic	no	conjugated trans-diaryl alkene (solution); tests trans =CH wag (~960) + monosubstituted aromatic without C=C over-suppression
+fb_tributyl_phosphate	Tributyl phosphate	tributyl phosphate|phosphoric acid, tributyl ester	phosphorus	no	trialkyl phosphate (solution); tests strong P=O (~1280) + P-O-C (~1030) conservative indeterminate phosphorus stance
+fb_tributylamine	Tributylamine	tributylamine|1-butanamine, n,n-dibutyl-	amine	yes	tertiary aliphatic amine (C-N without N-H stretch); probes conservative amine boundary without false alkyne or alcohol
+fb_trimethyl_phosphate_gas	Trimethyl phosphate	phosphate, trimethyl	phosphorus	no	P-O-C needs independent phosphorus evidence
+fb_trimethyl_phosphite	Trimethyl phosphite	trimethyl phosphite|phosphorous acid, trimethyl ester	phosphorus	no	trialkyl phosphite (solution); tests P-O-C (~1020) without P=O must not false-trigger ether or silicon
+fb_triphenylphosphine	Triphenylphosphine	triphenylphosphine|phosphine, triphenyl-	phosphorus,aromatic	no	triaryl phosphine lacking P=O (solution); tests aromatic confirmation while keeping P-Ar conservative
+fb_valeronitrile	Valeronitrile	valeronitrile	nitrile	yes	aliphatic nitrile; the plain 2250 +/- 10 window

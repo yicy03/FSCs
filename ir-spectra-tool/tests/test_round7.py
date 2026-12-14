@@ -39,7 +39,7 @@ class RoundSeven(unittest.TestCase):
         for subclass in ("Primary:", "Secondary:", "Tertiary:"):
             self.assertIn(subclass, amide["needs"])
         acid = verdict("blind/hexanoic_acid", "carboxylic_acid")
-        self.assertEqual(acid["status"], "missing")
+        self.assertEqual(acid["status"], "band")
         self.assertIn("1785", acid["conclusion"])
         self.assertIn("not required for the monomer", acid["conclusion"])
 

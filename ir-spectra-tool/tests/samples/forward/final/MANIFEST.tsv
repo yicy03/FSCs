@@ -1,0 +1,18 @@
+slug	name	cas	npoints	state	classes
+fb_caprolactam	Caprolactam		4230	SOLUTION (10% IN CCl4 FOR 4000-1350 CM^-^1, 10% IN CS2 FOR 1350-600 CM^-^1)	amide
+fb_butanal	Butanal		880	gas	aldehyde
+fb_cyclopentanone	Cyclopentanone		3539	SOLUTION (10% CCl4 FOR 4000-1330, 10% CS2 FOR 1330-450 CM^-^1) VS SOLVENT	ketone
+fb_2_butyne	2-Butyne		825	gas	alkyne
+fb_1_hexene	1-Hexene		3310	GAS (100 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	alkene
+fb_4_nitroanisole	4-Nitroanisole		880	gas	nitro,ether,aromatic
+fb_ethyl_butyrate	Ethyl butyrate		880	gas	ester
+fb_benzyl_benzoate	Benzyl benzoate		3373	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-450 CM^-^1)	ester,aromatic
+fb_diisopropyl_ether	Diisopropyl ether		880	gas	ether
+fb_succinic_acid	Succinic acid		3975	SOLID (SPLIT MULL, FLUOROLUBE FOR 3800-1330 AND NUJOL FOR 1330-400 CM ^-^1)	carboxylic_acid
+fb_dibutyl_sulfone	Dibutyl sulfone		3347	SOLUTION (10% CCl4 FOR 3800-1340, 10% CS2 FOR 1340-450 CM^-^1)	sulfur
+fb_diphenyl_sulfone	Diphenyl sulfone		3821	SOLID (SPLIT MULL, FLUOROLUBE FOR 3800-1333 AND NUJOL FOR 1333-450 CM ^-^1)	sulfur,aromatic
+fb_butyric_anhydride	Butyric anhydride		825	gas	anhydride
+fb_isobutyryl_chloride	Isobutyryl chloride		908	gas	acid_halide
+fb_decamethyltetrasiloxane	Decamethyltetrasiloxane		3811	SOLUTION (5% IN CCl4 FOR 3800-1300, 2% IN CS2 FOR 1300-600, AND 5% IN CCl4 FOR 600-210 CM^-^1)	silicon
+fb_octamethyltrisiloxane	Octamethyltrisiloxane		3769	SOLUTION (5% IN CCl4 FOR 3800-1275, 2% IN CS2 FOR 1275-608, AND 5% IN CCl4 FOR 608-220 CM^-^1)	silicon
+fb_2_chlorotoluene	2-Chlorotoluene		880	gas	alkyl_halide,aromatic

@@ -1,0 +1,1160 @@
+{
+ "spectra": [
+  "fb_1133_tetramethyldisiloxane",
+  "fb_14_dichlorobenzene",
+  "fb_1_bromopentane",
+  "fb_1_butanol_gas",
+  "fb_1_chloronaphthalene",
+  "fb_1_decanol",
+  "fb_1_heptanol",
+  "fb_1_heptene",
+  "fb_1_heptyne",
+  "fb_1_hexanol",
+  "fb_1_hexene",
+  "fb_1_hexylamine",
+  "fb_1_hexyne",
+  "fb_1_methylcyclohexene",
+  "fb_1_nitrobutane",
+  "fb_1_nitropropane",
+  "fb_1_octanol",
+  "fb_1_octene",
+  "fb_1_octyne",
+  "fb_1_pentanol",
+  "fb_1_pentyne",
+  "fb_1_phenylethanol",
+  "fb_2_butanol",
+  "fb_2_butyne",
+  "fb_2_chlorotoluene",
+  "fb_2_ethyl_1_hexanol",
+  "fb_2_heptanone",
+  "fb_2_hexanone",
+  "fb_2_methyl_1_pentene",
+  "fb_2_methyl_2_butanol",
+  "fb_2_nitropropane",
+  "fb_2_pentyne",
+  "fb_3_hexyne",
+  "fb_4_bromobenzonitrile",
+  "fb_4_chlorobenzaldehyde",
+  "fb_4_chlorobenzoyl_chloride",
+  "fb_4_chloronitrobenzene",
+  "fb_4_chlorotoluene",
+  "fb_4_hydroxybenzaldehyde",
+  "fb_4_nitroanisole",
+  "fb_4_nitrobenzoic_acid",
+  "fb_4_nitrotoluene",
+  "fb_acetophenone_ether",
+  "fb_acetophenone_gas",
+  "fb_acrylonitrile_gas",
+  "fb_adiponitrile",
+  "fb_allyl_alcohol",
+  "fb_benzamide",
+  "fb_benzoic_anhydride",
+  "fb_benzyl_benzoate",
+  "fb_benzyl_chloride",
+  "fb_bromobenzene",
+  "fb_butanal",
+  "fb_butanamide",
+  "fb_butyl_butyrate",
+  "fb_butylamine",
+  "fb_butyric_anhydride",
+  "fb_caprolactam",
+  "fb_chlorobenzene",
+  "fb_cis_cyclooctene",
+  "fb_cyclohexanecarboxaldehyde",
+  "fb_cyclohexanone_gas",
+  "fb_cyclohexyl_bromide",
+  "fb_cyclohexylamine",
+  "fb_cyclopentanol",
+  "fb_cyclopentanone",
+  "fb_cyclopentene",
+  "fb_decamethylcyclopentasiloxane",
+  "fb_decamethyltetrasiloxane",
+  "fb_decanenitrile",
+  "fb_dibutyl_sulfone",
+  "fb_dibutylamine",
+  "fb_diethyl_oxalate",
+  "fb_diethylamine",
+  "fb_diisopropyl_ether",
+  "fb_dimethyl_sulfate",
+  "fb_diphenyl_sulfone",
+  "fb_diphenyl_sulfoxide",
+  "fb_dodecamethylpentasiloxane",
+  "fb_ethyl_acetate_gas",
+  "fb_ethyl_butyrate",
+  "fb_ethyl_phenyl_acetate",
+  "fb_heptanal",
+  "fb_heptanoic_acid",
+  "fb_heptylamine",
+  "fb_hexanenitrile",
+  "fb_hexanoyl_chloride",
+  "fb_iodobenzene",
+  "fb_isobutyramide",
+  "fb_isobutyric_acid",
+  "fb_isobutyronitrile",
+  "fb_isobutyryl_chloride",
+  "fb_m_nitrotoluene",
+  "fb_m_tolunitrile",
+  "fb_methacrylonitrile",
+  "fb_methyl_isobutyrate",
+  "fb_methyl_octanoate",
+  "fb_morpholine",
+  "fb_n_ethylacetamide",
+  "fb_n_methylacetamide_gas",
+  "fb_n_methylbenzamide",
+  "fb_naphthalic_anhydride",
+  "fb_nn_dimethylacetamide",
+  "fb_nn_dimethylaniline",
+  "fb_nonanenitrile",
+  "fb_o_nitrotoluene",
+  "fb_o_tolunitrile",
+  "fb_octamethylcyclotetrasiloxane",
+  "fb_octamethyltrisiloxane",
+  "fb_octanoyl_chloride",
+  "fb_octylamine",
+  "fb_p_cresol",
+  "fb_p_tolualdehyde",
+  "fb_p_tolunitrile",
+  "fb_pentanal",
+  "fb_phenylacetonitrile",
+  "fb_phenylacetylene",
+  "fb_phthalic_anhydride",
+  "fb_phthalimide",
+  "fb_propanal",
+  "fb_propargyl_alcohol",
+  "fb_propionic_acid",
+  "fb_propylene_glycol",
+  "fb_succinic_acid",
+  "fb_terephthalonitrile",
+  "fb_tert_butanol",
+  "fb_tetraethoxysilane",
+  "fb_trans_3_hexene",
+  "fb_tributylamine",
+  "fb_valeronitrile"
+ ],
+ "errors": [],
+ "rows": [
+  {
+   "slug": "fb_1133_tetramethyldisiloxane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2896.89, 2957.79 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_14_dichlorobenzene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3089.43 cm^-1) and below 3000 (2826.5 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_bromopentane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882, 2946, 2970 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_butanol_gas",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2881.14, 2885.97, 2891.75, 2943.82, 2967.68 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_decanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2866, 2934, 2966 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_heptanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2878, 2938 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_heptene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2863.6, 2881.49, 2930.03, 2965.81, 3085.89 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_heptene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3085.89 cm^-1) and below 3000 (2965.81, 2930.03, 2881.49, 2863.6 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_heptene",
+   "topic": "overtone check",
+   "conclusion": "Band at 1830.1 cm^-1: the overtone of the terminal =CH2 wag of a vinyl: 2 x 910 = 1820 cm^-1 (Ch. 3 III.B.5)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_heptyne",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2878, 2942 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_heptyne",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3326.05 cm^-1) and below 3000 (2942, 2878 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_hexanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2857.66, 2936.43 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_hexene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2872, 2937, 2950, 3082 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_hexene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3082 cm^-1) and below 3000 (2950, 2937, 2872 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_hexene",
+   "topic": "overtone check",
+   "conclusion": "Band at 1827 cm^-1: the overtone of the terminal =CH2 wag of a vinyl: 2 x 910 = 1820 cm^-1 (Ch. 3 III.B.5)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_hexylamine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2874.18, 2932.05 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_hexyne",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882, 2946 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_hexyne",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3322 cm^-1) and below 3000 (2946, 2882 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_methylcyclohexene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2870, 2934 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_nitrobutane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2894, 2970 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_octanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2870, 2938 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_octene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2909, 3072 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_octene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3072 cm^-1) and below 3000 (2909 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_octene",
+   "topic": "overtone check",
+   "conclusion": "Band at 1818 cm^-1: the overtone of the terminal =CH2 wag of a vinyl: 2 x 910 = 1820 cm^-1 (Ch. 3 III.B.5)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_octyne",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2856.5, 2927.12, 2960.15 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_octyne",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3321.19, 3301.83 cm^-1) and below 3000 (2960.15, 2927.12, 2856.5 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_pentanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2890, 2934, 2970 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_pentyne",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3318 cm^-1) and below 3000 (2970 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_phenylethanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2886, 2938, 2986, 3042, 3078 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_1_phenylethanol",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3078, 3042 cm^-1) and below 3000 (2986, 2938, 2886 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_butanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2890, 2974 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_butyne",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882, 2926, 2946, 2978, 3006, 3034 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_butyne",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3034, 3006 cm^-1) and below 3000 (2978, 2946, 2926, 2882 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_chlorotoluene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2874, 2938, 2977.93, 3034, 3078 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_chlorotoluene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3078, 3034 cm^-1) and below 3000 (2977.93, 2938, 2874 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_ethyl_1_hexanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2860.1, 2871.92, 2926.11, 2954.68 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_heptanone",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2871.79, 2931.83, 2957.93 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_hexanone",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2875, 2934, 2962 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_methyl_1_pentene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2894, 2946, 2970, 3082 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_methyl_1_pentene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3082 cm^-1) and below 3000 (2970, 2946, 2894 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_methyl_1_pentene",
+   "topic": "overtone check",
+   "conclusion": "Band at 1790 cm^-1: the overtone of the =CH2 wag of a vinylidene: 2 x 890 = 1780 cm^-1 (Ch. 3 III.B.3)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_methyl_2_butanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2885.16, 2962.29 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_nitropropane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2958, 2998, 3006 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_nitropropane",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3006 cm^-1) and below 3000 (2998, 2958 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_2_pentyne",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882, 2942, 2974, 2986 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_3_hexyne",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2942, 2978 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_chloronitrobenzene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3090 cm^-1) and below 3000 (2874 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_chlorotoluene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2886, 2938, 3038 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_chlorotoluene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3038 cm^-1) and below 3000 (2938, 2886 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_hydroxybenzaldehyde",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2824.29, 2880.52, 2972.53, 3046.65 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_hydroxybenzaldehyde",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3046.65 cm^-1) and below 3000 (2972.53, 2880.52, 2824.29 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_nitroanisole",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2854, 2958, 3018, 3090 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_nitroanisole",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3090, 3018 cm^-1) and below 3000 (2958, 2854 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_4_nitrotoluene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3088, 3060 cm^-1) and below 3000 (2932, 2864 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_acetophenone_ether",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2918, 2946, 2994, 3046, 3078 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_acetophenone_ether",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3078, 3046 cm^-1) and below 3000 (2994, 2946, 2918 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_acetophenone_gas",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 3074.28, 3098.07 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_acetophenone_gas",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3098.07, 3074.28, 3040.59, 3011.52 cm^-1) and below 3000 (2973.2 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_adiponitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2886, 2966 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_allyl_alcohol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2883, 2994.04, 3008.25, 3095.31 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_allyl_alcohol",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3095.31, 3008.25 cm^-1) and below 3000 (2994.04, 2883 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_allyl_alcohol",
+   "topic": "overtone check",
+   "conclusion": "Band at 1854.32 cm^-1: the overtone of the terminal =CH2 wag of a vinyl: 2 x 910 = 1820 cm^-1 (Ch. 3 III.B.5)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_benzoic_anhydride",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2879.67, 3033.58, 3067.71, 3092.18 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_benzoic_anhydride",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3092.18, 3067.71, 3033.58 cm^-1) and below 3000 (2879.67 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_benzyl_benzoate",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2956, 3042, 3074, 3102 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_benzyl_benzoate",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3074, 3042 cm^-1) and below 3000 (2956, 2889 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_benzyl_chloride",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2970, 3042, 3078 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_benzyl_chloride",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3078, 3042 cm^-1) and below 3000 (2970, 2886 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_butanal",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2810, 2898, 2970 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_butanamide",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2811, 2874, 2932, 2968 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_butyl_butyrate",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2886, 2974 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_butyric_anhydride",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2890, 2978 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_caprolactam",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2847.55, 2920.26, 3088.32 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_caprolactam",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3088.32 cm^-1) and below 3000 (2920.26, 2847.55 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_chlorobenzene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2827, 2869, 3080 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_chlorobenzene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3080 cm^-1) and below 3000 (2869, 2827 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cis_cyclooctene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2866, 2934, 3022 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cis_cyclooctene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3022 cm^-1) and below 3000 (2934, 2866 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclohexanecarboxaldehyde",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2802, 2866, 2938 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclohexanone_gas",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2862.58, 2933.48 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclohexyl_bromide",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2855.36, 2899.78, 2933.95 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclohexylamine",
+   "topic": "alkyl composition",
+   "conclusion": "the CH2 bands at 2920 and 2850 are considerably stronger than the CH3 bands at 2960 and 2870: the sample contains many CH2 groups and few CH3 groups, as in a normal alkyl group (Ning Ch. 5.4.1.1; Ch. 2 G.1). The CH3/CH2 ratio can be estimated roughly from the intensities of the four bands (Ning Ch. 5.3.1.1).  (bands at 2849, 2922 cm^-1)",
+   "status": "unassessed",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclohexylamine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2849, 2922 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclopentanol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2872, 2956 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclopentanone",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2883, 2922, 2964 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_cyclopentene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2873.72, 2914, 2938, 2962, 3066 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_decamethylcyclopentasiloxane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2900.59, 2964.52, 3043.48 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_decamethyltetrasiloxane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2897.95, 2961.69 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_decanenitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2870.32, 2935.9 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_dibutyl_sulfone",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2878, 2935, 2962 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_dibutylamine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2810, 2878, 2934, 2966 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_diethyl_oxalate",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2950, 2994 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_diethylamine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2827.88, 2966.77 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_diisopropyl_ether",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2886, 2942, 2982 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_diphenyl_sulfone",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 3005.54, 3066.8, 3079.05 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_diphenyl_sulfoxide",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 3017.48, 3067.31 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_dodecamethylpentasiloxane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2897.01, 2958.88 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_ethyl_acetate_gas",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2982.15, 2995.17 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_ethyl_butyrate",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2890, 2982 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_ethyl_phenyl_acetate",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2946, 2990, 3042, 3074 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_ethyl_phenyl_acetate",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3074, 3042 cm^-1) and below 3000 (2990, 2946 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_heptanal",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2810, 2854, 2861, 2869, 2922, 2950, 2956 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_heptanoic_acid",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2878, 2942, 2970 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_heptylamine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2866.46, 2932.05 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_hexanoyl_chloride",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882, 2942 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_isobutyramide",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2816, 2872, 2936, 2972 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_isobutyronitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2990, 2998 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_m_nitrotoluene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2868.92, 2936.25, 3073.32 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_m_nitrotoluene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3073.32 cm^-1) and below 3000 (2936.25, 2868.92 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_m_tolunitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882, 2938, 3046 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_m_tolunitrile",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3046 cm^-1) and below 3000 (2938, 2882 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_methyl_octanoate",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2881.63, 2945.58, 2972.79 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_morpholine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2830, 2842, 2866, 2902, 2954, 2962 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_n_ethylacetamide",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882.19, 2936.42, 2984.7, 3082.57 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_n_methylbenzamide",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2901, 2941, 3032, 3069 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_n_methylbenzamide",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3069, 3032 cm^-1) and below 3000 (2941, 2901, 2802 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_nn_dimethylacetamide",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2930.52, 3025.33 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_nn_dimethylacetamide",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3025.33 cm^-1) and below 3000 (2930.52 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_nn_dimethylaniline",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2815.02, 2891.15, 3028.63 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_nn_dimethylaniline",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3028.63 cm^-1) and below 3000 (2891.15, 2815.02 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_nonanenitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2870, 2938 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_o_nitrotoluene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2886, 2946, 2990, 3078 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_o_nitrotoluene",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3078 cm^-1) and below 3000 (2990, 2946, 2886 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_o_tolunitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2938, 3042, 3082 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_o_tolunitrile",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3082, 3042 cm^-1) and below 3000 (2938 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_octamethylcyclotetrasiloxane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2905.91, 2965.61, 3049 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_octanoyl_chloride",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2870, 2938, 2970 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_octylamine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2866, 2934 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_p_cresol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2867.1, 2923.69, 3034.25 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_p_cresol",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3034.25 cm^-1) and below 3000 (2923.69, 2867.1 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_p_tolualdehyde",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2822.29, 2922.1, 3033.81 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_p_tolualdehyde",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3033.81 cm^-1) and below 3000 (2922.1, 2822.29 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_p_tolunitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2882, 2938, 3042 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_p_tolunitrile",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3042 cm^-1) and below 3000 (2938, 2882 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_pentanal",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2869.65, 2930.84, 2951.67 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_phenylacetonitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2822.3, 2960.99, 3041.65, 3073.12, 3095.74 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_phenylacetonitrile",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3095.74, 3073.12, 3041.65 cm^-1) and below 3000 (2960.99, 2822.3 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_phenylacetylene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 3041.25, 3051.5, 3083.96, 3100.19 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_propanal",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2807.08, 2917.13, 2941.59, 2987.79, 2998.65 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_propylene_glycol",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2924.43, 2964.98 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_terephthalonitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2834.67, 2895.72, 2947.79, 3036.62, 3077.22 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_terephthalonitrile",
+   "topic": "hybridisation",
+   "conclusion": "Bands above 3000 (3077.22, 3036.62 cm^-1) and below 3000 (2947.79, 2895.72, 2834.67 cm^-1) are consistent with both sp2/sp and sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A).",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_tetraethoxysilane",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2894.94, 2929.96, 2977.89 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_trans_3_hexene",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2851, 2874, 2878, 2892, 2936, 2968, 3025 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_tributylamine",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2806, 2882, 2942, 2966 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  },
+  {
+   "slug": "fb_valeronitrile",
+   "topic": "organic vs inorganic",
+   "conclusion": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).  (bands at 2892.63, 2968.58 cm^-1)",
+   "status": "not contradicted",
+   "flags": []
+  }
+ ],
+ "suspects": []
+}

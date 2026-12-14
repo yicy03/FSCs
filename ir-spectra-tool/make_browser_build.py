@@ -49,7 +49,7 @@ function distinctMatches(options, index = 0, used = new Set()) {
   return null;
 }
 
-function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, relatives = null, bandWidth = null, bandShape = null) {
+function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, relatives = null, bandWidth = null, bandShape = null, resolved = null) {
   const out = [];
   const others = [...new Set(wavenumbers)].filter(other => other !== wn);
   /* The metal-carbonyl / M-H / pi-olefin / Cp / M-C / M-X library (Nakamoto
@@ -146,7 +146,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
         }
         partnerOptions = partnerOptions.map((row, i) => {
           const floor = floors[i] ?? partnerFloor ?? 0;
-          return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
+          return row.filter(other => (relatives[other] == null || relatives[other] >= floor) &&
+            (group.id !== 'oop_overtone' || (relatives[other] > relatives[wn] &&
+             (!resolved || (resolved.has(wn) && resolved.has(other))))));
         });
       }
       // Alternative windows corroborate the structure without paired priority.
@@ -395,11 +397,12 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
      its PARTNER band is a real absorption and not a weak band that merely
      falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
   const allRelatives = {};
+  const resolved = new Set(peaks.filter(p => p.aboveNoise !== false && p.aboveNoise !== null).map(p => p.wavenumber));
   for (const p of peaks) allRelatives[p.wavenumber] = p.relative === undefined ? 1 : p.relative;
   return peaks.map(p => {
     const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts, allRelatives,
                         widths[p.wavenumber] === undefined ? null : widths[p.wavenumber],
-                        shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
+                        shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null, resolved);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
     const witness = witnesses.get(p.wavenumber);
@@ -475,14 +478,6 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
        frequency is not adequate evidence for the presence of the group"),
        so every other candidate becomes a possibility. The candidates arrive
        in score order, so the first one is the best supported reading. */
-    {
-      const rel = candidates.filter(c => !c.broad);
-      for (let i = 1; i < rel.length; i++) {
-        rel[i].broad = true;
-        rel[i].caution = ("another group is a better match for this band; on " +
-          "its own this band does not identify the group (Ch. 9)");
-      }
-    }
     /* A band at or under the noise cannot be a RELIABLE reading of any group.
        The knowledge base already says so for the carbonyl ("a weak band near
        1700 cm^-1 does not indicate a carbonyl", Ning Ch. 5.5.1.1); this makes
@@ -515,6 +510,12 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
               p.relative.toFixed(2) + "), so it cannot establish a group on its own");
         }
       }
+    }
+    for (const candidate of candidates.filter(c => !c.broad).slice(1)) {
+      candidate.alternative = true;
+      candidate.broad = true;
+      candidate.caution = ("another group is a better match for this band; on " +
+        "its own this band does not identify the group (Ch. 9)");
     }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({
@@ -660,7 +661,15 @@ function checkExpected(assignments, findings, expect) {
     const asserted = findings.filter(f => classesOf(f).includes(key));
     const strong = asserted.filter(f => f.confidence === "high" || f.confidence === "medium");
     const evidence = [], overlapped = [], missing = [], seen = new Set();
+    let ambiguousMarker = false;
     for (const a of assignments || []) {
+      for (const note of a.structureNotes || []) {
+        const group = note.group;
+        if (!spec.groups.includes(group) || a.candidates.some(c => c.groupId === group)) continue;
+        const name = KB.groups.find(g => g.id === group).name, mark = a.wavenumber + '|' + name;
+        if (!seen.has(mark)) evidence.push({wavenumber:a.wavenumber, name, relative:a.relative, needs_also:[]});
+        seen.add(mark);
+      }
       for (const c of a.candidates) {
         if (!spec.groups.includes(c.groupId)) continue;
         const mark = a.wavenumber + "|" + c.name;
@@ -670,7 +679,10 @@ function checkExpected(assignments, findings, expect) {
         const row = {wavenumber: a.wavenumber, name: c.name,
                      relative: a.relative === undefined ? 0 : a.relative,
                      needs_also: needs};
-        (c.broad ? overlapped : evidence).push(row);
+        const corroborated = a.structureNotes?.some(note => note.group === c.groupId);
+        const rivals = spec.ambiguous_markers?.[c.groupId] || [];
+        if (c.broad && a.candidates.some(other => rivals.includes(other.groupId) && !other.broad)) ambiguousMarker = true;
+        (c.broad && !corroborated ? overlapped : evidence).push(row);
         for (const w of needs) missing.push(Math.min(...w) + "-" + Math.max(...w));
       }
     }
@@ -680,6 +692,8 @@ function checkExpected(assignments, findings, expect) {
     let status;
     if (strong.length) status = "found";
     else if (asserted.length) status = "possible";
+    else if (spec.unconfirmed_status) status = spec.unconfirmed_status;
+    else if (!evidence.length && ambiguousMarker) status = 'indeterminate';
     else if (evidence.length) status = "band";
     else if (spec.without_evidence) status = spec.without_evidence;
     else if (overlapped.length) status = "overlapped";
@@ -692,10 +706,12 @@ function checkExpected(assignments, findings, expect) {
         if (classes.length && !classes.includes(key)) competing.push(f.conclusion);
       }
     }
+    const windowNote = findings.find(f => f.window_for === key);
     out.push({class: key, label: spec.label, status: status,
               evidence: evidence.slice(0, 8), overlapped: overlapped.slice(0, 8),
               missing: [...new Set(missing)].sort(), needs: spec.needs,
               ...(spec.verdict_notes?.[status] ? {conclusion: spec.verdict_notes[status]} : {}),
+              ...(windowNote && status !== 'found' ? {conclusion: windowNote.conclusion} : {}),
               findings: asserted.map(f => f.conclusion), competing: competing});
   }
   return out;

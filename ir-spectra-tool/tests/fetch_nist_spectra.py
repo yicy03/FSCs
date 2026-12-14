@@ -123,6 +123,37 @@ def norm(text):
     return " ".join(text.split())
 
 
+def title_matches(title, aliases):
+    """Does a NIST title belong to the compound we asked for?
+
+    NIST titles carry the compound name in several shapes: the IUPAC name
+    ("Propanoic acid, 2-methyl-"), a reversed prefix form ("2-Propanol,
+    2-methyl-"), a trade name ("ISOBUTYRIC ACID"), and a systematic
+    synonym ("tert.-Butyl alcohol"). A strict comparison against one
+    spelling therefore drops spectra that exist, which reads as "this
+    compound has no IR spectrum" when it is really a naming mismatch.
+
+    The file's own CAS is checked separately and is the identity test; this
+    only decides whether the title plausibly names the same compound.
+    """
+    t = norm(title)
+    t_nospace = t.replace(" ", "")
+    for alias in aliases:
+        a = norm(alias)
+        if not a:
+            continue
+        a_nospace = a.replace(" ", "")
+        if a_nospace and a_nospace in t_nospace:
+            return True
+        # NIST reverses IUPAC prefix order: "2-methylpropanoic acid" is
+        # listed as "Propanoic acid, 2-methyl-". Compare the two halves.
+        if "," in title and "-" in title:
+            head, _, tail = title.partition(",")
+            if norm(head) in t and norm(tail).strip("- ") and norm(tail).strip("- ") in norm(alias):
+                return True
+    return False
+
+
 def resolve(name):
     """The CAS the WebBook uses for this name."""
     html = curl("%s?Name=%s&Units=SI&Mask=200"
@@ -149,7 +180,7 @@ def best_spectrum(cas, aliases):
         digits = lambda s: re.sub(r"[^0-9]", "", s)
         if digits(cas_in_file) != digits(cas):
             continue
-        if norm(title) not in {norm(a) for a in aliases}:
+        if not title_matches(title, aliases):
             continue
         m3 = NPTS_RE.search(text)
         npts = int(m3.group(1)) if m3 else 0

@@ -111,6 +111,11 @@
         <input type="checkbox" id="optOrganomet"> Organometallic groups (Nakamoto)
       </label>
     </div>
+    <details>
+      <summary>Expected functional groups (optional)</summary>
+      <p class="note">Select classes to check against the spectrum. A selection is not evidence that a group is present.</p>
+      <div class="opts" id="expectBoxes">Loading classes…</div>
+    </details>
     <div class="files" id="files"></div>
     <div id="err" class="err" style="margin-top:10px"></div>
   </div>
@@ -132,6 +137,12 @@
     <div id="findings"></div>
   </div>
 
+  <section class="card" id="expectCard" hidden>
+    <h2>Expected functional groups: evidence check</h2>
+    <div id="expectResults"></div>
+    <button class="ghost" id="exportExpect">Download class evidence (.csv)</button>
+  </section>
+
   <div class="card" id="assignCard" style="display:none">
     <h2>Band assignments</h2>
     <table>
@@ -144,6 +155,7 @@
 <script>
 const API = "/api/analyze";
 let irFile = null, ramanFile = null;
+let analysisVersion = 0;
 
 /* Escape a value before it is interpolated into markup. Every value that
    comes from the server or from a file name goes through this: the group
@@ -160,6 +172,24 @@ const drop = document.getElementById("drop");
 const fileInput = document.getElementById("file");
 const filesDiv = document.getElementById("files");
 const errDiv = document.getElementById("err");
+const expectBoxes = document.getElementById("expectBoxes");
+const expectCard = document.getElementById("expectCard");
+const exportExpect = document.getElementById("exportExpect");
+
+async function loadClasses() {
+  try {
+    const response = await fetch("/api/classes");
+    if (!response.ok) throw new Error(response.statusText);
+    const classes = await response.json();
+    expectBoxes.innerHTML = Object.keys(classes).sort().map(key =>
+      `<label title="${esc(classes[key].needs)}"><input type="checkbox" value="${esc(key)}"> ${esc(classes[key].label)}</label>`
+    ).join("");
+  } catch (error) {
+    expectBoxes.textContent = "Cannot load expected classes. Reload the page to retry.";
+  }
+}
+loadClasses();
+expectBoxes.addEventListener("change", () => { if (irFile) analyze(); });
 
 drop.onclick = () => fileInput.click();
 fileInput.onchange = e => handleFiles([...e.target.files]);
@@ -189,6 +219,10 @@ function updateFilesLabel() {
 });
 
 document.getElementById("reset").onclick = () => {
+  ++analysisVersion;
+  expectBoxes.querySelectorAll("input:checked").forEach(box => { box.checked = false; });
+  expectCard.hidden = true;
+  exportExpect.onclick = null;
   document.getElementById("prepNotes").textContent = "";
   irFile = ramanFile = null; fileInput.value = ""; filesDiv.innerHTML = "";
   ["plotCard","findCard","assignCard","walkCard"].forEach(id => document.getElementById(id).style.display="none");
@@ -197,6 +231,9 @@ document.getElementById("reset").onclick = () => {
 
 async function analyze() {
   if (!irFile) return;
+  const version = ++analysisVersion;
+  expectCard.hidden = true;
+  exportExpect.onclick = null;
   errDiv.textContent = "";
   const fd = new FormData();
   fd.append("spectrum", irFile);
@@ -206,17 +243,55 @@ async function analyze() {
   fd.append("baseline", document.getElementById("optBaseline").checked ? "1" : "0");
   fd.append("atr", document.getElementById("optAtr").checked ? "1" : "0");
   fd.append("organometallic", document.getElementById("optOrganomet").checked ? "1" : "0");
+  const selected = Array.from(expectBoxes.querySelectorAll("input:checked"), box => box.value);
+  if (selected.length) fd.append("expect", selected.join(","));
   try {
     const r = await fetch(API, { method: "POST", body: fd });
     const j = await r.json();
+    if (version !== analysisVersion) return;
     if (j.error) { errDiv.textContent = j.error; return; }
     render(j);
   } catch (e) {
-    errDiv.textContent = "request failed: " + e;
+    if (version === analysisVersion) errDiv.textContent = "request failed: " + e;
   }
 }
 
+const verdictText = {
+  found: "Supported by whole-spectrum evidence",
+  possible: "Suggested by whole-spectrum evidence, but confidence is low",
+  band: "Matching bands, without whole-spectrum confirmation",
+  overlapped: "Matching frequencies, but no reliable band assignment",
+  missing: "No supporting bands resolved in this spectrum",
+  indeterminate: "This spectrum cannot establish whether the group is present"
+};
+
+function renderExpectations(checks, filename) {
+  expectCard.hidden = !checks.length;
+  if (!checks.length) return;
+  const rows = [["Class", "Evidence level", "Assigned bands (cm-1)", "Unresolved expected windows (cm-1)", "Basis"]];
+  document.getElementById("expectResults").innerHTML = checks.map(check => {
+    const verdict = verdictText[check.status] || "Evidence level unavailable";
+    const bands = check.evidence.map(({wavenumber, name}) => `${wavenumber.toFixed(1)} cm⁻¹: ${name}`);
+    const basis = [check.conclusion, ...check.findings, check.needs].filter(Boolean);
+    rows.push([check.label, verdict, bands.join("; "), check.missing.join("; "), basis.join(" ")]);
+    return `<div class="finding"><div class="topic">${esc(check.label)}</div>
+      <p><strong>Evidence level:</strong> ${esc(verdict)}</p>
+      <p><strong>Assigned bands:</strong> ${bands.length ? bands.map(esc).join("; ") : "None reliably assigned."}</p>
+      <p>${check.missing.length ? "Expected evidence windows not resolved in this spectrum (cm⁻¹): " + check.missing.map(esc).join(", ") : "No unresolved partner windows reported."}</p>
+      ${basis.map(text => `<p class="note">${esc(text)}</p>`).join("")}</div>`;
+  }).join("");
+  exportExpect.onclick = () => {
+    const csvCell = value => '"' + value.replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""') + '"';
+    const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url; link.download = filename + ".expectations.csv"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+}
+
 function render(res) {
+  renderExpectations(res.expected_check ?? [], irFile?.name ?? 'spectrum');
   document.getElementById("prepNotes").textContent = (res.prep_notes || []).join(" · ");
   document.getElementById("plotTitle").textContent =
     res.orientation === "transmittance" ? "Transmittance spectrum (%T)" : "Absorbance spectrum";

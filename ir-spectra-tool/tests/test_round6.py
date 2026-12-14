@@ -64,10 +64,9 @@ class RoundSix(unittest.TestCase):
                              read_sample("blind2/trichloromethane")["findings"]))
 
     def test_weak_nitrile_is_not_a_positive_control(self):
-        for sample, status in [("propionitrile", "missing"), ("acrylonitrile", "overlapped"),
-                               ("benzonitrile", "band"), ("acetonitrile", "band")]:
+        for sample in ("propionitrile", "acrylonitrile", "benzonitrile", "acetonitrile"):
             with self.subTest(sample=sample):
-                self.assertEqual(verdict("nist/" + sample, "nitrile")["status"], status)
+                self.assertEqual(verdict("nist/" + sample, "nitrile")["status"], "indeterminate")
 
 
 if __name__ == "__main__":

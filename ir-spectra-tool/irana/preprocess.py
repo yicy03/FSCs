@@ -29,6 +29,9 @@ import numpy as np
 
 from .peakfind import detect_orientation
 
+REFLECTANCE_NOTE = ('Raw reflectance is not absorbance. Extrema and band matches are provisional; '
+                    'structural confirmation requires an absorption spectrum.')
+
 # Wartewig Sec. 10.3: transmittance below 1e-5 is set to 5 absorbance units,
 # i.e. -log10(1e-5) = 5.
 MIN_TRANSMITTANCE = 1e-5
@@ -132,9 +135,12 @@ def preprocess(x, y, opts=None):
     opts = opts or {}
     orientation = detect_orientation(y, x)
     dispersion = getattr(y, "dispersion", False)
+    reflectance = getattr(y, 'reflectance', False)
     x = np.asarray(x, float)
     y = np.asarray(y, float)
     notes = []
+    if reflectance:
+        return {'x': x, 'y': y, 'orientation': orientation, 'notes': [REFLECTANCE_NOTE]}
     if not len(y):
         return {"x": x, "y": y, "orientation": orientation, "notes": notes}
 

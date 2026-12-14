@@ -50,8 +50,10 @@ def _read_jcamp(path):
     x, y = read_jcamp_text(path)
     raw = np.asarray(y, float).view(_RawIntensities)
     raw.phase = y.phase
+    raw.state = y.state
     raw.resolution = y.resolution
     raw.dispersion = y.dispersion
+    raw.reflectance = y.reflectance
     raw.declared_orientation = y.declared_orientation
     return np.asarray(x, float), raw
 

@@ -48,8 +48,8 @@ class RoundFour(unittest.TestCase):
                         band = next(band for band in result['assignments'] if band['wavenumber'] == position)
                         self.assertEqual([c['group_id'] for c in band['candidates'] if not c['broad']], [group])
                 elif slug == 'hexanoic_acid':
-                    self.assertEqual(checks[0]['status'], 'missing')
-                    self.assertIn('not that acid is absent', checks[0]['conclusion'])
+                    self.assertEqual(checks[0]['status'], 'band')
+                    self.assertIn('not evidence of absence', checks[0]['conclusion'])
                 else:
                     self.assertEqual(checks[0]['status'], 'possible')
                     self.assertTrue(any('competing substitution patterns' in text for text in checks[0]['findings']))

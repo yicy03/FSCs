@@ -1475,6 +1475,12 @@ const KB = {
      "note": "acid halides: the C=O lies above 1800 (Mayo Table 7.7); R-COCl 1807, R-COF 1840, (FCO)2 1928 (Mayo Table 7.2)"
     },
     {
+     "lo": 1780,
+     "hi": 1800,
+     "intensity": "s",
+     "note": "High-frequency C=O region shared by strained and coupled carbonyls; position alone cannot assign a subtype."
+    },
+    {
      "lo": 1755,
      "hi": 1735,
      "intensity": "s",
@@ -2736,7 +2742,7 @@ const KB = {
     },
     {
      "lo": 1165,
-     "hi": 1135,
+     "hi": 1130,
      "intensity": "vs",
      "note": "symmetric SO2 stretch of a sulfone (Mayo Ch. 9, Sulfur III.D)",
      "source": "Ch. 9 III.D"
@@ -4310,6 +4316,7 @@ const KB = {
       ]
      ],
      "intensity": "medium-to-strong",
+     "min_relative": 0.25,
      "then": "Possible C=C stretch, vinyl, cis or vinylidene olefin (Ch. 3 II.A)",
      "no_carbonyl": true,
      "exclude_signature": {
@@ -4331,6 +4338,7 @@ const KB = {
       ]
      ],
      "intensity": "weak",
+     "min_relative": 0.03,
      "then": "Possible C=C stretch, trans, trisubstituted or tetrasubstituted olefin (Ch. 3 II.A)",
      "no_carbonyl": true,
      "exclude_signature": {
@@ -4352,6 +4360,10 @@ const KB = {
       ]
      ],
      "require_c_c": true,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.03
+     ],
      "then": "=CH2 wag of a vinylidene R2C=CH2 (Ch. 3 III.B.3)",
      "confidence": "medium",
      "alkene_pattern": "vinylidene"
@@ -4364,6 +4376,10 @@ const KB = {
       ]
      ],
      "require_c_c": true,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.03
+     ],
      "then": "=CH2 wag of a vinyl R-CH=CH2 (Ch. 3 III.B.5)",
      "confidence": "medium",
      "alkene_pattern": "vinyl"
@@ -4376,6 +4392,10 @@ const KB = {
       ]
      ],
      "require_c_c": true,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.03
+     ],
      "then": "trans wag of a vinyl group (Ch. 3 III.B.5)",
      "confidence": "medium",
      "alkene_pattern": "vinyl"
@@ -4388,6 +4408,10 @@ const KB = {
       ]
      ],
      "require_c_c": true,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.03
+     ],
      "then": "trans C-H wag of R-CH=CH-R (Ch. 3 III.B.4)",
      "confidence": "medium",
      "alkene_pattern": "trans"
@@ -4401,6 +4425,10 @@ const KB = {
      ],
      "require_c_c": true,
      "broad": true,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.03
+     ],
      "then": "cis C-H wag of R-CH=CH-R; not a good group frequency (Ch. 3 III.B.6)",
      "confidence": "medium",
      "alkene_pattern": "cis"
@@ -4413,6 +4441,10 @@ const KB = {
       ]
      ],
      "require_c_c": true,
+     "min_relative": 0.08,
+     "partner_min_relative": [
+      0.03
+     ],
      "then": "C-H out-of-plane wag of a trisubstituted alkene R2C=CHR, 820 +/- 20 cm^-1 (Mayo Fig. 3.1, Ch. 3 III.B.7)",
      "confidence": "medium",
      "alkene_pattern": "trisubstituted"
@@ -4586,6 +4618,10 @@ const KB = {
       ]
      ],
      "then": "Ester candidate: carbonyl and two separated C-O regions (Mayo Ch. 7 Table 7.7, Ch. 8 III.C).",
+     "competing_carbonyl": [
+      1765,
+      1870
+     ],
      "partner_min_relative": [
       0.3,
       0.15
@@ -4600,7 +4636,7 @@ const KB = {
        1735
       ]
      ],
-     "then": "Carbonyl in the ester / ketone overlap (Table 7.7); check independent C-O bands and sampling phase before assigning the subtype.",
+     "then": "Carbonyl in the ester / ketone overlap (Table 7.7). This band does not distinguish those subtypes.",
      "corroborated": {
       "phase": "gas",
       "bands": [
@@ -4666,6 +4702,7 @@ const KB = {
        2700
       ]
      ],
+     "min_relative": 0.2,
      "then": "Possible aliphatic open-chain ketone (Table 7.7). A carboxylic group shares this carbonyl window and is told apart by its other bands, so this reading is not offered when that signature is present (Mayo Ch. 6 IV.B, Ch. 7 Table 7.7).",
      "exclude_signature": {
       "name": "the carboxylic acid dimer",
@@ -4738,6 +4775,37 @@ const KB = {
      "min_relative": 0.15
     },
     {
+     "phase": "gas",
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1735,
+       1765
+      ],
+      [
+       2700,
+       2740
+      ],
+      [
+       2800,
+       2830
+      ]
+     ],
+     "require_above_noise": true,
+     "assigned_groups": {
+      "0": "carbonyl"
+     },
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.1,
+      0.1
+     ],
+     "confidence": "medium",
+     "then": "Aldehyde: carbonyl with both members of the aldehydic C-H Fermi doublet in the gas phase.",
+     "source": "NIST/EPA butanal gas IR; aldehydic doublet and carbonyl assignments in Hernández-Giménez et al., Table 2 (doi:10.1007/s11244-017-0836-7)."
+    },
+    {
      "bands": [
       [
        1690,
@@ -4756,6 +4824,7 @@ const KB = {
        3500
       ]
      ],
+     "min_relative": 0.2,
      "then": "primary amide, Amide I plus NH2 scissoring (Ch. 8 I.A)",
      "amide_pair": true,
      "partner_min_relative": [
@@ -4779,8 +4848,8 @@ const KB = {
        1530
       ],
       [
-       3280,
-       3320
+       3270,
+       3340
       ]
      ],
      "then": "secondary amide, Amide I plus Amide II (Ch. 8 I.A)",
@@ -4814,24 +4883,35 @@ const KB = {
        1650
       ]
      ],
+     "min_relative": 0.2,
      "then": "Possible tertiary amide, C=O with no Amide II (Ch. 8 I.A)",
      "no_olefin_oop": true
     },
     {
      "bands": [
       [
-       1855,
-       1810
+       1770,
+       1795
       ]
      ],
-     "then": "Possible anhydride: high C=O with a C-O partner (Mayo Ch. 7 III.D, Ch. 8 III.D). Look for the second carbonyl.",
+     "then": "Conjugated open-chain anhydride candidate: a coupled C=O doublet and the open-chain C-O stretch (Smith, The C=O Bond IV).",
      "min_relative": 0.5,
      "no_overtone": true,
+     "require_above_noise": true,
      "support": [
       [
-       1000,
-       1150
+       1715,
+       1735
+      ],
+      [
+       1035,
+       1060
       ]
+     ],
+     "carbonyl_bands": 2,
+     "partner_min_relative": [
+      0.15,
+      0.15
      ]
     },
     {
@@ -4846,13 +4926,23 @@ const KB = {
       [
        1770,
        1740
-      ],
-      [
-       1000,
-       1150
       ]
      ],
-     "then": "Possible acid halide: isolated high-frequency carbonyl; seek independent confirmation (Mayo Table 7.7)."
+     "min_relative": 0.2,
+     "then": "Possible acid halide: a high-frequency carbonyl alone does not identify the halogen (Mayo Table 7.7).",
+     "exclude_signature": {
+      "bands": [
+       [
+        1840,
+        1870
+       ],
+       [
+        1760,
+        1800
+       ]
+      ],
+      "min_relative": 0.15
+     }
     },
     {
      "bands": [
@@ -4924,6 +5014,10 @@ const KB = {
      ],
      "confidence": "medium",
      "then": "Ester candidate: assigned carbonyl and acyl C-O with a weaker, separated alkoxy C-O band above the measured noise (Mayo Ch. 7 Table 7.7; Ch. 8 III.C).",
+     "competing_carbonyl": [
+      1765,
+      1870
+     ],
      "note_partner_check": "This alternative requires reliable carbonyl/acyl C-O assignments and all three bands above noise. It applies only below the ordinary alkoxy partner floor, avoiding a duplicate finding when the original two-C-O rule already matches. It does not infer an ester from carbonyl alone."
     },
     {
@@ -4951,7 +5045,41 @@ const KB = {
       0.1
      ],
      "confidence": "medium",
+     "chelated_oh": true,
      "then": "Intramolecularly hydrogen-bonded (chelated) ester candidate: carbonyl lowered near 1680 cm^-1 with strong acyl C-O and broad chelated O-H (e.g. salicylate; Mayo Ch. 7, Ch. 8 III.C)."
+    },
+    {
+     "spectrum": "ir",
+     "bands": [
+      [
+       1840,
+       1870
+      ],
+      [
+       1760,
+       1800
+      ],
+      [
+       1200,
+       1300
+      ]
+     ],
+     "min_relative": 0.15,
+     "partner_min_relative": [
+      0.5,
+      0.15
+     ],
+     "require_above_noise": true,
+     "weaker_first": true,
+     "carbonyl_bands": 2,
+     "no_overtone": true,
+     "structural_groups": {
+      "0": "carbonyl",
+      "1": "carbonyl",
+      "2": "anhydride_co"
+     },
+     "confidence": "medium",
+     "then": "Cyclic anhydride candidate: a coupled C=O doublet with the stronger lower component and a cyclic C-O stretch (Smith, The C=O Bond IV; Mayo Ch. 8 III.D)."
     }
    ],
    "note": "A band that is the harmonic of an olefin out-of-plane bend (2 x 910 = 1820, 2 x 890 = 1780) is an OVERTONE, not a carbonyl, so the carbonyl reading is suppressed when that relation holds (Ch. 3 III.B)."
@@ -5064,6 +5192,7 @@ const KB = {
        1250
       ]
      ],
+     "check_alcohol_conflicts": true,
      "then": "Alcohol candidate: O-H stretch with C-O absorption. Free O-H can be sharp, hydrogen-bonded O-H is generally broad (Mayo Ch. 6 IV.A).",
      "min_relative": 0.1,
      "partner_min_relative": [
@@ -5184,13 +5313,93 @@ const KB = {
       "tolerance": 0,
       "note": "The upper member of an NH2 stretch pair with a scissoring partner is not independent O-H evidence. Keep a separate lower-frequency hydrogen-bonded O-H eligible."
      },
+     "check_alcohol_conflicts": true,
      "then": "Alcohol / phenol candidate: strongly hydrogen-bonded O-H with C-O absorption (Mayo Ch. 6 IV.A)."
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       3200,
+       3500
+      ],
+      [
+       1040,
+       1160
+      ],
+      [
+       3590,
+       3660
+      ]
+     ],
+     "band_shapes": {
+      "0": [
+       "broad"
+      ],
+      "2": [
+       "sharp"
+      ]
+     },
+     "assigned_groups": {
+      "1": "alcohol_co"
+     },
+     "require_above_noise": true,
+     "check_alcohol_conflicts": true,
+     "min_relative": 0.1,
+     "partner_min_relative": [
+      0,
+      0
+     ],
+     "confidence": "medium",
+     "then": "Alcohol candidate: a broad associated O-H envelope, separate sharp free O-H and assigned C-O stretch (Mayo Ch. 6 III.A, IV.A)."
     }
    ]
   },
   "nitrogen_oxygen": {
    "source": "Ch. 9 III.B (table) and the p-nitrotoluene worked answer (Ch. 9, Example 5)",
    "rules": [
+    {
+     "spectrum": "ir",
+     "bands": [
+      [
+       1531,
+       1601
+      ],
+      [
+       1310,
+       1381
+      ],
+      [
+       600,
+       650
+      ],
+      [
+       2850,
+       2995
+      ]
+     ],
+     "min_relative": 0.6,
+     "partner_min_relative": [
+      0.25,
+      0,
+      0.1
+     ],
+     "require_above_noise": true,
+     "exclude_signature": {
+      "bands": [
+       [
+        1640,
+        1690
+       ]
+      ]
+     },
+     "assigned_groups": {
+      "1": "nitro_sym"
+     },
+     "confidence": "medium",
+     "then": "Aliphatic nitro candidate: both NO2 stretches with an independent NO2 deformation and alkyl C-H (Mayo Ch. 9 III.B; Handbook of Vibrational Spectroscopy, Spectra-Structure Correlations)."
+    },
     {
      "bands": [
       [
@@ -5302,6 +5511,10 @@ const KB = {
        1390
       ]
      ],
+     "min_relative": 0.15,
+     "partner_min_relative": [
+      0.04
+     ],
      "then": "carboxylate ion: the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Ch. 8 II.B). The methyl umbrella deformation at 1378 (Mayo Table 2.4) is excluded as the partner band: it would make any alkylbenzene look like a carboxylate."
     },
     {
@@ -5352,12 +5565,11 @@ const KB = {
        1540
       ],
       [
-       3280,
-       3320
+       3270,
+       3340
       ]
      ],
      "then": "a C=O below 1700 with a band near 1550: a secondary amide (Ch. 8 I.A)",
-     "no_olefin_oop": true,
      "min_relative": 0.5,
      "amide_pair": true,
      "partner_min_relative": [
@@ -5389,7 +5601,6 @@ const KB = {
       ]
      ],
      "then": "a C=O below 1700 with a band at 1630-1620: a primary amide (Ch. 8 I.A)",
-     "no_olefin_oop": true,
      "min_relative": 0.5,
      "amide_pair": true,
      "partner_min_relative": [
@@ -5408,14 +5619,16 @@ const KB = {
        1630
       ]
      ],
-     "exclude": [
+     "exclude_significant": [
       [
        1570,
-       1540
+       1540,
+       0.15
       ],
       [
        1630,
-       1620
+       1620,
+       0.15
       ]
      ],
      "min_relative": 0.5,
@@ -5552,6 +5765,7 @@ const KB = {
       ]
      ],
      "max_relative": 0.2,
+     "min_relative": 0.01,
      "then": "A weak band near 1700 cm^-1 alone gives little evidence about carbonyl or impurity. Assess any separate strong carbonyl-region peak independently (Ning Ch. 5.5.1.1).",
      "demote_ir": "carbonyl"
     },
@@ -5565,6 +5779,13 @@ const KB = {
      "strong_fraction": 0.8,
      "min_relative": 0.6,
      "then": "Several strong fingerprint bands are consistent with C-F absorption; C-O can overlap. Confirm fluorine independently (Ning Ex. 5.3; Mayo Ch. 9).",
+     "confidence": "low",
+     "exclude_explained_primary": {
+      "siloxane_type": [
+       0,
+       1
+      ]
+     },
      "count": 2
     },
     {
@@ -5575,6 +5796,7 @@ const KB = {
       ]
      ],
      "max_relative": 0.25,
+     "min_relative": 0.01,
      "then": "a weak band near 1630 cm^-1 with no OH present is likely isolated water or a KBr-disk moisture artifact, not a hydroxyl group (Ning Ch. 5.4.1.1)",
      "exclude": [
       [
@@ -5595,8 +5817,278 @@ const KB = {
        3100
       ]
      ],
+     "min_relative": 0.03,
      "then": "Multiple bands near 3000 cm^-1 are consistent with an organic C-H envelope; this region alone does not exclude inorganic material (Ning Ch. 5.4.1.1).",
      "count": 2
+    }
+   ]
+  },
+  "nitrile_type": {
+   "source": "Mayo Ch. 4 II.A.1 (positions and mixed dinitrile), II.B (weak IR; prefer Raman)",
+   "rules": [
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       2210,
+       2260
+      ]
+     ],
+     "assigned_groups": {
+      "0": "nitrile"
+     },
+     "require_above_noise": true,
+     "isolated_in": [
+      1900,
+      2300
+     ],
+     "max_primary_width": 25,
+     "exclude_significant": [
+      [
+       2240,
+       2260,
+       0.58
+      ]
+     ],
+     "then": "Possible nitrile candidate: an isolated, resolved C#N-region stretch. A single IR band is not independent corroboration; check Raman (Mayo Ch. 4 II.A.1)."
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       2240,
+       2260
+      ]
+     ],
+     "assigned_groups": {
+      "0": "nitrile"
+     },
+     "require_above_noise": true,
+     "min_relative": 0.58,
+     "exclude_significant": [
+      [
+       1900,
+       2000,
+       0.58
+      ],
+      [
+       2050,
+       2150,
+       0.58
+      ],
+      [
+       2270,
+       2300,
+       0.58
+      ]
+     ],
+     "exclude_signature": {
+      "bands": [
+       [
+        2210,
+        2260
+       ]
+      ],
+      "min_width": 25
+     },
+     "then": "Possible nitrile candidate: one sharp band in the unconjugated C#N window, not a resolved pair. Seek independent Raman evidence (Mayo Ch. 4 II.A.1).",
+     "corroborated": {
+      "tolerance": 0,
+      "bands": [
+       [
+        2246,
+        2260
+       ],
+       [
+        2210,
+        2240
+       ]
+      ],
+      "assigned_groups": {
+       "0": "nitrile",
+       "1": "nitrile"
+      },
+      "require_above_noise": true,
+      "min_relative": 0.58,
+      "partner_min_relative": [
+       0.49
+      ],
+      "confidence": "medium",
+      "then": "Nitrile pair: distinct sharp bands support both unconjugated and conjugated C#N environments (Mayo Ch. 4 II.A.1, Fig. 4.4); Raman can check the assignment."
+     },
+     "note": "NIST neat acetonitrile (IR index 2): 2257.83 / 0.5845; benzonitrile: 2239.15 / 0.4934. Round down to hundredths. Veto competing allene, SCN and NCO regions at the tier floor (conservative even for a weaker interferent). Reject envelopes as wide as the 25 cm-1 centre separation; leave a 6 cm-1 gap at the shared edge for confirmation."
+    }
+   ]
+  },
+  "alkyne_type": {
+   "source": "Mayo Ch. 4 I.A-D; Shimanouchi, NIST WebBook, acetylene gas fundamentals",
+   "rules": [
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       3280,
+       3380
+      ],
+      [
+       2100,
+       2140
+      ]
+     ],
+     "min_relative": 0.28,
+     "partner_min_relative": [
+      0.03
+     ],
+     "require_above_noise": true,
+     "terminal_stretch": true,
+     "compatible_assignment": {
+      "0": "ch_sp"
+     },
+     "exclude_signature": {
+      "bands": [
+       [
+        3280,
+        3380
+       ]
+      ],
+      "min_width": 30
+     },
+     "confidence": "medium",
+     "then": "Terminal alkyne: a sharp acetylenic C-H stretch and a separate C#C stretch support R-C#C-H (Mayo Ch. 4 I.A).",
+     "note": "NIST propyne gas: C-H 3324 / 0.2843 and 3350 / 0.3035 (widths 23.8 and 12.8); C#C window 2140 / 0.0317. Floors are rounded down to hundredths; veto broad O-H/N-H envelopes."
+    },
+    {
+     "spectrum": "ir",
+     "phase": "gas",
+     "tolerance": 0,
+     "bands": [
+      [
+       3280,
+       3380
+      ],
+      [
+       2100,
+       2140
+      ],
+      [
+       590,
+       670
+      ]
+     ],
+     "terminal_stretch": true,
+     "assigned_groups": {
+      "0": "ch_sp",
+      "2": "cc_triple_bend"
+     },
+     "split_primary": true,
+     "min_relative": 0.28,
+     "partner_min_relative": [
+      0.03,
+      0.55
+     ],
+     "require_above_noise": true,
+     "confidence": "medium",
+     "then": "Terminal alkyne: a split gas-phase C-H contour with independent C#C stretch and acetylenic C-H bend (Mayo Ch. 4 I.A-C)."
+    },
+    {
+     "spectrum": "ir",
+     "phase": "gas",
+     "bands": [
+      [
+       3282,
+       3295
+      ],
+      [
+       730,
+       730
+      ]
+     ],
+     "tolerance": 4,
+     "min_relative": 0.09,
+     "partner_min_relative": [
+      0.99
+     ],
+     "require_above_noise": true,
+     "assigned_groups": {
+      "0": "ch_sp"
+     },
+     "exclude": [
+      [
+       2100,
+       2140
+      ]
+     ],
+     "confidence": "low",
+     "then": "Possible alkyne candidate: gas-phase acetylene-like C-H stretch and bend. The bend is not unique. The symmetric C#C fundamental of acetylene is IR-inactive; check Raman near 1974 cm^-1 (Mayo Ch. 4 I.B,D; NIST WebBook).",
+     "note": "NIST acetylene, Coblentz 8860, resolution 4 cm-1: 3296.32 / 0.0955 and 732.79 / 1.0000. Require a dominant bend. These are C-H modes, NOT a substitute for a C#C witness for confirmation."
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       2100,
+       2140
+      ]
+     ],
+     "min_relative": 0.03,
+     "require_above_noise": true,
+     "exclude": [
+      [
+       3280,
+       3380
+      ]
+     ],
+     "then": "Possible C#C absorption near 2120 cm^-1; no band detected in the terminal C-H window. This band alone cannot establish an alkyne (Mayo Ch. 4 I.A)."
+    },
+    {
+     "spectrum": "ir",
+     "phase": "gas",
+     "tolerance": 0,
+     "terminal_stretch": true,
+     "bands": [
+      [
+       590,
+       670
+      ],
+      [
+       2100,
+       2140
+      ],
+      [
+       3280,
+       3380
+      ]
+     ],
+     "terminal_index": 2,
+     "assigned_groups": {
+      "0": "cc_triple_bend",
+      "1": "cc_triple"
+     },
+     "structural_groups": {
+      "2": "ch_sp"
+     },
+     "band_shapes": {
+      "1": [
+       "sharp",
+       "blunt"
+      ],
+      "2": [
+       "sharp",
+       "blunt"
+      ]
+     },
+     "require_above_noise": true,
+     "min_relative": 0.55,
+     "partner_min_relative": [
+      0.03,
+      0
+     ],
+     "confidence": "medium",
+     "then": "Terminal alkyne: a strong acetylenic bend with resolved C#C and localized gas-phase acetylenic C-H stretches (Mayo Ch. 4 I.A-C)."
     }
    ]
   },
@@ -5654,6 +6146,14 @@ const KB = {
       ]
      ],
      "then": "Ether candidate: C-O-C region and aliphatic C-H without a substantial carbonyl or O-H stretch. Fingerprint overlap with other groups limits specificity (Mayo Ch. 8 III.B).",
+     "exclude_explained_primary": {
+      "sulfonyl_pair": [
+       1
+      ],
+      "siloxane_type": [
+       1
+      ]
+     },
      "corroborated": {
       "bands": [
        [
@@ -5725,6 +6225,31 @@ const KB = {
        1340
       ],
       [
+       1130,
+       1165
+      ]
+     ],
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0.5
+     ],
+     "require_above_noise": true,
+     "witness_groups": [
+      "so2_asym",
+      "so2_sym"
+     ],
+     "confidence": "medium",
+     "then": "Distinct strong upper and lower bands support coupled SO2 stretches; the pair alone does not distinguish a sulfone from other sulfur derivatives."
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1310,
+       1340
+      ],
+      [
        1135,
        1165
       ]
@@ -5734,12 +6259,13 @@ const KB = {
       0.5
      ],
      "split_primary": true,
+     "resolved_contour": true,
      "witness_groups": [
       "so2_asym",
       "so2_sym"
      ],
      "confidence": "medium",
-     "then": "Split upper band and strong lower partner support coupled SO2 stretches; the pair alone does not distinguish the sulfur derivative."
+     "then": "A split upper contour and a resolved lower partner support coupled SO2 stretches, not a specific derivative."
     }
    ]
   },
@@ -5858,6 +6384,49 @@ const KB = {
      "additional_witness": true,
      "confidence": "medium",
      "then": "Aryl SiH2 stretch, scissors and wag with unsaturated C-H support a silicon hydride (Mayo Ch. 9, Silicon II.B)."
+    },
+    {
+     "spectrum": "ir",
+     "bands": [
+      [
+       2120,
+       2170
+      ],
+      [
+       895,
+       905
+      ],
+      [
+       825,
+       835
+      ],
+      [
+       1000,
+       1100
+      ],
+      [
+       1245,
+       1275
+      ]
+     ],
+     "min_relative": 0.5,
+     "partner_min_relative": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "require_above_noise": true,
+     "witness_groups": [
+      "silane",
+      null,
+      null,
+      "siloxane",
+      "sime_me"
+     ],
+     "additional_witness": true,
+     "confidence": "medium",
+     "then": "Methylsiloxane silicon hydride candidate: Si-H stretching, two HSiMe2O marker bands, Si-O-Si and Si-Me deformation (The Infrared Spectra of Methylhydropolysiloxanes, BCSJ 31, 67)."
     }
    ]
   },
@@ -5912,6 +6481,47 @@ const KB = {
   "siloxane_type": {
    "source": "Mayo Ch. 9, Silicon Compounds III.B.2, Fig. 9.4 and Exercise 17-A (p. 545)",
    "rules": [
+    {
+     "spectrum": "ir",
+     "bands": [
+      [
+       1245,
+       1275
+      ],
+      [
+       1000,
+       1100
+      ],
+      [
+       790,
+       810
+      ],
+      [
+       2935,
+       2985
+      ]
+     ],
+     "min_relative": 0.25,
+     "partner_min_relative": [
+      0.25,
+      0.15,
+      0.1
+     ],
+     "require_above_noise": true,
+     "max_primary_width": 22,
+     "broader_than_primary": [
+      1,
+      2
+     ],
+     "confidence": "medium",
+     "witness_groups": [
+      "sime_me",
+      "siloxane",
+      "sime_rock"
+     ],
+     "additional_witness": true,
+     "then": "Dimethylsiloxane unit candidate: sharp Si-Me deformation, broader Si-O-Si stretch and rocking near 800, with methyl C-H (Launer and Arkles, Infrared Analysis of Organosilicon Compounds)."
+    },
     {
      "bands": [
       [
@@ -6004,8 +6614,123 @@ const KB = {
    }
   ]
  },
+ "trace_patterns": {
+  "saturated_ketone": {
+   "strong_band": [
+    [
+     1705,
+     1725
+    ],
+    [
+     1740,
+     1750
+    ]
+   ],
+   "support": [
+    [
+     1100,
+     1230
+    ],
+    [
+     2850,
+     2995
+    ]
+   ],
+   "tolerance": 0,
+   "spectrum": "ir",
+   "require_above_noise": true,
+   "assigned_groups": {
+    "0": "carbonyl",
+    "2": "ch_sp3"
+   },
+   "min_relative": 0.5,
+   "partner_min_relative": [
+    0.15,
+    0.1
+   ],
+   "exclude_assigned": [
+    "ester_co",
+    "aldehyde_CH",
+    "amide_I",
+    "nh_stretch",
+    "oh_stretch"
+   ],
+   "exclude_significant": [
+    [
+     1000,
+     1125,
+     0.15
+    ],
+    [
+     1150,
+     1300,
+     0.55
+    ],
+    [
+     2500,
+     2780,
+     0.15
+    ],
+    [
+     3150,
+     3700,
+     0.1
+    ],
+    [
+     1765,
+     1870,
+     0.25
+    ]
+   ],
+   "confidence": "medium",
+   "then": "Saturated ketone candidate: strong carbonyl, a separate skeletal C-C-C stretch and alkyl C-H, without a convincing ester C-O or acid signature. Ring size is unresolved."
+  },
+  "alkyl_amine": {
+   "bands": [
+    [
+     1020,
+     1250
+    ],
+    [
+     2850,
+     2995
+    ]
+   ],
+   "tolerance": 0,
+   "require_above_noise": true,
+   "assigned_groups": {
+    "1": "ch_sp3"
+   },
+   "exclude_significant": [
+    [
+     1650,
+     1870,
+     0.25
+    ],
+    [
+     3500,
+     3700,
+     0.1
+    ]
+   ],
+   "primary": "Aliphatic amine candidate: locally resolved N-H stretch, NH2 scissoring, a broad out-of-plane wag, and an alkyl C-N fingerprint.",
+   "secondary": "Aliphatic amine candidate: one locally resolved N-H stretch, a broad N-H wag and an alkyl C-N fingerprint. The wag is the bending witness.",
+   "tentative": "Possible aliphatic amine: a locally resolved X-H stretch, a low-frequency alkyl C-H and a C-N-region band. Check an independent N-H bending mode on a solvent-free spectrum."
+  }
+ },
  "expected_classes": {
   "_note": "The classes a user may say the sample contains. Each names the findings that assert it and the knowledge-base groups whose bands carry it, so the tool checks the expectation against the evidence instead of assuming it. A class is never assumed: the verdict comes from the same rules the tool uses without an expectation, and a class the spectrum does not support comes back as band or missing, not as a confirmation.",
+  "alkane": {
+   "label": "alkane",
+   "groups": [
+    "ch_sp3",
+    "ch3_deform",
+    "ch2_rock"
+   ],
+   "asserts": [],
+   "unconfirmed_status": "indeterminate",
+   "needs": "Alkyl C-H stretching and deformation support an alkyl skeleton in many functionalized molecules. Absence of other resolved bands cannot establish a hydrocarbon-only composition (Mayo Ch. 2)."
+  },
   "alcohol": {
    "label": "alcohol / phenol (O-H)",
    "groups": [
@@ -6039,7 +6764,7 @@ const KB = {
      "ether candidate"
     ]
    ],
-   "needs": "the C-O-C stretch near 1100 with aliphatic C-H and no substantial carbonyl or O-H (Mayo Ch. 8 III.B)"
+   "needs": "A shared fingerprint band and generic alkyl C-H give only a candidate; seek a corroborated C-O-C and low alkyl C-H pattern without competing O-H or carbonyl (Mayo Ch. 8 III.B)."
   },
   "ester": {
    "label": "ester",
@@ -6067,6 +6792,10 @@ const KB = {
    "asserts": [
     [
      "carbonyl type",
+     "saturated ketone candidate"
+    ],
+    [
+     "carbonyl type",
      "open-chain ketone"
     ],
     [
@@ -6078,7 +6807,7 @@ const KB = {
      "ester / ketone overlap"
     ]
    ],
-   "needs": "A carbonyl at 1700-1725 (aliphatic) or 1675-1700 (conjugated), with no ester C-O partner (Mayo Table 7.7). Compare like phases: gas-phase acetone has its C=O near 1731 (Shimanouchi)."
+   "needs": "A carbonyl at 1700-1725 (aliphatic) or 1675-1700 (conjugated), with no ester C-O partner (Mayo Table 7.7). Compare like phases: gas-phase acetone has its C=O near 1731 (Shimanouchi). In saturated ketones also check the C-C-C stretch at 1100-1230. A conjugated carbonyl overlaps aryl esters and Amide I. That band alone supports only a candidate."
   },
   "aldehyde": {
    "label": "aldehyde",
@@ -6096,7 +6825,7 @@ const KB = {
      "Aldehyde: carbonyl"
     ]
    ],
-   "needs": "the carbonyl near 1720-1735 with the aldehyde C-H Fermi doublet (Mayo Ch. 7, Table 7.7)"
+   "needs": "A carbonyl with both members of the aldehydic C-H Fermi doublet (Mayo Ch. 7, Table 7.7). In the gas phase a higher carbonyl at 1735-1765 can accompany bands near 2720 and 2810. A single carbonyl does not establish an aldehyde."
   },
   "carboxylic_acid": {
    "label": "carboxylic acid",
@@ -6113,6 +6842,7 @@ const KB = {
    ],
    "needs": "Look for the carbonyl with the O-H signature of the same form: very broad O-H for associated acid, or a higher-frequency carbonyl and free O-H for a monomer. The broad band near 950 and the 2600 sum tones, where resolved, support the dimer (Mayo Ch. 6 IV.B; Ch. 7, Table 7.2).",
    "verdict_notes": {
+    "band": "A carbonyl band alone cannot confirm acid; this is not evidence of absence. For a gas-phase monomer near 1785 check free O-H; the 2600 and 950 dimer modes are not required for the monomer.",
     "missing": "Missing means the trace cannot confirm carboxylic acid, not that acid is absent. In a gas spectrum, a strong band near 1785 with a sharp free O-H is consistent with a monomer (Mayo Ch. 7, Table 7.2); those positions alone do not establish acid. A broad O-H envelope and the band near 950 belong to the dimer and are not required for the monomer (Ch. 6 IV.B)."
    }
   },
@@ -6160,7 +6890,7 @@ const KB = {
      "amine"
     ]
    ],
-   "needs": "N-H stretches plus the NH2 scissoring near 1620 (primary), or one N-H stretch plus a bend near 1500 (secondary) (Mayo Ch. 6 V.E)"
+   "needs": "N-H stretches plus the NH2 scissoring near 1620 (primary), or one N-H stretch plus a bend near 1500 (secondary) (Mayo Ch. 6 V.E). Weak gas-phase N-H may also be supported by a broad out-of-plane wag and an alkyl C-N band. Tertiary amines lack N-H."
   },
   "anhydride": {
    "label": "anhydride",
@@ -6174,7 +6904,7 @@ const KB = {
      "anhydride"
     ]
    ],
-   "needs": "the coupled C=O doublet, 1810-1855 with 1740-1770 (Mayo Ch. 7 III.D)"
+   "needs": "Two distinct coupled carbonyls. Open-chain conjugation shifts both lower (near 1775/1720); five-membered rings generally shift both higher, with the lower component stronger. Check the corresponding C-O region (Mayo Ch. 7 III.D; Smith, The C=O Bond IV)."
   },
   "acid_halide": {
    "label": "acid halide",
@@ -6187,18 +6917,29 @@ const KB = {
      "acid halide"
     ]
    ],
-   "needs": "a carbonyl above 1800 (Mayo Table 7.7)"
+   "unconfirmed_status": "indeterminate",
+   "needs": "A high carbonyl supports a candidate, not halogen identity. IR alone cannot establish an acid halide from a shared carbonyl or fingerprint band; an anhydride or overtone can also absorb here. Seek independent halogen evidence (Mayo Table 7.7)."
   },
   "nitrile": {
    "label": "nitrile (C#N)",
+   "unconfirmed_status": "indeterminate",
    "groups": [
     "nitrile",
     "isonitrile",
     "thiocyanate",
     "cyanide_ion"
    ],
-   "asserts": [],
-   "needs": "a sharp C#N stretch near 2250 (Mayo Ch. 4 II.A.1). The tool has no whole-spectrum rule for it, so it reports the band, not a confirmed group"
+   "asserts": [
+    [
+     "nitrile type",
+     "nitrile candidate"
+    ],
+    [
+     "nitrile type",
+     "nitrile pair"
+    ]
+   ],
+   "needs": "In this IR classifier one isolated, sharp conjugated or unconjugated C#N stretch supports possible, not found. The IR confirmation path needs two resolved environments. A shared or uncorroborated band leaves the class indeterminate. For a single band seek independent evidence such as Raman; this is not a requirement that nitriles have two CN groups (Mayo Ch. 4 II.A.1)."
   },
   "alkyne": {
    "label": "alkyne (C#C)",
@@ -6207,8 +6948,17 @@ const KB = {
     "ch_sp",
     "cc_triple_bend"
    ],
-   "asserts": [],
-   "needs": "the C#C stretch near 2120-2225 with the acetylenic C-H stretch near 3300 (Mayo Ch. 4 I.A). No whole-spectrum rule, so the band is reported"
+   "asserts": [
+    [
+     "alkyne type",
+     "terminal alkyne"
+    ],
+    [
+     "alkyne type",
+     "possible alkyne candidate"
+    ]
+   ],
+   "needs": "For a terminal alkyne seek both sharp acetylenic C-H (3330 +/- 50) and C#C (2120 +/- 20). Internal alkynes lack that C-H; a lone C#C band cannot confirm them. Acetylene itself has an IR-inactive C#C fundamental; use Raman (Mayo Ch. 4 I.A,D)."
   },
   "alkene": {
    "label": "alkene (C=C)",
@@ -6296,7 +7046,7 @@ const KB = {
      "carboxylate"
     ]
    ],
-   "needs": "the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Mayo Ch. 8 I.D.2b)"
+   "needs": "the antisymmetric -COO- band near 1580 with the symmetric band near 1360 (Mayo Ch. 8 I.D.2b). The frozen 116-spectrum R5 pool contains no carboxylates. This class is unverified on that pool."
   },
   "alkyl_halide": {
    "label": "alkyl halide (C-X)",
@@ -6307,8 +7057,8 @@ const KB = {
     "cf"
    ],
    "asserts": [],
-   "without_evidence": "indeterminate",
-   "needs": "C-F is the exception. A fingerprint band alone cannot establish Cl, Br or I; independent halogen evidence is needed (Mayo Ch. 9, Halogen I)."
+   "unconfirmed_status": "indeterminate",
+   "needs": "C-F is the exception in its bond intensity. Even a strong shared fingerprint band alone cannot establish Cl, Br or I; independent halogen evidence is needed (Mayo Ch. 9, Halogen I)."
   },
   "sulfur": {
    "label": "sulfur group (S-H / C-S / S=O)",
@@ -6335,7 +7085,14 @@ const KB = {
      "sulfonamide candidate"
     ]
    ],
-   "needs": "S-H near 2550, or a corroborated S=O reading. For sulfoxides look for strong S=O near 1050 with C-S-C partners near 689 and 672. SO2 gives two strong stretches, the higher with several maxima. C-S and S-S are much more useful in Raman (Mayo Ch. 9, Sulfur I-III)."
+   "ambiguous_markers": {
+    "so": [
+     "ether",
+     "alcohol_co",
+     "ester_co"
+    ]
+   },
+   "needs": "IR alone cannot establish sulfur from a shared fingerprint band. For a sulfoxide seek strong S=O near 1050 and independent C-S-C modes; aromatic C-H in-plane bends also occupy this region. SO2 has two strong stretches. Check C-S in Raman (Mayo Ch. 9, Sulfur I-III)."
   },
   "phosphorus": {
    "label": "phosphorus group (P=O / P-O-C)",
@@ -6363,6 +7120,10 @@ const KB = {
      "silicon hydride"
     ],
     [
+     "siloxane type",
+     "dimethylsiloxane unit"
+    ],
+    [
      "silicon methyl",
      "on silicon"
     ],
@@ -6371,7 +7132,7 @@ const KB = {
      "trimethylsilyl"
     ]
    ],
-   "needs": "For Si-H look for the substituent-specific stretch and bend(s). A sharp Si-CH3 deformation, broader rocking band and methyl C-H support methyl on silicon. A trimethylsilyl siloxane additionally needs the Si-O-Si stretch and lower rocking component (Mayo Ch. 9 II-IV)."
+   "needs": "Look for substituent-specific Si-H stretch and bends, or Si-Me deformation and broader rocking with methyl C-H. For a siloxane require Si-O-Si and the corresponding methyl pattern: SiMe3 near 840/760 or a dimethylsiloxane unit near 800 (Mayo Ch. 9 II-IV; Launer and Arkles)."
   }
  },
  "regions": {
@@ -9409,7 +10170,7 @@ function distinctMatches(options, index = 0, used = new Set()) {
   return null;
 }
 
-function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, relatives = null, bandWidth = null, bandShape = null) {
+function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, relatives = null, bandWidth = null, bandShape = null, resolved = null) {
   const out = [];
   const others = [...new Set(wavenumbers)].filter(other => other !== wn);
   /* The metal-carbonyl / M-H / pi-olefin / Cp / M-C / M-X library (Nakamoto
@@ -9506,7 +10267,9 @@ function lookup(wn, spectrum = "ir", wavenumbers = [], category, opts = {}, rela
         }
         partnerOptions = partnerOptions.map((row, i) => {
           const floor = floors[i] ?? partnerFloor ?? 0;
-          return row.filter(wn => relatives[wn] == null || relatives[wn] >= floor);
+          return row.filter(other => (relatives[other] == null || relatives[other] >= floor) &&
+            (group.id !== 'oop_overtone' || (relatives[other] > relatives[wn] &&
+             (!resolved || (resolved.has(wn) && resolved.has(other))))));
         });
       }
       // Alternative windows corroborate the structure without paired priority.
@@ -9755,11 +10518,12 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
      its PARTNER band is a real absorption and not a weak band that merely
      falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong) */
   const allRelatives = {};
+  const resolved = new Set(peaks.filter(p => p.aboveNoise !== false && p.aboveNoise !== null).map(p => p.wavenumber));
   for (const p of peaks) allRelatives[p.wavenumber] = p.relative === undefined ? 1 : p.relative;
   return peaks.map(p => {
     const hits = lookup(p.wavenumber, spectrum, allWns, undefined, opts, allRelatives,
                         widths[p.wavenumber] === undefined ? null : widths[p.wavenumber],
-                        shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null);
+                        shapes[p.wavenumber] ? shapes[p.wavenumber].shape : null, resolved);
     const candidates = [];
     const demotions = spectrum === "ir" ? irDemotions(p, tol) : {};
     const witness = witnesses.get(p.wavenumber);
@@ -9835,14 +10599,6 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
        frequency is not adequate evidence for the presence of the group"),
        so every other candidate becomes a possibility. The candidates arrive
        in score order, so the first one is the best supported reading. */
-    {
-      const rel = candidates.filter(c => !c.broad);
-      for (let i = 1; i < rel.length; i++) {
-        rel[i].broad = true;
-        rel[i].caution = ("another group is a better match for this band; on " +
-          "its own this band does not identify the group (Ch. 9)");
-      }
-    }
     /* A band at or under the noise cannot be a RELIABLE reading of any group.
        The knowledge base already says so for the carbonyl ("a weak band near
        1700 cm^-1 does not indicate a carbonyl", Ning Ch. 5.5.1.1); this makes
@@ -9875,6 +10631,12 @@ function assignBands(peaks, spectrum, ramanPeaks, tol = 6, opts = {}, widths = {
               p.relative.toFixed(2) + "), so it cannot establish a group on its own");
         }
       }
+    }
+    for (const candidate of candidates.filter(c => !c.broad).slice(1)) {
+      candidate.alternative = true;
+      candidate.broad = true;
+      candidate.caution = ("another group is a better match for this band; on " +
+        "its own this band does not identify the group (Ch. 9)");
     }
     for (const m of mineralHits(p.wavenumber)) {
       candidates.push({
@@ -10020,7 +10782,15 @@ function checkExpected(assignments, findings, expect) {
     const asserted = findings.filter(f => classesOf(f).includes(key));
     const strong = asserted.filter(f => f.confidence === "high" || f.confidence === "medium");
     const evidence = [], overlapped = [], missing = [], seen = new Set();
+    let ambiguousMarker = false;
     for (const a of assignments || []) {
+      for (const note of a.structureNotes || []) {
+        const group = note.group;
+        if (!spec.groups.includes(group) || a.candidates.some(c => c.groupId === group)) continue;
+        const name = KB.groups.find(g => g.id === group).name, mark = a.wavenumber + '|' + name;
+        if (!seen.has(mark)) evidence.push({wavenumber:a.wavenumber, name, relative:a.relative, needs_also:[]});
+        seen.add(mark);
+      }
       for (const c of a.candidates) {
         if (!spec.groups.includes(c.groupId)) continue;
         const mark = a.wavenumber + "|" + c.name;
@@ -10030,7 +10800,10 @@ function checkExpected(assignments, findings, expect) {
         const row = {wavenumber: a.wavenumber, name: c.name,
                      relative: a.relative === undefined ? 0 : a.relative,
                      needs_also: needs};
-        (c.broad ? overlapped : evidence).push(row);
+        const corroborated = a.structureNotes?.some(note => note.group === c.groupId);
+        const rivals = spec.ambiguous_markers?.[c.groupId] || [];
+        if (c.broad && a.candidates.some(other => rivals.includes(other.groupId) && !other.broad)) ambiguousMarker = true;
+        (c.broad && !corroborated ? overlapped : evidence).push(row);
         for (const w of needs) missing.push(Math.min(...w) + "-" + Math.max(...w));
       }
     }
@@ -10040,6 +10813,8 @@ function checkExpected(assignments, findings, expect) {
     let status;
     if (strong.length) status = "found";
     else if (asserted.length) status = "possible";
+    else if (spec.unconfirmed_status) status = spec.unconfirmed_status;
+    else if (!evidence.length && ambiguousMarker) status = 'indeterminate';
     else if (evidence.length) status = "band";
     else if (spec.without_evidence) status = spec.without_evidence;
     else if (overlapped.length) status = "overlapped";
@@ -10052,10 +10827,12 @@ function checkExpected(assignments, findings, expect) {
         if (classes.length && !classes.includes(key)) competing.push(f.conclusion);
       }
     }
+    const windowNote = findings.find(f => f.window_for === key);
     out.push({class: key, label: spec.label, status: status,
               evidence: evidence.slice(0, 8), overlapped: overlapped.slice(0, 8),
               missing: [...new Set(missing)].sort(), needs: spec.needs,
               ...(spec.verdict_notes?.[status] ? {conclusion: spec.verdict_notes[status]} : {}),
+              ...(windowNote && status !== 'found' ? {conclusion: windowNote.conclusion} : {}),
               findings: asserted.map(f => f.conclusion), competing: competing});
   }
   return out;

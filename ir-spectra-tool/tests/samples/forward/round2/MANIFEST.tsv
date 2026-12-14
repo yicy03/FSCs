@@ -1,0 +1,7 @@
+slug	name	cas	index	npoints	state	title
+fb_1_methylcyclohexene	1-Methylcyclohexene	C591491	0	880	gas	Cyclohexene, 1-methyl-
+fb_methyl_isobutyrate	Methyl isobutyrate	C547637	0	880	gas	Propanoic acid, 2-methyl-, methyl ester
+fb_1_pentyne	1-Pentyne	C627190	0	825	gas	1-Pentyne
+fb_1_octyne	1-Octyne	C629050	1	2905	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-450 CM^-^1)	OCTYNE-1
+fb_cyclohexylamine	Cyclohexylamine	C108918	1	3374	LIQUID (NEAT)	Cyclohexylamine
+fb_cyclopentanol	Cyclopentanol	C96413	1	3348	SOLUTION (10% CCl4 FOR 3800-1340, 10% CS2 FOR 1340-450 CM^-^1)	Cyclopentanol

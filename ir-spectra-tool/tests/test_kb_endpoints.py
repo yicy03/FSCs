@@ -36,8 +36,8 @@ sys.path.insert(0, ROOT)
 
 from irana import knowledge as kb          # noqa: E402
 
-DEFAULT_PDF = ("/Users/chenyiyi/Downloads/Course Notes on the Interpretation of "
-               "Infrared and Raman Spectra - 2004 - Mayo.pdf")
+DEFAULT_PDF = "/Users/chenyiyi/ir-spectra-books/mayo.txt"
+# The extracted text layer of the same book; see test_against_book.py.
 
 FAILS = []
 CHECKS = 0

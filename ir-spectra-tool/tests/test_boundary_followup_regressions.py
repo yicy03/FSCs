@@ -138,7 +138,7 @@ def test_methyl_salicylate_retains_alcohol():
 
 @pytest.mark.parametrize('missing,accepted', [(None,False),(3268,True),(1637,True)])
 def test_alcohol_exclusion_requires_nh_pair_and_bend(missing,accepted):
-    rule = knowledge.DIAG['alcohol_type']['rules'][-1]
+    rule = next(rule for rule in knowledge.DIAG['alcohol_type']['rules'] if 'exclude_primary_signature' in rule)
     peaks = [dict(wavenumber=w,relative=r) for w,r in
              [(3363,.54),(3268,.57),(1637,.062),(1153,.97)] if w!=missing]
     assigned = {3363:'oh_stretch'}

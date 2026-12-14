@@ -1,0 +1,1702 @@
+{
+ "acid_halide": {
+  "n": 4,
+  "found": 0,
+  "possible": 3,
+  "band": 0,
+  "indeterminate": 1,
+  "missing": 0,
+  "extra": 0,
+  "phases": {
+   "solution": 1,
+   "gas": 3
+  },
+  "rate": 0,
+  "detail": [
+   {
+    "slug": "fb_4_chlorobenzoyl_chloride",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_hexanoyl_chloride",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_isobutyryl_chloride",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_octanoyl_chloride",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "alcohol": {
+  "n": 17,
+  "found": 11,
+  "possible": 0,
+  "band": 6,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 6,
+  "phases": {
+   "gas": 11,
+   "solution": 4,
+   "solid": 1,
+   "liquid": 1
+  },
+  "rate": 65,
+  "detail": [
+   {
+    "slug": "fb_1_butanol_gas",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_decanol",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_heptanol",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_hexanol",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_octanol",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_pentanol",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_phenylethanol",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_2_butanol",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_2_ethyl_1_hexanol",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_2_methyl_2_butanol",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_hydroxybenzaldehyde",
+    "status": "band",
+    "extra": [
+     "alkene",
+     "aromatic",
+     "sulfur"
+    ],
+    "other_confirmed": [
+     "alkene",
+     "aromatic",
+     "sulfur"
+    ]
+   },
+   {
+    "slug": "fb_allyl_alcohol",
+    "status": "found",
+    "extra": [
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_cyclopentanol",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_p_cresol",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_propargyl_alcohol",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_propylene_glycol",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_tert_butanol",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "aldehyde": {
+  "n": 8,
+  "found": 0,
+  "possible": 1,
+  "band": 7,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 1,
+  "phases": {
+   "solution": 3,
+   "solid": 1,
+   "gas": 3,
+   "unstated": 1
+  },
+  "rate": 0,
+  "detail": [
+   {
+    "slug": "fb_4_chlorobenzaldehyde",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": [
+     "alkene",
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_4_hydroxybenzaldehyde",
+    "status": "band",
+    "extra": [
+     "sulfur"
+    ],
+    "other_confirmed": [
+     "alkene",
+     "aromatic",
+     "sulfur"
+    ]
+   },
+   {
+    "slug": "fb_butanal",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_cyclohexanecarboxaldehyde",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_heptanal",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_p_tolualdehyde",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_pentanal",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_propanal",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": [
+     "alkene"
+    ]
+   }
+  ]
+ },
+ "alkane": {
+  "n": 3,
+  "found": 0,
+  "possible": 0,
+  "band": 0,
+  "indeterminate": 3,
+  "missing": 0,
+  "extra": 0,
+  "phases": {
+   "gas": 2,
+   "solution": 1
+  },
+  "rate": 0,
+  "detail": [
+   {
+    "slug": "fb_1_bromopentane",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_cyclohexyl_bromide",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_isobutyric_acid",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "alkene": {
+  "n": 11,
+  "found": 6,
+  "possible": 1,
+  "band": 4,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 1,
+  "phases": {
+   "solution": 3,
+   "gas": 7,
+   "liquid": 1
+  },
+  "rate": 55,
+  "detail": [
+   {
+    "slug": "fb_1_heptene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_hexene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_methylcyclohexene",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_octene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_2_methyl_1_pentene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_acrylonitrile_gas",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_allyl_alcohol",
+    "status": "found",
+    "extra": [
+     "alcohol"
+    ],
+    "other_confirmed": [
+     "alcohol"
+    ]
+   },
+   {
+    "slug": "fb_cis_cyclooctene",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_cyclopentene",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_methacrylonitrile",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_trans_3_hexene",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "alkyl_halide": {
+  "n": 14,
+  "found": 0,
+  "possible": 0,
+  "band": 0,
+  "indeterminate": 14,
+  "missing": 0,
+  "extra": 9,
+  "phases": {
+   "solution": 6,
+   "gas": 8
+  },
+  "rate": 0,
+  "detail": [
+   {
+    "slug": "fb_14_dichlorobenzene",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_bromopentane",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_chloronaphthalene",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_2_chlorotoluene",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_4_bromobenzonitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_chlorobenzaldehyde",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "alkene",
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_4_chlorobenzoyl_chloride",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_4_chloronitrobenzene",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": [
+     "nitro"
+    ]
+   },
+   {
+    "slug": "fb_4_chlorotoluene",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_benzyl_chloride",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_bromobenzene",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_chlorobenzene",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_cyclohexyl_bromide",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_iodobenzene",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   }
+  ]
+ },
+ "alkyne": {
+  "n": 9,
+  "found": 5,
+  "possible": 0,
+  "band": 3,
+  "indeterminate": 0,
+  "missing": 1,
+  "extra": 2,
+  "phases": {
+   "gas": 7,
+   "solution": 1,
+   "liquid": 1
+  },
+  "rate": 56,
+  "detail": [
+   {
+    "slug": "fb_1_heptyne",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_hexyne",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_octyne",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_pentyne",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_2_butyne",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_2_pentyne",
+    "status": "missing",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_3_hexyne",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_phenylacetylene",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_propargyl_alcohol",
+    "status": "overlapped",
+    "extra": [
+     "alcohol"
+    ],
+    "other_confirmed": [
+     "alcohol"
+    ]
+   }
+  ]
+ },
+ "amide": {
+  "n": 9,
+  "found": 4,
+  "possible": 0,
+  "band": 5,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 7,
+  "phases": {
+   "solid": 3,
+   "solution": 4,
+   "gas": 2
+  },
+  "rate": 44,
+  "detail": [
+   {
+    "slug": "fb_benzamide",
+    "status": "band",
+    "extra": [
+     "alcohol",
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alcohol",
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_butanamide",
+    "status": "found",
+    "extra": [
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_caprolactam",
+    "status": "band",
+    "extra": [
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_isobutyramide",
+    "status": "band",
+    "extra": [
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_n_ethylacetamide",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_n_methylacetamide_gas",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_n_methylbenzamide",
+    "status": "band",
+    "extra": [
+     "alkene",
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "alkene",
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_nn_dimethylacetamide",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_phthalimide",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "amine": {
+  "n": 10,
+  "found": 6,
+  "possible": 1,
+  "band": 3,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 2,
+  "phases": {
+   "gas": 7,
+   "liquid": 2,
+   "solution": 1
+  },
+  "rate": 60,
+  "detail": [
+   {
+    "slug": "fb_1_hexylamine",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_butylamine",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_cyclohexylamine",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_dibutylamine",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_diethylamine",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_heptylamine",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_morpholine",
+    "status": "overlapped",
+    "extra": [
+     "ether"
+    ],
+    "other_confirmed": [
+     "ether"
+    ]
+   },
+   {
+    "slug": "fb_nn_dimethylaniline",
+    "status": "overlapped",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_octylamine",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_tributylamine",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "anhydride": {
+  "n": 4,
+  "found": 2,
+  "possible": 0,
+  "band": 2,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 2,
+  "phases": {
+   "solution": 1,
+   "gas": 3
+  },
+  "rate": 50,
+  "detail": [
+   {
+    "slug": "fb_benzoic_anhydride",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_butyric_anhydride",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_naphthalic_anhydride",
+    "status": "band",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_phthalic_anhydride",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "aromatic": {
+  "n": 40,
+  "found": 32,
+  "possible": 3,
+  "band": 5,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 17,
+  "phases": {
+   "solution": 14,
+   "gas": 19,
+   "solid": 4,
+   "liquid": 3
+  },
+  "rate": 80,
+  "detail": [
+   {
+    "slug": "fb_14_dichlorobenzene",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_chloronaphthalene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_phenylethanol",
+    "status": "found",
+    "extra": [
+     "alcohol"
+    ],
+    "other_confirmed": [
+     "alcohol"
+    ]
+   },
+   {
+    "slug": "fb_2_chlorotoluene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_bromobenzonitrile",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_chlorobenzaldehyde",
+    "status": "found",
+    "extra": [
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_4_chlorobenzoyl_chloride",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_chloronitrobenzene",
+    "status": "possible",
+    "extra": [
+     "nitro"
+    ],
+    "other_confirmed": [
+     "nitro"
+    ]
+   },
+   {
+    "slug": "fb_4_chlorotoluene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_hydroxybenzaldehyde",
+    "status": "found",
+    "extra": [
+     "alkene",
+     "sulfur"
+    ],
+    "other_confirmed": [
+     "alkene",
+     "sulfur"
+    ]
+   },
+   {
+    "slug": "fb_4_nitroanisole",
+    "status": "found",
+    "extra": [
+     "nitro"
+    ],
+    "other_confirmed": [
+     "nitro"
+    ]
+   },
+   {
+    "slug": "fb_4_nitrobenzoic_acid",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_nitrotoluene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_acetophenone_ether",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_acetophenone_gas",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_benzamide",
+    "status": "band",
+    "extra": [
+     "alcohol",
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alcohol",
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_benzoic_anhydride",
+    "status": "found",
+    "extra": [
+     "anhydride"
+    ],
+    "other_confirmed": [
+     "anhydride"
+    ]
+   },
+   {
+    "slug": "fb_benzyl_benzoate",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_benzyl_chloride",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_bromobenzene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_chlorobenzene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_diphenyl_sulfone",
+    "status": "found",
+    "extra": [
+     "sulfur"
+    ],
+    "other_confirmed": [
+     "sulfur"
+    ]
+   },
+   {
+    "slug": "fb_diphenyl_sulfoxide",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_ethyl_phenyl_acetate",
+    "status": "found",
+    "extra": [
+     "ester"
+    ],
+    "other_confirmed": [
+     "ester"
+    ]
+   },
+   {
+    "slug": "fb_iodobenzene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_m_nitrotoluene",
+    "status": "found",
+    "extra": [
+     "nitro"
+    ],
+    "other_confirmed": [
+     "nitro"
+    ]
+   },
+   {
+    "slug": "fb_m_tolunitrile",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_n_methylbenzamide",
+    "status": "found",
+    "extra": [
+     "alkene"
+    ],
+    "other_confirmed": [
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_naphthalic_anhydride",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_nn_dimethylaniline",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_o_nitrotoluene",
+    "status": "possible",
+    "extra": [
+     "nitro"
+    ],
+    "other_confirmed": [
+     "nitro"
+    ]
+   },
+   {
+    "slug": "fb_o_tolunitrile",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_p_cresol",
+    "status": "found",
+    "extra": [
+     "alcohol"
+    ],
+    "other_confirmed": [
+     "alcohol"
+    ]
+   },
+   {
+    "slug": "fb_p_tolualdehyde",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_p_tolunitrile",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_phenylacetonitrile",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_phenylacetylene",
+    "status": "found",
+    "extra": [
+     "alkyne"
+    ],
+    "other_confirmed": [
+     "alkyne"
+    ]
+   },
+   {
+    "slug": "fb_phthalic_anhydride",
+    "status": "band",
+    "extra": [
+     "anhydride"
+    ],
+    "other_confirmed": [
+     "anhydride"
+    ]
+   },
+   {
+    "slug": "fb_phthalimide",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_terephthalonitrile",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "carboxylate": {
+  "n": 0,
+  "found": 0,
+  "possible": 0,
+  "band": 0,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 0,
+  "phases": {},
+  "rate": null,
+  "detail": []
+ },
+ "carboxylic_acid": {
+  "n": 5,
+  "found": 1,
+  "possible": 0,
+  "band": 4,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 1,
+  "phases": {
+   "gas": 4,
+   "solid": 1
+  },
+  "rate": 20,
+  "detail": [
+   {
+    "slug": "fb_4_nitrobenzoic_acid",
+    "status": "band",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_heptanoic_acid",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_isobutyric_acid",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_propionic_acid",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_succinic_acid",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "ester": {
+  "n": 8,
+  "found": 5,
+  "possible": 0,
+  "band": 3,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 2,
+  "phases": {
+   "solution": 1,
+   "gas": 6,
+   "unstated": 1
+  },
+  "rate": 62,
+  "detail": [
+   {
+    "slug": "fb_benzyl_benzoate",
+    "status": "band",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_butyl_butyrate",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_diethyl_oxalate",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_ethyl_acetate_gas",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_ethyl_butyrate",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_ethyl_phenyl_acetate",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_methyl_isobutyrate",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_methyl_octanoate",
+    "status": "band",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "ether": {
+  "n": 4,
+  "found": 1,
+  "possible": 2,
+  "band": 1,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 3,
+  "phases": {
+   "gas": 4
+  },
+  "rate": 25,
+  "detail": [
+   {
+    "slug": "fb_4_nitroanisole",
+    "status": "band",
+    "extra": [
+     "aromatic",
+     "nitro"
+    ],
+    "other_confirmed": [
+     "aromatic",
+     "nitro"
+    ]
+   },
+   {
+    "slug": "fb_acetophenone_ether",
+    "status": "possible",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_diisopropyl_ether",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_morpholine",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "ketone": {
+  "n": 5,
+  "found": 3,
+  "possible": 2,
+  "band": 0,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 1,
+  "phases": {
+   "unstated": 1,
+   "solution": 4
+  },
+  "rate": 60,
+  "detail": [
+   {
+    "slug": "fb_2_heptanone",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_2_hexanone",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_acetophenone_gas",
+    "status": "possible",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_cyclohexanone_gas",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_cyclopentanone",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "nitrile": {
+  "n": 14,
+  "found": 0,
+  "possible": 5,
+  "band": 0,
+  "indeterminate": 9,
+  "missing": 0,
+  "extra": 0,
+  "phases": {
+   "solution": 3,
+   "gas": 8,
+   "liquid": 2,
+   "solid": 1
+  },
+  "rate": 0,
+  "detail": [
+   {
+    "slug": "fb_4_bromobenzonitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_acrylonitrile_gas",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": [
+     "alkene"
+    ]
+   },
+   {
+    "slug": "fb_adiponitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_decanenitrile",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_hexanenitrile",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_isobutyronitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_m_tolunitrile",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_methacrylonitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_nonanenitrile",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_o_tolunitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_p_tolunitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_phenylacetonitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_terephthalonitrile",
+    "status": "indeterminate",
+    "extra": [],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_valeronitrile",
+    "status": "possible",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "nitro": {
+  "n": 9,
+  "found": 7,
+  "possible": 0,
+  "band": 2,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 4,
+  "phases": {
+   "gas": 7,
+   "solution": 1,
+   "liquid": 1
+  },
+  "rate": 78,
+  "detail": [
+   {
+    "slug": "fb_1_nitrobutane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_1_nitropropane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_2_nitropropane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_chloronitrobenzene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_4_nitroanisole",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_4_nitrobenzoic_acid",
+    "status": "band",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_4_nitrotoluene",
+    "status": "overlapped",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_m_nitrotoluene",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_o_nitrotoluene",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "phosphorus": {
+  "n": 0,
+  "found": 0,
+  "possible": 0,
+  "band": 0,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 0,
+  "phases": {},
+  "rate": null,
+  "detail": []
+ },
+ "silicon": {
+  "n": 7,
+  "found": 5,
+  "possible": 0,
+  "band": 2,
+  "indeterminate": 0,
+  "missing": 0,
+  "extra": 0,
+  "phases": {
+   "solution": 7
+  },
+  "rate": 71,
+  "detail": [
+   {
+    "slug": "fb_1133_tetramethyldisiloxane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_decamethylcyclopentasiloxane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_decamethyltetrasiloxane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_dodecamethylpentasiloxane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_octamethylcyclotetrasiloxane",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_octamethyltrisiloxane",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_tetraethoxysilane",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   }
+  ]
+ },
+ "sulfur": {
+  "n": 4,
+  "found": 2,
+  "possible": 0,
+  "band": 1,
+  "indeterminate": 1,
+  "missing": 0,
+  "extra": 2,
+  "phases": {
+   "solution": 3,
+   "solid": 1
+  },
+  "rate": 50,
+  "detail": [
+   {
+    "slug": "fb_dibutyl_sulfone",
+    "status": "found",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_dimethyl_sulfate",
+    "status": "overlapped",
+    "extra": [],
+    "other_confirmed": []
+   },
+   {
+    "slug": "fb_diphenyl_sulfone",
+    "status": "found",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   },
+   {
+    "slug": "fb_diphenyl_sulfoxide",
+    "status": "indeterminate",
+    "extra": [
+     "aromatic"
+    ],
+    "other_confirmed": [
+     "aromatic"
+    ]
+   }
+  ]
+ }
+}

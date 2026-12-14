@@ -314,12 +314,15 @@
     overlapped: "frequency matches, but no reliable assignment to this group",
     missing: "not found"
   };
+  function textHtml(value) {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
   function renderExpected(c) {
     var cls = c.status === "found" ? "" : (c.status === "possible" ? "warn" : "low");
     var html = '<div class="finding ' + cls + '"><div class="topic">' + c.label +
       ' <span class="conf">(' + (STATUS_TEXT[c.status] || c.status) + ")</span></div>" +
       '<p class="meta">needs: ' + c.needs + "</p>";
-    if (c.conclusion) html += "<p>" + c.conclusion + "</p>";
+    if (c.conclusion) html += "<p>" + textHtml(c.conclusion) + "</p>";
     c.findings.forEach(function (t) {
       html += '<p class="meta">finding: ' + t + "</p>";
     });
@@ -608,7 +611,7 @@
         else if (x.expected === false) badge = ' <span class="conf" style="color:var(--bad)">[not expected - review]</span>';
         return '<div class="finding ' + cls + '"><div class="topic">' + x.topic +
           ' <span class="conf">(' + x.confidence + ' confidence)</span>' + badge + '</div><p>' +
-          x.conclusion + "</p></div>";
+          textHtml(x.conclusion) + "</p></div>";
       }).join("");
     }
     if (res.ramanNotes && res.ramanNotes.length) {

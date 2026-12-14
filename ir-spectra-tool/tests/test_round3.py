@@ -122,7 +122,7 @@ class DiagnosticLimits(unittest.TestCase):
         self.assertIn('cf', [candidate['group_id'] for candidate in band['candidates']])
 
     def test_siloxane_stretch_witness(self):
-        rule, = knowledge.DIAG['siloxane_type']['rules']
+        rule, = (rule for rule in knowledge.DIAG['siloxane_type']['rules'] if rule.get('compatible_assignment'))
         peaks = [{'wavenumber': wn, 'relative': 0.8} for wn in (1260, 1050, 840, 760)]
         widths = {1260: 8, 1050: 30, 840: 16, 760: 18}
         self.assertTrue(interpret._rule_matches(rule, peaks, widths=widths)[0])

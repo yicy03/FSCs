@@ -1,0 +1,4852 @@
+{
+ "rows": [
+  {
+   "slug": "fb_1133_tetramethyldisiloxane",
+   "name": "1,1,3,3-Tetramethyldisiloxane",
+   "expect": [
+    "silicon"
+   ],
+   "confirmed": [
+    "silicon"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 14,
+    "O": 1,
+    "Si": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_14_dichlorobenzene",
+   "name": "1,4-Dichlorobenzene",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 4,
+    "Cl": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_bromopentane",
+   "name": "1-Bromopentane",
+   "expect": [
+    "alkyl_halide",
+    "alkane"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 11,
+    "Br": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_butanol_gas",
+   "name": "1-Butanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_chloronaphthalene",
+   "name": "1-Chloronaphthalene",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 10,
+    "H": 7,
+    "Cl": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_decanol",
+   "name": "1-Decanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 10,
+    "H": 22,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_heptanol",
+   "name": "1-Heptanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 16,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_heptene",
+   "name": "1-Heptene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [
+    "alkene"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 14
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_heptyne",
+   "name": "1-Heptyne",
+   "expect": [
+    "alkyne"
+   ],
+   "confirmed": [
+    "alkyne"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 12
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_hexanol",
+   "name": "1-Hexanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 14,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_hexene",
+   "name": "1-Hexene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [
+    "alkene"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 12
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_hexylamine",
+   "name": "1-Hexylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [
+    "amine"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 15,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_hexyne",
+   "name": "1-Hexyne",
+   "expect": [
+    "alkyne"
+   ],
+   "confirmed": [
+    "alkyne"
+   ],
+   "banned": [
+    "alcohol",
+    "ester",
+    "nitro"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 10
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_methylcyclohexene",
+   "name": "1-Methylcyclohexene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 12
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_nitrobutane",
+   "name": "1-Nitrobutane",
+   "expect": [
+    "nitro"
+   ],
+   "confirmed": [
+    "nitro"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 9,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_nitropropane",
+   "name": "1-Nitropropane",
+   "expect": [
+    "nitro"
+   ],
+   "confirmed": [
+    "nitro"
+   ],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 7,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_octanol",
+   "name": "1-Octanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 18,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_octene",
+   "name": "1-Octene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [
+    "alkene"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 16
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_octyne",
+   "name": "1-Octyne",
+   "expect": [
+    "alkyne"
+   ],
+   "confirmed": [
+    "alkyne"
+   ],
+   "banned": [
+    "alcohol",
+    "ester",
+    "nitro"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 14
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_pentanol",
+   "name": "1-Pentanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 12,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_pentyne",
+   "name": "1-Pentyne",
+   "expect": [
+    "alkyne"
+   ],
+   "confirmed": [
+    "alkyne"
+   ],
+   "banned": [
+    "alcohol",
+    "ester",
+    "nitro"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 8
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_1_phenylethanol",
+   "name": "1-Phenylethanol",
+   "expect": [
+    "alcohol",
+    "aromatic"
+   ],
+   "confirmed": [
+    "alcohol",
+    "aromatic"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_butanol",
+   "name": "2-Butanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_butyne",
+   "name": "2-Butyne",
+   "expect": [
+    "alkyne"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "ester",
+    "nitro"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 6
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_chlorotoluene",
+   "name": "2-Chlorotoluene",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "Cl": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_ethyl_1_hexanol",
+   "name": "2-Ethyl-1-hexanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 18,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_heptanone",
+   "name": "2-Heptanone",
+   "expect": [
+    "ketone"
+   ],
+   "confirmed": [
+    "ketone"
+   ],
+   "banned": [
+    "acid_halide",
+    "amine",
+    "ester"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 14,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_hexanone",
+   "name": "2-Hexanone",
+   "expect": [
+    "ketone"
+   ],
+   "confirmed": [
+    "ketone"
+   ],
+   "banned": [
+    "acid_halide",
+    "amine",
+    "ester"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 12,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_methyl_1_pentene",
+   "name": "2-Methyl-1-pentene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [
+    "alkene"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 12
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_methyl_2_butanol",
+   "name": "2-Methyl-2-butanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 12,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_nitropropane",
+   "name": "2-Nitropropane",
+   "expect": [
+    "nitro"
+   ],
+   "confirmed": [
+    "nitro"
+   ],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 7,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_2_pentyne",
+   "name": "2-Pentyne",
+   "expect": [
+    "alkyne"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "ester",
+    "nitro"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 8
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_3_hexyne",
+   "name": "3-Hexyne",
+   "expect": [
+    "alkyne"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "ester",
+    "nitro"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 10
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_bromobenzonitrile",
+   "name": "4-Bromobenzonitrile",
+   "expect": [
+    "nitrile",
+    "aromatic",
+    "alkyl_halide"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 4,
+    "Br": 1,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_chlorobenzaldehyde",
+   "name": "4-Chlorobenzaldehyde",
+   "expect": [
+    "aldehyde",
+    "aromatic",
+    "alkyl_halide"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 5,
+    "Cl": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_chlorobenzoyl_chloride",
+   "name": "4-Chlorobenzoyl chloride",
+   "expect": [
+    "acid_halide",
+    "aromatic",
+    "alkyl_halide"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "alkene",
+    "alkyne",
+    "ester",
+    "nitrile",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 4,
+    "Cl": 2,
+    "O": 1
+   },
+   "formula_banned": [
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_chloronitrobenzene",
+   "name": "4-Chloronitrobenzene",
+   "expect": [
+    "nitro",
+    "aromatic",
+    "alkyl_halide"
+   ],
+   "confirmed": [
+    "nitro"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 4,
+    "Cl": 1,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "anhydride",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_chlorotoluene",
+   "name": "4-Chlorotoluene",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "Cl": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_hydroxybenzaldehyde",
+   "name": "4-Hydroxybenzaldehyde",
+   "expect": [
+    "aldehyde",
+    "alcohol",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic",
+    "sulfur"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 6,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": [
+    "sulfur"
+   ]
+  },
+  {
+   "slug": "fb_4_nitroanisole",
+   "name": "4-Nitroanisole",
+   "expect": [
+    "nitro",
+    "ether",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic",
+    "nitro"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "N": 1,
+    "O": 3
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_nitrobenzoic_acid",
+   "name": "4-Nitrobenzoic acid",
+   "expect": [
+    "nitro",
+    "carboxylic_acid",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 5,
+    "N": 1,
+    "O": 4
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_4_nitrotoluene",
+   "name": "4-Nitrotoluene",
+   "expect": [
+    "nitro",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "anhydride",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_acetophenone_ether",
+   "name": "Phenetole",
+   "expect": [
+    "ether",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "acid_halide",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_acetophenone_gas",
+   "name": "Acetophenone",
+   "expect": [
+    "ketone",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 8,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_acrylonitrile_gas",
+   "name": "Acrylonitrile",
+   "expect": [
+    "nitrile",
+    "alkene"
+   ],
+   "confirmed": [
+    "alkene"
+   ],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 3,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_adiponitrile",
+   "name": "Adiponitrile",
+   "expect": [
+    "nitrile"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 8,
+    "N": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_allyl_alcohol",
+   "name": "Allyl alcohol",
+   "expect": [
+    "alcohol",
+    "alkene"
+   ],
+   "confirmed": [
+    "alcohol",
+    "alkene"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 6,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_benzamide",
+   "name": "Benzamide",
+   "expect": [
+    "amide",
+    "aromatic"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "ester",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_benzoic_anhydride",
+   "name": "Benzoic anhydride",
+   "expect": [
+    "anhydride",
+    "aromatic"
+   ],
+   "confirmed": [
+    "anhydride",
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "amine",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 14,
+    "H": 10,
+    "O": 3
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_benzyl_benzoate",
+   "name": "Benzyl benzoate",
+   "expect": [
+    "ester",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alkyne",
+    "amine",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 14,
+    "H": 12,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_benzyl_chloride",
+   "name": "Benzyl chloride",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "alkene",
+    "alkyne",
+    "ester",
+    "nitrile",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "Cl": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_bromobenzene",
+   "name": "Bromobenzene",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 5,
+    "Br": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_butanal",
+   "name": "Butanal",
+   "expect": [
+    "aldehyde"
+   ],
+   "confirmed": [
+    "aldehyde"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 8,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_butanamide",
+   "name": "Butyramide",
+   "expect": [
+    "amide"
+   ],
+   "confirmed": [
+    "amide"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 9,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_butyl_butyrate",
+   "name": "Butyl butyrate",
+   "expect": [
+    "ester"
+   ],
+   "confirmed": [
+    "ester"
+   ],
+   "banned": [
+    "alkyne",
+    "amine",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 16,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_butylamine",
+   "name": "Butylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [
+    "amine"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 11,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_butyric_anhydride",
+   "name": "Butyric anhydride",
+   "expect": [
+    "anhydride"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "amine",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 14,
+    "O": 3
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_caprolactam",
+   "name": "Caprolactam",
+   "expect": [
+    "amide"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "ester",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 11,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_chlorobenzene",
+   "name": "Chlorobenzene",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 5,
+    "Cl": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cis_cyclooctene",
+   "name": "cis-Cyclooctene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 14
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cyclohexanecarboxaldehyde",
+   "name": "Cyclohexanecarboxaldehyde",
+   "expect": [
+    "aldehyde"
+   ],
+   "confirmed": [
+    "aldehyde"
+   ],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 12,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cyclohexanone_gas",
+   "name": "Cyclohexanone",
+   "expect": [
+    "ketone"
+   ],
+   "confirmed": [
+    "ketone"
+   ],
+   "banned": [
+    "acid_halide",
+    "amine",
+    "ester"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cyclohexyl_bromide",
+   "name": "Cyclohexyl bromide",
+   "expect": [
+    "alkyl_halide",
+    "alkane"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkene",
+    "alkyne",
+    "ester",
+    "nitrile",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 11,
+    "Br": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cyclohexylamine",
+   "name": "Cyclohexylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [
+    "amine"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 13,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cyclopentanol",
+   "name": "Cyclopentanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cyclopentanone",
+   "name": "Cyclopentanone",
+   "expect": [
+    "ketone"
+   ],
+   "confirmed": [],
+   "banned": [
+    "acid_halide",
+    "amine",
+    "ester"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 8,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_cyclopentene",
+   "name": "Cyclopentene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 8
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_decamethylcyclopentasiloxane",
+   "name": "Decamethylcyclopentasiloxane",
+   "expect": [
+    "silicon"
+   ],
+   "confirmed": [
+    "silicon"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 10,
+    "H": 30,
+    "O": 5,
+    "Si": 5
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_decamethyltetrasiloxane",
+   "name": "Decamethyltetrasiloxane",
+   "expect": [
+    "silicon"
+   ],
+   "confirmed": [
+    "silicon"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 10,
+    "H": 30,
+    "O": 3,
+    "Si": 4
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_decanenitrile",
+   "name": "Decanenitrile",
+   "expect": [
+    "nitrile"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 10,
+    "H": 19,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_dibutyl_sulfone",
+   "name": "Dibutyl sulfone",
+   "expect": [
+    "sulfur"
+   ],
+   "confirmed": [
+    "sulfur"
+   ],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "ester",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 18,
+    "O": 2,
+    "S": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_dibutylamine",
+   "name": "Dibutylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 19,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_diethyl_oxalate",
+   "name": "Diethyl oxalate",
+   "expect": [
+    "ester"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 10,
+    "O": 4
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_diethylamine",
+   "name": "Diethylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [
+    "amine"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 11,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_diisopropyl_ether",
+   "name": "Diisopropyl ether",
+   "expect": [
+    "ether"
+   ],
+   "confirmed": [],
+   "banned": [
+    "acid_halide",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 14,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_dimethyl_sulfate",
+   "name": "Dimethyl sulfate",
+   "expect": [
+    "sulfur"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 2,
+    "H": 6,
+    "O": 4,
+    "S": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "aromatic",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_diphenyl_sulfone",
+   "name": "Diphenyl sulfone",
+   "expect": [
+    "sulfur",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic",
+    "sulfur"
+   ],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "ester",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 12,
+    "H": 10,
+    "O": 2,
+    "S": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_diphenyl_sulfoxide",
+   "name": "Diphenyl sulfoxide",
+   "expect": [
+    "sulfur",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "ester",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 12,
+    "H": 10,
+    "O": 1,
+    "S": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_dodecamethylpentasiloxane",
+   "name": "Dodecamethylpentasiloxane",
+   "expect": [
+    "silicon"
+   ],
+   "confirmed": [
+    "silicon"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 12,
+    "H": 36,
+    "O": 4,
+    "Si": 5
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_ethyl_acetate_gas",
+   "name": "Ethyl acetate",
+   "expect": [
+    "ester"
+   ],
+   "confirmed": [
+    "ester"
+   ],
+   "banned": [
+    "alkyne",
+    "amine",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 8,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_ethyl_butyrate",
+   "name": "Ethyl butyrate",
+   "expect": [
+    "ester"
+   ],
+   "confirmed": [
+    "ester"
+   ],
+   "banned": [
+    "alkyne",
+    "amine",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 12,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_ethyl_phenyl_acetate",
+   "name": "Ethyl phenylacetate",
+   "expect": [
+    "ester",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic",
+    "ester"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 10,
+    "H": 12,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_heptanal",
+   "name": "Heptanal",
+   "expect": [
+    "aldehyde"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 14,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_heptanoic_acid",
+   "name": "Heptanoic acid",
+   "expect": [
+    "carboxylic_acid"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 14,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_heptylamine",
+   "name": "Heptylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [
+    "amine"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 17,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_hexanenitrile",
+   "name": "Hexanenitrile",
+   "expect": [
+    "nitrile"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 11,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_hexanoyl_chloride",
+   "name": "Hexanoyl chloride",
+   "expect": [
+    "acid_halide"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkene",
+    "alkyne",
+    "ester",
+    "nitrile",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 11,
+    "Cl": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_iodobenzene",
+   "name": "Iodobenzene",
+   "expect": [
+    "alkyl_halide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 5,
+    "I": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_isobutyramide",
+   "name": "Isobutyramide",
+   "expect": [
+    "amide"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "ester",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 9,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_isobutyric_acid",
+   "name": "Isobutyric acid",
+   "expect": [
+    "carboxylic_acid",
+    "alkane"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 8,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_isobutyronitrile",
+   "name": "Isobutyronitrile",
+   "expect": [
+    "nitrile"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 7,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_isobutyryl_chloride",
+   "name": "Isobutyryl chloride",
+   "expect": [
+    "acid_halide"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkene",
+    "alkyne",
+    "ester",
+    "nitrile",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 7,
+    "Cl": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_m_nitrotoluene",
+   "name": "m-Nitrotoluene",
+   "expect": [
+    "nitro",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic",
+    "nitro"
+   ],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "anhydride",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_m_tolunitrile",
+   "name": "m-Tolunitrile",
+   "expect": [
+    "nitrile",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 7,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_methacrylonitrile",
+   "name": "Methacrylonitrile",
+   "expect": [
+    "nitrile",
+    "alkene"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 5,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_methyl_isobutyrate",
+   "name": "Methyl isobutyrate",
+   "expect": [
+    "ester"
+   ],
+   "confirmed": [
+    "ester"
+   ],
+   "banned": [
+    "alkyne",
+    "amine",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 10,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_methyl_octanoate",
+   "name": "Methyl octanoate",
+   "expect": [
+    "ester"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 9,
+    "H": 18,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_morpholine",
+   "name": "Morpholine",
+   "expect": [
+    "amine",
+    "ether"
+   ],
+   "confirmed": [
+    "ether"
+   ],
+   "banned": [
+    "acid_halide",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 9,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_n_ethylacetamide",
+   "name": "N-Ethylacetamide",
+   "expect": [
+    "amide"
+   ],
+   "confirmed": [
+    "amide"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 9,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_n_methylacetamide_gas",
+   "name": "N-Methylacetamide",
+   "expect": [
+    "amide"
+   ],
+   "confirmed": [
+    "amide"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 7,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_n_methylbenzamide",
+   "name": "N-Methylbenzamide",
+   "expect": [
+    "amide",
+    "aromatic"
+   ],
+   "confirmed": [
+    "amide",
+    "aromatic"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 9,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_naphthalic_anhydride",
+   "name": "1,8-Naphthalic anhydride",
+   "expect": [
+    "anhydride",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "amine",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 12,
+    "H": 6,
+    "O": 3
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_nn_dimethylacetamide",
+   "name": "N,N-Dimethylacetamide",
+   "expect": [
+    "amide"
+   ],
+   "confirmed": [
+    "amide"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 9,
+    "N": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_nn_dimethylaniline",
+   "name": "N,N-Dimethylaniline",
+   "expect": [
+    "amine",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 11,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_nonanenitrile",
+   "name": "Nonanenitrile",
+   "expect": [
+    "nitrile"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 9,
+    "H": 17,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_o_nitrotoluene",
+   "name": "o-Nitrotoluene",
+   "expect": [
+    "nitro",
+    "aromatic"
+   ],
+   "confirmed": [
+    "nitro"
+   ],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 7,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "anhydride",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_o_tolunitrile",
+   "name": "o-Tolunitrile",
+   "expect": [
+    "nitrile",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 7,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_octamethylcyclotetrasiloxane",
+   "name": "Octamethylcyclotetrasiloxane",
+   "expect": [
+    "silicon"
+   ],
+   "confirmed": [
+    "silicon"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 24,
+    "O": 4,
+    "Si": 4
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_octamethyltrisiloxane",
+   "name": "Octamethyltrisiloxane",
+   "expect": [
+    "silicon"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 24,
+    "O": 2,
+    "Si": 3
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_octanoyl_chloride",
+   "name": "Octanoyl chloride",
+   "expect": [
+    "acid_halide"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "alkene",
+    "alkyne",
+    "ester",
+    "nitrile",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 15,
+    "Cl": 1,
+    "O": 1
+   },
+   "formula_banned": [
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_octylamine",
+   "name": "Octylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [
+    "amine"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 19,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_p_cresol",
+   "name": "p-Cresol",
+   "expect": [
+    "alcohol",
+    "aromatic"
+   ],
+   "confirmed": [
+    "alcohol",
+    "aromatic"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 8,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_p_tolualdehyde",
+   "name": "4-Methylbenzaldehyde",
+   "expect": [
+    "aldehyde",
+    "aromatic"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 8,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_p_tolunitrile",
+   "name": "p-Tolunitrile",
+   "expect": [
+    "nitrile",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 7,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_pentanal",
+   "name": "Pentanal",
+   "expect": [
+    "aldehyde"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_phenylacetonitrile",
+   "name": "Phenylacetonitrile",
+   "expect": [
+    "nitrile",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 7,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_phenylacetylene",
+   "name": "Phenylacetylene",
+   "expect": [
+    "alkyne",
+    "aromatic"
+   ],
+   "confirmed": [
+    "alkyne",
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "ester",
+    "nitro"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 6
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_phthalic_anhydride",
+   "name": "Phthalic anhydride",
+   "expect": [
+    "anhydride",
+    "aromatic"
+   ],
+   "confirmed": [
+    "anhydride"
+   ],
+   "banned": [
+    "alcohol",
+    "alkyne",
+    "amine",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 4,
+    "O": 3
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_phthalimide",
+   "name": "Phthalimide",
+   "expect": [
+    "amide",
+    "aromatic"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 5,
+    "N": 1,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "anhydride",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_propanal",
+   "name": "Propanal",
+   "expect": [
+    "aldehyde"
+   ],
+   "confirmed": [
+    "aldehyde"
+   ],
+   "banned": [
+    "alkene",
+    "alkyne",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 6,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_propargyl_alcohol",
+   "name": "Propargyl alcohol",
+   "expect": [
+    "alkyne",
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 4,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_propionic_acid",
+   "name": "Propionic acid",
+   "expect": [
+    "carboxylic_acid"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 6,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_propylene_glycol",
+   "name": "Propylene glycol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [
+    "alcohol"
+   ],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 3,
+    "H": 8,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_succinic_acid",
+   "name": "Succinic acid",
+   "expect": [
+    "carboxylic_acid"
+   ],
+   "confirmed": [
+    "carboxylic_acid"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 6,
+    "O": 4
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "aromatic",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_terephthalonitrile",
+   "name": "Terephthalonitrile",
+   "expect": [
+    "nitrile",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic"
+   ],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 4,
+    "N": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_tert_butanol",
+   "name": "tert-Butanol",
+   "expect": [
+    "alcohol"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkyne",
+    "ester",
+    "nitrile",
+    "nitro",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 4,
+    "H": 10,
+    "O": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_tetraethoxysilane",
+   "name": "Tetraethoxysilane",
+   "expect": [
+    "silicon"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 8,
+    "H": 20,
+    "O": 4,
+    "Si": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylic_acid",
+    "ester",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_trans_3_hexene",
+   "name": "trans-3-Hexene",
+   "expect": [
+    "alkene"
+   ],
+   "confirmed": [],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 6,
+    "H": 12
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "amine",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_tributylamine",
+   "name": "Tributylamine",
+   "expect": [
+    "amine"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alkyne",
+    "ester",
+    "ketone",
+    "nitrile"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 12,
+    "H": 27,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkene",
+    "alkyl_halide",
+    "alkyne",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  },
+  {
+   "slug": "fb_valeronitrile",
+   "name": "Valeronitrile",
+   "expect": [
+    "nitrile"
+   ],
+   "confirmed": [],
+   "banned": [
+    "alcohol",
+    "silicon"
+   ],
+   "overclaim": [],
+   "formula": {
+    "C": 5,
+    "H": 9,
+    "N": 1
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alcohol",
+    "aldehyde",
+    "alkyl_halide",
+    "amide",
+    "anhydride",
+    "aromatic",
+    "carboxylate",
+    "carboxylic_acid",
+    "ester",
+    "ether",
+    "ketone",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": []
+  }
+ ],
+ "over": [],
+ "formula_over": [
+  {
+   "slug": "fb_4_hydroxybenzaldehyde",
+   "name": "4-Hydroxybenzaldehyde",
+   "expect": [
+    "aldehyde",
+    "alcohol",
+    "aromatic"
+   ],
+   "confirmed": [
+    "aromatic",
+    "sulfur"
+   ],
+   "banned": [],
+   "overclaim": [],
+   "formula": {
+    "C": 7,
+    "H": 6,
+    "O": 2
+   },
+   "formula_banned": [
+    "acid_halide",
+    "alkyl_halide",
+    "amide",
+    "amine",
+    "anhydride",
+    "nitrile",
+    "nitro",
+    "phosphorus",
+    "silicon",
+    "sulfur"
+   ],
+   "formula_overclaim": [
+    "sulfur"
+   ]
+  }
+ ]
+}

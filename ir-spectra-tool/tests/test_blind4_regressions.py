@@ -273,7 +273,7 @@ def test_sulfonamide_is_a_corroborated_nh2_bend_not_an_amide_carbonyl():
 
 
 def test_chelated_ester_requires_all_three_assigned_witnesses():
-    rule=knowledge.DIAG['carbonyl_type']['rules'][-1]
+    rule, = (rule for rule in knowledge.DIAG['carbonyl_type']['rules'] if rule.get('chelated_oh'))
     peaks=[dict(wavenumber=1682,relative=1),dict(wavenumber=1250,relative=.5),dict(wavenumber=3197,relative=.12)]
     assigned={1682:'carbonyl',3197:'oh_stretch'}
     for omitted in (None,1682,1250,3197):

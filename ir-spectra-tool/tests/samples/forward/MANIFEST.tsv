@@ -1,0 +1,117 @@
+slug	name	cas	index	npoints	state	title
+fb_1133_tetramethyldisiloxane	1,1,3,3-Tetramethyldisiloxane	C3277267	0	3837	SOLUTION (10% IN CCl4 FOR 3800-1300, 2% IN CS2 FOR 1300-650, AND 10% IN CCl4 FOR 650-250 CM^-^1)	1,1,3,3-TETRAMETHYLDISILOXANE
+fb_14_dichlorobenzene	1,4-Dichlorobenzene	C106467	1	3388	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, AND 5% IN CCl4 FOR 650-360 CM^-^1) VERSUS SOLVENT	BENZENE, 1,4-DICHLORO-
+fb_1_bromopentane	1-Bromopentane	C110532	0	880	gas	Pentane, 1-bromo-
+fb_1_butanol_gas	1-Butanol	C71363	6	14106	gas	1-Butanol
+fb_1_chloronaphthalene	1-Chloronaphthalene	C90131	0	880	gas	Naphthalene, 1-chloro-
+fb_1_decanol	1-Decanol	C112301	0	880	gas	1-Decanol
+fb_1_heptanol	1-Heptanol	C111706	0	880	gas	1-Heptanol
+fb_1_heptene	1-Heptene	C592767	1	2786	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, AND 10% CCl4 FOR 650-220 CM^-^1) VERSUS SOLVENT	1-HEPTENE
+fb_1_heptyne	1-Heptyne	C628717	0	825	gas	1-Heptyne
+fb_1_hexanol	1-Hexanol	C111273	1	3615	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, 10% IN CCl4 FOR 650-250 CM^-^1) VERSUS SOLVENT	1-HEXANOL
+fb_1_hexene	1-Hexene	C592416	1	3310	GAS (100 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	1-Hexene
+fb_1_hexylamine	1-Hexylamine	C111262	0	908	gas	Hexylamine
+fb_1_hexyne	1-Hexyne	C693027	0	825	gas	1-Hexyne
+fb_1_methylcyclohexene	1-Methylcyclohexene	C591491	0	880	gas	Cyclohexene, 1-methyl-
+fb_1_nitrobutane	1-Nitrobutane	C627054	0	825	gas	1-Nitrobutane
+fb_1_nitropropane	1-Nitropropane	C108032	0	825	gas	1-Nitropropane
+fb_1_octanol	1-Octanol	C111875	0	880	gas	1-Octanol
+fb_1_octene	1-Octene	C111660	2	3598	LIQUID (NEAT)	1-Octene
+fb_1_octyne	1-Octyne	C629050	1	2905	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-450 CM^-^1)	OCTYNE-1
+fb_1_pentanol	1-Pentanol	C71410	0	880	gas	1-Pentanol
+fb_1_pentyne	1-Pentyne	C627190	0	825	gas	1-Pentyne
+fb_1_phenylethanol	1-Phenylethanol	C98851	0	880	gas	Benzenemethanol, .alpha.-methyl-
+fb_2_butanol	2-Butanol	C78922	0	880	gas	2-Butanol
+fb_2_butyne	2-Butyne	C503173	0	825	gas	2-Butyne
+fb_2_chlorotoluene	2-Chlorotoluene	C95498	0	880	gas	Benzene, 1-chloro-2-methyl-
+fb_2_ethyl_1_hexanol	2-Ethyl-1-hexanol	C104767	1	3610	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, 10% IN CCl4 FOR 650-240 CM^-^1) VERSUS SOLVENT	HEXANOL, 2-ETHYL-
+fb_2_heptanone	2-Heptanone	C110430	1	2736	VAPOR (22 MICROLITER AT 150 C)	2-HEPTANONE
+fb_2_hexanone	2-Hexanone	C591786	1	3356	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-450 CM^-^1)	2-Hexanone
+fb_2_methyl_1_pentene	2-Methyl-1-pentene	C763291	0	880	gas	1-Pentene, 2-methyl-
+fb_2_methyl_2_butanol	2-Methyl-2-butanol	C75854	1	2738	GAS (VAPOR)	2-METHYL-2-BUTANOL
+fb_2_nitropropane	2-Nitropropane	C79469	0	880	gas	Propane, 2-nitro-
+fb_2_pentyne	2-Pentyne	C627214	0	825	gas	2-Pentyne
+fb_3_hexyne	3-Hexyne	C928494	0	825	gas	3-Hexyne
+fb_4_bromobenzonitrile	4-Bromobenzonitrile	C623007	1	3821	SOLUTION (5% IN CCl4 FOR 3800-1330, 5% IN CS2 FOR 1330-400 CM^-^1)	BENZONITRILE, 4-BROMO-
+fb_4_chlorobenzoyl_chloride	4-Chlorobenzoyl chloride	C122010	1	3611	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-450 CM^-^1)	BENZOYL CHLORIDE, 4-CHLORO-
+fb_4_chloronitrobenzene	4-Chloronitrobenzene	C100005	0	880	gas	Benzene, 1-chloro-4-nitro-
+fb_4_chlorotoluene	4-Chlorotoluene	C106434	0	880	gas	Benzene, 1-chloro-4-methyl-
+fb_4_nitroanisole	4-Nitroanisole	C100174	0	880	gas	Benzene, 1-methoxy-4-nitro-
+fb_4_nitrobenzoic_acid	4-Nitrobenzoic acid	C62237	0	880	gas	Benzoic acid, 4-nitro-
+fb_4_nitrotoluene	4-Nitrotoluene	C99990	1	3414	SOLUTION (10% CCl4 FOR 3800-1300, 10% CS2 FOR 1300-400)	p-Nitrotoluene
+fb_acetophenone_ether	Phenetole	C103731	0	880	gas	Benzene, ethoxy-
+fb_acetophenone_gas	Acetophenone	C98862	2	5128	SOLUTION (LESS THAN 10% IN CCl4 FOR 4000-1330 CM^-^1, LESS THAN 10% IN CS2 FOR 1330-600 CM^-^1)	ACETOPHENONE
+fb_acrylonitrile_gas	Acrylonitrile	C107131	0	880	gas	2-Propenenitrile
+fb_adiponitrile	Adiponitrile	C111693	0	880	gas	Hexanedinitrile
+fb_allyl_alcohol	Allyl alcohol	C107186	1	3823	GAS (13 mmHg DILUTED TO A TOTAL PRESSURE OF 600 mmHg WITH N2)	2-PROPEN-1-OL
+fb_benzoic_anhydride	Benzoic anhydride	C93970	0	5283	SOLUTION (10% IN CCl4 FOR 4000-1330 CM^-^1, 10% IN CS2 FOR 1330-600 CM^-^1)	BENZOIC ANHYDRIDE
+fb_benzyl_benzoate	Benzyl benzoate	C120514	1	3373	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-450 CM^-^1)	Benzoic acid, phenylmethyl ester
+fb_benzyl_chloride	Benzyl chloride	C100447	0	880	gas	Benzyl chloride
+fb_bromobenzene	Bromobenzene	C108861	2	3348	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-450 CM^-^1)	Benzene, bromo-
+fb_butanal	Butanal	C123728	0	880	gas	Butanal
+fb_butyl_butyrate	Butyl butyrate	C109217	0	880	gas	Butanoic acid, butyl ester
+fb_butylamine	Butylamine	C109739	0	908	gas	n-Butylamine
+fb_butyric_anhydride	Butyric anhydride	C106310	0	825	gas	n-Butyric anhydride
+fb_chlorobenzene	Chlorobenzene	C108907	1	3321	GAS (10 mmHg, N2 ADDED, TOTAL PRESSURE 600 mmHg)	Benzene, chloro-
+fb_cis_cyclooctene	cis-Cyclooctene	C931873	0	825	gas	cis-Cyclooctene
+fb_cyclohexanone_gas	Cyclohexanone	C108941	1	3611	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, AND 10% CCl4 FOR 650-240 CM^-^1) VERSUS SOLVENT	CYCLOHEXANONE
+fb_cyclohexyl_bromide	Cyclohexyl bromide	C108850	1	2938	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-430 CM^-^1)	CYCLOHEXANE, BROMO-
+fb_cyclohexylamine	Cyclohexylamine	C108918	1	3374	LIQUID (NEAT)	Cyclohexylamine
+fb_cyclopentanol	Cyclopentanol	C96413	1	3348	SOLUTION (10% CCl4 FOR 3800-1340, 10% CS2 FOR 1340-450 CM^-^1)	Cyclopentanol
+fb_cyclopentanone	Cyclopentanone	C120923	1	3539	SOLUTION (10% CCl4 FOR 4000-1330, 10% CS2 FOR 1330-450 CM^-^1) VS SOLVENT	Cyclopentanone
+fb_cyclopentene	Cyclopentene	C142290	0	825	gas	Cyclopentene
+fb_decamethylcyclopentasiloxane	Decamethylcyclopentasiloxane	C541026	0	3800	SOLUTION (5% IN CCl4 FOR 3800-1270, 2% IN CS2 FOR 1270-625, AND 5% IN CCl4 FOR 625-210 CM^-^1)	DECAMETHYLCYCLOPENTASILOXANE
+fb_decamethyltetrasiloxane	Decamethyltetrasiloxane	C141628	0	3811	SOLUTION (5% IN CCl4 FOR 3800-1300, 2% IN CS2 FOR 1300-600, AND 5% IN CCl4 FOR 600-210 CM^-^1)	DECAMETHYLTETRASILOXANE
+fb_decanenitrile	Decanenitrile	C1975786	0	908	gas	n-Decanenitrile
+fb_dibutyl_sulfone	Dibutyl sulfone	C598049	0	3347	SOLUTION (10% CCl4 FOR 3800-1340, 10% CS2 FOR 1340-450 CM^-^1)	n-Butyl sulfone
+fb_dibutylamine	Dibutylamine	C111922	1	3397	SOLUTION (10% CCl4 FOR 3800-400)	BUTYLAMINE, DI-n-
+fb_diethyl_oxalate	Diethyl oxalate	C95921	0	880	gas	Ethanedioic acid, diethyl ester
+fb_diethylamine	Diethylamine	C109897	0	908	gas	Diethylamine
+fb_diisopropyl_ether	Diisopropyl ether	C108203	0	880	gas	Diisopropyl ether
+fb_dimethyl_sulfate	Dimethyl sulfate	C77781	1	3814	SOLUTION (1% IN CCl4 FOR 3800-1333, 1% IN CS2 FOR 1333-400 CM^-^1)	SULFURIC ACID, DIMETHYL ESTER
+fb_diphenyl_sulfone	Diphenyl sulfone	C127639	1	3821	SOLID (SPLIT MULL, FLUOROLUBE FOR 3800-1333 AND NUJOL FOR 1333-450 CM ^-^1)	BENZENE, 1,1'-SULFONYLBIS-
+fb_diphenyl_sulfoxide	Diphenyl sulfoxide	C945517	0	3890	SOLUTION (10% IN CCl4 FOR 3800-1330, 10% IN CS2 FOR 1330-400 CM^-^1)	DIPHENYL SULFOXIDE
+fb_dodecamethylpentasiloxane	Dodecamethylpentasiloxane	C141639	0	3809	SOLUTION (5% IN CCl4 FOR 3800-1300, 2% IN CS2 FOR 1300-630, AND 5% IN CCl4 FOR 630-220 CM^-^1)	DODECAMETHYLPENTASILOXANE
+fb_ethyl_acetate_gas	Ethyl acetate	C141786	5	14106	gas	Ethyl Acetate
+fb_ethyl_butyrate	Ethyl butyrate	C105544	0	880	gas	Butanoic acid, ethyl ester
+fb_ethyl_phenyl_acetate	Ethyl phenylacetate	C101973	0	880	gas	Benzeneacetic acid, ethyl ester
+fb_heptanoic_acid	Heptanoic acid	C111148	0	880	gas	Heptanoic acid
+fb_heptylamine	Heptylamine	C111682	0	908	gas	1-Heptylamine
+fb_hexanenitrile	Hexanenitrile	C628739	0	2260	LIQUID	HEXANENITRILE
+fb_hexanoyl_chloride	Hexanoyl chloride	C142610	0	825	gas	n-Caproyl chloride
+fb_iodobenzene	Iodobenzene	C591504	0	880	gas	Benzene, iodo-
+fb_isobutyric_acid	Isobutyric acid	C79312	0	880	gas	Propanoic acid, 2-methyl-
+fb_isobutyronitrile	Isobutyronitrile	C78820	0	880	gas	Propanenitrile, 2-methyl-
+fb_isobutyryl_chloride	Isobutyryl chloride	C79301	0	908	gas	Isobutryl chloride
+fb_m_nitrotoluene	m-Nitrotoluene	C99081	1	2106	LIQUID	M-NITRO TOLUENE
+fb_m_tolunitrile	m-Tolunitrile	C620224	0	880	gas	Benzonitrile, 3-methyl-
+fb_methacrylonitrile	Methacrylonitrile	C126987	2	2019	SOLUTION (10% CCl4 FOR 5000-1330, 10% CS2 FOR 1330-625 CM^-^1)	METHACRYLONITRILE
+fb_methyl_isobutyrate	Methyl isobutyrate	C547637	0	880	gas	Propanoic acid, 2-methyl-, methyl ester
+fb_methyl_octanoate	Methyl octanoate	C111115	1	2641	VAPOR (30 MICROLITER AT 150 C)	OCTANOIC ACID, METHYL ESTER
+fb_morpholine	Morpholine	C110918	0	880	gas	Morpholine
+fb_n_methylacetamide_gas	N-Methylacetamide	C79163	0	825	gas	N-Methylacetamide
+fb_naphthalic_anhydride	1,8-Naphthalic anhydride	C81845	0	1790	gas	1,8-Naphthalic anhydride
+fb_nn_dimethylaniline	N,N-Dimethylaniline	C121697	1	2686	LIQUID (NEAT)	ANILINE, N,N-DIMETHYL-
+fb_nonanenitrile	Nonanenitrile	C2243278	0	880	gas	Nonanenitrile
+fb_o_nitrotoluene	o-Nitrotoluene	C88722	0	880	gas	Benzene, 1-methyl-2-nitro-
+fb_o_tolunitrile	o-Tolunitrile	C529191	0	880	gas	Benzonitrile, 2-methyl-
+fb_octamethylcyclotetrasiloxane	Octamethylcyclotetrasiloxane	C556672	1	3748	SOLUTION (6% IN CCl4 FOR 3800-1300, 2% IN CS2 FOR 1300-640, AND 6% IN CCl4 FOR 640-250 CM^-^1)	OCTAMETHYLCYCLOTETRASILOXANE
+fb_octamethyltrisiloxane	Octamethyltrisiloxane	C107517	0	3769	SOLUTION (5% IN CCl4 FOR 3800-1275, 2% IN CS2 FOR 1275-608, AND 5% IN CCl4 FOR 608-220 CM^-^1)	OCTAMETHYLTRISILOXANE
+fb_octanoyl_chloride	Octanoyl chloride	C111648	0	880	gas	Octanoyl chloride
+fb_octylamine	Octylamine	C111864	0	880	gas	1-Octanamine
+fb_p_cresol	p-Cresol	C106445	2	3924	SOLUTION (10% IN CCl4 FOR 3800-1333, 10% IN CS2 FOR 1333-400 CM^-^1)	PHENOL, 4-METHYL-
+fb_p_tolunitrile	p-Tolunitrile	C104858	0	880	gas	Benzonitrile, 4-methyl-
+fb_phenylacetonitrile	Phenylacetonitrile	C140294	1	3619	SOLUTION (10% IN CCl4 FOR 3800-1300, 10% IN CS2 FOR 1300-650, 10% IN CCl4 FOR 650-240 CM^-^1) VERSUS SOLVENT	BENZENEACETONITRILE
+fb_phenylacetylene	Phenylacetylene	C536743	1	3923	GAS (VAPOR PRESSURE OF LIQUID AT ROOM TEMPERATURE)	BENZENE, ETHYNYL-
+fb_phthalic_anhydride	Phthalic anhydride	C85449	0	880	gas	Phthalic anhydride
+fb_phthalimide	Phthalimide	C85416	0	1790	gas	Phthalimide
+fb_propargyl_alcohol	Propargyl alcohol	C107197	0	880	gas	2-Propyn-1-ol
+fb_propionic_acid	Propionic acid	C79094	0	880	gas	Propanoic acid
+fb_propylene_glycol	Propylene glycol	C57556	2	3849	LIQUID (NEAT)	1,2-PROPANEDIOL
+fb_succinic_acid	Succinic acid	C110156	2	3975	SOLID (SPLIT MULL, FLUOROLUBE FOR 3800-1330 AND NUJOL FOR 1330-400 CM ^-^1)	BUTANEDIOIC ACID
+fb_terephthalonitrile	Terephthalonitrile	C623267	0	2261	SOLID (MINERAL OIL MULL)	TERE-PHTHALONITRILE
+fb_tert_butanol	tert-Butanol	C75650	0	880	gas	2-Propanol, 2-methyl-
+fb_tetraethoxysilane	Tetraethoxysilane	C78104	0	3874	SOLUTION (5% IN CCl4 FOR 3800-1330, 2% IN CS2 FOR 1330-600, AND 5% IN CCl4 FOR 600-250 CM^-^1) VS. SOLVENT	TETRAETHOXYSILANE
+fb_trans_3_hexene	trans-3-Hexene	C13269528	0	3343	SOLUTION (10% CCl4 FOR 3800-1330, 10% CS2 FOR 1330-460 CM^-^1)	trans-3-Hexene
+fb_tributylamine	Tributylamine	C102829	0	880	gas	Tributylamine
+fb_valeronitrile	Valeronitrile	C110598	0	2048	LIQUID	N-VALERONITRILE

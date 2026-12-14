@@ -102,7 +102,7 @@ def _region_has_specific(out, group, band):
 
 def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
            wavenumbers=None, opts=None, relatives=None, band_width=None,
-           band_shape=None):
+           band_shape=None, resolved=None):
     """Groups whose stated range covers `wavenumber`.
 
     A range covers a wavenumber when:
@@ -287,6 +287,9 @@ def lookup(wavenumber, category=None, raman_wns=None, spectrum="ir",
                     floor = floors[index] if index < len(floors) else (partner_floor or 0)
                     usable[index] = [wn for wn in row
                                      if relatives.get(wn) is None or relatives[wn] >= floor]
+                if group['id'] == 'oop_overtone':
+                    usable = [[wn for wn in row if relatives.get(wn, 0) > relatives.get(wavenumber, 0)
+                               and (resolved is None or {wavenumber, wn} <= resolved)] for row in usable]
             supported = distinct_matches(usable) is not None
             # Alternative windows corroborate the structure without granting
             # the paired priority of a specific multi-band signature. By

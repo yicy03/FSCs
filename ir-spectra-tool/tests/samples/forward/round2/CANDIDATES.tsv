@@ -1,0 +1,7 @@
+slug	name	aliases	classes	why
+fb_1_methylcyclohexene	1-Methylcyclohexene	1-methylcyclohexene|cyclohexene, 1-methyl-	alkene	trisubstituted alkene (R2C=CHR); directly probes the 820 +/- 20 wag rule from D1 so real trisubstituted alkenes still confirm after min_relative gating
+fb_methyl_isobutyrate	Methyl isobutyrate	methyl isobutyrate|propanoic acid, 2-methyl-, methyl ester	ester	branched gas-phase ester without C=C or O-H; negative control for both D1 (weak fingerprint bands must not confirm alkene) and D2 (strong C=O+C-O must not confirm alcohol)
+fb_1_pentyne	1-Pentyne	1-pentyne	alkyne	gas-phase terminal alkyne; tests D3 rule co-existence so ~3330 cm^-1 C#C-H stretch stays in alkyne evidence without false alcohol or amine confirmation
+fb_1_octyne	1-Octyne	1-octyne|octyne-1	alkyne	condensed-phase terminal alkyne (solution, 2905 pts); tests D3 in non-gas phase where C#C-H is narrower and lacks gas P/R splitting
+fb_cyclohexylamine	Cyclohexylamine	cyclohexylamine|cyclohexanamine	amine	real primary alicyclic amine (liquid neat); verifies D3 fix preserves genuine primary -NH2 amine recognition
+fb_cyclopentanol	Cyclopentanol	cyclopentanol	alcohol	real secondary cyclic alcohol without carbonyl; verifies D2 carbonyl mutual-exclusion preserves genuine alcohol confirmation

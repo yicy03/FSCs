@@ -1,0 +1,7 @@
+slug	name	aliases	classes	why
+fb_hexanenitrile	Hexanenitrile	hexanenitrile|capronitrile	nitrile	condensed-phase linear aliphatic nitrile (liquid); probes D4 C#N relative intensity in liquid phase alongside round1 gas-phase acrylonitrile
+fb_diphenyl_sulfoxide	Diphenyl sulfoxide	diphenyl sulfoxide|benzene, 1,1'-sulfinylbis-	sulfur,aromatic	aromatic sulfoxide (strong S=O ~1045 without SO2 pair); exercises untested sulfoxide_pattern rule + aromatic ring
+fb_1_nitropropane	1-Nitropropane	1-nitropropane|propane, 1-nitro-	nitro	non-aromatic primary nitroalkane; exercises aliphatic NO2 antisymmetric (~1550) and symmetric (~1380) pair without aromatic interference
+fb_phthalic_anhydride	Phthalic anhydride	phthalic anhydride|1,3-isobenzofurandione	anhydride,aromatic	conjugated cyclic aromatic anhydride in solid split mull; exercises untested anhydride coupled C=O doublet + ortho aromatic ring without triggering D2 alcohol
+fb_octanoyl_chloride	Octanoyl chloride	octanoyl chloride	acid_halide	aliphatic acyl chloride; exercises untested acid_halide (>1800 cm^-1 C=O) and serves as D1/D2 negative control against false ester/alkene/alcohol
+fb_1133_tetramethyldisiloxane	1,1,3,3-Tetramethyldisiloxane	1,1,3,3-tetramethyldisiloxane|disiloxane, 1,1,3,3-tetramethyl-	silicon	hydride-terminated siloxane; exercises untested silicon rules (Si-H ~2125 + Si-O-Si ~1060 + Si-CH3 ~1255) in one spectrum

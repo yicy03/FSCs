@@ -51,6 +51,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, fh.read(), "text/html; charset=utf-8")
         if path == "/api/health":
             return self._json({"status": "ok", "groups": len(__import__("irana").knowledge.GROUPS)})
+        if path == "/api/classes":
+            return self._json({key: {"label": spec["label"], "needs": spec["needs"]}
+                               for key, spec in interpret.expected_classes().items()})
         return self._send(404, "not found", "text/plain")
 
     def do_POST(self):
@@ -101,6 +104,16 @@ class Handler(BaseHTTPRequestHandler):
                     paths[name] = path
                 elif name == "tolerance":
                     tol = float((part.get_payload(decode=True) or b"").decode("utf-8"))
+                elif name == "expect":
+                    if "expect" in opts:
+                        raise ValueError("repeated expect field; use a comma-separated list")
+                    text = (part.get_payload(decode=True) or b"").decode("utf-8").strip()
+                    keys = [key.strip() for key in text.split(",")] if text else []
+                    known = interpret.expected_classes()
+                    for key in keys:
+                        if key not in known:
+                            raise ValueError(f"unknown expect class: {key!r}")
+                    opts["expect"] = list(dict.fromkeys(keys))
                 elif name in opts:
                     opts[name] = (part.get_payload(decode=True) or b"").decode("utf-8").strip().lower() in ("1", "true", "on", "yes")
                 else:

@@ -114,7 +114,7 @@ def test_so2_partners_do_not_promote_subtype_over_general_nh2_scissor():
 
 
 def test_phenol_rule_is_independent_of_a_sulfonamide_assignment():
-    rule = knowledge.DIAG['alcohol_type']['rules'][-1]
+    rule = next(rule for rule in knowledge.DIAG['alcohol_type']['rules'] if 'exclude_primary_signature' in rule)
     peaks = [dict(wavenumber=w,relative=r) for w,r in [(3220,.4),(1240,.8),(1615,.35)]]
     assigned = {3220:'oh_stretch',1615:'sulfonamide_nh2_bend'}
     assert interpret._rule_matches(rule,peaks,assigned=assigned)[0]

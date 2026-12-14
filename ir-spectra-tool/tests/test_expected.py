@@ -80,7 +80,7 @@ class CheckTests(unittest.TestCase):
                  for wn, rel in [(3636, 1.0), (1151, 0.6), (2960, 0.5)]]
         assignments = interpret.assign_bands(peaks)
         result = interpret.infer_structure(peaks, assignments)
-        check = interpret.check_expected(assignments, result, ["nitrile"])
+        check = interpret.check_expected(assignments, result, ["ketone"])
         self.assertEqual(check[0]["status"], "missing")
         self.assertEqual(check[0]["evidence"], [])
         # and the tool says what it does support instead
@@ -152,7 +152,7 @@ class CliTests(unittest.TestCase):
             capture_output=True, text=True, cwd=str(ROOT))
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("EXPECTED FUNCTIONAL GROUPS", out.stdout)
-        self.assertIn("MISSING", out.stdout)
+        self.assertRegex(out.stdout, r"nitrile \(C#N\)\s+INDETERMINATE")
 
 
 if __name__ == "__main__":

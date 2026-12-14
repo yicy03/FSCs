@@ -92,7 +92,7 @@ def test_names_cover_their_content():
                             ("sulfone", 1340, 1310), ("sulfonamide", 1340, 1340))
             else:
                 expected = (("sulfonate", 1200, 1140), ("sulfate", 1230, 1150),
-                            ("sulfone", 1165, 1135), ("sulfonamide", 1150, 1150))
+                            ("sulfone", 1165, 1130), ("sulfonamide", 1150, 1150))
             for label, lo, hi in expected:
                 # the book writes its ranges high-to-low, so compare the
                 # sorted pair

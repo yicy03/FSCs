@@ -104,12 +104,21 @@ def main():
     # ---------------------------------------------------------------- 3
     print()
     print("3. KNOWLEDGE BASE vs THE SOURCE BOOK")
+    # The source PDF may exist but be unreadable (macOS protects ~/Downloads),
+    # in which case opening it raises instead of the file being absent. Both
+    # cases mean the same thing here: this section cannot run.
+    text = None
     if os.path.exists(PDF):
-        import fitz
-        doc = fitz.open(PDF)
-        text = "\n".join(p.get_text() for p in doc)
-        text = (text.replace("\u2212", "-").replace("\u2013", "-")
-                    .replace("\u2014", "-"))
+        try:
+            import fitz
+            doc = fitz.open(PDF)
+            text = "\n".join(p.get_text() for p in doc)
+        except Exception as exc:  # noqa: BLE001
+            print("  SKIP  source PDF not readable at %s (%s)"
+                  % (PDF, type(exc).__name__))
+    if text is not None:
+        text = (text.replace("−", "-").replace("–", "-")
+                    .replace("—", "-"))
         mg = kb.KB.get("mineral_groups", {})
         missing = []
         for section in ("anion_stretching", "metal_oxygen"):
@@ -128,7 +137,7 @@ def main():
         for frag in ("Isolated BO3", "B(OH)4", "SO3", "Uranyl", "NH4",
                      "Polyphosphates", "Isolated octahedron"):
             check(frag in text, "Table 1.3 contains %r" % frag)
-    else:
+    elif not os.path.exists(PDF):
         print("  SKIP  source PDF not found at %s" % PDF)
 
     # ---------------------------------------------------------------- 4

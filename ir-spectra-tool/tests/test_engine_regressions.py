@@ -104,8 +104,9 @@ class Scoring(unittest.TestCase):
 
     def test_overtone_is_local_and_needs_the_correct_fundamental(self):
         self.assertIn("needs_also", candidate([1825], "oop_overtone"))
-        self.assertFalse(candidate([1780, 890], "oop_overtone")["broad"])
-        self.assertIn("vinylidene", candidate([1780, 890], "oop_overtone")["note"])
+        self.assertTrue(candidate([1780, 890], "oop_overtone")["broad"])
+        self.assertFalse(candidate([(1780, .2), (890, .7)], "oop_overtone")["broad"])
+        self.assertIn("vinylidene", candidate([(1780, .2), (890, .7)], "oop_overtone")["note"])
         def carbonyl_score(others):
             return next(h["score"] for h in knowledge.lookup(1715, wavenumbers=others) if h["group"]["id"] == "carbonyl")
         self.assertEqual(carbonyl_score([1715]), carbonyl_score([1715, 910, 1820]))
@@ -135,7 +136,7 @@ class StructuralRules(unittest.TestCase):
     def test_anhydride_evidence_and_local_alkene_suppression(self):
         self.assertFalse(any("anhydride" in f["conclusion"].lower() for f in readings(1846)))
         self.assertTrue(any("Possible acid halide" in s for s in topic("carbonyl type", 1825)))
-        self.assertFalse(any("acid halide" in s for s in topic("carbonyl type", 1825, 910)))
+        self.assertFalse(any("acid halide" in s for s in topic("carbonyl type", (1825, .2), (910, .7))))
         self.assertTrue(topic("carbonyl type", 1846, 1066))
         self.assertTrue(any("doublet" in s for s in topic("carbonyl type", 1846, 1750)))
         self.assertTrue(topic("alkene", 1740, 1240, 1647, 910))

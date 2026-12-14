@@ -1,0 +1,7 @@
+slug	name	aliases	classes	why
+fb_1_hexyne	1-Hexyne	1-hexyne	alkyne	terminal alkyne: the C-H and C#C bands must both be present, and the C#C band is weak in IR (Mayo Ch. 4 I.A)
+fb_acrylonitrile_gas	Acrylonitrile	2-propenenitrile	nitrile,alkene	nitrile next to an alkene; the two must be told apart
+fb_n_methylacetamide_gas	N-Methylacetamide	n-methylacetamide	amide	secondary amide: one N-H stretch only, so the list of unresolved windows must be honest about what is missing
+fb_propionic_acid	Propionic acid	propanoic acid	carboxylic_acid	carboxylic acid; the monomer and dimer forms differ and the tool must not read the dimer as the monomer
+fb_ethyl_acetate_gas	Ethyl acetate	ethyl acetate	ester	ester with a clear acyl C-O partner; the tool must not over-claim an ester from a carbonyl alone
+fb_ethyl_phenyl_acetate	Ethyl phenylacetate	benzeneacetic acid, ethyl ester	ester,aromatic	aromatic ester: ring evidence and the ester partner together

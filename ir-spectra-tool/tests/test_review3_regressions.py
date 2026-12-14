@@ -196,7 +196,7 @@ const vm=require('vm'),fs=require('fs'),elements={};
 const drawing=new Proxy({}, {get:()=>()=>{},set:()=>true});
 global.window={devicePixelRatio:1};
 global.document={getElementById:id=>elements[id] || (elements[id]={style:{},textContent:'old',innerHTML:'old',
- addEventListener(){},getContext(){return drawing;},clientWidth:800})};
+ addEventListener(){},querySelectorAll(){return [];},getContext(){return drawing;},clientWidth:800})};
 vm.runInThisContext(JSON.parse(fs.readFileSync(0,'utf8')));
 render({spectrum:[[1715,.2]],prep_notes:['new note'],findings:[],assignments:[],walkthrough:[]});
 const result=[elements.walkthrough.innerHTML,elements.findings.innerHTML,elements.assignBody.innerHTML,elements.prepNotes.textContent];

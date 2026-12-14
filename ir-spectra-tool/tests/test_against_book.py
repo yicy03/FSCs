@@ -21,8 +21,10 @@ sys.path.insert(0, ROOT)
 from irana import knowledge as kb        # noqa: E402
 from irana import interpret              # noqa: E402
 
-DEFAULT_PDF = ("/Users/chenyiyi/Downloads/Course Notes on the Interpretation of "
-               "Infrared and Raman Spectra - 2004 - Mayo.pdf")
+DEFAULT_PDF = "/Users/chenyiyi/ir-spectra-books/mayo.txt"
+# The extracted text layer of the same book. The PDF in ~/Downloads is
+# unreadable on this machine (macOS protects the Downloads folder), so the
+# text layer is the default source; pass --pdf to use a PDF instead.
 
 FAILS = []
 CHECKS = 0
@@ -40,12 +42,18 @@ def check(ok, label, detail=""):
 
 # ---------------------------------------------------------------- part A
 def load_source_text(pdf_path):
-    import fitz
-    doc = fitz.open(pdf_path)
-    chunks = []
-    for page in doc:
-        chunks.append(page.get_text())
-    text = "\n".join(chunks)
+    if pdf_path.lower().endswith(".pdf"):
+        import fitz
+        doc = fitz.open(pdf_path)
+        chunks = []
+        for page in doc:
+            chunks.append(page.get_text())
+        text = "\n".join(chunks)
+    else:
+        # The extracted text layer of the same book, for machines where the
+        # PDF itself is not readable.
+        with open(pdf_path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
     # normalise the bond glyphs and dashes the way the tables use them
     text = (text.replace("\x01", "-").replace("\x02", "=").replace("\x03", "~")
                 .replace("\x04", "#").replace("\x05", "*")
@@ -327,7 +335,7 @@ def verify_book_answers():
 
     # the vinyl overtone must not be reported as a carbonyl
     print("\n  Overtone handling:")
-    peaks = _fake_peaks([3084, 1647, 1825, 994, 910])
+    peaks = _peaks_with([(3084, .55), (1647, .55), (1825, .2), (994, .55), (910, .8)])
     res = interpret.infer_structure(peaks)
     texts = " ".join(f["conclusion"] for f in res)
     check("overtone" in texts, "the 1825 band is reported as the vinyl overtone, not a carbonyl")

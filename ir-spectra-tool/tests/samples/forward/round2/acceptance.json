@@ -1,0 +1,174 @@
+{
+ "round": "round2",
+ "detail": {
+  "fb_1_methylcyclohexene": {
+   "expect": [
+    "alkene"
+   ],
+   "verdicts": {
+    "acid_halide": "indeterminate",
+    "alcohol": "overlapped",
+    "aldehyde": "overlapped",
+    "alkane": "indeterminate",
+    "alkene": "band",
+    "alkyl_halide": "indeterminate",
+    "alkyne": "overlapped",
+    "amide": "overlapped",
+    "amine": "overlapped",
+    "anhydride": "overlapped",
+    "aromatic": "band",
+    "carboxylate": "overlapped",
+    "carboxylic_acid": "overlapped",
+    "ester": "overlapped",
+    "ether": "band",
+    "ketone": "overlapped",
+    "nitrile": "indeterminate",
+    "nitro": "overlapped",
+    "phosphorus": "indeterminate",
+    "silicon": "overlapped",
+    "sulfur": "overlapped"
+   }
+  },
+  "fb_methyl_isobutyrate": {
+   "expect": [
+    "ester"
+   ],
+   "verdicts": {
+    "acid_halide": "indeterminate",
+    "alcohol": "overlapped",
+    "aldehyde": "band",
+    "alkane": "indeterminate",
+    "alkene": "band",
+    "alkyl_halide": "indeterminate",
+    "alkyne": "missing",
+    "amide": "band",
+    "amine": "overlapped",
+    "anhydride": "band",
+    "aromatic": "overlapped",
+    "carboxylate": "overlapped",
+    "carboxylic_acid": "band",
+    "ester": "found",
+    "ether": "overlapped",
+    "ketone": "possible",
+    "nitrile": "indeterminate",
+    "nitro": "overlapped",
+    "phosphorus": "indeterminate",
+    "silicon": "overlapped",
+    "sulfur": "indeterminate"
+   }
+  },
+  "fb_1_pentyne": {
+   "expect": [
+    "alkyne"
+   ],
+   "verdicts": {
+    "acid_halide": "indeterminate",
+    "alcohol": "band",
+    "aldehyde": "missing",
+    "alkane": "indeterminate",
+    "alkene": "overlapped",
+    "alkyl_halide": "indeterminate",
+    "alkyne": "found",
+    "amide": "overlapped",
+    "amine": "overlapped",
+    "anhydride": "overlapped",
+    "aromatic": "overlapped",
+    "carboxylate": "overlapped",
+    "carboxylic_acid": "missing",
+    "ester": "missing",
+    "ether": "band",
+    "ketone": "missing",
+    "nitrile": "indeterminate",
+    "nitro": "overlapped",
+    "phosphorus": "indeterminate",
+    "silicon": "overlapped",
+    "sulfur": "overlapped"
+   }
+  },
+  "fb_1_octyne": {
+   "expect": [
+    "alkyne"
+   ],
+   "verdicts": {
+    "acid_halide": "indeterminate",
+    "alcohol": "band",
+    "aldehyde": "band",
+    "alkane": "indeterminate",
+    "alkene": "band",
+    "alkyl_halide": "indeterminate",
+    "alkyne": "found",
+    "amide": "band",
+    "amine": "band",
+    "anhydride": "band",
+    "aromatic": "band",
+    "carboxylate": "overlapped",
+    "carboxylic_acid": "band",
+    "ester": "band",
+    "ether": "band",
+    "ketone": "band",
+    "nitrile": "indeterminate",
+    "nitro": "overlapped",
+    "phosphorus": "indeterminate",
+    "silicon": "overlapped",
+    "sulfur": "overlapped"
+   }
+  },
+  "fb_cyclohexylamine": {
+   "expect": [
+    "amine"
+   ],
+   "verdicts": {
+    "acid_halide": "indeterminate",
+    "alcohol": "overlapped",
+    "aldehyde": "overlapped",
+    "alkane": "indeterminate",
+    "alkene": "band",
+    "alkyl_halide": "indeterminate",
+    "alkyne": "band",
+    "amide": "band",
+    "amine": "found",
+    "anhydride": "overlapped",
+    "aromatic": "band",
+    "carboxylate": "overlapped",
+    "carboxylic_acid": "overlapped",
+    "ester": "overlapped",
+    "ether": "band",
+    "ketone": "missing",
+    "nitrile": "indeterminate",
+    "nitro": "overlapped",
+    "phosphorus": "indeterminate",
+    "silicon": "overlapped",
+    "sulfur": "overlapped"
+   }
+  },
+  "fb_cyclopentanol": {
+   "expect": [
+    "alcohol"
+   ],
+   "verdicts": {
+    "acid_halide": "indeterminate",
+    "alcohol": "found",
+    "aldehyde": "band",
+    "alkane": "indeterminate",
+    "alkene": "band",
+    "alkyl_halide": "indeterminate",
+    "alkyne": "overlapped",
+    "amide": "band",
+    "amine": "overlapped",
+    "anhydride": "band",
+    "aromatic": "band",
+    "carboxylate": "overlapped",
+    "carboxylic_acid": "band",
+    "ester": "band",
+    "ether": "overlapped",
+    "ketone": "band",
+    "nitrile": "indeterminate",
+    "nitro": "overlapped",
+    "phosphorus": "indeterminate",
+    "silicon": "overlapped",
+    "sulfur": "indeterminate"
+   }
+  }
+ },
+ "overclaims": []
+}

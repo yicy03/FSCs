@@ -3,10 +3,12 @@
 Every rule here traces back to the May/Miller/Hannah course notes; the source
 table or chapter is carried in each result so the reasoning stays auditable.
 """
+from typing import NamedTuple
+
 from . import minerals as mineral_mod
 from . import knowledge as kb
 from . import preprocess as prep
-from .peakfind import find_peaks, detect_orientation
+from .peakfind import NOISE_FLOOR_MULTIPLE, _estimate_noise, find_peaks, detect_orientation
 
 import numpy as np
 
@@ -26,8 +28,23 @@ def _has(peaks, lo, hi, tol=8.0):
 
 
 def _ring_supported(peaks, tol):
-    ring_bands = _band_matches(peaks, 1570, 1610, tol) + _band_matches(peaks, 1490, 1510, tol)
-    return any(p["relative"] >= 0.08 for p in ring_bands) or (bool(ring_bands) and _has(peaks, 3010, 3110, tol))
+    upper = _band_matches(peaks, 1570, 1610, tol)
+    lower = _band_matches(peaks, 1490, 1510, tol)
+    if any(p['relative'] >= 0.08 for p in upper + lower):
+        return True
+    resolved = [peak for peak in peaks if peak.get('above_noise')]
+    if not _has(resolved, 3010, 3110, tol):
+        return False
+    modes = [_band_matches(resolved, *window, 0) for window in ((1588, 1612), (1568, 1592), (1460, 1510))]
+    return any(any(abs(first['wavenumber'] - second['wavenumber']) > tol for first in band for second in other)
+               for index, band in enumerate(modes) for other in modes[index + 1:])
+
+
+def _olefin_witness(peak, peaks, tol):
+    if peak['relative'] >= 0.25:
+        return True
+    return peak.get('above_noise', True) and (1630 <= peak['wavenumber'] <= 1680 or
+            any(band.get('above_noise', True) for band in _band_matches(peaks, 3010, 3110, tol)))
 
 
 def _wn_text(wn):
@@ -52,24 +69,39 @@ def _strength_label(rel, intensity_hint):
     return measured
 
 
+def _width_shape(width):
+    if not width:
+        return 'unknown'
+    return 'sharp' if width < 22 else 'blunt' if width < 55 else 'broad'
+
+
 def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, assigned=None):
     """Return distinct witnesses for each required band, plus optional support."""
     widths = widths or {}
     tol = rule.get("tolerance", tol)
-    if set(rule.get("exclude_assigned", ())).intersection((assigned or {}).values()):
+    assigned = assigned or {}
+
+    def groups_at(wn):
+        groups = assigned.get(wn, ())
+        return (groups,) if isinstance(groups, str) else groups
+
+    excluded = rule.get('exclude_assigned')
+    if excluded and any(group in groups_at(wn) for wn in assigned for group in excluded):
         return False, []
     if any(_band_matches(peaks, *window, tol) for window in rule.get("exclude", [])):
         return False, []
     for lo, hi, floor in rule.get("exclude_significant", []):
         if any(p["relative"] >= floor for p in _band_matches(peaks, lo, hi, tol)):
             return False, []
-    if rule.get("single_amide_nh") and sum(group == "nh_stretch" for wn, group in (assigned or {}).items()
+    if rule.get("single_amide_nh") and sum("nh_stretch" in groups_at(wn) for wn in assigned
                                            if 3150 <= wn <= 3550) != 1:
         return False, []
     if rule.get("nh_count") is not None and len({p["wavenumber"] for p in _band_matches(peaks, 3150, 3500, tol)}) != rule["nh_count"]:
         return False, []
-    if rule.get("no_olefin_oop") and any(_band_matches(peaks, *window, tol) for window in
-            ((885, 895), (905, 915), (960, 970), (985, 995))):
+    if rule.get("no_olefin_oop") and any(
+            p["relative"] >= 0.08 and p.get("above_noise", True)
+            for window in ((885, 895), (905, 915), (960, 970), (985, 995))
+            for p in _band_matches(peaks, *window, tol)):
         return False, []
     windows = [rule["strong_band"]] if "strong_band" in rule else [[w] for w in rule.get("bands", [])]
     if not windows:
@@ -82,17 +114,39 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     options = []
     primary_exclusion = rule.get("exclude_primary_signature")
     blocked_primary = set()
+    for category, indices in rule.get('exclude_explained_primary', {}).items():
+        for signature in kb.DIAG[category]['rules']:
+            ok, _ = _rule_matches(signature, peaks, tol, widths=widths, assigned=assigned)
+            if ok:
+                for index in indices:
+                    blocked_primary.update(p['wavenumber'] for p in _band_matches(
+                        peaks, *signature['bands'][index], signature.get('tolerance', tol)))
     if primary_exclusion and _rule_matches(primary_exclusion, peaks, tol)[0]:
-        blocked_primary = {p["wavenumber"] for p in _band_matches(
-            peaks, *primary_exclusion["bands"][0], primary_exclusion.get("tolerance", tol))}
+        blocked_primary.update(p["wavenumber"] for p in _band_matches(
+            peaks, *primary_exclusion["bands"][0], primary_exclusion.get("tolerance", tol)))
     for index, alternatives in enumerate(windows + optional):
         hits = {p["wavenumber"]: p for window in alternatives for p in _band_matches(peaks, *window, tol)
                 if not rule.get("require_above_noise") or p.get("above_noise")}
         if index == 0:
             hits = {wn: p for wn, p in hits.items() if wn not in blocked_primary}
+            if rule.get('isolated_in'):
+                neighbours = {p['wavenumber'] for p in _band_matches(peaks, *rule['isolated_in'], 0)
+                              if p.get('above_noise')}
+                hits = {wn: p for wn, p in hits.items() if neighbours == {wn}
+                        and 0 < (widths.get(wn) or 0) < rule['max_primary_width']}
+            if rule.get('competing_carbonyl'):
+                rivals = [p for p in _band_matches(peaks, *rule['competing_carbonyl'], 0)
+                          if p.get('above_noise') and p['wavenumber'] not in overtones]
+                hits = {wn: p for wn, p in hits.items() if not any(
+                    rival['relative'] >= p['relative'] and rival['wavenumber'] - wn >
+                    max(tol, ((widths.get(wn) or 0) + (widths.get(rival['wavenumber']) or 0)) / 2)
+                    for rival in rivals)}
+        shapes = rule.get('band_shapes', {}).get(str(index))
+        if shapes:
+            hits = {wn: p for wn, p in hits.items() if _width_shape(widths.get(wn)) in shapes}
         group = rule.get("assigned_groups", {}).get(str(index))
         if group:
-            hits = {wn: p for wn, p in hits.items() if assigned and assigned.get(wn) == group}
+            hits = {wn: p for wn, p in hits.items() if group in groups_at(wn)}
         # A complete multi-band signature can support a structural candidate
         # without forcing its group to win the assignment of a shared band.
         supported_group = rule.get("supported_groups", {}).get(str(index))
@@ -104,9 +158,12 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
                                    band_width=widths.get(wn)))}
         compatible = rule.get("compatible_assignment", {}).get(str(index))
         if compatible and assigned:
-            hits = {wn: p for wn, p in hits.items() if assigned.get(wn, compatible) == compatible}
+            hits = {wn: p for wn, p in hits.items() if wn not in assigned or compatible in groups_at(wn)}
         if rule.get("no_carbonyl") or (index == 1 and rule.get("require_c_c")):
             hits = {wn: p for wn, p in hits.items() if wn not in carbonyl}
+        if rule.get('require_c_c'):
+            hits = {wn: p for wn, p in hits.items() if (p.get('above_noise', True) if index == 0
+                                                        else _olefin_witness(p, peaks, tol))}
         if index == 0 and rule.get("no_overtone"):
             hits = {wn: p for wn, p in hits.items() if wn not in overtones}
         if index == 0 and (rule.get("count") is not None or rule.get("strong_fraction") is not None):
@@ -125,6 +182,11 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
         else:
             partner_floors = rule.get("partner_min_relative") or []
             floor = partner_floors[index - 1] if index - 1 < len(partner_floors) else 0
+            if index > len(partner_floors):
+                if rule.get('pattern'):
+                    hits = {wn: p for wn, p in hits.items() if p.get('above_noise', True) or p['relative'] >= 0.25}
+                elif group == 'nh_stretch' or index in (rule.get('broader_than_primary') or []):
+                    hits = {wn: p for wn, p in hits.items() if p.get('above_noise', True)}
         ceiling = rule.get("max_relative", 1)
         if index == 0 and rule.get("intensity") == "weak":
             hits = {wn: p for wn, p in hits.items() if p["relative"] < 0.25}
@@ -187,11 +249,15 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
     if rule.get("split_primary"):
         anchor = matched[0][0]["wavenumber"]
         radius = (widths.get(anchor) or 0) / 2
-        lobes = [peak for peak in peaks if 0 < abs(peak["wavenumber"] - anchor) <= radius
-                 and peak["relative"] >= rule["min_relative"]]
+        region = _band_matches(peaks, *rule['bands'][0], tol) if rule.get('terminal_stretch') else peaks
+        lobes = [peak for peak in region
+                 if 0 < abs(peak["wavenumber"] - anchor) <= radius and peak["relative"] >= rule["min_relative"]
+                 and (not rule.get('require_above_noise') or peak.get('above_noise'))]
         if not lobes:
             return False, []
         matched[0].extend(lobes)
+        if rule.get('resolved_contour') and not all(any(p.get('above_noise') for p in group) for group in matched):
+            return False, []
     if rule.get("exclude_carbonate") and mineral_mod.family_of_peaks(peaks) == "carbonate":
         return False, []
     # a rule may be excluded by a SIGNATURE: a set of bands that together
@@ -266,7 +332,15 @@ def check_expected(assignments, findings, expect):
         asserted = [f for f in findings if key in classes_of(f)]
         strong = [f for f in asserted if f.get("confidence") in ("high", "medium")]
         evidence, overlapped, missing, seen_bands = [], [], [], set()
+        ambiguous_marker = False
         for a in assignments or []:
+            for note in a.get('structure_notes', ()):
+                group = note.get('group')
+                if group in spec['groups'] and not any(c['group_id'] == group for c in a['candidates']):
+                    name = next(g['name'] for g in kb.GROUPS if g['id'] == group)
+                    if (a['wavenumber'], name) not in seen_bands:
+                        evidence.append(dict(wavenumber=a['wavenumber'], name=name, relative=a['relative'], needs_also=[]))
+                        seen_bands.add((a['wavenumber'], name))
             for c in a["candidates"]:
                 if c["group_id"] not in spec["groups"]:
                     continue
@@ -277,7 +351,11 @@ def check_expected(assignments, findings, expect):
                 needs = c.get("needs_also") or []
                 row = {"wavenumber": a["wavenumber"], "name": c["name"],
                        "relative": a.get("relative", 0.0), "needs_also": needs}
-                (evidence if not c.get("broad") else overlapped).append(row)
+                corroborated = any(note.get('group') == c['group_id'] for note in a.get('structure_notes', ()))
+                rivals = spec.get('ambiguous_markers', {}).get(c['group_id'], ())
+                if c.get('broad') and any(other['group_id'] in rivals and not other.get('broad') for other in a['candidates']):
+                    ambiguous_marker = True
+                (evidence if not c.get("broad") or corroborated else overlapped).append(row)
                 for window in needs:
                     missing.append("%d-%d" % (min(window), max(window)))
         # the strongest bands first, and only as many as a reader can use
@@ -288,6 +366,10 @@ def check_expected(assignments, findings, expect):
             status = "found"
         elif asserted:
             status = "possible"
+        elif spec.get('unconfirmed_status'):
+            status = spec['unconfirmed_status']
+        elif ambiguous_marker and not evidence:
+            status = 'indeterminate'
         elif evidence:
             status = "band"
         elif spec.get("without_evidence"):
@@ -305,6 +387,7 @@ def check_expected(assignments, findings, expect):
                 classes = classes_of(f)
                 if classes and key not in classes:
                     competing.append(f["conclusion"])
+        window_note = next((f['conclusion'] for f in findings if f.get('window_for') == key), None)
         out.append({
             "class": key,
             "label": spec["label"],
@@ -315,6 +398,7 @@ def check_expected(assignments, findings, expect):
             "needs": spec["needs"],
             **({"conclusion": spec["verdict_notes"][status]}
                if status in spec.get("verdict_notes", {}) else {}),
+            **({'conclusion': window_note} if window_note and status != 'found' else {}),
             "findings": [f["conclusion"] for f in asserted],
             "competing": competing,
         })
@@ -322,8 +406,9 @@ def check_expected(assignments, findings, expect):
 
 
 def _ir_demotions(peak, tol):
+    """A line too weak even for an advisory must still be vetoed."""
     return {rule["demote_ir"]: rule["then"] for rule in kb.DIAG.get("strength_and_shape", {}).get("rules", [])
-            if "demote_ir" in rule and _rule_matches(rule, [peak], tol)[0]}
+            if "demote_ir" in rule and _rule_matches({**rule, 'min_relative': 0}, [peak], tol)[0]}
 
 
 def _demote_all_but_best(candidates):
@@ -335,6 +420,7 @@ def _demote_all_but_best(candidates):
     reliable = [c for c in candidates if not c["broad"]]
     for i, c in enumerate(reliable):
         if i > 0:
+            c["alternative"] = True
             c["broad"] = True
             c["caution"] = ("another group is a better match for this band; on "
                             "its own this band does not identify the group "
@@ -391,10 +477,11 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
     # its PARTNER band is a real absorption and not a weak band that merely
     # falls in the window (Mayo Ch. 9 III.A.1: both NO2 stretches are strong)
     all_relatives = {p["wavenumber"]: p.get("relative", 1.0) for p in peaks}
+    resolved = {p['wavenumber'] for p in peaks if p.get('above_noise', True)}
     for p in peaks:
         hits = kb.lookup(p["wavenumber"], spectrum=spectrum,
                          wavenumbers=all_wns, opts=opts,
-                         relatives=all_relatives,
+                         relatives=all_relatives, resolved=resolved,
                          band_width=widths.get(p["wavenumber"]),
                          band_shape=(shapes.get(p["wavenumber"]) or {}).get("shape"))
         entry = {
@@ -501,7 +588,6 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
         # cannot identify a group (Mayo Ch. 9: "finding a band at the expected
         # frequency is not adequate evidence for the presence of the group"),
         # so every other candidate becomes a possibility.
-        _demote_all_but_best(entry["candidates"])
 
         # A band at or under the noise cannot be a RELIABLE reading of any
         # group. The knowledge base already says so for the carbonyl ("a weak
@@ -547,6 +633,7 @@ def assign_bands(peaks, raman_peaks=None, tol=6.0, spectrum="ir", opts=None,
         # mineral anion and metal-oxygen bands live in the fingerprint region.
         # In an organic spectrum they are only "possible": their narrow
         # windows would otherwise outrank the organic groups.
+        _demote_all_but_best(entry["candidates"])
         for m in _mineral_hits(p["wavenumber"]):
             cand = {
                 "group_id": m["id"],
@@ -662,8 +749,77 @@ def _acid_envelope(x, y, orientation):
             and min(left, right) > baseline + 0.25 * height)
 
 
+def _covers_trace(x, lo, hi):
+    """Require both endpoints and samples fine enough to resolve a 22 cm-1 band."""
+    if not len(x) or x[0] > lo or x[-1] < hi:
+        return False
+    section = x[x.searchsorted(lo, side="right") - 1:x.searchsorted(hi) + 1]
+    return np.all(np.diff(section) <= 11)
+
+
+def _prominence_width(x, y, centre, prominence):
+    """Width between the two interpolated half-prominence crossings."""
+    i = int(np.argmin(abs(x - centre)))
+    level = y[i] - prominence / 2
+    left = np.flatnonzero(y[:i] <= level)
+    right = np.flatnonzero(y[i + 1:] <= level)
+    if not len(left) or not len(right) or prominence <= 0:
+        return 0
+
+    def crossing(a, b):
+        return x[a] + (x[b] - x[a]) * (level - y[a]) / (y[b] - y[a])
+
+    a, b = left[-1], i + 1 + right[0]
+    return crossing(b, b - 1) - crossing(a, a + 1)
+
+
+def _amine_witnesses(trace, peaks, assigned, phase, prominence):
+    """Only this diagnostic can use the local X-H contour; global peaks stay independent."""
+    rule = kb.KB["trace_patterns"]["alkyl_amine"]
+    ok, matched = _rule_matches(rule, peaks, assigned=assigned)
+    if not ok:
+        return None
+    x, y = trace["x"], trace["y"]
+    if not _covers_trace(x, 3200, 3500):
+        return None
+    region = (x >= 3200) & (x <= 3500)
+    sx, sy = x[region], y[region]
+    local = find_peaks(sx, sy, orientation="absorbance", prominence=prominence)
+    # The high-side flank lies outside the alkyl N-H search window. A smooth
+    # digitized contour can have vanishing second differences even with noise.
+    noise = max(_shape_context(sx, sy, "absorbance")["noise"], _estimate_noise(sy[sx > 3400]))
+    stretch = []
+    for p in local:
+        wn, prom = p["wavenumber"], p["prominence"]
+        if prom <= 0 or prom < NOISE_FLOOR_MULTIPLE * noise:
+            continue
+        width = _prominence_width(sx, sy, wn, prom)
+        if width >= 22 and 3250 <= wn - width / 2 and wn + width / 2 <= 3400:
+            stretch.append(p)
+    if len(stretch) != 1:
+        return None
+    witnesses = [stretch, *matched]
+    low_ch = [p for p in _band_matches(peaks, 2800, 2837, 0) if p.get("above_noise")]
+    if phase != "gas":
+        if low_ch:
+            return rule["tentative"], "low", witnesses + [[max(low_ch, key=lambda p: p["relative"])]]
+        return None
+    wag = [p for p in _band_matches(peaks, 665, 910, 0) if p.get("above_noise")
+           and _prominence_width(x, y, p["wavenumber"], p["prominence"]) >= 55]
+    if not wag:
+        return None
+    witnesses.append([max(wag, key=lambda p: p["prominence"])])
+    scissor = [p for p in _band_matches(peaks, 1590, 1650, 0) if p.get("above_noise")
+               and "nh2_scissor" in assigned.get(p["wavenumber"], ())]
+    if scissor:
+        return rule["primary"], "medium", witnesses + [[max(scissor, key=lambda p: p["relative"])]]
+    if low_ch and 3310 <= stretch[0]["wavenumber"] <= 3350:
+        return rule["secondary"], "medium", witnesses + [[max(low_ch, key=lambda p: p["relative"])]]
+    return None
+
+
 def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
-                    widths=None, acid_envelope=None):
+                    widths=None, acid_envelope=None, trace=None, local_prominence=None):
     """Structural conclusions following the book's diagnostic logic."""
     opts = opts or {}
     widths = widths or {}
@@ -705,19 +861,28 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         if ambiguous:
             conclusion = "Alternative substitution pattern (shared C=C band): " + conclusion
         confidence = rule.get("confidence", "high") if len(wns) > 1 and not ambiguous else "low"
-        if confidence == "high" and any(assigned.get(bands[0]["wavenumber"]) != group
+        if confidence == "high" and any(group not in assigned.get(bands[0]["wavenumber"], ())
                 for group, bands in zip(rule.get("high_assigned_groups", []), matched)):
             confidence = "medium"
         add(category.replace("_", " "), conclusion, confidence)
         for assignment in assignments or []:
             if assignment["wavenumber"] in wns:
-                assignment["structure_notes"].append({"then": conclusion, "bands": wns})
+                note = {"then": conclusion, "bands": wns}
+                for index, witnesses in enumerate(matched):
+                    structural = rule.get('structural_groups', {}).get(str(index))
+                    if structural and any(p['wavenumber'] == assignment['wavenumber'] for p in witnesses):
+                        note['group'] = structural
+                    group = rule.get('assigned_groups', {}).get(str(index)) or rule.get('compatible_assignment', {}).get(str(index))
+                    if any(p['wavenumber'] == assignment['wavenumber'] for p in witnesses) and any(
+                            c['group_id'] == group and c.get('alternative') for c in assignment['candidates']):
+                        note['group'] = group
+                assignment["structure_notes"].append(note)
 
     readings = assignments
     if readings is None:
         readings = assign_bands(peaks, tol=tol, spectrum=spectrum, opts=opts, widths=widths)
-    assigned = {a["wavenumber"]: c["group_id"] for a in readings
-                for c in a["candidates"] if not c["broad"]}
+    assigned = {a['wavenumber']: groups for a in readings if (groups := {
+        c['group_id'] for c in a['candidates'] if not c['broad'] or c.get('alternative')})}
     for assignment in assignments or []:
         assignment["structure_notes"] = []
     positions = [p["wavenumber"] for p in peaks]
@@ -728,16 +893,19 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     # envelope of a ketone came to be read as the overtone of a noise band
     # near 900 cm^-1 (the case the knowledge base itself documents).
     relatives = {p["wavenumber"]: p.get("relative", 1.0) for p in peaks}
+    resolved = {p['wavenumber'] for p in peaks if p.get('above_noise', True)}
     overtones = {}
     for wn in positions:
         for hit in kb.lookup(wn, category="overtone", wavenumbers=positions, opts=opts,
-                             relatives=relatives):
+                             relatives=relatives, resolved=resolved):
             if hit["group"]["id"] == "oop_overtone" and hit["supported"]:
                 overtones[wn] = hit["range"]
     carbonyl_peaks = [p for p in peaks if spectrum != "ir" or "carbonyl" not in _ir_demotions(p, tol)]
     carbonyl = set()
     contour = False
     amide_partners = set()
+    amide_nh = set()
+    chelated_pairs = set()
     if acid_envelope is None:
         # Peak lists have no continuum. Require a separate strong maximum near 3000.
         acid_envelope = any(p["relative"] >= 0.6 for p in _band_matches(peaks, 2950, 3050, tol))
@@ -751,17 +919,30 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             ok, matched = _rule_matches(rule, carbonyl_peaks, tol, overtones=overtones,
                                         widths=widths, assigned=assigned)
             if ok:
+                if rule.get('chelated_oh'):
+                    chelated_pairs.add((matched[2][0]['wavenumber'], matched[1][0]['wavenumber']))
                 for group in matched[:rule.get("carbonyl_bands", 1)]:
                     carbonyl.update(p["wavenumber"] for p in group)
                 contour |= rule.get("contour", False)
                 if rule.get("amide_pair"):
                     amide_partners.update(p["wavenumber"] for p in matched[1])
+                    for index, group in rule['assigned_groups'].items():
+                        if group == 'nh_stretch':
+                            amide_nh.update(p['wavenumber'] for p in matched[int(index)])
     aromatic = None
     aromatic_patterns = []
     olefin_patterns = {}
     # An out-of-plane band alone is nonspecific. A weak ring stretch can
     # corroborate it if an aromatic C-H stretch is also resolved.
     ring_supported = _ring_supported(peaks, tol)
+    terminal_bands = set()
+    for rule in kb.DIAG['alkyne_type']['rules']:
+        if not rule.get('terminal_stretch') or rule.get('spectrum') != spectrum or rule.get('phase', opts.get('phase')) != opts.get('phase'):
+            continue
+        ok, matched = _rule_matches(rule, peaks, tol, widths=widths, assigned=assigned)
+        if ok:
+            terminal_bands.update(p['wavenumber'] for p in matched[rule.get('terminal_index', 0)])
+    occupied_xh = terminal_bands | amide_nh
     for category, block in kb.DIAG.items():
         for rule in block["rules"]:
             if rule.get("spectrum", spectrum) != spectrum:
@@ -770,15 +951,22 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                 continue
             if rule.get("requires_acid_envelope") and not acid_envelope:
                 continue
-            available = peaks if category not in ("nitrogen_oxygen", "carboxylate_nitro", "amine_type") else [
+            available = peaks if category not in ("nitrogen_oxygen", "carboxylate_nitro", "amine_type", "alkene_substitution") else [
                 p for p in peaks if p["wavenumber"] not in amide_partners]
             if category in carbonyl_categories:
                 available = carbonyl_peaks
             if rule.get("demote_ir") and spectrum != "ir":
                 continue
+            if rule.get('check_alcohol_conflicts') and occupied_xh:
+                available = [p for p in available if p['wavenumber'] not in occupied_xh]
             ok, matched = _rule_matches(rule, available, tol, carbonyl, overtones,
                                        widths=widths, assigned=assigned)
             if not ok:
+                continue
+            if (rule.get('check_alcohol_conflicts') and any(p['relative'] >= 0.55 for p in _band_matches(peaks, 1650, 1855, 0))
+                    and not (ring_supported and any(oh == matched[0][0]['wavenumber'] and acyl != matched[1][0]['wavenumber']
+                                                    for oh, acyl in chelated_pairs))):
+                add('alcohol overlap', 'O-H and C-O in the presence of a strong carbonyl do not establish a separate alcohol (Mayo Ch. 6 IV.A-B; Ch. 7 Table 7.2).', 'advisory')
                 continue
             if category == "aromatic_substitution":
                 if not ring_supported:
@@ -795,7 +983,13 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     for patterns in olefin_patterns.values():
         ambiguous = len({rule["alkene_pattern"] for rule, _ in patterns}) > 1
         for rule, matched in patterns:
-            record("alkene_substitution", rule, matched, ambiguous)
+            shared_wag = (
+                (rule['alkene_pattern'] == 'cis' and ring_supported)
+                or (rule['alkene_pattern'] == 'trisubstituted'
+                    and (ring_supported or (matched[1][0]['relative'] < 0.25
+                                            and matched[1][0]['wavenumber'] < 1665 - tol)))
+            )
+            record("alkene_substitution", {**rule, 'confidence': 'low'} if shared_wag else rule, matched, ambiguous)
     if aromatic:
         _, rule, matched = aromatic
         same_band = [pattern for pattern in aromatic_patterns
@@ -836,12 +1030,16 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     # One blunt band => hydroxyl or secondary amine.
     xh = [a for a in (assignments or [])
           if 3150 <= a["wavenumber"] <= 3500 and a.get("relative", 1) >= 0.15]
-    if len(xh) >= 2:
+    scissoring = any(p['relative'] >= 0.04 and 'nh2_scissor' in assigned.get(p['wavenumber'], ())
+                     for p in _band_matches(peaks, 1590, 1650, 0))
+    if len(xh) == 2 and not terminal_bands and scissoring:
         add("3300 cm^-1 band shape",
             "Two bands in 3150-3500 cm^-1 (%s cm^-1) form the doublet of a "
             "primary -NH2 group: the two N-H bonds give a symmetric and an "
             "antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1)."
             % ", ".join(_wn_text(a["wavenumber"]) for a in xh), "medium")
+    elif len(xh) >= 2:
+        add('3300 cm^-1 band shape', 'A split X-H contour alone does not establish a primary -NH2 doublet; check the NH2 scissoring band (Mayo Ch. 6 V.E).', 'advisory')
     elif len(xh) == 1:
         band = xh[0]
         shape = (band.get("shape") or {}).get("shape")
@@ -854,7 +1052,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                 "and N-H bands near here; look for the C#C partner near "
                 "2100-2260 cm^-1 (Ning Ch. 5.5.1.1)." % (_wn_text(wn), width),
                 "medium")
-        elif shape in ("blunt", "broad"):
+        elif shape in ("blunt", "broad") and wn not in terminal_bands:
             add("3300 cm^-1 band shape",
                 "A single %s band at %s cm^-1 (FWHM %s cm^-1) points to an "
                 "associated O-H (confirm with the C-O band in 1050-1250 "
@@ -867,16 +1065,20 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
              any(hit["group"]["id"] == "ch_sp"
                  for hit in kb.lookup(wn, category="C-H stretch", opts=opts)))]
     below = [wn for wn in positions if 2800 <= wn < 3000]
+    cc_support = [p for p in _band_matches(peaks, 1630, 1680, tol)
+                  if p['wavenumber'] in resolved and p['wavenumber'] not in carbonyl]
+    unsaturated = terminal_bands or ring_supported or any(_olefin_witness(p, peaks, tol) for p in cc_support)
     if above and below:
         add("hybridisation",
             "Bands above 3000 (%s cm^-1) and below 3000 (%s cm^-1) are consistent with both sp2/sp and "
             "sp3 C-H; 3000 cm^-1 is the dividing line (Ch. 2, Ch. 3 I.A)."
             % (", ".join(_wn_text(b) for b in above),
                ", ".join(_wn_text(b) for b in below)),
-            "high")
+            "high" if unsaturated else "low")
 
     for wn, band in overtones.items():
-        add("overtone check", "Band at %s cm^-1: %s" % (_wn_text(wn), band["note"]), "high")
+        add("overtone check", ("Band" if cc_support else "Possible band assignment") +
+            " at %s cm^-1: %s" % (_wn_text(wn), band["note"]), "high" if cc_support else "low")
 
     # ---- methyl on a heteroatom (Table 2.4) ----
     # The CH3 umbrella deformation is the reference band; other C-H bends in
@@ -998,6 +1200,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     has_free_oh = any(p["wavenumber"] > 3600 for p in peaks) and \
         any(1040 <= p["wavenumber"] <= 1100 for p in peaks)
     has_silicon_methyl = any(f["topic"] == "silicon methyl" for f in findings)
+    siloxane_overlap = all(any(p.get('above_noise') for p in _band_matches(peaks, *window, 0))
+                           for window in ((2935, 2985), (1245, 1275), (1000, 1100), (790, 810)))
     fam_hits = [] if (opts.get("phase") == "gas" or has_silicon_methyl or has_ch_pair or has_ch_stretch or has_sh or has_aromatic_ring
                       or has_carbonyl or has_free_oh or has_polar_double_bond
                       ) else mineral_mod.identify(peaks)
@@ -1053,6 +1257,9 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         confidence = ("medium" if f["combined"] < 0.8 else "high") if has_pattern else "medium"
         if gap is not None and gap < 0.15:
             confidence = "low"
+        if siloxane_overlap:
+            text += ' The fingerprint also overlaps the methylsiloxane deformation, Si-O-Si stretch and rocking pattern; check elemental composition.'
+            confidence = 'low'
         add("mineral family", text, confidence)
 
     # ---- the 1550 cm^-1 three-way discrimination (Ch. 8 I.D.2b) ----
@@ -1071,26 +1278,47 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     # Mayo Ch. 8 puts the amide C=O at 1650, so any established carbonyl in
     # this window suppresses the olefin reading.
     olefin_bands = [p for p in _band_matches(peaks, 1630, 1680, tol)
-                    if p["wavenumber"] not in carbonyl]
+                    if p["wavenumber"] not in carbonyl and p['wavenumber'] not in amide_partners]
+    sp2_ch = any(p['wavenumber'] in resolved for p in _band_matches(peaks, 3010, 3110, tol))
     strong_olefin = [p for p in olefin_bands if p["relative"] >= 0.25]
-    weak_olefin = [p for p in olefin_bands if p["relative"] < 0.25]
+    weak_olefin = [p for p in olefin_bands if 0.03 <= p["relative"] < 0.25]
+    if olefin_bands:
+        oop = [p for p in peaks if p["relative"] >= 0.08 and p.get('above_noise', True)]
+
+        def reliable_group(bands, group):
+            positions = {band['wavenumber'] for band in bands}
+            return any(a['wavenumber'] in positions and any(c['group_id'] == group and not c['broad']
+                       for c in a['candidates']) for a in readings)
+
     if strong_olefin:
+        # When an aromatic ring is supported, 3010-3110 and 650-730 / 795-840
+        # overlap aromatic C-H stretching and out-of-plane bends; require
+        # independent vinyl/vinylidene/trans or shifted terminal =CH2 wag evidence.
+        strong_wag = (
+            (reliable_group(oop, 'oop_vinyl_terminal')
+             and (reliable_group(strong_olefin, 'cc_stretch')
+                  or (sp2_ch and not reliable_group(strong_olefin, 'nh2_scissor')
+                      and not reliable_group(strong_olefin, 'amide_II'))))
+            or (sp2_ch and any(
+                (rule['alkene_pattern'] in ('vinyl', 'vinylidene', 'trans')
+                 or (not ring_supported and rule['alkene_pattern'] == 'cis'))
+                for p in strong_olefin
+                for rule, _ in olefin_patterns.get(p['wavenumber'], ())))
+        )
         add("alkene",
             "Possible C=C stretch; the medium-to-strong band at %s cm^-1 points to a vinyl, cis or "
             "vinylidene olefin (Ch. 3 II.A)."
-            % ", ".join(str(int(b["wavenumber"])) for b in strong_olefin), "medium")
+            % ", ".join(str(int(b["wavenumber"])) for b in strong_olefin),
+            'medium' if strong_wag else 'low')
     elif weak_olefin:
-        oop = [p for p in peaks if p["relative"] >= 0.08]
         # The KB includes substituent-shifted terminal =CH2 wags (e.g. 942
         # for methacrylate). Reuse a reliable assignment instead of requiring
         # every terminal wag to lie in the unsubstituted 910/990 windows.
-        shifted_terminal = (any(assigned.get(p["wavenumber"]) == "cc_stretch"
-                                and p["relative"] >= 0.04 for p in weak_olefin)
-                            and any(assigned.get(p["wavenumber"]) == "oop_vinyl_terminal"
-                                    for p in oop))
-        paired = (any(p["relative"] >= 0.04 for p in weak_olefin)
-                  and (_has(oop, 885, 915, tol) or _has(oop, 960, 995, tol)
-                       or shifted_terminal))
+        anchors = [p for p in weak_olefin if p['relative'] >= 0.04 and _olefin_witness(p, peaks, tol)]
+
+        shifted_terminal = reliable_group(anchors, 'cc_stretch') and reliable_group(oop, 'oop_vinyl_terminal')
+        paired = shifted_terminal or (sp2_ch and any(rule['alkene_pattern'] in ('vinyl', 'vinylidene', 'trans')
+            for peak in anchors for rule, _ in olefin_patterns.get(peak['wavenumber'], ())))
         ambiguous = any(len({rule["alkene_pattern"] for rule, _ in olefin_patterns.get(p["wavenumber"], [])}) > 1
                         for p in weak_olefin)
         add("alkene",
@@ -1098,6 +1326,21 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             % ", ".join(str(int(b["wavenumber"])) for b in weak_olefin)
             + (" " + expected_classes()["alkene"]["ambiguous_wags"] if ambiguous else ""),
             "medium" if paired else "low")
+
+    if trace is not None and spectrum == "ir":
+        confirmed = {key for f in findings if f["confidence"] in ("medium", "high") for key in f["classes"]}
+        if not confirmed.intersection(("amine", "amide", "aromatic", "alcohol", "alkene", "alkyne", "ether")):
+            observed = _amine_witnesses(trace, peaks, assigned, opts.get("phase"), local_prominence)
+            if observed:
+                conclusion, confidence, witnesses = observed
+                record("amine_type", {"then": conclusion, "confidence": confidence}, witnesses)
+        if not acid_envelope and not confirmed.intersection((
+                "ketone", "ester", "aldehyde", "amide", "anhydride", "carboxylic_acid", "aromatic")):
+            rule = kb.KB["trace_patterns"]["saturated_ketone"]
+            ok, matched = _rule_matches(rule, peaks, widths=widths, assigned=assigned)
+            if ok and all(_covers_trace(trace["x"], lo, hi) for lo, hi in
+                          ((1000, 1300), (1650, 1870), (2500, 2995), (3150, 3700))):
+                record("carbonyl_type", rule, matched)
 
     for key in sorted({key for band in readings for key in band.get("limitations", [])}):
         add("assignment limit", expected_classes()[key]["needs"], "advisory")
@@ -1318,7 +1561,7 @@ def measure_shape(x, y, wavenumber, window=12.0, orientation=None, baseline=None
     apex = (min(tied) + max(tied)) / 2
     width = right - left
     asym = float(((apex - left) - (right - apex)) / width) if width else 0.0
-    shape = "sharp" if width < 22 else "blunt" if width < 55 else "broad"
+    shape = _width_shape(width)
     return {"width": round(width, 1), "asymmetry": round(asym, 3), "shape": shape}
 
 
@@ -1389,6 +1632,65 @@ def raman_notes(peaks):
     return list(notes.values())
 
 
+class _TransmissionWindow(NamedTuple):
+    low: float
+    high: float
+    opaque: bool
+    low_flux: bool
+
+
+def _stretch_transmission(x, y):
+    if getattr(y, 'declared_orientation', None) != 'transmittance':
+        return None
+    axis = np.asarray(x)
+    trace = np.asarray(y)[(axis >= 1630) & (axis <= 1680)]
+    if not len(trace):
+        return None
+    scale = 100 if np.max(y) > 2 else 1
+    low, high = trace.min() / scale, trace.max() / scale
+    covered = axis.min() <= 1630 and axis.max() >= 1680 and len(trace) >= 3
+    return _TransmissionWindow(low, high, covered and 0 <= low <= high <= prep.MIN_TRANSMITTANCE,
+                               covered and 0 <= low <= high <= .01)
+
+
+def _stretch_window_note(x, state, transmission, peaks, assignments, tol):
+    if transmission and transmission.low_flux and not transmission.opaque:
+        return (f'Raw transmission in 1630-1680 cm^-1: {100*transmission.low:.2f}%-{100*transmission.high:.2f}%. '
+                'Low transmitted flux throughout this window limits sensitivity to a weak C=C band; '
+                'neither detector saturation nor the absorber is established.')
+    if _band_matches(peaks, 1630, 1680, tol):
+        return None
+    wag = next((band for band in assignments if band['relative'] >= 0.08 and
+                any(c['group_id'] == 'oop_trans' and not c['broad'] for c in band['candidates'])), None)
+    if wag is not None:
+        prefix = f"Trans wag at {_wn_text(wag['wavenumber'])} cm^-1; "
+    elif any(p.get('above_noise') for p in _band_matches(peaks, 795, 840, 0)):
+        prefix = 'Band in the 795-840 cm^-1 wag region is not specific; '
+    elif transmission and transmission.opaque:
+        prefix = ''
+    else:
+        return None
+    text = prefix + 'C=C stretch at 1630-1680 cm^-1 not resolved. '
+    axis = np.asarray(x)
+    window = (axis >= 1630) & (axis <= 1680)
+    if axis.min() > 1680 or axis.max() < 1630 or not window.any():
+        return text + 'Window not covered by the samples.'
+    if axis.min() > 1630 or axis.max() < 1680:
+        return text + 'Only part of the window is covered.'
+    if transmission is None:
+        return text + 'No cause established.'
+    low, high, opaque, _ = transmission
+    if state.upper().startswith(('SOLUTION', 'AQUEOUS SOLUTION')):
+        text += f'JCAMP STATE: {state}. '
+    text += f'Raw transmission in window: {100*low:.2f}%-{100*high:.2f}%. '
+    if opaque:
+        text += 'Sampled window is at the transmission floor.'
+        if state.upper().strip() in ('AQUEOUS SOLUTION', 'SOLUTION IN WATER'):
+            text += ' C=C may be masked by the overlapping water bending absorption.'
+        return text
+    return text + 'No cause established.'
+
+
 def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
             spectrum="ir", opts=None):
     """Full analysis of a spectrum (optionally with a Raman spectrum).
@@ -1403,7 +1705,11 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
       atr           ATR penetration-depth correction
       organometallic  include the Nakamoto organometallic groups
     """
+    dispersion = getattr(y, "dispersion", False)
+    reflectance = spectrum == 'ir' and getattr(y, 'reflectance', False)
     resolution = getattr(y, "resolution", None)
+    state = getattr(y, 'state', '')
+    transmission = _stretch_transmission(x, y) if spectrum == 'ir' else None
     opts = {"phase": getattr(y, "phase", None), "resolution": resolution if resolution and 0 < resolution <= tol else 0, **(opts or {})}
     if spectrum == "ir":
         processed = prep.preprocess(x, y, opts)
@@ -1416,6 +1722,8 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
 
     peaks = find_peaks(x, y, orientation=orientation, prominence=prominence,
                        prominence_percent=0.0 if opts.get("prominence_percent") is None else opts["prominence_percent"])
+    if transmission and (transmission.opaque or (transmission.low_flux and transmission.low == transmission.high)):
+        peaks = [peak for peak in peaks if not 1630 <= peak['wavenumber'] <= 1680]
     raman_peaks = None
     if raman_x is not None:
         raman_orientation = detect_orientation(raman_y, raman_x)
@@ -1439,9 +1747,23 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         a["shape"] = shapes.get(a["wavenumber"]) or measure_shape(
             x, y, a["wavenumber"], orientation=orientation, context=shape_context)
 
-    findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
-                                opts=opts, widths=widths,
-                                acid_envelope=_acid_envelope(x, y, orientation))
+    local_prominence = prominence
+    if len(y) and opts.get("prominence_percent"):
+        local_prominence = max(prominence or 0, np.ptp(y) * opts["prominence_percent"] / 100)
+    if reflectance:
+        findings = [dict(topic='measurement type', conclusion=prep.REFLECTANCE_NOTE,
+                         confidence='advisory', classes=[], expected=None)]
+    else:
+        findings = infer_structure(peaks, assignments, tol=tol, spectrum=spectrum,
+                                   opts=opts, widths=widths,
+                                   acid_envelope=_acid_envelope(x, y, orientation),
+                                   trace=None if dispersion else shape_context,
+                                   local_prominence=local_prominence)
+    if spectrum == 'ir' and not reflectance:
+        note = _stretch_window_note(x, state, transmission, peaks, assignments, tol)
+        if note:
+            findings.append(dict(topic='missing C=C stretch', confidence='advisory', conclusion=note,
+                                 classes=[], expected=None, window_for='alkene'))
 
     # what the user said the sample contains, checked against the evidence
     expected_check = check_expected(assignments, findings, opts.get("expect"))
