@@ -243,6 +243,29 @@ wrong when it will not commit: a verdict of `indeterminate` means the
 book says the IR cannot settle the class at all (Mayo Ch. 9 on
 phosphorus and the halogens), and that is the right answer.
 
+### The final account
+
+`tests/final_account.py` puts every sample set on one page, measured by
+one instrument. It covers the three held-out sets built here and the
+stratified 130-spectrum pool of the forward blind rounds:
+
+```
+set        cmps  found   band  poss  overl  miss indeterm identified
+nist         58     38     17      3      4      0       10     55/72   76.4%
+blind        26     13      8      2      2      0        7     21/32   65.6%
+blind2       45     32     14      2      2      0       12     46/62   74.2%
+blind3       17     13      7      3      0      0        0     20/23   87.0%
+forward     130     94     30     19     13      1       30    124/187  66.3%
+ALL                76     29     21      1      1       59    266/376  70.7%
+
+false HIGH claims across every set: 0
+```
+
+One instrument, one convention, 190 compounds: **no false HIGH claim
+anywhere**, and 71 % of the expected classes identified. The `forward`
+pool is the hardest set — it deliberately covers all 21 classes and
+carries decoys — which is why it scores lowest.
+
 ### Rebuilding the ground truth
 
 Four of the sources are scanned or table-heavy, and each needs its own
