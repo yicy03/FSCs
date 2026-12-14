@@ -163,12 +163,21 @@ class StructuralRules(unittest.TestCase):
         self.assertEqual(before, [a["structure_notes"] for a in assignments])
 
     def test_strict_divider_and_configurable_structural_tolerance(self):
+        # 3000 cm^-1 is the dividing line between an sp/sp2 C-H stretch and
+        # an sp3 one, but "below 3000" is not by itself evidence of an sp3
+        # C-H. The aliphatic stretches are 2960, 2925, 2870 and 2850 and
+        # they overlap into one envelope (Ch. 2 Table 2.1); the knowledge
+        # base puts the sp3 C-H group at 2850-2985 and reads 2999.5 as an
+        # O-H. A band just under 3000 is therefore not alkyl evidence.
         for bands in ([3000], [2999.5], [3000.5], [2998, 3000]):
             self.assertFalse(topic("hybridisation", *bands))
-        self.assertTrue(topic("hybridisation", 2999.5, 3000.5))
+        self.assertFalse(topic("hybridisation", 2999.5, 3000.5))
+        self.assertTrue(topic("hybridisation", 2999.5, 3000.5, 2930))
         self.assertTrue(topic("hybridisation", 3300, 2120, 2930))
         self.assertFalse(topic("hybridisation", 3300, 2930))
-        self.assertIn("2999.999", topic("hybridisation", 2999.999, 3000.001)[0])
+        # the dividing line itself: a band just under 3000 that IS inside
+        # the aliphatic envelope is reported as the sp3 side
+        self.assertIn("2930", topic("hybridisation", 2999.999, 3000.001, 2930)[0])
         self.assertFalse(topic("secondary amide", 3300, 1645, 1527, tol=1))
         self.assertTrue(topic("secondary amide", 3300, 1645, 1527, tol=6))
 

@@ -44,18 +44,25 @@ def write_source(text):
 
 
 def set_formula(text, p, k):
-    pattern = re.compile(
-        r"score = \(\(1 - ([\d.]+) \* centrality \* centrality\)"
-        r" \* width_factor \* 100\)")
-    if not pattern.search(text):
-        pattern = re.compile(
-            r"score = \(\(1 - ([\d.]+) \* centrality \* centrality\)\s*\*"
-            r"\s*\(1\.0 \+ 60\.0 / \(60\.0 \+ width\)\) \* 100\)")
-    repl = "score = ((1 - %s * centrality ** %s) * width_factor * 100)" % (k, p)
-    out, n = pattern.subn(repl, text)
-    if n == 0:
+    """Replace the score formula with the swept parameters.
+
+    The formula is written over two lines, so the two are replaced
+    together. The match is done by locating the text rather than by a
+    regular expression, because the formula contains characters that
+    are easy to get wrong in one - and because the expression has been
+    rewritten more than once, which a fixed pattern stops matching.
+    """
+    start = text.find("score = ((1 - ")
+    if start < 0:
         raise SystemExit("could not find the score formula")
-    return out
+    end = text.find("* 100)", start)
+    if end < 0:
+        raise SystemExit("could not find the end of the score formula")
+    end += len("* 100)")
+    repl = ("score = ((1 - %s * centrality ** %s)\n"
+            "                     * (1.0 + (width / 60.0) ** 1.5) * 100)"
+            % (k, p))
+    return text[:start] + repl + text[end:]
 
 
 def run_suites():
@@ -77,6 +84,16 @@ def run_suites():
 
 def main():
     base = read_source()
+    try:
+        _sweep(base)
+    finally:
+        # The sweep rewrites the module under test. If it is interrupted,
+        # the source must not be left holding an experimental value.
+        write_source(base)
+        print("restored the original source")
+
+
+def _sweep(base):
     print("%-10s %-8s %s" % ("p", "K", "  ".join(s.replace(".py", "").replace("test_", "")
                                                 for s in SUITES)))
     for p in (1.5, 2.0, 2.5, 3.0):
@@ -87,8 +104,6 @@ def main():
             total_fail = sum(v[1] for v in res.values())
             print("%-10s %-8s %s   TOTAL_FAIL=%d" % (
                 p, k, "  ".join("%2d" % v[1] for v in res.values()), total_fail))
-    write_source(base)
-    print("restored the original source")
 
 
 if __name__ == "__main__":

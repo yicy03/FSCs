@@ -850,6 +850,21 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     if (extra !== undefined) { matched.push([opts.get(extra)]); chosen.push(extra); }
   }
   if (rule.weaker_first && matched[0][0].relative >= matched[1][0].relative) return null;
+  if (rule.stronger_primary && matched.length > 1 && matched[0][0].relative < matched[1][0].relative) return null;
+  if (rule.min_separation && matched.length > 1 && Math.abs(matched[0][0].wavenumber - matched[1][0].wavenumber) < rule.min_separation) return null;
+  if (rule.dominant_in_region) {
+    const rlo = Math.min(...rule.dominant_in_region), rhi = Math.max(...rule.dominant_in_region);
+    const matchedVals = matched.flat().filter(p => p.wavenumber >= rlo && p.wavenumber <= rhi).map(p => p.relative);
+    if (!matchedVals.length) return null;
+    const bestMatched = Math.max(...matchedVals);
+    const regionWindows = windows.flat().filter(w => !(Math.max(...w) < rlo || Math.min(...w) > rhi));
+    for (const p of peaks) {
+      const wn = p.wavenumber;
+      if (!(wn >= rlo && wn <= rhi && p.aboveNoise !== false)) continue;
+      if (regionWindows.some(w => wn >= Math.min(...w) - tol && wn <= Math.max(...w) + tol)) continue;
+      if (p.relative >= bestMatched) return null;
+    }
+  }
   if (rule.split_primary) {
     const anchor = matched[0][0].wavenumber;
     const radius = ((widths instanceof Map ? widths.get(anchor) : widths?.[anchor]) || 0) / 2;
@@ -902,7 +917,7 @@ function acidEnvelope(x, y, orientation) {
 
 function hasRingSupport(peaks, tol) {
   const upper = bandMatches(peaks, 1570, 1610, tol), lower = bandMatches(peaks, 1490, 1510, tol);
-  if ([...upper, ...lower].some(p => p.relative >= 0.08)) return true;
+  if ([...upper, ...lower].some(p => p.relative >= 0.08 && p.aboveNoise !== false)) return true;
   const resolved = peaks.filter(p => p.aboveNoise);
   if (!hasBand(resolved, 3010, 3110, tol)) return false;
   const modes = [[1588,1612], [1568,1592], [1460,1510]].map(window => bandMatches(resolved, ...window, 0));
@@ -1061,6 +1076,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   const aromaticPatterns = [];
   const olefinPatterns = new Map();
   const ringSupported = hasRingSupport(peaks, tol);
+  const aromaticNitroContext = (
+    peaks.some(p => p.wavenumber >= 1585 && p.wavenumber <= 1615 && p.relative >= 0.08 && p.aboveNoise !== false)
+    && !peaks.some(p => p.wavenumber >= 1560 && p.wavenumber <= 1585 && p.relative >= 0.5)
+    && (peaks.some(p => p.wavenumber >= 3010 && p.wavenumber <= 3110 && p.aboveNoise !== false)
+        || peaks.some(p => p.wavenumber >= 1480 && p.wavenumber <= 1555 && p.relative >= 0.45))
+  );
   const terminalBands = new Set();
   for (const rule of KB.structural_diagnostics.alkyne_type.rules) {
     if (!rule.terminal_stretch || rule.spectrum !== spectrum || (rule.phase && rule.phase !== opts.phase)) continue;
@@ -1078,6 +1099,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       if (["carbonyl_type", "carbonyl_below_1700"].includes(category)) available = carbonylPeaks;
       if (spectrum !== "ir" && rule.demote_ir) continue;
       if (rule.check_alcohol_conflicts && occupiedXH.size) available = available.filter(p => !occupiedXH.has(p.wavenumber));
+      if (category === "nitrogen_oxygen" && rule.nitro_class) {
+        if (rule.nitro_class === "aliphatic" && aromaticNitroContext) continue;
+        if (rule.nitro_class === "aromatic" && !aromaticNitroContext &&
+            block.rules.some(r => r.nitro_class === "aliphatic" &&
+              ruleMatches(r, available, tol, carbonyl, overtones, widths, assigned) !== null)) continue;
+      }
       const matched = ruleMatches(rule, available, tol, carbonyl, overtones, widths, assigned);
       if (!matched) continue;
       if (rule.check_alcohol_conflicts && bandMatches(peaks, 1650, 1855, 0).some(p => p.relative >= 0.55) &&
@@ -1088,15 +1115,30 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       if (category === "aromatic_substitution") {
         if (!ringSupported) continue;
         aromaticPatterns.push({rule, matched});
-        const strength = matched[0][0].relative;
-        if (!aromatic || strength > aromatic.strength ||
-            (strength === aromatic.strength && matched.length > aromatic.matched.length))
-          aromatic = {strength, matched, rule};
       } else if (rule.alkene_pattern) {
         const witness = matched[1][0].wavenumber;
         if (!olefinPatterns.has(witness)) olefinPatterns.set(witness, []);
         olefinPatterns.get(witness).push({rule, matched});
       } else record(category, rule, matched);
+    }
+  }
+  if (aromaticPatterns.length) {
+    const hasOrtho = aromaticPatterns.some(p => p.rule.pattern === "ortho");
+    const hasPara = aromaticPatterns.some(p => p.rule.pattern === "para");
+    const aliphaticNitro = !aromaticNitroContext && findings.some(
+      f => f.topic === "nitrogen oxygen" && f.conclusion.toLowerCase().includes("aliphatic")
+    );
+    for (const {rule, matched} of (aliphaticNitro ? [] : aromaticPatterns)) {
+      if (["monosubstituted", "meta", "1,2,3-trisubstituted"].includes(rule.pattern) && matched.length > 1) {
+        const primaryRel = matched[0][0].relative;
+        const supWn = matched[1][0].wavenumber, supRel = matched[1][0].relative;
+        if (hasOrtho && supWn < 680 && supRel < 0.25 * primaryRel) continue;
+        if (hasPara && supRel < 0.10 && supRel < 0.25 * primaryRel) continue;
+      }
+      const strength = matched[0][0].relative;
+      if (!aromatic || strength > aromatic.strength ||
+          (strength === aromatic.strength && matched.length > aromatic.matched.length))
+        aromatic = {strength, matched, rule};
     }
   }
   for (const patterns of olefinPatterns.values()) {
@@ -1123,7 +1165,11 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
         [Math.min(...window) - (candidate.tolerance ?? tol), Math.max(...window) + 0.5]));
     const inCore = wn => coreWindows.some(([lo, hi]) => lo <= wn && wn < hi);
     const coreSupport = sameBand.some(p => p.matched.slice(1).some(group =>
-      group.some(b => inCore(b.wavenumber))));
+      group.some(b => inCore(b.wavenumber)))) || (
+      sameBand.some(p => ["monosubstituted", "meta"].includes(p.rule.pattern)) &&
+      peaks.some(p => p.wavenumber >= 682 && p.wavenumber <= 698 && (p.relative ?? 0) >= 0.1 &&
+        (p.aboveNoise !== false || (p.relative ?? 0) >= 0.25))
+    );
     const interferingSupport = sameBand.some(p => p.rule.pattern === "1,2,3-trisubstituted" &&
       (p.rule.support || []).some((window, i) =>
         (p.matched[i + 1] || []).some(b =>
@@ -1177,9 +1223,25 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     hit => hit.group.id === "cc_triple" && hit.range.terminal));
   const above = positions.filter(wn => wn > 3000 && (wn <= 3100 || (terminalTriple &&
     lookup(wn, "ir", [], "C-H stretch", opts).some(hit => hit.group.id === "ch_sp"))));
-  const below = positions.filter(wn => wn >= 2800 && wn < 3000);
+  // "There is a band below 3000" is not the same as "there is an sp3
+  // C-H". The four aliphatic stretches are 2960, 2925, 2870 and 2850 and
+  // they overlap into one envelope (Ch. 2 Table 2.1), so a weak band at
+  // 2869 or 2827 is not evidence of an alkyl group: on benzene those
+  // positions carry aromatic overtones, and on a mulled sample they
+  // carry the mulling medium. The reading of "both sp2 and sp3 are
+  // present" therefore needs a band inside the aliphatic envelope that
+  // is above the noise and strong enough to be a C-H stretch rather
+  // than a faint overtone. The floor is the one this knowledge base
+  // already uses when an sp3 C-H is asked for as corroboration
+  // (partner_min_relative 0.10 in the ketone, aldehyde and ester
+  // rules); the aliphatic stretches are strong bands there.
+  const aliphatic = peaks.filter(p => p.wavenumber >= 2800 && p.wavenumber < 3000 &&
+    p.wavenumber >= 2850 && p.wavenumber <= 2985 && p.aboveNoise !== false && p.relative >= 0.10);
+  const below = aliphatic.map(p => p.wavenumber);
   const ccSupport = bandMatches(peaks, 1630, 1680, tol).filter(p => resolved.has(p.wavenumber) && !carbonyl.has(p.wavenumber));
-  const unsaturated = terminalBands.size || ringSupported || ccSupport.some(p => olefinWitness(p, peaks, tol));
+  const confirmedUnsat = findings.some(f => ["medium", "high"].includes(f.confidence) &&
+    f.classes.some(key => ["aromatic", "alkene", "alkyne"].includes(key)));
+  const unsaturated = terminalBands.size || confirmedUnsat || ccSupport.some(p => olefinWitness(p, peaks, tol));
   if (above.length && below.length) {
     add("hybridisation",
       "Bands above 3000 (" + above.join(", ") +
@@ -1581,9 +1643,33 @@ function transWagNote(window, state, peaks, assignments, tol) {
   return text + 'No cause established.';
 }
 
+function clippedTransmittanceSpans(x, y) {
+  if (y.declaredOrientation !== 'transmittance' || !y.length) return [];
+  let maxY = -Infinity;
+  for (let i = 0; i < y.length; i++) maxY = Math.max(maxY, y[i]);
+  const scale = maxY > 2 ? 100 : 1;
+  if (maxY / scale <= MIN_TRANSMITTANCE) return [];
+  const pairs = Array.from({length: x.length}, (_, i) => [x[i], y[i] / scale]).sort((a, b) => a[0] - b[0]);
+  const spans = [];
+  let start = null, end = null;
+  for (const [wn, val] of pairs) {
+    if (val >= 0 && val <= MIN_TRANSMITTANCE) {
+      if (start === null) start = wn;
+      end = wn;
+    } else if (start !== null) {
+      spans.push([start, end]);
+      start = end = null;
+    }
+  }
+  if (start !== null) spans.push([start, end]);
+  return spans;
+}
+
 function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   opts = {phase: y.phase, resolution: y.resolution > 0 && y.resolution <= tol ? y.resolution : 0, ...opts};
   spectrum = spectrum || "ir";
+  const clippedSpans = (spectrum === "ir" && !y.dispersion && !y.reflectance && (opts.auto_abs ?? true))
+    ? clippedTransmittanceSpans(x, y) : [];
   /* the preprocessing switches (Wartewig Ch. 10) apply to the IR spectrum */
   const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)
                                       : {x: x, y: y, orientation: detectOrientation(y, x), notes: []};
@@ -1617,6 +1703,18 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   const note = spectrum === 'ir' && !reflectance && transWagNote(window, y.state || '', fp.peaks, assignments, tol);
   if (note) findings.push({topic: 'missing C=C stretch', confidence: 'advisory', conclusion: note,
     classes: [], expected: null, window_for: 'alkene'});
+  if (spectrum === 'ir' && !reflectance && clippedSpans.length) {
+    const clipWn = wn => String(Number(wn.toFixed(2)));
+    const shown = clippedSpans.slice(0, 4).map(([lo, hi]) => clipWn(lo) === clipWn(hi) ? clipWn(lo) : `${clipWn(lo)}-${clipWn(hi)}`);
+    const extra = clippedSpans.length > 4 ? ` (${clippedSpans.length - 4} more)` : "";
+    findings.push({
+      topic: 'transmission clipping',
+      confidence: 'advisory',
+      conclusion: `Zero-transmission clipping at ${shown.join(', ')}${extra} cm^-1 was floored to 5 absorbance units; whole-spectrum relative heights of unclipped bands are compressed.`,
+      classes: [],
+      expected: null,
+    });
+  }
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
   /* what the user said the sample contains, checked against the evidence */
   const expectedCheck = checkExpected(assignments, findings, opts.expect);

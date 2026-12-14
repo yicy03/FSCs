@@ -36,7 +36,7 @@ def main():
     out = SAMPLES / 'pool-scan.json'
     out.write_text(json.dumps({'rows': rows, 'over': over, 'formula_over': formula_over}, indent=1, ensure_ascii=False), encoding='utf-8')
     print(f'  written: {out}')
-    return int(not rows or bool(over))
+    return int(not rows or bool(over) or bool(formula_over))
 
 
 if __name__ == '__main__':

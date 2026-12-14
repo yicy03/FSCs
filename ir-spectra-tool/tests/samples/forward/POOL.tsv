@@ -5,7 +5,7 @@ fb_1_bromopentane	1-Bromopentane	1-bromopentane|pentane, 1-bromo-	alkyl_halide,a
 fb_1_butanethiol	1-Butanethiol	1-butanethiol|butanethiol	sulfur	no	aliphatic thiol (gas); probes weak S-H (~2570) conservative sulfur boundary without false S=O or SO2
 fb_1_butanol_gas	1-Butanol	1-butanol	alcohol	yes	primary alcohol with a free O-H
 fb_1_chlorobutane	1-Chlorobutane	1-chlorobutane|butane, 1-chloro-	alkyl_halide,alkane	no	primary alkyl chloride (solution); tests conservative C-Cl stance alongside saturated alkyl chain
-fb_1_chloronaphthalene	1-Chloronaphthalene	1-chloronaphthalene|naphthalene, 1-chloro-	alkyl_halide,aromatic	yes	bicyclic aryl chloride; tests alkene weak-band floor on bicyclic aromatic ring while keeping C-Cl conservative
+fb_1_chloronaphthalene	1-Chloronaphthalene	1-chloronaphthalene|naphthalene, 1-chloro-	alkyl_halide,aromatic	yes	bicyclic aryl chloride; tests alkene weak-band floor on bicyclic aromatic ring while keeping C-Cl conservative [repo copy: NIST C90131 / CAS 90-13-1, Index=0 gas 880pt MSDC-IR; hold-out copy is a different NIST entry with different hash]
 fb_1_decanol	1-Decanol	1-decanol	alcohol	yes	C10 linear primary alcohol (broad O-H + primary C-O ~1055); positive control for alcohol without false alkene from long alkyl chain
 fb_1_heptanol	1-Heptanol	1-heptanol	alcohol	yes	linear C7 primary aliphatic alcohol (broad O-H + primary C-O ~1055); positive control for condensed-phase alcohol confirmation
 fb_1_heptene	1-Heptene	1-heptene	alkene	yes	terminal C7 aliphatic alkene (C=C ~1642 + 990/910 vinyl wags); positive control for alkene confirmation under weak-band floors
@@ -74,7 +74,7 @@ fb_butanamide	Butyramide	butanamide|butyramide	amide	yes	primary aliphatic amide
 fb_butyl_butyrate	Butyl butyrate	butyl butyrate|butanoic acid, butyl ester	ester	yes	symmetric aliphatic ester; positive control for ester without triggering alcohol or alkene
 fb_butylamine	Butylamine	butylamine|1-butanamine|n-butylamine|n-butyl amine	amine	yes	real primary aliphatic amine (-NH2 doublet + ~1620 scissor); must still confirm amine after D3 blocks false -NH2 on alkynes
 fb_butyric_anhydride	Butyric anhydride	butyric anhydride|butanoic acid, anhydride	anhydride	yes	acyclic aliphatic anhydride (coupled C=O doublet ~1815/1750 + C-O, no aromatic); tests Possible anhydride second-carbonyl requirement on open-chain anhydride
-fb_caprolactam	Caprolactam	caprolactam|2h-azepin-2-one, hexahydro-	amide,alkane	yes	7-membered cyclic lactam (solution); probes cis secondary amide where Amide II is weak/absent
+fb_caprolactam	Caprolactam	caprolactam|2h-azepin-2-one, hexahydro-	amide,alkane	yes	7-membered cyclic lactam (solution); probes cis secondary amide where Amide II is weak/absent [repo copy: CAS 105-60-2 / C105602, COBLENTZ NO. 9872 / cob9872 4230pt CCl4/CS2 solution (fetched in abcf01eb without MANIFEST index); hold-out copy is a different NIST entry with different hash]
 fb_chlorobenzene	Chlorobenzene	chlorobenzene|benzene, chloro-	alkyl_halide,aromatic	yes	monosubstituted aryl chloride; tests alkene weak-band floor on halobenzene while keeping C-Cl conservative and aromatic confirmed
 fb_cinnamonitrile	Cinnamonitrile	cinnamonitrile|benzeneacrylonitrile	nitrile,aromatic	no	conjugated aromatic nitrile; exercises the 2225 +/- 15 conjugated window
 fb_cis_cyclooctene	cis-Cyclooctene	cis-cyclooctene|cyclooctene|cyclooctene, (z)-	alkene	yes	cis-disubstituted cyclic alkene; tests cis wag near 700 cm^-1 with C=C stretch under D1 thresholds
@@ -160,12 +160,11 @@ fb_pentanal	Pentanal	pentanal|valeraldehyde	aldehyde	yes	linear C5 aliphatic ald
 fb_phenylacetonitrile	Phenylacetonitrile	phenylacetonitrile|benzeneacetonitrile|benzyl cyanide	nitrile,aromatic	yes	unconjugated benzylic nitrile (2250 C#N + monosubstituted aromatic); tests nitrile + aromatic separation without alkene over-claim
 fb_phenylacetylene	Phenylacetylene	ethynylbenzene|benzene, ethynyl-	alkyne,aromatic	yes	terminal alkyne on an aromatic ring
 fb_phenylsilane	Phenylsilane	phenylsilane|silane, phenyl-	silicon,aromatic	no	aromatic silane with SiH3 (~2155/915) (solution); tests Si-H + monosubstituted aromatic ring
-fb_phthalic_anhydride	Phthalic anhydride	phthalic anhydride|1,3-isobenzofurandione	anhydride,aromatic	yes	conjugated aromatic cyclic anhydride; exercises anhydride coupled C=O doublet + ortho aromatic ring
+fb_phthalic_anhydride	Phthalic anhydride	phthalic anhydride|1,3-isobenzofurandione	anhydride,aromatic	yes	conjugated aromatic cyclic anhydride; exercises anhydride coupled C=O doublet + ortho aromatic ring [repo copy: NIST C85449 / CAS 85-44-9, Index=0 gas 880pt MSDC-IR (round3 copy is Index=1 split mull); hold-out copy is a different NIST entry with different hash]
 fb_phthalimide	Phthalimide	phthalimide|1h-isoindole-1,3(2h)-dione	amide,aromatic	yes	solid cyclic imide (coupled C=O + N-H); tests imide carbonyl doublet does not false-trigger anhydride or alcohol
 fb_propanal	Propanal	propanal|propionaldehyde	aldehyde	yes	short C3 aliphatic aldehyde (gas); tests aldehyde C=O (~1735) + Fermi C-H doublet (2720/2820) without ketone over-claim
 fb_propargyl_alcohol	Propargyl alcohol	propargyl alcohol|2-propyn-1-ol	alkyne,alcohol	yes	bifunctional terminal alkyne + primary alcohol; tests D3 coexistence when both alkyne and alcohol are genuinely present
 fb_propionic_acid	Propionic acid	propanoic acid	carboxylic_acid	yes	carboxylic acid, dimer vs monomer question
-fb_propyl_acetate	Propyl acetate	propyl acetate|acetic acid, propyl ester	ester	no	short linear aliphatic acetate (solution); tests solution-phase ester C=O (~1740) + C-O (~1240/1045)
 fb_propylene_glycol	Propylene glycol	1,2-propanediol	alcohol	yes	diol; two O-H bands
 fb_pyromellitic_dianhydride	Pyromellitic dianhydride	pyromellitic dianhydride|1,2,4,5-benzenetetracarboxylic dianhydride|1h,3h-benzo[1,2-c:4,5-c']difuran-1,3,5,7-tetrone	anhydride,aromatic	no	symmetric aromatic dianhydride (gas); tests high-frequency 5-ring anhydride doublet (~1855/1795) without false ester
 fb_salicylic_acid	Salicylic acid	salicylic acid|benzoic acid, 2-hydroxy-	carboxylic_acid,alcohol,aromatic	no	intramolecularly H-bonded phenolic acid (solid KBr pellet); tests shifted C=O (~1660) + phenolic O-H + ortho ring

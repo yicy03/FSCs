@@ -1,0 +1,18 @@
+slug	name	cas	index	npoints	state	title
+fb_2_chlorobenzoyl_chloride	2-Chlorobenzoyl chloride	C609654	0	825	gas	o-Chlorobenzoyl chloride
+fb_3_nitrophthalic_anhydride	3-Nitrophthalic anhydride	C641703	0	2051	SOLID (MINERAL OIL MULL)	3-NITROPHTHALIC ANHYDRIDE
+fb_4_methylphthalic_anhydride	4-Methylphthalic anhydride	C19438610	0	1790	gas	4-Methylphthalic anhydride
+fb_adipoyl_chloride	Adipoyl chloride	C111502	1	3365	SOLUTION (10% CCl4 FOR 3800-1340, 10% CS2 FOR 1340-450 CM^-^1)	Adipoyl chloride
+fb_anisole	Anisole	C100663	0	880	gas	Benzene, methoxy-
+fb_cyclohexane	Cyclohexane	C110827	2	3414	LIQUID (NEAT)	Cyclohexane
+fb_dibutyl_ether	Dibutyl ether	C142961	0	880	gas	n-Butyl ether
+fb_heptane	Heptane	C142825	2	3842	LIQUID (NEAT)	N-HEPTANE
+fb_hexahydro_phthalic_anhydride	1,2-Cyclohexanedicarboxylic anhydride	C85427	0	2108		1,2-CYCLOHEXANE DICARBOXYLIC ANHYDRIDE
+fb_hexane	Hexane	C110543	2	3818	LIQUID (NEAT)	N-HEXANE
+fb_isooctane	2,2,4-Trimethylpentane	C540841	3	3891	SOLUTION (10% IN CCl4 FOR 3800-1330 CM^-^1, 10% IN CS2 FOR 1330-400 CM^-^1)	2,2,4-TRIMETHYLPENTANE
+fb_p_toluoyl_chloride	4-Methylbenzoyl chloride	C874602	0	1790	gas	p-Toluyl chloride
+fb_pyromellitic_dianhydride	Pyromellitic dianhydride	C89327	0	825	gas	1,2,4,5-Benzenetetracarboxylic dianhydride
+fb_terephthaloyl_chloride	Terephthaloyl chloride	C100209	0	2027	SOLUTION (2% CCl4 FOR 5000-1330, 2% CS2 FOR 1330-625 CM^-^1)	TEREPHTHALOYL CHLORIDE
+fb_tetrachlorophthalic_anhydride	Tetrachlorophthalic anhydride	C117088	0	2750	SOLID (SPLIT MULL: FLUOROLUBE FOR 3800-1333 CM^-^1, NUJOL FOR 1333-430 CM^-^1)	1,3-ISOBENZOFURANDIONE, TETRACHLORO-
+fb_tetrahydropyran	Tetrahydropyran	C142687	0	880	gas	2H-Pyran, tetrahydro-
+fb_trimethyl_phosphate	Trimethyl phosphate	C512561	3	15347	liquid	Trimethyl Phosphate

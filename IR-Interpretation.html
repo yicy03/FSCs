@@ -4789,14 +4789,16 @@ const KB = {
        800
       ]
      ],
-     "exclude": [
+     "exclude_significant": [
       [
        900,
-       862
+       868,
+       0.15
       ],
       [
        710,
-       690
+       690,
+       0.15
       ]
      ],
      "then": "1,4-disubstituted (para) benzene: 2 adjacent C-H at 860-800 cm^-1 (Tables 5.2, 5.3)"
@@ -4821,6 +4823,7 @@ const KB = {
     },
     {
      "pattern": "1,2,4-trisubstituted",
+     "tolerance": 0,
      "min_relative": 0.1,
      "strong_band": [
       [
@@ -4831,14 +4834,19 @@ const KB = {
      "support": [
       [
        900,
-       860
+       865
       ]
      ],
+     "partner_min_relative": [
+      0.15
+     ],
+     "stronger_primary": true,
      "then": "1,2,4-trisubstituted benzene (Table 5.3)",
      "support_optional": false
     },
     {
      "pattern": "1,3,5-trisubstituted",
+     "tolerance": 0,
      "min_relative": 0.1,
      "strong_band": [
       [
@@ -4849,8 +4857,11 @@ const KB = {
      "support": [
       [
        700,
-       650
+       675
       ]
+     ],
+     "partner_min_relative": [
+      0.15
      ],
      "then": "1,3,5-trisubstituted benzene (Table 5.3)",
      "support_optional": false
@@ -4877,6 +4888,43 @@ const KB = {
      "partner_min_relative": [
       0.15
      ]
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1810,
+       1855
+      ],
+      [
+       1740,
+       1770
+      ],
+      [
+       1000,
+       1135
+      ]
+     ],
+     "min_relative": 0.25,
+     "partner_min_relative": [
+      0.25,
+      0.5
+     ],
+     "require_above_noise": true,
+     "no_overtone": true,
+     "carbonyl_bands": 2,
+     "dominant_in_region": [
+      1650,
+      1900
+     ],
+     "structural_groups": {
+      "0": "carbonyl",
+      "1": "carbonyl",
+      "2": "anhydride_co"
+     },
+     "confidence": "medium",
+     "then": "Open-chain anhydride candidate: coupled C=O doublet dominating the carbonyl region with a strong C-O-C stretch (Mayo Ch. 7 III.D; Ch. 8 III.D)."
     },
     {
      "bands": [
@@ -5210,11 +5258,11 @@ const KB = {
       "bands": [
        [
         1840,
-        1870
+        1875
        ],
        [
         1760,
-        1800
+        1815
        ]
       ],
       "min_relative": 0.15
@@ -5326,14 +5374,15 @@ const KB = {
     },
     {
      "spectrum": "ir",
+     "tolerance": 0,
      "bands": [
       [
        1840,
-       1870
+       1875
       ],
       [
        1760,
-       1800
+       1815
       ],
       [
        1200,
@@ -5347,8 +5396,8 @@ const KB = {
      ],
      "require_above_noise": true,
      "weaker_first": true,
+     "min_separation": 35,
      "carbonyl_bands": 2,
-     "no_overtone": true,
      "structural_groups": {
       "0": "carbonyl",
       "1": "carbonyl",
@@ -5673,6 +5722,7 @@ const KB = {
      "assigned_groups": {
       "1": "nitro_sym"
      },
+     "nitro_class": "aliphatic",
      "confidence": "medium",
      "then": "Aliphatic nitro candidate: both NO2 stretches with an independent NO2 deformation and alkyl C-H (Mayo Ch. 9 III.B; Handbook of Vibrational Spectroscopy, Spectra-Structure Correlations)."
     },
@@ -5691,6 +5741,7 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
+     "nitro_class": "aliphatic",
      "then": "aliphatic nitro group: the antisymmetric NO2 stretch at 1601-1531 cm-1 (vs) together with the symmetric NO2 stretch at 1381-1310 cm^-1 (s) (Mayo Ch. 9 III.B). BOTH bands are strong and both are required: the symmetric band at this strength is what separates a nitro group from an alkyl methyl umbrella at 1378.",
      "exclude_signature": {
       "name": "an amide",
@@ -5718,6 +5769,7 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
+     "nitro_class": "aromatic",
      "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch at 1357-1318 cm^-1 (s) (Mayo Ch. 9 III.B). Both bands are required: one alone does not establish the group.",
      "exclude_signature": {
       "name": "an amide",
@@ -5729,6 +5781,44 @@ const KB = {
       ],
       "note": "An amide's Amide II (1570-1530 cm^-1) lies inside the antisymmetric NO2 window and its C-N stretch inside the symmetric NO2 window, so an amide satisfies the nitro rule on its bands alone. Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring), so a nitro group cannot be claimed in a spectrum that shows an amide carbonyl."
      }
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1318,
+       1357
+      ],
+      [
+       1520,
+       1555
+      ],
+      [
+       600,
+       650
+      ]
+     ],
+     "min_relative": 0.6,
+     "partner_min_relative": [
+      0.5,
+      0.05
+     ],
+     "require_above_noise": true,
+     "exclude_signature": {
+      "bands": [
+       [
+        1640,
+        1690
+       ]
+      ]
+     },
+     "assigned_groups": {
+      "0": "nitro_sym"
+     },
+     "nitro_class": "aromatic",
+     "confidence": "medium",
+     "then": "Aromatic nitro candidate: symmetric and antisymmetric NO2 stretches with an independent NO2 deformation on an aromatic skeleton (Mayo Ch. 9 III.B)."
     },
     {
      "bands": [
@@ -5745,6 +5835,7 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
+     "nitro_class": "aromatic",
      "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch near 1300 cm-1 - the value the book's own p-nitrotoluene answer gives (Mayo Ch. 9, Example 5). Both bands are required: one alone does not establish the group.",
      "exclude_signature": {
       "name": "an amide",
@@ -6394,6 +6485,37 @@ const KB = {
      "then": "Aromatic ring candidate: aromatic C-H stretch, ring vibration and out-of-plane C-H bending together (Mayo Ch. 5). Confirm substitution separately."
     },
     {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       3010,
+       3100
+      ],
+      [
+       1570,
+       1615
+      ],
+      [
+       1480,
+       1525
+      ],
+      [
+       680,
+       900
+      ]
+     ],
+     "min_relative": 0.02,
+     "partner_min_relative": [
+      0.15,
+      0.08,
+      0.1
+     ],
+     "require_above_noise": true,
+     "confidence": "medium",
+     "then": "Aromatic ring candidate: resolved aromatic C-H stretch, both ring vibrations and out-of-plane C-H bending together (Mayo Ch. 5). Confirm substitution separately."
+    },
+    {
      "bands": [
       [
        1050,
@@ -6510,6 +6632,10 @@ const KB = {
       0.5
      ],
      "require_above_noise": true,
+     "dominant_in_region": [
+      1000,
+      1400
+     ],
      "witness_groups": [
       "so2_asym",
       "so2_sym"
@@ -7234,7 +7360,7 @@ const KB = {
      "possible alkyne candidate"
     ]
    ],
-   "needs": "For a terminal alkyne seek both sharp acetylenic C-H (3330 +/- 50) and C#C (2120 +/- 20). Internal alkynes lack that C-H; a lone C#C band cannot confirm them. Acetylene itself has an IR-inactive C#C fundamental; use Raman (Mayo Ch. 4 I.A,D)."
+   "needs": "For a terminal alkyne seek both sharp acetylenic C-H (3330 +/- 50) and C#C (2120 +/- 20). Internal alkynes have no terminal C-H on the sp carbons, and a symmetric internal alkyne (such as 2-butyne) has a nearly IR-inactive symmetric C#C stretch, so it cannot be established from IR alone; a lone C#C band cannot confirm it. Acetylene itself is not an internal alkyne in this sense: both of its ends carry an acetylenic C-H, and the two C-H stretches are what make it visible at all. Use Raman (Mayo Ch. 4 I.A,D)."
   },
   "alkene": {
    "label": "alkene (C=C)",
@@ -11968,6 +12094,21 @@ function ruleMatches(rule, peaks, tol = 8, carbonyl = new Set(), overtones = new
     if (extra !== undefined) { matched.push([opts.get(extra)]); chosen.push(extra); }
   }
   if (rule.weaker_first && matched[0][0].relative >= matched[1][0].relative) return null;
+  if (rule.stronger_primary && matched.length > 1 && matched[0][0].relative < matched[1][0].relative) return null;
+  if (rule.min_separation && matched.length > 1 && Math.abs(matched[0][0].wavenumber - matched[1][0].wavenumber) < rule.min_separation) return null;
+  if (rule.dominant_in_region) {
+    const rlo = Math.min(...rule.dominant_in_region), rhi = Math.max(...rule.dominant_in_region);
+    const matchedVals = matched.flat().filter(p => p.wavenumber >= rlo && p.wavenumber <= rhi).map(p => p.relative);
+    if (!matchedVals.length) return null;
+    const bestMatched = Math.max(...matchedVals);
+    const regionWindows = windows.flat().filter(w => !(Math.max(...w) < rlo || Math.min(...w) > rhi));
+    for (const p of peaks) {
+      const wn = p.wavenumber;
+      if (!(wn >= rlo && wn <= rhi && p.aboveNoise !== false)) continue;
+      if (regionWindows.some(w => wn >= Math.min(...w) - tol && wn <= Math.max(...w) + tol)) continue;
+      if (p.relative >= bestMatched) return null;
+    }
+  }
   if (rule.split_primary) {
     const anchor = matched[0][0].wavenumber;
     const radius = ((widths instanceof Map ? widths.get(anchor) : widths?.[anchor]) || 0) / 2;
@@ -12020,7 +12161,7 @@ function acidEnvelope(x, y, orientation) {
 
 function hasRingSupport(peaks, tol) {
   const upper = bandMatches(peaks, 1570, 1610, tol), lower = bandMatches(peaks, 1490, 1510, tol);
-  if ([...upper, ...lower].some(p => p.relative >= 0.08)) return true;
+  if ([...upper, ...lower].some(p => p.relative >= 0.08 && p.aboveNoise !== false)) return true;
   const resolved = peaks.filter(p => p.aboveNoise);
   if (!hasBand(resolved, 3010, 3110, tol)) return false;
   const modes = [[1588,1612], [1568,1592], [1460,1510]].map(window => bandMatches(resolved, ...window, 0));
@@ -12179,6 +12320,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   const aromaticPatterns = [];
   const olefinPatterns = new Map();
   const ringSupported = hasRingSupport(peaks, tol);
+  const aromaticNitroContext = (
+    peaks.some(p => p.wavenumber >= 1585 && p.wavenumber <= 1615 && p.relative >= 0.08 && p.aboveNoise !== false)
+    && !peaks.some(p => p.wavenumber >= 1560 && p.wavenumber <= 1585 && p.relative >= 0.5)
+    && (peaks.some(p => p.wavenumber >= 3010 && p.wavenumber <= 3110 && p.aboveNoise !== false)
+        || peaks.some(p => p.wavenumber >= 1480 && p.wavenumber <= 1555 && p.relative >= 0.45))
+  );
   const terminalBands = new Set();
   for (const rule of KB.structural_diagnostics.alkyne_type.rules) {
     if (!rule.terminal_stretch || rule.spectrum !== spectrum || (rule.phase && rule.phase !== opts.phase)) continue;
@@ -12196,6 +12343,12 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       if (["carbonyl_type", "carbonyl_below_1700"].includes(category)) available = carbonylPeaks;
       if (spectrum !== "ir" && rule.demote_ir) continue;
       if (rule.check_alcohol_conflicts && occupiedXH.size) available = available.filter(p => !occupiedXH.has(p.wavenumber));
+      if (category === "nitrogen_oxygen" && rule.nitro_class) {
+        if (rule.nitro_class === "aliphatic" && aromaticNitroContext) continue;
+        if (rule.nitro_class === "aromatic" && !aromaticNitroContext &&
+            block.rules.some(r => r.nitro_class === "aliphatic" &&
+              ruleMatches(r, available, tol, carbonyl, overtones, widths, assigned) !== null)) continue;
+      }
       const matched = ruleMatches(rule, available, tol, carbonyl, overtones, widths, assigned);
       if (!matched) continue;
       if (rule.check_alcohol_conflicts && bandMatches(peaks, 1650, 1855, 0).some(p => p.relative >= 0.55) &&
@@ -12206,15 +12359,30 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       if (category === "aromatic_substitution") {
         if (!ringSupported) continue;
         aromaticPatterns.push({rule, matched});
-        const strength = matched[0][0].relative;
-        if (!aromatic || strength > aromatic.strength ||
-            (strength === aromatic.strength && matched.length > aromatic.matched.length))
-          aromatic = {strength, matched, rule};
       } else if (rule.alkene_pattern) {
         const witness = matched[1][0].wavenumber;
         if (!olefinPatterns.has(witness)) olefinPatterns.set(witness, []);
         olefinPatterns.get(witness).push({rule, matched});
       } else record(category, rule, matched);
+    }
+  }
+  if (aromaticPatterns.length) {
+    const hasOrtho = aromaticPatterns.some(p => p.rule.pattern === "ortho");
+    const hasPara = aromaticPatterns.some(p => p.rule.pattern === "para");
+    const aliphaticNitro = !aromaticNitroContext && findings.some(
+      f => f.topic === "nitrogen oxygen" && f.conclusion.toLowerCase().includes("aliphatic")
+    );
+    for (const {rule, matched} of (aliphaticNitro ? [] : aromaticPatterns)) {
+      if (["monosubstituted", "meta", "1,2,3-trisubstituted"].includes(rule.pattern) && matched.length > 1) {
+        const primaryRel = matched[0][0].relative;
+        const supWn = matched[1][0].wavenumber, supRel = matched[1][0].relative;
+        if (hasOrtho && supWn < 680 && supRel < 0.25 * primaryRel) continue;
+        if (hasPara && supRel < 0.10 && supRel < 0.25 * primaryRel) continue;
+      }
+      const strength = matched[0][0].relative;
+      if (!aromatic || strength > aromatic.strength ||
+          (strength === aromatic.strength && matched.length > aromatic.matched.length))
+        aromatic = {strength, matched, rule};
     }
   }
   for (const patterns of olefinPatterns.values()) {
@@ -12241,7 +12409,11 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
         [Math.min(...window) - (candidate.tolerance ?? tol), Math.max(...window) + 0.5]));
     const inCore = wn => coreWindows.some(([lo, hi]) => lo <= wn && wn < hi);
     const coreSupport = sameBand.some(p => p.matched.slice(1).some(group =>
-      group.some(b => inCore(b.wavenumber))));
+      group.some(b => inCore(b.wavenumber)))) || (
+      sameBand.some(p => ["monosubstituted", "meta"].includes(p.rule.pattern)) &&
+      peaks.some(p => p.wavenumber >= 682 && p.wavenumber <= 698 && (p.relative ?? 0) >= 0.1 &&
+        (p.aboveNoise !== false || (p.relative ?? 0) >= 0.25))
+    );
     const interferingSupport = sameBand.some(p => p.rule.pattern === "1,2,3-trisubstituted" &&
       (p.rule.support || []).some((window, i) =>
         (p.matched[i + 1] || []).some(b =>
@@ -12295,9 +12467,25 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     hit => hit.group.id === "cc_triple" && hit.range.terminal));
   const above = positions.filter(wn => wn > 3000 && (wn <= 3100 || (terminalTriple &&
     lookup(wn, "ir", [], "C-H stretch", opts).some(hit => hit.group.id === "ch_sp"))));
-  const below = positions.filter(wn => wn >= 2800 && wn < 3000);
+  // "There is a band below 3000" is not the same as "there is an sp3
+  // C-H". The four aliphatic stretches are 2960, 2925, 2870 and 2850 and
+  // they overlap into one envelope (Ch. 2 Table 2.1), so a weak band at
+  // 2869 or 2827 is not evidence of an alkyl group: on benzene those
+  // positions carry aromatic overtones, and on a mulled sample they
+  // carry the mulling medium. The reading of "both sp2 and sp3 are
+  // present" therefore needs a band inside the aliphatic envelope that
+  // is above the noise and strong enough to be a C-H stretch rather
+  // than a faint overtone. The floor is the one this knowledge base
+  // already uses when an sp3 C-H is asked for as corroboration
+  // (partner_min_relative 0.10 in the ketone, aldehyde and ester
+  // rules); the aliphatic stretches are strong bands there.
+  const aliphatic = peaks.filter(p => p.wavenumber >= 2800 && p.wavenumber < 3000 &&
+    p.wavenumber >= 2850 && p.wavenumber <= 2985 && p.aboveNoise !== false && p.relative >= 0.10);
+  const below = aliphatic.map(p => p.wavenumber);
   const ccSupport = bandMatches(peaks, 1630, 1680, tol).filter(p => resolved.has(p.wavenumber) && !carbonyl.has(p.wavenumber));
-  const unsaturated = terminalBands.size || ringSupported || ccSupport.some(p => olefinWitness(p, peaks, tol));
+  const confirmedUnsat = findings.some(f => ["medium", "high"].includes(f.confidence) &&
+    f.classes.some(key => ["aromatic", "alkene", "alkyne"].includes(key)));
+  const unsaturated = terminalBands.size || confirmedUnsat || ccSupport.some(p => olefinWitness(p, peaks, tol));
   if (above.length && below.length) {
     add("hybridisation",
       "Bands above 3000 (" + above.join(", ") +
@@ -12699,9 +12887,33 @@ function transWagNote(window, state, peaks, assignments, tol) {
   return text + 'No cause established.';
 }
 
+function clippedTransmittanceSpans(x, y) {
+  if (y.declaredOrientation !== 'transmittance' || !y.length) return [];
+  let maxY = -Infinity;
+  for (let i = 0; i < y.length; i++) maxY = Math.max(maxY, y[i]);
+  const scale = maxY > 2 ? 100 : 1;
+  if (maxY / scale <= MIN_TRANSMITTANCE) return [];
+  const pairs = Array.from({length: x.length}, (_, i) => [x[i], y[i] / scale]).sort((a, b) => a[0] - b[0]);
+  const spans = [];
+  let start = null, end = null;
+  for (const [wn, val] of pairs) {
+    if (val >= 0 && val <= MIN_TRANSMITTANCE) {
+      if (start === null) start = wn;
+      end = wn;
+    } else if (start !== null) {
+      spans.push([start, end]);
+      start = end = null;
+    }
+  }
+  if (start !== null) spans.push([start, end]);
+  return spans;
+}
+
 function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   opts = {phase: y.phase, resolution: y.resolution > 0 && y.resolution <= tol ? y.resolution : 0, ...opts};
   spectrum = spectrum || "ir";
+  const clippedSpans = (spectrum === "ir" && !y.dispersion && !y.reflectance && (opts.auto_abs ?? true))
+    ? clippedTransmittanceSpans(x, y) : [];
   /* the preprocessing switches (Wartewig Ch. 10) apply to the IR spectrum */
   const processed = spectrum === "ir" ? preprocessSpectrum(x, y, opts)
                                       : {x: x, y: y, orientation: detectOrientation(y, x), notes: []};
@@ -12735,6 +12947,18 @@ function analyzeSpectrum(x, y, spectrum, tol = 6, ramanPeaks, opts = {}) {
   const note = spectrum === 'ir' && !reflectance && transWagNote(window, y.state || '', fp.peaks, assignments, tol);
   if (note) findings.push({topic: 'missing C=C stretch', confidence: 'advisory', conclusion: note,
     classes: [], expected: null, window_for: 'alkene'});
+  if (spectrum === 'ir' && !reflectance && clippedSpans.length) {
+    const clipWn = wn => String(Number(wn.toFixed(2)));
+    const shown = clippedSpans.slice(0, 4).map(([lo, hi]) => clipWn(lo) === clipWn(hi) ? clipWn(lo) : `${clipWn(lo)}-${clipWn(hi)}`);
+    const extra = clippedSpans.length > 4 ? ` (${clippedSpans.length - 4} more)` : "";
+    findings.push({
+      topic: 'transmission clipping',
+      confidence: 'advisory',
+      conclusion: `Zero-transmission clipping at ${shown.join(', ')}${extra} cm^-1 was floored to 5 absorbance units; whole-spectrum relative heights of unclipped bands are compressed.`,
+      classes: [],
+      expected: null,
+    });
+  }
   const walkthrough = regionWalkthrough(fp.peaks, assignments);
   /* what the user said the sample contains, checked against the evidence */
   const expectedCheck = checkExpected(assignments, findings, opts.expect);

@@ -84,6 +84,16 @@ def run():
 
 def main():
     base = read_source()
+    try:
+        _sweep(base)
+    finally:
+        # The sweep rewrites the module under test. If it is interrupted,
+        # the source must not be left holding an experimental value.
+        write_source(base)
+        print("restored the original source")
+
+
+def _sweep(base):
     print("%-22s %s" % ("setting", "  ".join(
         s.replace(".py", "").replace("test_", "")[:11] for s in SUITES)))
     best = None
@@ -99,10 +109,8 @@ def main():
                          "  ".join("%11d" % v[1] for v in res.values()), total))
                 if best is None or total < best[0]:
                     best = (total, p, k, width_pow)
-    write_source(base)
     print("\nbest: total=%d p=%.1f k=%.2f width_pow=%.1f"
           % (best[0], best[1], best[2], best[3]))
-    print("restored the original source")
 
 
 if __name__ == "__main__":

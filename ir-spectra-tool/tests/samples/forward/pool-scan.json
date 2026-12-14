@@ -61,7 +61,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 19,
-   "n_find": 7,
+   "n_find": 8,
    "unlisted": [],
    "extra": []
   },
@@ -123,7 +123,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 24,
-   "n_find": 6,
+   "n_find": 5,
    "unlisted": [],
    "extra": []
   },
@@ -323,7 +323,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 23,
-   "n_find": 6,
+   "n_find": 7,
    "unlisted": [],
    "extra": []
   },
@@ -522,7 +522,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 16,
-   "n_find": 9,
+   "n_find": 10,
    "unlisted": [],
    "extra": []
   },
@@ -655,7 +655,7 @@
     "sulfur": "indeterminate"
    },
    "n_peaks": 14,
-   "n_find": 4,
+   "n_find": 5,
    "unlisted": [],
    "extra": []
   },
@@ -720,7 +720,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 16,
-   "n_find": 8,
+   "n_find": 9,
    "unlisted": [],
    "extra": []
   },
@@ -1173,7 +1173,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 24,
-   "n_find": 11,
+   "n_find": 12,
    "unlisted": [],
    "extra": []
   },
@@ -1712,7 +1712,7 @@
     "sulfur": "indeterminate"
    },
    "n_peaks": 17,
-   "n_find": 5,
+   "n_find": 6,
    "unlisted": [],
    "extra": []
   },
@@ -2222,7 +2222,7 @@
     "amide": "overlapped",
     "amine": "overlapped",
     "anhydride": "overlapped",
-    "aromatic": "band",
+    "aromatic": "possible",
     "carboxylate": "overlapped",
     "carboxylic_acid": "overlapped",
     "ester": "overlapped",
@@ -2235,7 +2235,7 @@
     "sulfur": "band"
    },
    "n_peaks": 27,
-   "n_find": 2,
+   "n_find": 3,
    "unlisted": [],
    "extra": []
   },
@@ -2377,6 +2377,7 @@
     "alkyl_halide"
    ],
    "confirmed": [
+    "aromatic",
     "nitro"
    ],
    "banned": [],
@@ -2406,7 +2407,7 @@
     "amide": "overlapped",
     "amine": "overlapped",
     "anhydride": "overlapped",
-    "aromatic": "possible",
+    "aromatic": "found",
     "carboxylate": "band",
     "carboxylic_acid": "overlapped",
     "ester": "overlapped",
@@ -2419,7 +2420,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 21,
-   "n_find": 8,
+   "n_find": 7,
    "unlisted": [],
    "extra": []
   },
@@ -2496,8 +2497,7 @@
     "aromatic"
    ],
    "confirmed": [
-    "aromatic",
-    "sulfur"
+    "aromatic"
    ],
    "banned": [],
    "overclaim": [],
@@ -2518,9 +2518,7 @@
     "silicon",
     "sulfur"
    ],
-   "formula_overclaim": [
-    "sulfur"
-   ],
+   "formula_overclaim": [],
    "verdicts": {
     "acid_halide": "indeterminate",
     "alcohol": "band",
@@ -2542,13 +2540,11 @@
     "nitro": "overlapped",
     "phosphorus": "indeterminate",
     "silicon": "overlapped",
-    "sulfur": "found"
+    "sulfur": "band"
    },
    "n_peaks": 36,
    "n_find": 14,
-   "unlisted": [
-    "sulfur"
-   ],
+   "unlisted": [],
    "extra": []
   },
   {
@@ -2717,7 +2713,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 32,
-   "n_find": 7,
+   "n_find": 8,
    "unlisted": [],
    "extra": []
   },
@@ -2783,7 +2779,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 17,
-   "n_find": 8,
+   "n_find": 9,
    "unlisted": [],
    "extra": []
   },
@@ -3363,7 +3359,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 27,
-   "n_find": 4,
+   "n_find": 5,
    "unlisted": [],
    "extra": []
   },
@@ -3631,7 +3627,9 @@
    "expect": [
     "anhydride"
    ],
-   "confirmed": [],
+   "confirmed": [
+    "anhydride"
+   ],
    "banned": [
     "alcohol",
     "alkyne",
@@ -3667,7 +3665,7 @@
     "alkyne": "overlapped",
     "amide": "band",
     "amine": "missing",
-    "anhydride": "band",
+    "anhydride": "found",
     "aromatic": "overlapped",
     "carboxylate": "overlapped",
     "carboxylic_acid": "band",
@@ -3681,7 +3679,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 11,
-   "n_find": 3,
+   "n_find": 4,
    "unlisted": [],
    "extra": []
   },
@@ -3743,7 +3741,7 @@
     "sulfur": "indeterminate"
    },
    "n_peaks": 30,
-   "n_find": 8,
+   "n_find": 9,
    "unlisted": [],
    "extra": []
   },
@@ -3999,7 +3997,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 25,
-   "n_find": 5,
+   "n_find": 6,
    "unlisted": [],
    "extra": []
   },
@@ -5273,7 +5271,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 16,
-   "n_find": 8,
+   "n_find": 7,
    "unlisted": [],
    "extra": []
   },
@@ -6031,7 +6029,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 19,
-   "n_find": 10,
+   "n_find": 11,
    "unlisted": [],
    "extra": []
   },
@@ -6341,7 +6339,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 21,
-   "n_find": 10,
+   "n_find": 11,
    "unlisted": [],
    "extra": []
   },
@@ -6585,7 +6583,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 20,
-   "n_find": 8,
+   "n_find": 9,
    "unlisted": [],
    "extra": []
   },
@@ -6653,7 +6651,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 20,
-   "n_find": 8,
+   "n_find": 9,
    "unlisted": [],
    "extra": []
   },
@@ -6776,7 +6774,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 19,
-   "n_find": 10,
+   "n_find": 8,
    "unlisted": [],
    "extra": []
   },
@@ -6963,7 +6961,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 17,
-   "n_find": 4,
+   "n_find": 5,
    "unlisted": [],
    "extra": []
   },
@@ -7168,7 +7166,7 @@
     "sulfur": "indeterminate"
    },
    "n_peaks": 38,
-   "n_find": 13,
+   "n_find": 14,
    "unlisted": [],
    "extra": []
   },
@@ -7293,7 +7291,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 18,
-   "n_find": 9,
+   "n_find": 11,
    "unlisted": [],
    "extra": []
   },
@@ -7423,7 +7421,7 @@
     "sulfur": "overlapped"
    },
    "n_peaks": 40,
-   "n_find": 6,
+   "n_find": 7,
    "unlisted": [],
    "extra": []
   },
@@ -7492,7 +7490,7 @@
     "sulfur": "indeterminate"
    },
    "n_peaks": 43,
-   "n_find": 10,
+   "n_find": 11,
    "unlisted": [],
    "extra": []
   },
@@ -8324,12 +8322,5 @@
   }
  ],
  "over": [],
- "formula_over": [
-  [
-   "fb_4_hydroxybenzaldehyde",
-   [
-    "sulfur"
-   ]
-  ]
- ]
+ "formula_over": []
 }

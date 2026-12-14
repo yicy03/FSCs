@@ -4513,14 +4513,16 @@ const KB = {
        800
       ]
      ],
-     "exclude": [
+     "exclude_significant": [
       [
        900,
-       862
+       868,
+       0.15
       ],
       [
        710,
-       690
+       690,
+       0.15
       ]
      ],
      "then": "1,4-disubstituted (para) benzene: 2 adjacent C-H at 860-800 cm^-1 (Tables 5.2, 5.3)"
@@ -4545,6 +4547,7 @@ const KB = {
     },
     {
      "pattern": "1,2,4-trisubstituted",
+     "tolerance": 0,
      "min_relative": 0.1,
      "strong_band": [
       [
@@ -4555,14 +4558,19 @@ const KB = {
      "support": [
       [
        900,
-       860
+       865
       ]
      ],
+     "partner_min_relative": [
+      0.15
+     ],
+     "stronger_primary": true,
      "then": "1,2,4-trisubstituted benzene (Table 5.3)",
      "support_optional": false
     },
     {
      "pattern": "1,3,5-trisubstituted",
+     "tolerance": 0,
      "min_relative": 0.1,
      "strong_band": [
       [
@@ -4573,8 +4581,11 @@ const KB = {
      "support": [
       [
        700,
-       650
+       675
       ]
+     ],
+     "partner_min_relative": [
+      0.15
      ],
      "then": "1,3,5-trisubstituted benzene (Table 5.3)",
      "support_optional": false
@@ -4601,6 +4612,43 @@ const KB = {
      "partner_min_relative": [
       0.15
      ]
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1810,
+       1855
+      ],
+      [
+       1740,
+       1770
+      ],
+      [
+       1000,
+       1135
+      ]
+     ],
+     "min_relative": 0.25,
+     "partner_min_relative": [
+      0.25,
+      0.5
+     ],
+     "require_above_noise": true,
+     "no_overtone": true,
+     "carbonyl_bands": 2,
+     "dominant_in_region": [
+      1650,
+      1900
+     ],
+     "structural_groups": {
+      "0": "carbonyl",
+      "1": "carbonyl",
+      "2": "anhydride_co"
+     },
+     "confidence": "medium",
+     "then": "Open-chain anhydride candidate: coupled C=O doublet dominating the carbonyl region with a strong C-O-C stretch (Mayo Ch. 7 III.D; Ch. 8 III.D)."
     },
     {
      "bands": [
@@ -4934,11 +4982,11 @@ const KB = {
       "bands": [
        [
         1840,
-        1870
+        1875
        ],
        [
         1760,
-        1800
+        1815
        ]
       ],
       "min_relative": 0.15
@@ -5050,14 +5098,15 @@ const KB = {
     },
     {
      "spectrum": "ir",
+     "tolerance": 0,
      "bands": [
       [
        1840,
-       1870
+       1875
       ],
       [
        1760,
-       1800
+       1815
       ],
       [
        1200,
@@ -5071,8 +5120,8 @@ const KB = {
      ],
      "require_above_noise": true,
      "weaker_first": true,
+     "min_separation": 35,
      "carbonyl_bands": 2,
-     "no_overtone": true,
      "structural_groups": {
       "0": "carbonyl",
       "1": "carbonyl",
@@ -5397,6 +5446,7 @@ const KB = {
      "assigned_groups": {
       "1": "nitro_sym"
      },
+     "nitro_class": "aliphatic",
      "confidence": "medium",
      "then": "Aliphatic nitro candidate: both NO2 stretches with an independent NO2 deformation and alkyl C-H (Mayo Ch. 9 III.B; Handbook of Vibrational Spectroscopy, Spectra-Structure Correlations)."
     },
@@ -5415,6 +5465,7 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
+     "nitro_class": "aliphatic",
      "then": "aliphatic nitro group: the antisymmetric NO2 stretch at 1601-1531 cm-1 (vs) together with the symmetric NO2 stretch at 1381-1310 cm^-1 (s) (Mayo Ch. 9 III.B). BOTH bands are strong and both are required: the symmetric band at this strength is what separates a nitro group from an alkyl methyl umbrella at 1378.",
      "exclude_signature": {
       "name": "an amide",
@@ -5442,6 +5493,7 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
+     "nitro_class": "aromatic",
      "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch at 1357-1318 cm^-1 (s) (Mayo Ch. 9 III.B). Both bands are required: one alone does not establish the group.",
      "exclude_signature": {
       "name": "an amide",
@@ -5453,6 +5505,44 @@ const KB = {
       ],
       "note": "An amide's Amide II (1570-1530 cm^-1) lies inside the antisymmetric NO2 window and its C-N stretch inside the symmetric NO2 window, so an amide satisfies the nitro rule on its bands alone. Mayo Ch. 8 I.A: an amide is identified by Amide I (1690-1640) together with Amide II (or the NH2 scissoring), so a nitro group cannot be claimed in a spectrum that shows an amide carbonyl."
      }
+    },
+    {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       1318,
+       1357
+      ],
+      [
+       1520,
+       1555
+      ],
+      [
+       600,
+       650
+      ]
+     ],
+     "min_relative": 0.6,
+     "partner_min_relative": [
+      0.5,
+      0.05
+     ],
+     "require_above_noise": true,
+     "exclude_signature": {
+      "bands": [
+       [
+        1640,
+        1690
+       ]
+      ]
+     },
+     "assigned_groups": {
+      "0": "nitro_sym"
+     },
+     "nitro_class": "aromatic",
+     "confidence": "medium",
+     "then": "Aromatic nitro candidate: symmetric and antisymmetric NO2 stretches with an independent NO2 deformation on an aromatic skeleton (Mayo Ch. 9 III.B)."
     },
     {
      "bands": [
@@ -5469,6 +5559,7 @@ const KB = {
      "partner_min_relative": [
       0.6
      ],
+     "nitro_class": "aromatic",
      "then": "aromatic nitro group: the antisymmetric NO2 stretch at 1555-1487 cm-1 (vs) together with the symmetric NO2 stretch near 1300 cm-1 - the value the book's own p-nitrotoluene answer gives (Mayo Ch. 9, Example 5). Both bands are required: one alone does not establish the group.",
      "exclude_signature": {
       "name": "an amide",
@@ -6118,6 +6209,37 @@ const KB = {
      "then": "Aromatic ring candidate: aromatic C-H stretch, ring vibration and out-of-plane C-H bending together (Mayo Ch. 5). Confirm substitution separately."
     },
     {
+     "spectrum": "ir",
+     "tolerance": 0,
+     "bands": [
+      [
+       3010,
+       3100
+      ],
+      [
+       1570,
+       1615
+      ],
+      [
+       1480,
+       1525
+      ],
+      [
+       680,
+       900
+      ]
+     ],
+     "min_relative": 0.02,
+     "partner_min_relative": [
+      0.15,
+      0.08,
+      0.1
+     ],
+     "require_above_noise": true,
+     "confidence": "medium",
+     "then": "Aromatic ring candidate: resolved aromatic C-H stretch, both ring vibrations and out-of-plane C-H bending together (Mayo Ch. 5). Confirm substitution separately."
+    },
+    {
      "bands": [
       [
        1050,
@@ -6234,6 +6356,10 @@ const KB = {
       0.5
      ],
      "require_above_noise": true,
+     "dominant_in_region": [
+      1000,
+      1400
+     ],
      "witness_groups": [
       "so2_asym",
       "so2_sym"
@@ -6958,7 +7084,7 @@ const KB = {
      "possible alkyne candidate"
     ]
    ],
-   "needs": "For a terminal alkyne seek both sharp acetylenic C-H (3330 +/- 50) and C#C (2120 +/- 20). Internal alkynes lack that C-H; a lone C#C band cannot confirm them. Acetylene itself has an IR-inactive C#C fundamental; use Raman (Mayo Ch. 4 I.A,D)."
+   "needs": "For a terminal alkyne seek both sharp acetylenic C-H (3330 +/- 50) and C#C (2120 +/- 20). Internal alkynes have no terminal C-H on the sp carbons, and a symmetric internal alkyne (such as 2-butyne) has a nearly IR-inactive symmetric C#C stretch, so it cannot be established from IR alone; a lone C#C band cannot confirm it. Acetylene itself is not an internal alkyne in this sense: both of its ends carry an acetylenic C-H, and the two C-H stretches are what make it visible at all. Use Raman (Mayo Ch. 4 I.A,D)."
   },
   "alkene": {
    "label": "alkene (C=C)",

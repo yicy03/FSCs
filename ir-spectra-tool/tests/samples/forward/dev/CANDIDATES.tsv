@@ -1,0 +1,23 @@
+slug	name	aliases	classes	why
+fb_anisole	Anisole	anisole|benzene, methoxy-	ether,aromatic	aryl ether; a C-O band that must not be read as an ester
+fb_dibutyl_ether	Dibutyl ether	dibutyl ether|butane, 1,1'-oxybis-|butyl ether	ether	dialkyl ether; the simple C-O-C case
+fb_tetrahydropyran	Tetrahydropyran	tetrahydropyran|2h-pyran, tetrahydro-	ether	cyclic ether; ring C-O-C against a lactone
+fb_hexane	Hexane	hexane|n-hexane	alkane	straight alkane; the least demanding case
+fb_heptane	Heptane	heptane|n-heptane	alkane	longer alkane; the skeleton context only
+fb_cyclohexane	Cyclohexane	cyclohexane	alkane	cyclic alkane; ring without a functional group
+fb_isooctane	2,2,4-Trimethylpentane	2,2,4-trimethylpentane|pentane, 2,2,4-trimethyl-|isooctane	alkane	branched alkane; branching must not be read as a group
+fb_benzyl_amine	Benzylamine	benzenemethanamine	amine,aromatic	primary benzylic amine; the N-H against a ring
+fb_ethyl_lactate	Ethyl lactate	2-hydroxypropanoic acid, ethyl ester	ester,alcohol	lactate ester with a free O-H
+fb_cinnamonitrile	Cinnamonitrile	cinnamonitrile|benzeneacrylonitrile	nitrile,aromatic	conjugated nitrile; the 2225 window
+fb_trimethyl_phosphate	Trimethyl phosphate	trimethyl phosphate|phosphate, trimethyl	phosphorus	P-O-C; needs independent phosphorus evidence
+fb_2_chlorobenzoyl_chloride	2-Chlorobenzoyl chloride	2-chlorobenzoyl chloride|o-chlorobenzoyl chloride|benzoyl chloride, 2-chloro-	acid_halide,aromatic	aroyl chloride; the high carbonyl
+fb_p_toluoyl_chloride	4-Methylbenzoyl chloride	4-methylbenzoyl chloride|p-toluoyl chloride|p-toluyl chloride|benzoyl chloride, 4-methyl-	acid_halide,aromatic	aroyl chloride on a methyl ring
+fb_terephthaloyl_chloride	Terephthaloyl chloride	terephthaloyl chloride|1,4-benzenedicarbonyl dichloride	acid_halide,aromatic	diacid dichloride; two high carbonyls
+fb_adipoyl_chloride	Adipoyl chloride	adipoyl chloride|adipoyl dichloride|hexanedioyl dichloride	acid_halide	aliphatic diacid dichloride
+fb_3_nitrophthalic_anhydride	3-Nitrophthalic anhydride	3-nitrophthalic anhydride|1,3-isobenzofurandione, 4-nitro-	anhydride,nitro,aromatic	nitro anhydride; three kinds at once
+fb_tetrachlorophthalic_anhydride	Tetrachlorophthalic anhydride	tetrachlorophthalic anhydride|1,3-isobenzofurandione, 4,5,6,7-tetrachloro-|1,3-isobenzofurandione, tetrachloro-	anhydride,aromatic	chlorinated cyclic anhydride
+fb_pyromellitic_dianhydride	Pyromellitic dianhydride	pyromellitic dianhydride|1,2,4,5-benzenetetracarboxylic dianhydride|1h,3h-benzo[1,2-c:4,5-c']difuran-1,3,5,7-tetrone	anhydride,aromatic	di-anhydride; two pairs of carbonyls
+fb_4_methylphthalic_anhydride	4-Methylphthalic anhydride	4-methylphthalic anhydride|1,3-isobenzofurandione, 5-methyl-	anhydride,aromatic	methyl phthalic anhydride; a five-ring carbonyl pair
+fb_hexahydro_phthalic_anhydride	1,2-Cyclohexanedicarboxylic anhydride	1,2-cyclohexanedicarboxylic anhydride|hexahydrophthalic anhydride|1,3-isobenzofurandione, hexahydro-	anhydride,alkane	saturated cyclic anhydride; the ring moves the carbonyl
+fb_n_methylbenzylamine			amine,aromatic	secondary benzylic amine; one N-H and no scissor
+fb_chloroacetic_acid			carboxylic_acid,alkyl_halide	a halogen next to a carboxyl; the C-X must stay unconfirmed while the acid is read

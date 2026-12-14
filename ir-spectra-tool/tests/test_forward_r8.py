@@ -94,12 +94,13 @@ def test_aromatic_cis_or_trisub_bands_alone_do_not_confirm_alkene():
     assert peak_verdicts(phenolic_ald, ['aromatic', 'alkene']) == ['found', 'possible']
 
 
-def test_4_hydroxybenzaldehyde_sulfur_cause_is_sulfonyl_pair_overlap():
+def test_4_hydroxybenzaldehyde_does_not_claim_sulfur_from_fingerprint_overlap():
     res = analyze_sample('forward/fb_4_hydroxybenzaldehyde', ['sulfur', 'aromatic'])
     sulf = [f for f in res['findings'] if 'sulfur' in f['classes']]
-    assert len(sulf) == 1
-    assert sulf[0]['topic'] == 'sulfonyl pair'
-    assert '1160.38' in sulf[0]['conclusion'] and '1315.02' in sulf[0]['conclusion']
+    assert sulf == []
+    verdicts = {c['class']: c['status'] for c in res['expected_check']}
+    assert verdicts['sulfur'] != 'found'
+    assert verdicts['aromatic'] == 'found'
 
 
 @pytest.mark.parametrize('slug', [

@@ -30,6 +30,33 @@ import fetch_nist_spectra as fetch   # noqa: E402
 OUT = ROOT / "tests" / "samples" / "forward"
 OUT.mkdir(parents=True, exist_ok=True)
 
+
+def parse_args():
+    """--out DIR   write the spectra to DIR (used for the hold-out, which
+                  must live outside the repository)
+       --list FILE read the candidate list from this file
+       (both default to the repository's forward directory)
+    """
+    dest, src = OUT, OUT / "CANDIDATES.tsv"
+    argv = sys.argv[1:]
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--out" and i + 1 < len(argv):
+            dest = Path(argv[i + 1]).expanduser()
+            i += 2
+        elif argv[i] == "--list" and i + 1 < len(argv):
+            src = Path(argv[i + 1]).expanduser()
+            i += 2
+        else:
+            i += 1
+    dest.mkdir(parents=True, exist_ok=True)
+    return dest, src
+
+
+def target_dir():
+    """Where to write the spectra."""
+    return parse_args()[0]
+
 # How many index probes to try per compound. NIST lists at most a handful of
 # phases per CAS; the first few carry the best data.
 INDEXES = list(range(0, 12))
@@ -87,6 +114,12 @@ def one(row):
         npts = int(m3.group(1)) if m3 else 0
         m4 = fetch.STATE_RE.search(text)
         state = m4.group(1).strip() if m4 else ""
+        # A JCAMP entry can carry a full header and no data section: NIST
+        # lists the sample and its collection but never digitised the
+        # spectrum. The header alone would pass every other check and be
+        # written out as if it were a usable file.
+        if npts <= 0 or "##XYDATA=" not in text and "##XYPOINTS=" not in text:
+            continue
         if best is None or npts > best[0]:
             best = (npts, text, title, state, index)
     if best is None:
@@ -98,17 +131,18 @@ def one(row):
             reason = "no IR spectrum"
         return slug, name, cas, reason, None, failed
     npts, text, title, state, index = best
-    (OUT / (slug + ".dx")).write_text(text, encoding="utf-8")
+    (target_dir() / (slug + ".dx")).write_text(text, encoding="utf-8")
     return slug, name, cas, state, (npts, title, state, index), failed
 
 
 def main():
-    cand = list(csv.DictReader(open(OUT / "CANDIDATES.tsv", encoding="utf-8"), delimiter="\t"))
+    dest, src = parse_args()
+    cand = list(csv.DictReader(open(src, encoding="utf-8"), delimiter="\t"))
     existing = {}
-    man_path = OUT / "MANIFEST.tsv"
+    man_path = dest / "MANIFEST.tsv"
     if man_path.exists():
         for r in csv.DictReader(open(man_path, encoding="utf-8"), delimiter="\t"):
-            if r.get("slug") and (OUT / (r["slug"] + ".dx")).exists():
+            if r.get("slug") and (dest / (r["slug"] + ".dx")).exists():
                 existing[r["slug"]] = r
 
     rows_by_slug = dict(existing)

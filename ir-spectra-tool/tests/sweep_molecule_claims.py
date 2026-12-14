@@ -167,7 +167,8 @@ def pool_metadata(samples=SAMPLES):
     """Prefer curated candidate labels to pool defaults; an unlabeled manifest is metadata only."""
     pool = {}
     for path in [samples / 'POOL.tsv', samples / 'CANDIDATES.tsv', samples / 'MANIFEST.tsv',
-                 *sorted(samples.glob('round*/CANDIDATES.tsv'))]:
+                 *sorted(samples.glob('round*/CANDIDATES.tsv')),
+                 samples / 'final' / 'CANDIDATES.tsv']:
         if not path.exists():
             continue
         with path.open(encoding='utf-8') as source:
@@ -230,7 +231,7 @@ def main():
                               indent=1, ensure_ascii=False),
                    encoding="utf-8")
     print("\n  written: %s" % out)
-    return int(not rows or bool(over))
+    return int(not rows or bool(over) or bool(formula_over))
 
 
 if __name__ == "__main__":

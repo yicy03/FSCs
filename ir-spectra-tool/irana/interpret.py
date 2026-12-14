@@ -30,7 +30,7 @@ def _has(peaks, lo, hi, tol=8.0):
 def _ring_supported(peaks, tol):
     upper = _band_matches(peaks, 1570, 1610, tol)
     lower = _band_matches(peaks, 1490, 1510, tol)
-    if any(p['relative'] >= 0.08 for p in upper + lower):
+    if any(p['relative'] >= 0.08 and p.get('above_noise', True) for p in upper + lower):
         return True
     resolved = [peak for peak in peaks if peak.get('above_noise')]
     if not _has(resolved, 3010, 3110, tol):
@@ -246,6 +246,26 @@ def _rule_matches(rule, peaks, tol=8.0, carbonyl=(), overtones=(), widths=None, 
             chosen.append(extra)
     if rule.get("weaker_first") and matched[0][0]["relative"] >= matched[1][0]["relative"]:
         return False, []
+    if rule.get("stronger_primary") and len(matched) > 1 and matched[0][0]["relative"] < matched[1][0]["relative"]:
+        return False, []
+    if rule.get("min_separation") and len(matched) > 1 and abs(matched[0][0]["wavenumber"] - matched[1][0]["wavenumber"]) < rule["min_separation"]:
+        return False, []
+    dominant_region = rule.get("dominant_in_region")
+    if dominant_region:
+        rlo, rhi = min(dominant_region), max(dominant_region)
+        matched_vals = [p["relative"] for group in matched for p in group if rlo <= p["wavenumber"] <= rhi]
+        if not matched_vals:
+            return False, []
+        best_matched = max(matched_vals)
+        region_windows = [w for alt in windows for w in alt if not (max(w) < rlo or min(w) > rhi)]
+        for p in peaks:
+            wn = p["wavenumber"]
+            if not (rlo <= wn <= rhi and p.get("above_noise", True)):
+                continue
+            if any(min(w) - tol <= wn <= max(w) + tol for w in region_windows):
+                continue
+            if p["relative"] >= best_matched:
+                return False, []
     if rule.get("split_primary"):
         anchor = matched[0][0]["wavenumber"]
         radius = (widths.get(anchor) or 0) / 2
@@ -935,6 +955,12 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     # An out-of-plane band alone is nonspecific. A weak ring stretch can
     # corroborate it if an aromatic C-H stretch is also resolved.
     ring_supported = _ring_supported(peaks, tol)
+    aromatic_nitro_context = (
+        any(1585 <= p["wavenumber"] <= 1615 and p["relative"] >= 0.08 and p.get("above_noise", True) for p in peaks)
+        and not any(1560 <= p["wavenumber"] <= 1585 and p["relative"] >= 0.5 for p in peaks)
+        and (any(3010 <= p["wavenumber"] <= 3110 and p.get("above_noise", True) for p in peaks)
+             or any(1480 <= p["wavenumber"] <= 1555 and p["relative"] >= 0.45 for p in peaks))
+    )
     terminal_bands = set()
     for rule in kb.DIAG['alkyne_type']['rules']:
         if not rule.get('terminal_stretch') or rule.get('spectrum') != spectrum or rule.get('phase', opts.get('phase')) != opts.get('phase'):
@@ -959,6 +985,13 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                 continue
             if rule.get('check_alcohol_conflicts') and occupied_xh:
                 available = [p for p in available if p['wavenumber'] not in occupied_xh]
+            if category == "nitrogen_oxygen" and rule.get("nitro_class"):
+                if rule["nitro_class"] == "aliphatic" and aromatic_nitro_context:
+                    continue
+                if rule["nitro_class"] == "aromatic" and not aromatic_nitro_context:
+                    if any(_rule_matches(r, available, tol, carbonyl, overtones, widths=widths, assigned=assigned)[0]
+                           for r in block["rules"] if r.get("nitro_class") == "aliphatic"):
+                        continue
             ok, matched = _rule_matches(rule, available, tol, carbonyl, overtones,
                                        widths=widths, assigned=assigned)
             if not ok:
@@ -972,14 +1005,29 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                 if not ring_supported:
                     continue
                 aromatic_patterns.append((rule, matched))
-                score = (matched[0][0]["relative"], len(matched))
-                if aromatic is None or score > aromatic[0]:
-                    aromatic = (score, rule, matched)
             elif rule.get("alkene_pattern"):
                 witness = matched[1][0]["wavenumber"]
                 olefin_patterns.setdefault(witness, []).append((rule, matched))
             else:
                 record(category, rule, matched)
+    if aromatic_patterns:
+        has_ortho = any(r.get("pattern") == "ortho" for r, _ in aromatic_patterns)
+        has_para = any(r.get("pattern") == "para" for r, _ in aromatic_patterns)
+        aliphatic_nitro = not aromatic_nitro_context and any(
+            f["topic"] == "nitrogen oxygen" and "aliphatic" in f["conclusion"].lower() for f in findings
+        )
+        for r, m in (() if aliphatic_nitro else aromatic_patterns):
+            if r.get("pattern") in ("monosubstituted", "meta", "1,2,3-trisubstituted") and len(m) > 1:
+                primary_rel = m[0][0]["relative"]
+                sup_wn = m[1][0]["wavenumber"]
+                sup_rel = m[1][0]["relative"]
+                if has_ortho and sup_wn < 680 and sup_rel < 0.25 * primary_rel:
+                    continue
+                if has_para and sup_rel < 0.10 and sup_rel < 0.25 * primary_rel:
+                    continue
+            score = (m[0][0]["relative"], len(m))
+            if aromatic is None or score > aromatic[0]:
+                aromatic = (score, r, m)
     for patterns in olefin_patterns.values():
         ambiguous = len({rule["alkene_pattern"] for rule, _ in patterns}) > 1
         for rule, matched in patterns:
@@ -1005,7 +1053,12 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         def in_core(wn):
             return any(lo <= wn < hi for lo, hi in core_windows)
         core_support = any(in_core(p["wavenumber"])
-                           for _, bands in same_band for group in bands[1:] for p in group)
+                           for _, bands in same_band for group in bands[1:] for p in group) or (
+            any(r.get("pattern") in ("monosubstituted", "meta") for r, _ in same_band)
+            and any(682 <= p["wavenumber"] <= 698 and p.get("relative", 0) >= 0.1
+                    and (p.get("above_noise", True) or p.get("relative", 0) >= 0.25)
+                    for p in peaks)
+        )
         interfering_support = any(
             min(window) - other_rule.get("tolerance", tol) <= p["wavenumber"]
             <= max(window) + other_rule.get("tolerance", tol) and not in_core(p["wavenumber"])
@@ -1064,10 +1117,31 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     above = [wn for wn in positions if 3000 < wn <= 3100 or (terminal_triple and wn > 3000 and
              any(hit["group"]["id"] == "ch_sp"
                  for hit in kb.lookup(wn, category="C-H stretch", opts=opts)))]
-    below = [wn for wn in positions if 2800 <= wn < 3000]
+    # "There is a band below 3000" is not the same as "there is an sp3
+    # C-H". The four aliphatic stretches are 2960, 2925, 2870 and 2850 and
+    # they overlap into one envelope (Ch. 2 Table 2.1), so a weak band at
+    # 2869 or 2827 is not evidence of an alkyl group: on benzene those
+    # positions carry aromatic overtones, and on a mulled sample they
+    # carry the mulling medium. The reading of "both sp2 and sp3 are
+    # present" therefore needs a band inside the aliphatic envelope that
+    # is above the noise and strong enough to be a C-H stretch rather
+    # than a faint overtone. The floor is the one this knowledge base
+    # already uses when an sp3 C-H is asked for as corroboration
+    # (partner_min_relative 0.10 in the ketone, aldehyde and ester
+    # rules); the aliphatic stretches are strong bands there.
+    aliphatic = [p for p in peaks
+                 if 2800 <= p["wavenumber"] < 3000
+                 and 2850 <= p["wavenumber"] <= 2985
+                 and p.get("above_noise", True)
+                 and p["relative"] >= 0.10]
+    below = [p["wavenumber"] for p in aliphatic]
     cc_support = [p for p in _band_matches(peaks, 1630, 1680, tol)
                   if p['wavenumber'] in resolved and p['wavenumber'] not in carbonyl]
-    unsaturated = terminal_bands or ring_supported or any(_olefin_witness(p, peaks, tol) for p in cc_support)
+    confirmed_unsat = any(
+        key in ("aromatic", "alkene", "alkyne")
+        for f in findings if f["confidence"] in ("medium", "high") for key in f["classes"]
+    )
+    unsaturated = bool(terminal_bands) or confirmed_unsat or any(_olefin_witness(p, peaks, tol) for p in cc_support)
     if above and below:
         add("hybridisation",
             "Bands above 3000 (%s cm^-1) and below 3000 (%s cm^-1) are consistent with both sp2/sp and "
@@ -1691,6 +1765,34 @@ def _stretch_window_note(x, state, transmission, peaks, assignments, tol):
     return text + 'No cause established.'
 
 
+def _clipped_transmittance_spans(x, y):
+    if getattr(y, 'declared_orientation', None) != 'transmittance':
+        return []
+    ax = np.asarray(x, float)
+    vals = np.asarray(y, float)
+    if not len(vals):
+        return []
+    scale = 100.0 if np.max(vals) > 2 else 1.0
+    norm = vals / scale
+    if np.max(norm) <= prep.MIN_TRANSMITTANCE:
+        return []
+    order = np.argsort(ax)
+    ax, norm = ax[order], norm[order]
+    spans = []
+    start = end = None
+    for wn, val in zip(ax, norm):
+        if 0 <= val <= prep.MIN_TRANSMITTANCE:
+            if start is None:
+                start = float(wn)
+            end = float(wn)
+        elif start is not None:
+            spans.append((start, end))
+            start = end = None
+    if start is not None:
+        spans.append((start, end))
+    return spans
+
+
 def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
             spectrum="ir", opts=None):
     """Full analysis of a spectrum (optionally with a Raman spectrum).
@@ -1711,6 +1813,9 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
     state = getattr(y, 'state', '')
     transmission = _stretch_transmission(x, y) if spectrum == 'ir' else None
     opts = {"phase": getattr(y, "phase", None), "resolution": resolution if resolution and 0 < resolution <= tol else 0, **(opts or {})}
+    clipped_spans = (_clipped_transmittance_spans(x, y)
+                     if spectrum == "ir" and not dispersion and not reflectance and opts.get("auto_abs", True)
+                     else [])
     if spectrum == "ir":
         processed = prep.preprocess(x, y, opts)
         x, y = processed["x"], processed["y"]
@@ -1764,6 +1869,23 @@ def analyze(x, y, raman_x=None, raman_y=None, tol=6.0, prominence=None,
         if note:
             findings.append(dict(topic='missing C=C stretch', confidence='advisory', conclusion=note,
                                  classes=[], expected=None, window_for='alkene'))
+        if clipped_spans:
+            def _clip_wn(wn):
+                val = round(float(wn), 2)
+                return str(int(val)) if val.is_integer() else str(val)
+            shown = [_clip_wn(lo) if round(lo, 2) == round(hi, 2) else f"{_clip_wn(lo)}-{_clip_wn(hi)}"
+                     for lo, hi in clipped_spans[:4]]
+            extra = f" ({len(clipped_spans) - 4} more)" if len(clipped_spans) > 4 else ""
+            findings.append(dict(
+                topic='transmission clipping',
+                confidence='advisory',
+                conclusion=(
+                    f"Zero-transmission clipping at {', '.join(shown)}{extra} cm^-1 was floored to 5 absorbance units; "
+                    "whole-spectrum relative heights of unclipped bands are compressed."
+                ),
+                classes=[],
+                expected=None,
+            ))
 
     # what the user said the sample contains, checked against the evidence
     expected_check = check_expected(assignments, findings, opts.get("expect"))

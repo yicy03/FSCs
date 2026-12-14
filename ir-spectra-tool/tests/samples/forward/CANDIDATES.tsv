@@ -13,7 +13,6 @@ fb_isobutyramide	Isobutyramide	isobutyramide|propanamide, 2-methyl-	amide	branch
 fb_benzamide	Benzamide	benzamide	amide,aromatic	primary aromatic amide (solid Nujol mull); tests primary amide NH2 doublet + Amide I/II alongside monosubstituted ring
 fb_n_ethylacetamide	N-Ethylacetamide	n-ethylacetamide|acetamide, n-ethyl-	amide	secondary acyclic aliphatic amide (solution); tests single N-H stretch + Amide I (~1650) + Amide II (~1550)
 fb_n_methylbenzamide	N-Methylbenzamide	n-methylbenzamide|benzamide, n-methyl-	amide,aromatic	secondary aromatic amide (solution); tests secondary amide N-H + Amide I/II separation from aromatic ring modes
-fb_caprolactam	Caprolactam	caprolactam|2h-azepin-2-one, hexahydro-	amide	7-membered cyclic lactam (solution); probes cis secondary amide where Amide II is weak/absent
 fb_nn_dimethylacetamide	N,N-Dimethylacetamide	n,n-dimethylacetamide|acetamide, n,n-dimethyl-	amide	tertiary aliphatic amide lacking N-H (gas); tests conservative amide boundary when N-H and Amide II are absent
 fb_hexane	Hexane	hexane|n-hexane	alkane	linear C6 saturated alkane (liquid neat); negative control verifying alkyl C-H/CH2/CH3 does not false-trigger alkene, ether, or aromatic
 fb_heptane	Heptane	heptane|n-heptane	alkane	linear C7 saturated alkane (liquid neat); negative control against weak-band alkene/aromatic over-claims
@@ -59,7 +58,6 @@ fb_diethoxydimethylsilane	Diethoxydimethylsilane	diethoxydimethylsilane|dimethyl
 fb_tetravinylsilane	Tetravinylsilane	tetravinylsilane|silane, tetraethenyl-	silicon,alkene	vinylsilane lacking Si-O or Si-Me (solid between salts); tests solid-phase silicon + vinyl alkene coexistence
 fb_phenylsilane	Phenylsilane	phenylsilane|silane, phenyl-	silicon,aromatic	aromatic silane with SiH3 (~2155/915) (solution); tests Si-H + monosubstituted aromatic ring
 fb_dimethyl_phthalate	Dimethyl phthalate	dimethyl phthalate|1,2-benzenedicarboxylic acid, dimethyl ester	ester,aromatic	ortho aromatic diester (solution); tests conjugated aryl ester C=O + acyl C-O + ortho 4H ring
-fb_propyl_acetate	Propyl acetate	propyl acetate|acetic acid, propyl ester	ester	short linear aliphatic acetate (solution); tests solution-phase ester C=O (~1740) + C-O (~1240/1045)
 fb_methyl_methacrylate	Methyl methacrylate	methyl methacrylate|2-propenoic acid, 2-methyl-, methyl ester|2-methylacrylic, methyl ester	ester,alkene	conjugated vinylidene ester (gas); tests ester + vinylidene alkene coexistence without false alcohol
 fb_trans_stilbene	trans-Stilbene	trans-stilbene|benzene, 1,1'-(1,2-ethenediyl)bis-, (e)-|stilbene	alkene,aromatic	conjugated trans-diaryl alkene (solution); tests trans =CH wag (~960) + monosubstituted aromatic without C=C over-suppression
 fb_diphenylamine	Diphenylamine	diphenylamine|benzenamine, n-phenyl-	amine,aromatic	solid secondary diaryl amine (solid); tests single sharp N-H (~3380) + C-N (~1315) + monosubstituted aromatic in solid phase

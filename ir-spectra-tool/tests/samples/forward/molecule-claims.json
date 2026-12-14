@@ -1405,6 +1405,7 @@
     "alkyl_halide"
    ],
    "confirmed": [
+    "aromatic",
     "nitro"
    ],
    "banned": [],
@@ -1470,8 +1471,7 @@
     "aromatic"
    ],
    "confirmed": [
-    "aromatic",
-    "sulfur"
+    "aromatic"
    ],
    "banned": [],
    "overclaim": [],
@@ -1492,9 +1492,7 @@
     "silicon",
     "sulfur"
    ],
-   "formula_overclaim": [
-    "sulfur"
-   ]
+   "formula_overclaim": []
   },
   {
    "slug": "fb_4_nitroanisole",
@@ -2117,7 +2115,9 @@
    "expect": [
     "anhydride"
    ],
-   "confirmed": [],
+   "confirmed": [
+    "anhydride"
+   ],
    "banned": [
     "alcohol",
     "alkyne",
@@ -4812,41 +4812,5 @@
   }
  ],
  "over": [],
- "formula_over": [
-  {
-   "slug": "fb_4_hydroxybenzaldehyde",
-   "name": "4-Hydroxybenzaldehyde",
-   "expect": [
-    "aldehyde",
-    "alcohol",
-    "aromatic"
-   ],
-   "confirmed": [
-    "aromatic",
-    "sulfur"
-   ],
-   "banned": [],
-   "overclaim": [],
-   "formula": {
-    "C": 7,
-    "H": 6,
-    "O": 2
-   },
-   "formula_banned": [
-    "acid_halide",
-    "alkyl_halide",
-    "amide",
-    "amine",
-    "anhydride",
-    "nitrile",
-    "nitro",
-    "phosphorus",
-    "silicon",
-    "sulfur"
-   ],
-   "formula_overclaim": [
-    "sulfur"
-   ]
-  }
- ]
+ "formula_over": []
 }

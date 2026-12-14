@@ -1,0 +1,1414 @@
+{
+ "rows": [
+  {
+   "slug": "fb_caprolactam",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_butanal",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_cyclopentanone",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_2_butyne",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_hexene",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_nitroanisole",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [
+    "aromatic"
+   ],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_ethyl_butyrate",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_benzyl_benzoate",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_diisopropyl_ether",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_succinic_acid",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_dibutyl_sulfone",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_diphenyl_sulfone",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_butyric_anhydride",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_isobutyryl_chloride",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_decamethyltetrasiloxane",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_octamethyltrisiloxane",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_2_chlorotoluene",
+   "scope": "forward",
+   "ring_substitution": "ortho",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "ortho"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_14_dichlorobenzene",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_chloronaphthalene",
+   "scope": "forward",
+   "ring_substitution": "bicyclic",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "ortho"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "bicyclic",
+     "got": "ortho",
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "slug": "fb_1_heptyne",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_hexyne",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_nitrobutane",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "aliphatic",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [
+    "aliphatic"
+   ],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_nitropropane",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "aliphatic",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [
+    "aliphatic"
+   ],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_octyne",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_pentyne",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_1_phenylethanol",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_2_nitropropane",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "aliphatic",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [
+    "aliphatic"
+   ],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_2_pentyne",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_3_hexyne",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_bromobenzonitrile",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_chlorobenzaldehyde",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_chlorobenzoyl_chloride",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_chloronitrobenzene",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [
+    "aromatic"
+   ],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_chlorotoluene",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_hydroxybenzaldehyde",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_nitrobenzoic_acid",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "para",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_4_nitrotoluene",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "ortho"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "para",
+     "got": "ortho",
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "slug": "fb_acetophenone_ether",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_acetophenone_gas",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_benzamide",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_benzoic_anhydride",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_benzyl_chloride",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "meta"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "monosubstituted",
+     "got": "meta",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "slug": "fb_bromobenzene",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_butanamide",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_chlorobenzene",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_diphenyl_sulfoxide",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_ethyl_phenyl_acetate",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_iodobenzene",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_isobutyramide",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_m_nitrotoluene",
+   "scope": "forward",
+   "ring_substitution": "meta",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [
+    "aromatic"
+   ],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "meta",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_m_tolunitrile",
+   "scope": "forward",
+   "ring_substitution": "meta",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "meta"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_n_ethylacetamide",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_n_methylacetamide_gas",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_n_methylbenzamide",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_naphthalic_anhydride",
+   "scope": "forward",
+   "ring_substitution": "bicyclic",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "bicyclic",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_nn_dimethylacetamide",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_nn_dimethylaniline",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_o_nitrotoluene",
+   "scope": "forward",
+   "ring_substitution": "ortho",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "ortho"
+   ],
+   "nitro_claimed": [
+    "aromatic"
+   ],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_o_tolunitrile",
+   "scope": "forward",
+   "ring_substitution": "ortho",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "ortho",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_p_cresol",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_p_tolualdehyde",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_p_tolunitrile",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_phenylacetonitrile",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_phenylacetylene",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_phthalic_anhydride",
+   "scope": "forward",
+   "ring_substitution": "ortho",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_phthalimide",
+   "scope": "forward",
+   "ring_substitution": "ortho",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_propargyl_alcohol",
+   "scope": "forward",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_terephthalonitrile",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "para"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_anisole",
+   "scope": "dev",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_dibutyl_ether",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_tetrahydropyran",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_hexane",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_heptane",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_cyclohexane",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_isooctane",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_trimethyl_phosphate",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_2_chlorobenzoyl_chloride",
+   "scope": "dev",
+   "ring_substitution": "ortho",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "ortho"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_p_toluoyl_chloride",
+   "scope": "dev",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "para",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_terephthaloyl_chloride",
+   "scope": "dev",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_adipoyl_chloride",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_3_nitrophthalic_anhydride",
+   "scope": "dev",
+   "ring_substitution": "1,2,3-trisubstituted",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "1,2,3-trisubstituted",
+     "got": "monosubstituted",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "slug": "fb_tetrachlorophthalic_anhydride",
+   "scope": "dev",
+   "ring_substitution": "tetrasubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_pyromellitic_dianhydride",
+   "scope": "dev",
+   "ring_substitution": "tetrasubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_4_methylphthalic_anhydride",
+   "scope": "dev",
+   "ring_substitution": "1,2,4-trisubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_hexahydro_phthalic_anhydride",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_n_methylbenzylamine",
+   "scope": "dev",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": []
+  },
+  {
+   "slug": "fb_chloroacetic_acid",
+   "scope": "dev",
+   "ring_substitution": "none",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "no",
+   "substitution_claimed": [],
+   "nitro_claimed": [],
+   "saturated_checked": true,
+   "high_hybridisation": false,
+   "mismatches": []
+  }
+ ],
+ "contradictions": [
+  {
+   "slug": "fb_1_chloronaphthalene",
+   "scope": "forward",
+   "ring_substitution": "bicyclic",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "ortho"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "bicyclic",
+     "got": "ortho",
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "slug": "fb_4_nitrobenzoic_acid",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "para",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_4_nitrotoluene",
+   "scope": "forward",
+   "ring_substitution": "para",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "ortho"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "para",
+     "got": "ortho",
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "slug": "fb_benzyl_chloride",
+   "scope": "forward",
+   "ring_substitution": "monosubstituted",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "meta"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "monosubstituted",
+     "got": "meta",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "slug": "fb_m_nitrotoluene",
+   "scope": "forward",
+   "ring_substitution": "meta",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [
+    "aromatic"
+   ],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "meta",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_naphthalic_anhydride",
+   "scope": "forward",
+   "ring_substitution": "bicyclic",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "bicyclic",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_o_tolunitrile",
+   "scope": "forward",
+   "ring_substitution": "ortho",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "ortho",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_p_toluoyl_chloride",
+   "scope": "dev",
+   "ring_substitution": "para",
+   "nitro_attachment": "none",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "1,2,3-trisubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": false,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "para",
+     "got": "1,2,3-trisubstituted",
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "slug": "fb_3_nitrophthalic_anhydride",
+   "scope": "dev",
+   "ring_substitution": "1,2,3-trisubstituted",
+   "nitro_attachment": "aromatic",
+   "has_unsaturated_ch": "yes",
+   "substitution_claimed": [
+    "monosubstituted"
+   ],
+   "nitro_claimed": [],
+   "saturated_checked": false,
+   "high_hybridisation": true,
+   "mismatches": [
+    {
+     "dimension": "substitution",
+     "expected": "1,2,3-trisubstituted",
+     "got": "monosubstituted",
+     "confidence": "high"
+    }
+   ]
+  }
+ ],
+ "by_dimension": {
+  "substitution": 9,
+  "nitro_attachment": 0,
+  "hybridisation": 0
+ },
+ "summary": {
+  "total": 87,
+  "by_dim": {
+   "substitution": 9,
+   "nitro_attachment": 0,
+   "hybridisation": 0
+  },
+  "sub_claimed": 38,
+  "sub_correct": 29,
+  "nitro_claimed": 7,
+  "nitro_correct": 7,
+  "sat_checked": 33,
+  "sat_clean": 33,
+  "regressions": []
+ }
+}
