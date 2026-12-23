@@ -1,0 +1,985 @@
+/* ==========================================================================
+   NMR-Interpretation Research Workbench — FSCs / Tsinghua Purple Style
+   Inspired by yicy03/FSCs (IR-Interpretation & XPS-Interpretation)
+   ========================================================================== */
+
+:root {
+  --thu: #660874;
+  --thu-mid: #7e22ce;
+  --thu-light: #a855f7;
+  --thu-pale: #f3e8ff;
+  --bg: #f6f4f9;
+  --panel: #2d3436;
+  --panel-alt: #383f42;
+  --panel-line: #57535b;
+  --card: #ffffff;
+  --line: #e6e1ec;
+  --text: #1f2933;
+  --muted: #6b7280;
+  --ok: #2ecc71;
+  --warn: #f39c12;
+  --bad: #e74c3c;
+  --good: #1a7f37;
+  --info: #3498db;
+  --radius: 14px;
+  --shadow: 0 10px 26px rgba(102, 8, 116, 0.10);
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  /* Compatibility aliases for inline JS template strings */
+  --accent: #660874;
+  --accent-soft: #f3e8ff;
+  --accent-2: #087e74;
+  --danger: #e74c3c;
+  --border: #e6e1ec;
+  --surface-alt: #faf8fc;
+  --text-muted: #6b7280;
+  --text-secondary: #374151;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Main Page Container */
+.wrap {
+  width: min(1220px, 94%);
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+/* Centered Academic Header (FSCs signature) */
+header.top {
+  background: var(--bg);
+  margin: 0 auto 14px;
+  padding: 18px 0 12px;
+  text-align: center;
+  border-bottom: 2px solid var(--thu);
+}
+
+.ts-name {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--thu);
+  letter-spacing: 1.6px;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.sub-title {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.attrib {
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.version {
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.site-footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Primary Workspace Switcher Bar (.samples pattern) */
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mode-pills button {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 600 13.5px/1 var(--sans);
+  padding: 8px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mode-pills button:hover {
+  background: var(--thu-pale);
+  color: var(--thu);
+}
+
+.mode-pills button.active {
+  background: var(--thu);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(102, 8, 116, 0.22);
+}
+
+/* Context Metadata Strip (.contextLine) */
+.contextLine {
+  background: var(--thu-pale);
+  border-radius: 10px;
+  padding: 9px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.contextLine .ctx-text {
+  flex: 1 1 280px;
+  line-height: 1.5;
+}
+
+.contextLine code {
+  background: rgba(102, 8, 116, 0.09);
+  color: var(--thu);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* Two-Column Split Workbench Layout (XPS/IR pattern) */
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 324px;
+  gap: 18px;
+  align-items: start;
+}
+
+.work {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+aside.rail {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.card.analysis {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card > h2, .card-hd {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--thu);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Plot Card Header (.titleRow) */
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.titleRow h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: 0.1px;
+  color: var(--text);
+}
+
+.titleRow .sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Plot Container */
+.plot-wrap {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.plot-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.h-240 { height: 240px; }
+.h-280 { height: 280px; }
+.h-320 { height: 320px; }
+.h-360 { height: 360px; }
+.h-380 { height: 380px; }
+.h-480 { height: 480px; }
+
+.footnote {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Shift Legend Chips */
+.shift-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.shift-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.shift-chip:hover {
+  border-color: var(--thu-light);
+  background: var(--thu-pale);
+  color: var(--thu);
+}
+
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Tabbed Analysis Card (Underline tabs, XPS-Interpretation exact pattern) */
+.subnav {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 20px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+.subnav button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 13px 0 11px;
+  font: 600 13.5px/1.2 var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s, border-color 0.14s;
+}
+
+.subnav button:hover,
+.subnav button.active {
+  color: var(--thu);
+  border-bottom-color: var(--thu);
+}
+
+.subpanel-wrap {
+  padding: 16px 20px 18px;
+}
+
+.subpanel {
+  display: none;
+}
+
+.subpanel.active {
+  display: block;
+}
+
+/* Dark Charcoal Right Sidebar Cards (aside .card) */
+aside.rail .card {
+  background: var(--panel);
+  color: #ffffff;
+  border-color: var(--panel);
+  box-shadow: 0 10px 26px rgba(45, 52, 54, 0.16);
+}
+
+aside.rail .card > h2,
+aside.rail .card-hd {
+  color: #e9c9ff;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+aside.rail .field-label,
+aside.rail label.fl {
+  display: block;
+  font-size: 11.5px;
+  color: #d6d0dc;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+aside.rail select,
+aside.rail input[type="number"],
+aside.rail input[type="text"] {
+  background: #3b4245;
+  color: #ffffff;
+  border: 1px solid var(--panel-line);
+}
+
+aside.rail select:focus,
+aside.rail input:focus {
+  border-color: var(--thu-light);
+  outline: none;
+}
+
+aside.rail .muted-note {
+  font-size: 12px;
+  color: #e2dee5;
+  line-height: 1.55;
+  margin: 0;
+}
+
+aside.rail .note-item {
+  padding: 8px 0;
+  border-top: 1px solid var(--panel-line);
+  font-size: 12.2px;
+  color: #e2dee5;
+  line-height: 1.55;
+}
+
+aside.rail .note-item:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+aside.rail .note-item strong {
+  color: #e9c9ff;
+}
+
+/* Segmented Switch inside Dark Panel */
+.switch {
+  display: flex;
+  background: #434046;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 12px;
+}
+
+.switch button {
+  flex: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #e2dee5;
+  font: 600 12.5px/1.2 var(--sans);
+  padding: 7px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.switch button.active {
+  background: #ffffff;
+  color: var(--thu);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Light Segmented Switch (for plot toolbars) */
+.switch-light {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.switch-light button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12px/1.2 var(--sans);
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.switch-light button.active {
+  background: var(--thu);
+  color: #ffffff;
+}
+
+/* Drop Zone (FSCs dashed purple) */
+.drop {
+  border: 1.5px dashed var(--thu-light);
+  background: rgba(168, 85, 247, 0.12);
+  color: #f3e8ff;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  margin-bottom: 12px;
+  transition: all 0.15s;
+}
+
+.drop.drag-over {
+  background: rgba(168, 85, 247, 0.28);
+  border-color: #ffffff;
+}
+
+.drop-light {
+  border: 1.5px dashed var(--thu-mid);
+  background: var(--thu-pale);
+  color: var(--thu);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+/* Collapsible Advanced Details inside Dark Panel */
+aside.rail details {
+  border-top: 1px solid var(--panel-line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+aside.rail summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e9c9ff;
+  user-select: none;
+  margin-bottom: 8px;
+}
+
+/* Form Elements & Grids */
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.inline-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+select, input[type="text"], input[type="number"], textarea {
+  width: 100%;
+  font: 13px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--text);
+}
+
+textarea.mono-input, input.mono-input {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--thu-light);
+  cursor: pointer;
+}
+
+.field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--text);
+  font: 600 12.5px/1.2 var(--sans);
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.13s ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--thu-light);
+  background: var(--thu-pale);
+  color: var(--thu);
+}
+
+.btn.active {
+  background: var(--thu);
+  color: #ffffff;
+  border-color: var(--thu);
+}
+
+.btn.primary, .btn-primary {
+  background: var(--thu);
+  color: #ffffff;
+  border-color: var(--thu);
+}
+
+.btn.primary:hover, .btn-primary:hover {
+  background: var(--thu-mid);
+  border-color: var(--thu-mid);
+  color: #ffffff;
+}
+
+.btn.bare {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn.bare:hover {
+  background: var(--thu-pale);
+  color: var(--thu);
+}
+
+.btn-sm {
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Dark sidebar buttons */
+aside.rail .btn {
+  background: #3b4245;
+  color: #f3f4f6;
+  border-color: var(--panel-line);
+}
+
+aside.rail .btn:hover {
+  background: #4b5458;
+  border-color: var(--thu-light);
+  color: #ffffff;
+}
+
+aside.rail .btn.active,
+aside.rail .btn.primary {
+  background: var(--thu-mid);
+  border-color: var(--thu-light);
+  color: #ffffff;
+}
+
+aside.rail .btn.primary:hover {
+  background: var(--thu);
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Badges & Tags */
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--thu-pale);
+  color: var(--thu);
+  white-space: nowrap;
+}
+
+.tag-blue { background: #e8f1fb; color: #1d4ed8; }
+.tag-green { background: #e6f6ec; color: var(--good); }
+.tag-amber { background: #fbefd6; color: #745416; }
+.tag-red { background: #fff0e9; color: #9c371e; }
+
+/* Evidence / Callout Boxes */
+.callout, .evidence {
+  background: var(--thu-pale);
+  border-left: 4px solid var(--thu);
+  border-radius: 0 9px 9px 0;
+  padding: 10px 13px;
+  font-size: 12.8px;
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
+
+.callout-green {
+  background: #eefaf2;
+  border-left-color: var(--good);
+  color: #164e2a;
+}
+
+.callout-warn {
+  background: #fff6e9;
+  border-left-color: var(--warn);
+  color: #87521b;
+}
+
+.focus-card {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--thu);
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 10px 13px;
+  margin-bottom: 10px;
+}
+
+.acs-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text);
+  word-break: break-word;
+  margin-top: 8px;
+}
+
+/* Tables (.scroll + sticky th, exact XPS-Interpretation style) */
+.scroll {
+  overflow: auto;
+  max-height: 360px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.data-table th {
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tr.assign-row {
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.data-table tr.assign-row:hover,
+.data-table tr.assign-row.hi {
+  background: var(--thu-pale);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* KPI Mini Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kpi-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+aside.rail .kpi-box {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--panel-line);
+}
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+aside.rail .kpi-label {
+  color: #c7c0ce;
+}
+
+.kpi-value {
+  font-size: 14.5px;
+  font-weight: 700;
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+
+aside.rail .kpi-value {
+  color: #ffffff;
+}
+
+/* Structure Sketcher Toolbar & Canvas */
+.sketch-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 8px;
+}
+
+.sketch-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 4px;
+}
+
+.sketch-canvas-wrap {
+  width: 100%;
+  height: 310px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.sketch-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Dark Layer Card inside Compare Sidebar */
+.layer-card {
+  background: #383f42;
+  border: 1px solid var(--panel-line);
+  border-left-width: 4px;
+  border-radius: 9px;
+  padding: 9px 10px;
+  margin-bottom: 9px;
+}
+
+.layer-card .lc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.layer-card .lc-meta {
+  font-size: 11px;
+  color: #c7c0ce;
+  margin-bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Control Rows */
+.control-row {
+  margin-bottom: 10px;
+}
+
+.control-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+aside.rail .control-header {
+  color: #d6d0dc;
+}
+
+.control-val {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--thu);
+}
+
+aside.rail .control-val {
+  color: #e9c9ff;
+}
+
+/* Native <dialog> Modals (FSCs signature) */
+dialog {
+  border: none;
+  border-radius: 15px;
+  padding: 22px 24px;
+  max-width: 780px;
+  width: 92vw;
+  max-height: 86vh;
+  overflow: auto;
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: 0 18px 80px rgba(45, 52, 54, 0.28);
+}
+
+dialog::backdrop {
+  background: rgba(45, 52, 54, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.dlg-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--thu);
+}
+
+/* Responsive Breakpoints (FSCs exact breakpoints) */
+@media (max-width: 1120px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 286px;
+  }
+}
+
+@media (max-width: 870px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .grid-2, .inline-fields {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NMR Interpretation — Tsinghua Solar Energy Lab</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Centered Academic Header (yicy03/FSCs Exact Branding) -->
+    <header class="top">
+      <h1 class="ts-name">NMR Interpretation</h1>
+      <div class="sub-title">NUCLEAR MAGNETIC RESONANCE · ¹H / ¹³C / DEPT / 2D</div>
+      <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
+      <div class="version">v2.0</div>
+      <div class="header-actions">
+        <label class="btn primary" style="cursor:pointer;margin:0">
+          📂 Import Spectrum (.jdx / .csv)
+          <input type="file" id="file-top-import" accept=".jdx,.dx,.jcamp,.csv,.tsv,.txt" style="display:none" />
+        </label>
+        <button class="btn" id="btn-open-ref">🧪 Solvents &amp; IHD Reference</button>
+        <button class="btn" id="btn-open-report">📄 Report Preview</button>
+        <button class="btn bare" id="btn-top-export-json">Export JSON</button>
+      </div>
+    </header>
+
+    <!-- Primary Research Workspace Switcher -->
+    <div class="mode-bar">
+      <nav class="mode-pills" id="main-nav">
+        <button class="nav-btn active" data-tab="tab-1d">1D Interpretation</button>
+        <button class="nav-btn" data-tab="tab-predict">Structure &amp; Predictor</button>
+        <button class="nav-btn" data-tab="tab-compare">Multi-Spectrum Diff</button>
+        <button class="nav-btn" data-tab="tab-2d">2D Correlation</button>
+      </nav>
+      <span class="tag" id="top-status-tag">Offline Workbench · JCAMP-DX / CSV</span>
+    </div>
+
+    <!-- ==================== WORKSPACE 1: 1D SPECTRUM INTERPRETATION ==================== -->
+    <section class="tab-panel active" id="tab-1d">
+      <div class="contextLine">
+        <div class="ctx-text" id="info-1d-preset">Loading default spectrum...</div>
+        <div class="btn-group">
+          <select id="sel-real-sample" style="width:auto;min-width:220px;padding:5px 8px;font-size:12.5px">
+            <option value="geraniol">Geraniol (500 MHz CD₃OD)</option>
+            <option value="artemisinin">Artemisinin (500 MHz CDCl₃)</option>
+            <option value="menthol">L-Menthol (500 MHz CDCl₃)</option>
+            <option value="isoleucine">L-Isoleucine (600 MHz D₂O)</option>
+            <option value="anthranilate">Methyl anthranilate (400 MHz CDCl₃)</option>
+            <option value="eaa">Ethyl acetoacetate (400 MHz CDCl₃)</option>
+            <option value="bda">Benzaldehyde dimethyl acetal (400 MHz CDCl₃)</option>
+            <option value="nitrotol">2-Nitrotoluene (400 MHz CDCl₃)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout">
+        <!-- Left Work Area: Plot + Tabbed Analysis -->
+        <div class="work">
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2 id="plot-1d-title">1D NMR Spectrum</h2>
+                <div class="sub" id="plot-1d-sub">Click any chemical shift chip below to zoom · Enable J-Ruler to measure Δν = J (Hz) directly</div>
+              </div>
+              <div class="tools">
+                <button class="btn btn-sm" id="btn-1d-ruler" title="Drag across two lines to measure Δν = J (Hz)">📏 J-Ruler</button>
+                <button class="btn btn-sm" id="btn-1d-integral">∫ Integral</button>
+                <button class="btn btn-sm" id="btn-1d-bands">Shift Bands</button>
+                <button class="btn btn-sm" id="btn-1d-unit">ppm</button>
+                <button class="btn btn-sm" id="btn-1d-export-svg" title="Export current zoomed view as vector SVG">Export SVG</button>
+                <button class="btn btn-sm" id="btn-1d-reset">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="plot-wrap h-360">
+              <canvas id="canvas-1d"></canvas>
+            </div>
+
+            <div class="shift-legend" id="legend-1d-shifts"></div>
+
+            <div class="footnote">
+              <span>Scroll to zoom · Drag to pan · Double-click to reset view</span>
+              <span class="mono" id="metrics-1d-bar">400 MHz · ¹H</span>
+            </div>
+          </div>
+
+          <!-- Tabbed Analysis Card -->
+          <div class="card analysis">
+            <nav class="subnav" data-subnav="1d">
+              <button class="active" data-sub="sub-1d-diag">Diagnosis &amp; Peak Table</button>
+              <button data-sub="sub-1d-qnmr">qNMR Ratio / Purity</button>
+              <button data-sub="sub-1d-acs">Publication String</button>
+              <button data-sub="sub-1d-manual">Manual Peak List</button>
+              <button data-sub="sub-1d-tools">Karplus &amp; Benzene</button>
+            </nav>
+
+            <div class="subpanel-wrap">
+              <!-- Subtab 1: Diagnosis & Multiplet Table -->
+              <div class="subpanel active" id="sub-1d-diag">
+                <div id="out-research-findings" style="margin-bottom:10px"></div>
+                <div id="output-1d-analysis"></div>
+              </div>
+
+              <!-- Subtab 1B: Quantitative NMR (qNMR) -->
+              <div class="subpanel" id="sub-1d-qnmr">
+                <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">
+                  Select any two non-overlapping multiplets (e.g., product vs. starting material, isomers A vs. B, or analyte vs. internal standard) to calculate molar ratio, conversion %, and internal-standard qNMR purity.
+                </p>
+                <div class="grid-2" style="margin-bottom:10px">
+                  <div class="focus-card" style="margin-bottom:0">
+                    <div class="card-hd" style="margin-bottom:6px"><span>Component A (Analyte / Product)</span></div>
+                    <div class="two" style="margin-bottom:0">
+                      <div>
+                        <label class="field-label">Select Multiplet</label>
+                        <select id="sel-qnmr-a"></select>
+                      </div>
+                      <div>
+                        <label class="field-label">Proton Count n_A</label>
+                        <input type="number" id="inp-qnmr-na" class="mono-input" value="1" min="0.5" step="0.5" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="focus-card" style="margin-bottom:0;border-left-color:#087e74">
+                    <div class="card-hd" style="margin-bottom:6px;color:#087e74"><span>Component B (Reference / IS)</span></div>
+                    <div class="two" style="margin-bottom:0">
+                      <div>
+                        <label class="field-label">Select Multiplet</label>
+                        <select id="sel-qnmr-b"></select>
+                      </div>
+                      <div>
+                        <label class="field-label">Proton Count n_B</label>
+                        <input type="number" id="inp-qnmr-nb" class="mono-input" value="1" min="0.5" step="0.5" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)" id="qnmr-kpis"></div>
+                <details style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
+                  <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--thu)">Internal-Standard qNMR Mass Purity (Optional)</summary>
+                  <div class="inline-fields" style="grid-template-columns:repeat(5,1fr);margin-top:8px">
+                    <div><label class="field-label">MW_A (g/mol)</label><input type="number" id="inp-qnmr-mwa" class="mono-input" placeholder="154.25" step="0.01" /></div>
+                    <div><label class="field-label">MW_IS (g/mol)</label><input type="number" id="inp-qnmr-mwb" class="mono-input" placeholder="116.07" step="0.01" /></div>
+                    <div><label class="field-label">Sample m_s (mg)</label><input type="number" id="inp-qnmr-ms" class="mono-input" placeholder="10.0" step="0.1" /></div>
+                    <div><label class="field-label">IS m_IS (mg)</label><input type="number" id="inp-qnmr-mis" class="mono-input" placeholder="5.0" step="0.1" /></div>
+                    <div><label class="field-label">IS Purity (%)</label><input type="number" id="inp-qnmr-pis" class="mono-input" value="99.5" step="0.1" /></div>
+                  </div>
+                  <div id="qnmr-purity-out" class="callout callout-green" style="display:none;margin-bottom:0"></div>
+                </details>
+              </div>
+
+              <!-- Subtab 2: Manual Peak-List Input -->
+              <div class="subpanel" id="sub-1d-manual">
+                <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">
+                  Paste peak coordinates from TopSpin, MestReNova, or literature (comma/space within a multiplet, newline or semicolon between multiplets; optional <code>coord:intensity</code>) to extract centroids, multiplicities, J-values, and functional group matches.
+                </p>
+                <div class="inline-fields" style="grid-template-columns: 1fr 120px 110px;">
+                  <textarea id="input-1d-peaks" class="mono-input" rows="4" placeholder="Example (ppm or Hz):&#10;7.83, 7.81&#10;6.99, 6.97&#10;3.88"></textarea>
+                  <div>
+                    <label class="field-label">Input Unit</label>
+                    <select id="sel-peak-unit">
+                      <option value="ppm">ppm</option>
+                      <option value="Hz">Hz</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;align-items:flex-end">
+                    <button class="btn primary btn-full" id="btn-analyze-peaks" style="height:36px">Analyze &amp; Plot</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subtab 3: Multi-Journal Publication String -->
+              <div class="subpanel" id="sub-1d-acs">
+                <div class="card-hd" style="margin-bottom:8px">
+                  <div class="switch-light" id="pub-style-btns">
+                    <button class="active" data-pubstyle="ACS">ACS / JOC</button>
+                    <button data-pubstyle="RSC">RSC</button>
+                    <button data-pubstyle="Wiley">Wiley / Angew.</button>
+                  </div>
+                  <div class="btn-group">
+                    <button class="btn btn-sm primary" id="btn-copy-acs">📋 Copy Citation Text</button>
+                    <button class="btn btn-sm" id="btn-export-json">💾 Export JSON</button>
+                    <button class="btn btn-sm" id="btn-send-to-verify">⚖️ Verify vs Structure</button>
+                  </div>
+                </div>
+                <div id="out-acs-text" class="acs-box">No spectrum analyzed yet.</div>
+              </div>
+
+              <!-- Subtab 4: Practical Bench Calculators -->
+              <div class="subpanel" id="sub-1d-tools">
+                <div class="grid-2" style="margin-bottom:14px;align-items:start">
+                  <div>
+                    <div class="card-hd"><span>Karplus ³J vs. Dihedral Angle φ</span></div>
+                    <div class="plot-wrap" style="height:145px;margin-bottom:8px">
+                      <canvas id="canvas-karplus"></canvas>
+                    </div>
+                    <div class="control-row">
+                      <div class="control-header"><span>H–C–C–H Dihedral Angle φ</span><span class="control-val" id="val-karp-phi">180°</span></div>
+                      <input type="range" id="rng-karp-phi" min="0" max="180" step="5" value="180" />
+                    </div>
+                    <div class="control-row">
+                      <div class="control-header"><span>Electronegative Substituents (–OH / –Cl / –F)</span><span class="control-val" id="val-karp-ewg">0</span></div>
+                      <input type="range" id="rng-karp-ewg" min="0" max="3" step="1" value="0" />
+                    </div>
+                    <div id="out-karplus" class="callout callout-green" style="margin-bottom:0"></div>
+                  </div>
+
+                  <div>
+                    <div class="card-hd">
+                      <span>Substituted Benzene ¹³C / ¹H Shift Estimator</span>
+                      <div class="btn-group">
+                        <button class="btn btn-sm" id="btn-benz-para">para</button>
+                        <button class="btn btn-sm" id="btn-benz-ortho">ortho</button>
+                        <button class="btn btn-sm" id="btn-benz-meta">meta</button>
+                        <button class="btn btn-sm" id="btn-benz-clear">Clear</button>
+                      </div>
+                    </div>
+                    <div class="inline-fields" style="grid-template-columns: repeat(3, 1fr);gap:6px" id="benz-sub-selects"></div>
+                    <svg id="svg-benzene-ring" viewBox="0 0 460 280" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto"></svg>
+                    <div id="benz-type-summary" class="callout" style="margin-top:6px;margin-bottom:0;font-size:12px"></div>
+                  </div>
+                </div>
+                <div class="plot-wrap h-240" style="margin-bottom:8px">
+                  <canvas id="canvas-benz-1h"></canvas>
+                </div>
+                <div class="scroll" style="max-height:200px">
+                  <table class="data-table" id="table-benz-shifts"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Charcoal Instrument Sidebar -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>Acquisition &amp; Processing</h2>
+
+            <div class="switch" id="switch-1d-nucleus">
+              <button class="active" data-nuc="1H">¹H Proton</button>
+              <button data-nuc="13C">¹³C Carbon</button>
+            </div>
+
+            <div class="drop" id="dropzone-1d">
+              <div style="font-size:12px;margin-bottom:8px">Drop <strong>.jdx / .dx / .csv</strong> spectrum here</div>
+              <label class="btn btn-sm primary" style="cursor:pointer;margin:0">
+                📂 Browse Local File
+                <input type="file" id="file-1d-import" accept=".jdx,.dx,.jcamp,.csv,.tsv,.txt" style="display:none" />
+              </label>
+            </div>
+
+            <div class="two">
+              <div>
+                <label class="fl">Frequency</label>
+                <select id="sel-1d-freq">
+                  <option value="300">300 MHz</option>
+                  <option value="400" selected>400 MHz</option>
+                  <option value="500">500 MHz</option>
+                  <option value="600">600 MHz</option>
+                  <option value="800">800 MHz</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">Solvent Overlay</label>
+                <select id="sel-1d-solvent">
+                  <option value="none">None</option>
+                  <option value="CDCl3">CDCl₃ (7.26)</option>
+                  <option value="DMSO">DMSO-d₆ (2.50)</option>
+                  <option value="CD3OD">CD₃OD (3.31)</option>
+                  <option value="Acetone">Acetone-d₆ (2.05)</option>
+                  <option value="D2O">D₂O (4.79)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two" style="margin-bottom:4px">
+              <button class="btn btn-sm" id="btn-1d-d2o">💧 D₂O Shake</button>
+              <button class="btn btn-sm" id="btn-send-to-verify-side">⚖️ Verify Structure</button>
+            </div>
+
+            <details open id="real-spec-controls">
+              <summary>Baseline, Referencing &amp; Picking</summary>
+              <div class="two" style="margin-bottom:8px">
+                <button class="btn btn-sm" id="btn-1d-baseline" title="Asymmetric iterative baseline flattening">📐 Baseline</button>
+                <button class="btn btn-sm" id="btn-1d-autoref" title="Auto-reference ppm axis to detected TMS or residual solvent">🎯 Auto-Ref</button>
+              </div>
+              <div class="control-row">
+                <div class="control-header"><span>Shift Offset (Δδ)</span><span class="control-val" id="val-1d-refshift">+0.000 ppm</span></div>
+                <input type="range" id="rng-1d-refshift" min="-0.3" max="0.3" step="0.005" value="0" />
+              </div>
+              <div class="control-row">
+                <div class="control-header"><span>Peak Pick Threshold</span><span class="control-val" id="val-real-thresh">3.0%</span></div>
+                <input type="range" id="rng-real-thresh" min="1" max="15" step="0.5" value="3.0" />
+              </div>
+              <div class="two" style="align-items:center">
+                <div>
+                  <label class="fl">Total-H Calibration</label>
+                  <input type="number" id="inp-real-totalh" class="mono-input" placeholder="Auto" min="0" />
+                </div>
+                <div style="padding-top:16px">
+                  <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#e2dee5">
+                    <input type="checkbox" id="chk-real-excl-solv" checked /> Exclude Solvent/TMS
+                  </label>
+                </div>
+              </div>
+            </details>
+
+            <details>
+              <summary>Built-In Reference Spectra</summary>
+              <label class="fl">Select Reference Molecule</label>
+              <select id="sel-1d-preset"></select>
+            </details>
+          </div>
+
+          <div class="card notes">
+            <h2>Interpretation Notes</h2>
+            <div id="notes-1d-body">
+              <div class="note-item"><strong>1. Exclude Solvents First</strong>: Verify residual deuterated solvent, H₂O, and Fulmer trace impurities before assigning peaks.</div>
+              <div class="note-item"><strong>2. Labile Protons</strong>: Broad singlets can be confirmed as –OH / –NH via <code>D₂O Shake</code> or a D₂O difference spectrum.</div>
+              <div class="note-item"><strong>3. Structure Verification</strong>: Click <em>Verify Structure</em> to overlay this experimental spectrum against your drawn molecule and compute MAE.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 2: STRUCTURE SKETCHER & NMR PREDICTOR ==================== -->
+    <section class="tab-panel" id="tab-predict">
+      <div class="layout">
+        <!-- Left Work Area: Sketcher + Predicted Spectrum + Assignment Table -->
+        <div class="work">
+          <div class="card">
+            <div class="titleRow">
+              <div>
+                <h2>2D Chemical Structure Sketcher</h2>
+                <div class="sub">Draw any organic structure or enter SMILES for real-time ¹H / ¹³C / DEPT-135 prediction with bidirectional atom↔peak highlighting</div>
+              </div>
+            </div>
+
+            <div class="btn-group" style="margin-bottom:8px">
+              <select id="sel-sketch-tpl" style="width:auto;min-width:190px"></select>
+              <input type="text" id="inp-sketch-smiles" class="mono-input" placeholder="Enter SMILES, e.g. CC(=O)Oc1ccccc1C(=O)O" style="flex:1;min-width:180px" />
+              <button class="btn primary btn-sm" id="btn-sketch-smiles">Parse SMILES</button>
+            </div>
+
+            <div class="sketch-toolbar" id="sketch-tools">
+              <button class="btn btn-sm active" data-stool="bond" data-order="1">✏️ Single</button>
+              <button class="btn btn-sm" data-stool="bond" data-order="2">＝ Double</button>
+              <button class="btn btn-sm" data-stool="bond" data-order="3">≡ Triple</button>
+              <button class="btn btn-sm" data-stool="erase">🧹 Erase</button>
+              <span class="sketch-sep"></span>
+              <button class="btn btn-sm" data-stool="ring6-ar">⬡ Phenyl</button>
+              <button class="btn btn-sm" data-stool="ring6">⬡ C6 Ring</button>
+              <button class="btn btn-sm" data-stool="ring5">⬠ C5 Ring</button>
+              <button class="btn btn-sm" data-stool="ring-pyr">Pyridine</button>
+              <button class="btn btn-sm" data-stool="ring-fur">Furan</button>
+              <span class="sketch-sep"></span>
+              <button class="btn btn-sm" id="btn-sketch-undo">↩ Undo</button>
+              <button class="btn btn-sm" id="btn-sketch-center">⌖ Center</button>
+              <button class="btn btn-sm" id="btn-sketch-clear">Clear</button>
+            </div>
+
+            <div class="sketch-toolbar" id="sketch-atoms-fgs" style="padding:5px 10px">
+              <span style="font-size:11px;color:var(--muted)">Atoms:</span>
+              <button class="btn btn-sm" data-selem="C">C</button>
+              <button class="btn btn-sm" data-selem="N">N</button>
+              <button class="btn btn-sm" data-selem="O">O</button>
+              <button class="btn btn-sm" data-selem="S">S</button>
+              <button class="btn btn-sm" data-selem="F">F</button>
+              <button class="btn btn-sm" data-selem="Cl">Cl</button>
+              <button class="btn btn-sm" data-selem="Br">Br</button>
+              <button class="btn btn-sm" data-selem="I">I</button>
+              <span class="sketch-sep"></span>
+              <span style="font-size:11px;color:var(--muted)">Groups:</span>
+              <button class="btn btn-sm" data-stool="fg-OH">–OH</button>
+              <button class="btn btn-sm" data-stool="fg-OCH3">–OMe</button>
+              <button class="btn btn-sm" data-stool="fg-NH2">–NH₂</button>
+              <button class="btn btn-sm" data-stool="fg-CHO">–CHO</button>
+              <button class="btn btn-sm" data-stool="fg-COOH">–COOH</button>
+              <button class="btn btn-sm" data-stool="fg-COCH3">–Ac</button>
+              <button class="btn btn-sm" data-stool="fg-COOCH3">–CO₂Me</button>
+              <button class="btn btn-sm" data-stool="fg-NO2">–NO₂</button>
+              <button class="btn btn-sm" data-stool="fg-CN">–CN</button>
+            </div>
+
+            <div class="sketch-canvas-wrap">
+              <canvas id="canvas-mol-sketch"></canvas>
+            </div>
+          </div>
+
+          <!-- Predicted Spectrum Plot Card -->
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2>Predicted NMR Spectrum</h2>
+                <div class="sub">Hover any assignment row or sketched atom to highlight matching signals</div>
+              </div>
+              <div class="tools">
+                <button class="btn btn-sm" id="btn-copy-pred-acs">📋 Copy Predicted Text</button>
+              </div>
+            </div>
+            <div class="plot-wrap h-280">
+              <canvas id="canvas-pred-spec"></canvas>
+            </div>
+            <div id="pred-acs-box" class="acs-box"></div>
+          </div>
+
+          <!-- Tabbed Assignment & Quantitative Verification -->
+          <div class="card analysis">
+            <nav class="subnav" data-subnav="pred">
+              <button class="active" data-sub="sub-pred-assign">Predicted Chemical Shift Table</button>
+              <button data-sub="sub-pred-verify" id="tabbtn-pred-verify">Predicted vs. Experimental Verification</button>
+            </nav>
+            <div class="subpanel-wrap">
+              <div class="subpanel active" id="sub-pred-assign">
+                <div class="scroll" style="max-height:280px">
+                  <table class="data-table" id="table-pred-assign"></table>
+                </div>
+              </div>
+              <div class="subpanel" id="sub-pred-verify">
+                <div id="out-pred-verify-summary" class="callout">Click "Overlay Experimental" on the right to compute quantitative MAE and proton coverage against the loaded 1D spectrum.</div>
+                <div class="scroll" style="max-height:260px">
+                  <table class="data-table" id="table-pred-verify"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Sidebar: Prediction Controls & KPIs -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>Prediction Settings</h2>
+
+            <div class="switch" id="pred-mode-btns">
+              <button class="active" data-pmode="1H">¹H</button>
+              <button data-pmode="13C">¹³C</button>
+              <button data-pmode="DEPT135">DEPT-135</button>
+            </div>
+
+            <div class="two">
+              <div>
+                <label class="fl">Frequency</label>
+                <select id="sel-pred-freq">
+                  <option value="300">300 MHz</option>
+                  <option value="400">400 MHz</option>
+                  <option value="500" selected>500 MHz</option>
+                  <option value="600">600 MHz</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">Solvent</label>
+                <select id="sel-pred-solvent">
+                  <option value="CDCl3" selected>CDCl₃</option>
+                  <option value="DMSO">DMSO-d₆</option>
+                  <option value="CD3OD">CD₃OD</option>
+                  <option value="D2O">D₂O</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two" style="margin-bottom:10px">
+              <button class="btn btn-sm" id="btn-pred-d2o">💧 D₂O Shake</button>
+              <button class="btn primary btn-sm" id="btn-pred-overlay">⚖️ Overlay Exp.</button>
+            </div>
+
+            <div class="kpi-grid dark-kpi" id="pred-mol-kpis"></div>
+          </div>
+
+          <div class="card notes">
+            <h2>Verification Guide</h2>
+            <div class="note-item"><strong>Atom–Peak Link</strong>: Hovering an atom or assignment row highlights the corresponding predicted signal.</div>
+            <div class="note-item"><strong>DEPT-135 Phase</strong>: <code>CH / CH₃</code> point up, <code>CH₂</code> points down, and quaternary carbons <code>Cq</code> vanish.</div>
+            <div class="note-item"><strong>Quantitative Check</strong>: Overlay an experimental ¹H spectrum to score candidate structures by MAE (ppm) and proton coverage (%).</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 3: MULTI-SPECTRUM COMPARISON & PEAK CHANGES ==================== -->
+    <section class="tab-panel" id="tab-compare">
+      <div class="contextLine">
+        <div class="ctx-text" id="info-cmp-preset">Compare multiple experimental or predicted spectra in Stacked, Overlay, or Difference modes.</div>
+        <span class="tag" id="cmp-change-summary">Matched 0 · Vanished 0 · New 0</span>
+      </div>
+
+      <div class="layout">
+        <!-- Left Work Area: Multi-Spectrum Plot + Mechanistic Root Causes -->
+        <div class="work">
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2>Multi-Spectrum Comparison</h2>
+                <div class="sub">Difference mode: green positive (+) = new/increased signals · red negative (−) = consumed/decreased signals</div>
+              </div>
+              <div class="tools">
+                <div class="switch-light" id="cmp-mode-btns">
+                  <button class="active" data-cmpmode="stacked">Stacked</button>
+                  <button data-cmpmode="overlay">Overlay</button>
+                  <button data-cmpmode="diff">Diff (Target − Ref)</button>
+                </div>
+                <button class="btn btn-sm" id="btn-cmp-reset">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="plot-wrap h-380">
+              <canvas id="canvas-cmp"></canvas>
+            </div>
+          </div>
+
+          <!-- Tabbed Mechanistic Diagnosis & Delta Table -->
+          <div class="card analysis">
+            <nav class="subnav" data-subnav="cmp">
+              <button class="active" data-sub="sub-cmp-causes">Mechanistic Peak-Change Diagnosis (Target vs. Ref)</button>
+              <button data-sub="sub-cmp-deltas">Peak-by-Peak Shift &amp; Linewidth Table</button>
+            </nav>
+            <div class="subpanel-wrap">
+              <div class="subpanel active" id="sub-cmp-causes">
+                <div id="out-cmp-causes"></div>
+              </div>
+              <div class="subpanel" id="sub-cmp-deltas">
+                <div class="scroll" style="max-height:300px">
+                  <table class="data-table" id="table-cmp-deltas"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Sidebar: Import, Presets, Ref/Target, Layer Manager -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>Comparison Layers</h2>
+
+            <div class="drop" id="dropzone-cmp">
+              <div style="font-size:12px;margin-bottom:8px">Drop multiple <strong>.jdx / .csv</strong> spectra</div>
+              <label class="btn btn-sm primary" style="cursor:pointer;margin:0">
+                ➕ Add Spectra
+                <input type="file" id="file-cmp-import" accept=".jdx,.dx,.jcamp,.csv,.tsv,.txt" multiple style="display:none" />
+              </label>
+            </div>
+
+            <div class="two">
+              <button class="btn btn-sm" id="btn-cmp-add-real1d">+ Current 1D</button>
+              <button class="btn btn-sm" id="btn-cmp-add-pred">+ Predicted</button>
+            </div>
+
+            <div style="margin-bottom:10px">
+              <label class="fl">Research Comparison Scenarios</label>
+              <select id="sel-cmp-preset"></select>
+            </div>
+
+            <div class="two">
+              <div>
+                <label class="fl">Reference (Ref)</label>
+                <select id="sel-cmp-ref"></select>
+              </div>
+              <div>
+                <label class="fl">Target</label>
+                <select id="sel-cmp-tgt"></select>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px">
+              <span style="font-size:11.5px;color:#e9c9ff;font-weight:700;letter-spacing:0.5px">Layer Scale &amp; Shift Alignment</span>
+              <button class="btn btn-sm" id="btn-cmp-clear" style="padding:3px 8px;font-size:11px">Clear</button>
+            </div>
+            <div id="cmp-layer-list" style="max-height:340px;overflow-y:auto;padding-right:2px"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 4: 2D CORRELATION NMR ==================== -->
+    <section class="tab-panel" id="tab-2d">
+      <div class="layout">
+        <!-- Left Work Area: 2D Contour Plot + Spin Table -->
+        <div class="work">
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2>2D Correlation NMR Analysis</h2>
+                <div class="sub">Click any cross-peak to draw orthogonal correlation lines and inspect scalar/dipolar pathways</div>
+              </div>
+              <div class="tools">
+                <div class="switch-light" id="exp-2d-btns">
+                  <button data-exp="COSY">COSY</button>
+                  <button class="active" data-exp="DQF-COSY">DQF-COSY</button>
+                  <button data-exp="TOCSY">TOCSY</button>
+                  <button data-exp="HSQC">HSQC</button>
+                  <button data-exp="HMBC">HMBC</button>
+                  <button data-exp="NOESY">NOESY</button>
+                  <button data-exp="ROESY">ROESY</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="noesy-regime-bar" class="callout callout-warn" style="display:none;margin-bottom:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <span><strong>Tumbling Regime (ω₀τ_c):</strong> NOESY cross-peak sign inversion across molecular weights</span>
+                <div class="btn-group" id="regime-2d-btns">
+                  <button class="btn btn-sm active" data-regime="small">Small (ω₀τ_c ≪ 1)</button>
+                  <button class="btn btn-sm" data-regime="mid">Medium (ω₀τ_c ≈ 1, NOESY ≈ 0)</button>
+                  <button class="btn btn-sm" data-regime="large">Large (ω₀τ_c ≫ 1)</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="hmbc-artifact-bar" class="callout callout-warn" style="display:none;margin-bottom:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <span><strong>HMBC Artifact Alert:</strong> Residual direct ¹J_CH breakthroughs appear as symmetric doublets bracketing δ_H along F₁; exclude them from long-range assignments.</span>
+                <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600">
+                  <input type="checkbox" id="chk-hmbc-1j" checked /> Show ¹J_CH Breakthroughs
+                </label>
+              </div>
+            </div>
+
+            <div class="plot-wrap h-480">
+              <canvas id="canvas-2d"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><span>Spin System Assignment Table</span></div>
+            <div class="scroll" style="max-height:240px">
+              <table class="data-table" id="table-2d-spins"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Sidebar: Case Selector + Cross-Peak Inspector -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>2D Reference Systems</h2>
+            <label class="fl">Organic System</label>
+            <select id="sel-2d-case" style="margin-bottom:10px"></select>
+            <div id="info-2d-case" class="muted-note"></div>
+          </div>
+
+          <div class="card notes">
+            <h2>Cross-Peak Inspector</h2>
+            <div id="inspector-2d-peak" class="muted-note">
+              Click any diagonal or cross-peak in the 2D contour plot to draw orthogonal correlation lines and inspect coupling pathway and phase sign.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div><strong>Tsinghua University, Solar Energy Conversion and Storage Lab</strong> · NMR Interpretation (v2.0)</div>
+      <div style="margin-top:3px;font-size:11.5px">Runs 100% locally in your browser · Supports JCAMP-DX (.jdx/.dx) &amp; CSV analysis, structure prediction, multi-spectrum diff, and 2D correlation</div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL 1: SOLVENT & IHD REFERENCE ==================== -->
+  <dialog id="dlg-ref">
+    <div class="dlg-head">
+      <h3>🧪 Molecular Formula IHD &amp; Deuterated Solvent Reference</h3>
+      <button class="btn btn-sm" id="btn-close-ref">Close</button>
+    </div>
+
+    <div class="card-hd" style="margin-bottom:8px">
+      <span>Index of Hydrogen Deficiency (Ω) &amp; Labile Proton Count</span>
+      <div class="btn-group">
+        <button class="btn btn-sm" data-formula-preset="C10H18O">Geraniol C₁₀H₁₈O</button>
+        <button class="btn btn-sm" data-formula-preset="C15H22O5">Artemisinin C₁₅H₂₂O₅</button>
+        <button class="btn btn-sm" data-formula-preset="C7H8O3">C₇H₈O₃</button>
+      </div>
+    </div>
+
+    <div class="inline-fields" style="grid-template-columns: 1.4fr 1fr 1fr;">
+      <div>
+        <label class="field-label">Formula (C,H,O,N,S,P,F,Cl,Br,I)</label>
+        <input type="text" id="inp-eluc-formula" class="mono-input" value="C10H18O" />
+      </div>
+      <div>
+        <label class="field-label">DEPT C–H Proton Sum</label>
+        <input type="number" id="inp-eluc-depth" class="mono-input" value="17" min="0" />
+      </div>
+      <div>
+        <label class="field-label">¹³C Unsaturated Carbon Ω</label>
+        <input type="number" id="inp-eluc-unsatc" class="mono-input" value="2" min="0" />
+      </div>
+    </div>
+
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;color:var(--muted)">
+      <input type="checkbox" id="chk-eluc-n5" /> Pentavalent N (nitro / quaternary ammonium: Ω = C + 1 − H/2 − X/2 + 3N/2)
+    </label>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)" id="eluc-ihd-kpis"></div>
+    <div id="eluc-ihd-hints" class="callout callout-green" style="margin-bottom:16px"></div>
+
+    <div class="card-hd" style="margin-bottom:6px"><span>Deuterated Solvent Residual Peaks &amp; Water Shifts</span></div>
+    <div class="scroll" style="max-height:210px;margin-bottom:14px">
+      <table class="data-table" id="table-solvents-ning"></table>
+    </div>
+
+    <div class="card-hd" style="margin-bottom:6px">
+      <span>Common Laboratory Solvent &amp; Grease Impurities (Fulmer 2010)</span>
+      <select id="sel-fulmer-solv" style="width:auto;font-size:12px;padding:3px 8px">
+        <option value="CDCl3">in CDCl₃</option>
+        <option value="CD3OD">in CD₃OD</option>
+        <option value="DMSO">in DMSO-d₆</option>
+        <option value="Acetone">in Acetone-d₆</option>
+        <option value="D2O">in D₂O</option>
+      </select>
+    </div>
+    <div class="scroll" style="max-height:220px">
+      <table class="data-table" id="table-fulmer-impurities"></table>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL 2: PRINTABLE RESEARCH REPORT PREVIEW ==================== -->
+  <dialog id="dlg-report">
+    <div class="dlg-head">
+      <h3>📄 NMR Analysis Report Preview</h3>
+      <div class="btn-group">
+        <button class="btn btn-sm primary" id="btn-copy-report">📋 Copy Text</button>
+        <button class="btn btn-sm" id="btn-print-report">🖨️ Print / Save PDF</button>
+        <button class="btn btn-sm" id="btn-close-report">Close</button>
+      </div>
+    </div>
+    <div id="report-preview-body" style="font-size:13px;line-height:1.65"></div>
+  </dialog>
+
+  <script src="js/nmr-data.js"></script>
+  <script src="js/nmr-physics.js"></script>
+  <script src="js/ning-data.js"></script>
+  <script src="js/jcamp-parser.js"></script>
+  <script src="js/mol-editor.js"></script>
+  <script src="js/nmr-predictor.js"></script>
+  <script src="js/research-analyzer.js"></script>
+  <script src="js/nmr-compare.js"></script>
+  <script src="js/plot-1d.js"></script>
+  <script src="js/plot-2d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

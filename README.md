@@ -9,6 +9,8 @@ Solar cells
 | [IR-Interpretation.html](IR-Interpretation.html) | Infrared and Raman spectrum interpreter — assigns functional groups, infers structure from band patterns, walks the spectrum region by region, and identifies the anion family of a mineral. Runs entirely in the browser; no server, no build step, no network. See [its notes](IR-Interpretation.README.md). |
 | [XPS Interpretation — English](XPS-Interpretation-EN.html) | Offline XPS workbench for peak attribution, constrained fitting, series comparison and evidence-graded reports. See [methods, limits and validation](XPS-Interpretation-EN.README.md). |
 | [XPS 解析台 — 中文版](XPS-Interpretation.html) | 离线解析光电子能谱，支持峰位归属、约束拟合、系列对比与图文报告。见[使用与验证说明](XPS-Interpretation.README.md)。 |
+| [NMR Interpretation — English](NMR-Interpretation-EN.html) | Offline ¹H/¹³C/DEPT/2D NMR workbench with JCAMP-DX/CSV import, baseline & shift referencing, Fulmer impurity screening, qNMR, 2D structure sketcher & predictor, and multi-spectrum mechanistic diff. See [notes & validation](NMR-Interpretation-EN.README.md). |
+| [NMR 解析台 — 中文版](NMR-Interpretation.html) | 离线核磁共振解析工作台，支持 Bruker/MestReNova 实测谱导入、基线与自动定标、杂质筛查、qNMR、结构画板预测校验、多谱对比与峰变因推断。见[使用与验证说明](NMR-Interpretation.README.md)。 |
 | [index.html](index.html) | Photovoltaic physics and energy analysis |
 | [Advanced Characterization.html](Advanced%20Characterization.html) | Thin-film solar cell characterisation |
 | [PSCs-Fabrication.html](PSCs-Fabrication.html) | Perovskite solar cell fabrication |
@@ -36,3 +38,13 @@ python3 assemble_html.py         # JavaScript + template -> IR-Interpretation.ht
 `assemble_html.py` verifies that every inlined script parses before writing, and
 `tests/test_js_parity.py` verifies that the browser engine and the Python
 command line engine give identical answers on the same spectra.
+
+## NMR-Interpretation source
+
+Both standalone Chinese and English HTML files are generated from `nmr-interpretation-tool/`:
+
+```sh
+cd nmr-interpretation-tool
+python3 build_standalone.py
+cp NMR-Interpretation.html NMR-Interpretation-EN.html ..
+```

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NMR 解析台 · NMR Interpretation — Tsinghua Solar Energy Lab</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Centered Academic Header (yicy03/FSCs Exact Branding) -->
+    <header class="top">
+      <h1 class="ts-name">NMR 解析台</h1>
+      <div class="sub-title">核磁共振波谱 · NMR INTERPRETATION</div>
+      <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
+      <div class="version">v2.0</div>
+      <div class="header-actions">
+        <label class="btn primary" style="cursor:pointer;margin:0">
+          📂 导入谱图 (.jdx / .csv)
+          <input type="file" id="file-top-import" accept=".jdx,.dx,.jcamp,.csv,.tsv,.txt" style="display:none" />
+        </label>
+        <button class="btn" id="btn-open-ref">🧪 溶剂峰 &amp; IHD 速查</button>
+        <button class="btn" id="btn-open-report">📄 科研报告预览</button>
+        <button class="btn bare" id="btn-top-export-json">导出 JSON</button>
+      </div>
+    </header>
+
+    <!-- Primary Research Workspace Switcher -->
+    <div class="mode-bar">
+      <nav class="mode-pills" id="main-nav">
+        <button class="nav-btn active" data-tab="tab-1d">1D 谱图解析</button>
+        <button class="nav-btn" data-tab="tab-predict">结构绘制与预测</button>
+        <button class="nav-btn" data-tab="tab-compare">多谱图对比与峰变因</button>
+        <button class="nav-btn" data-tab="tab-2d">2D 关联归属</button>
+      </nav>
+      <span class="tag" id="top-status-tag">离线科研工具 · 支持 JCAMP-DX / CSV</span>
+    </div>
+
+    <!-- ==================== WORKSPACE 1: 1D SPECTRUM INTERPRETATION ==================== -->
+    <section class="tab-panel active" id="tab-1d">
+      <div class="contextLine">
+        <div class="ctx-text" id="info-1d-preset">正在加载默认谱图...</div>
+        <div class="btn-group">
+          <select id="sel-real-sample" style="width:auto;min-width:210px;padding:5px 8px;font-size:12.5px">
+            <option value="geraniol">香叶醇 Geraniol (500MHz CD₃OD)</option>
+            <option value="artemisinin">青蒿素 Artemisinin (500MHz CDCl₃)</option>
+            <option value="menthol">薄荷醇 L-Menthol (500MHz CDCl₃)</option>
+            <option value="isoleucine">L-异亮氨酸 Isoleucine (600MHz D₂O)</option>
+            <option value="anthranilate">邻氨基苯甲酸甲酯 (400MHz CDCl₃)</option>
+            <option value="eaa">乙酰乙酸乙酯 (400MHz CDCl₃)</option>
+            <option value="bda">苯甲醛二甲缩醛 (400MHz CDCl₃)</option>
+            <option value="nitrotol">邻硝基甲苯 2-Nitrotoluene (400MHz CDCl₃)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout">
+        <!-- Left Work Area: Plot + Tabbed Analysis -->
+        <div class="work">
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2 id="plot-1d-title">1D 核磁共振谱图</h2>
+                <div class="sub" id="plot-1d-sub">点击下方位移区间胶囊可快速局部放大 · 开启游标拖动可直测耦合常数 J (Hz)</div>
+              </div>
+              <div class="tools">
+                <button class="btn btn-sm" id="btn-1d-ruler" title="开启后在谱图上拖动可测量两峰间距 Δν = J (Hz)">📏 游标测 J</button>
+                <button class="btn btn-sm" id="btn-1d-integral">∫ 积分</button>
+                <button class="btn btn-sm" id="btn-1d-bands">位移区间</button>
+                <button class="btn btn-sm" id="btn-1d-unit">ppm</button>
+                <button class="btn btn-sm" id="btn-1d-export-svg" title="导出当前视野矢量图 (.svg)">导出 SVG</button>
+                <button class="btn btn-sm" id="btn-1d-reset">↺ 重置</button>
+              </div>
+            </div>
+
+            <div class="plot-wrap h-360">
+              <canvas id="canvas-1d"></canvas>
+            </div>
+
+            <div class="shift-legend" id="legend-1d-shifts"></div>
+
+            <div class="footnote">
+              <span>滚轮缩放 · 拖动平移 · 双击重置视野</span>
+              <span class="mono" id="metrics-1d-bar">400 MHz · ¹H</span>
+            </div>
+          </div>
+
+          <!-- Tabbed Analysis Card -->
+          <div class="card analysis">
+            <nav class="subnav" data-subnav="1d">
+              <button class="active" data-sub="sub-1d-diag">智能诊断与峰表归属</button>
+              <button data-sub="sub-1d-qnmr">qNMR 摩尔比 / 纯度</button>
+              <button data-sub="sub-1d-acs">论文格式导出</button>
+              <button data-sub="sub-1d-manual">峰表手动解析</button>
+              <button data-sub="sub-1d-tools">Karplus &amp; 取代苯</button>
+            </nav>
+
+            <div class="subpanel-wrap">
+              <!-- Subtab 1: Diagnosis & Multiplet Table -->
+              <div class="subpanel active" id="sub-1d-diag">
+                <div id="out-research-findings" style="margin-bottom:10px"></div>
+                <div id="output-1d-analysis"></div>
+              </div>
+
+              <!-- Subtab 1B: Quantitative NMR (qNMR) Molar Ratio / Conversion / Purity -->
+              <div class="subpanel" id="sub-1d-qnmr">
+                <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">
+                  选取当前谱图中任意两组互不重叠的特征峰（如产物 vs 原料、异构体 A vs B、或目标物 vs 内标），直接计算摩尔比、反应转化率及内标法质量纯度 (qNMR)。
+                </p>
+                <div class="grid-2" style="margin-bottom:10px">
+                  <div class="focus-card" style="margin-bottom:0">
+                    <div class="card-hd" style="margin-bottom:6px"><span>组分 A（目标物 / 产物）</span></div>
+                    <div class="two" style="margin-bottom:0">
+                      <div>
+                        <label class="field-label">选择谱峰或手动输入面积</label>
+                        <select id="sel-qnmr-a"></select>
+                      </div>
+                      <div>
+                        <label class="field-label">代表质子数 n_A</label>
+                        <input type="number" id="inp-qnmr-na" class="mono-input" value="1" min="0.5" step="0.5" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="focus-card" style="margin-bottom:0;border-left-color:#087e74">
+                    <div class="card-hd" style="margin-bottom:6px;color:#087e74"><span>组分 B（原料 / 异构体 / 内标）</span></div>
+                    <div class="two" style="margin-bottom:0">
+                      <div>
+                        <label class="field-label">选择谱峰或手动输入面积</label>
+                        <select id="sel-qnmr-b"></select>
+                      </div>
+                      <div>
+                        <label class="field-label">代表质子数 n_B</label>
+                        <input type="number" id="inp-qnmr-nb" class="mono-input" value="1" min="0.5" step="0.5" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)" id="qnmr-kpis"></div>
+                <details style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
+                  <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--thu)">内标法质量纯度计算 (可选，需称量质量与分子量)</summary>
+                  <div class="inline-fields" style="grid-template-columns:repeat(5,1fr);margin-top:8px">
+                    <div><label class="field-label">MW_A (g/mol)</label><input type="number" id="inp-qnmr-mwa" class="mono-input" placeholder="154.25" step="0.01" /></div>
+                    <div><label class="field-label">MW_IS (g/mol)</label><input type="number" id="inp-qnmr-mwb" class="mono-input" placeholder="116.07" step="0.01" /></div>
+                    <div><label class="field-label">样品重 m_s (mg)</label><input type="number" id="inp-qnmr-ms" class="mono-input" placeholder="10.0" step="0.1" /></div>
+                    <div><label class="field-label">内标重 m_IS (mg)</label><input type="number" id="inp-qnmr-mis" class="mono-input" placeholder="5.0" step="0.1" /></div>
+                    <div><label class="field-label">内标纯度 (%)</label><input type="number" id="inp-qnmr-pis" class="mono-input" value="99.5" step="0.1" /></div>
+                  </div>
+                  <div id="qnmr-purity-out" class="callout callout-green" style="display:none;margin-bottom:0"></div>
+                </details>
+              </div>
+
+              <!-- Subtab 2: Manual Peak-List Input -->
+              <div class="subpanel" id="sub-1d-manual">
+                <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">
+                  直接粘贴 TopSpin / MestReNova / 文献中的谱峰坐标（逗号或空格分隔同一组多重峰，换行或分号分隔不同组；可选 <code>坐标:强度</code>），自动计算中心位移、裂分类型、耦合常数 J 与官能团匹配。
+                </p>
+                <div class="inline-fields" style="grid-template-columns: 1fr 120px 110px;">
+                  <textarea id="input-1d-peaks" class="mono-input" rows="4" placeholder="例如 (ppm 或 Hz):&#10;7.83, 7.81&#10;6.99, 6.97&#10;3.88"></textarea>
+                  <div>
+                    <label class="field-label">坐标单位</label>
+                    <select id="sel-peak-unit">
+                      <option value="ppm">ppm</option>
+                      <option value="Hz">Hz</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;align-items:flex-end">
+                    <button class="btn primary btn-full" id="btn-analyze-peaks" style="height:36px">解析并绘图</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subtab 3: Publication-Ready Multi-Journal Format -->
+              <div class="subpanel" id="sub-1d-acs">
+                <div class="card-hd" style="margin-bottom:8px">
+                  <div class="switch-light" id="pub-style-btns">
+                    <button class="active" data-pubstyle="ACS">ACS / JOC</button>
+                    <button data-pubstyle="RSC">RSC</button>
+                    <button data-pubstyle="Wiley">Wiley / Angew.</button>
+                  </div>
+                  <div class="btn-group">
+                    <button class="btn btn-sm primary" id="btn-copy-acs">📋 复制论文格式</button>
+                    <button class="btn btn-sm" id="btn-export-json">💾 导出 JSON</button>
+                    <button class="btn btn-sm" id="btn-send-to-verify">⚖️ 转至结构页比对验证</button>
+                  </div>
+                </div>
+                <div id="out-acs-text" class="acs-box">暂无可导出数据</div>
+              </div>
+
+              <!-- Subtab 4: Practical Bench Calculators (Karplus & Substituted Benzene) -->
+              <div class="subpanel" id="sub-1d-tools">
+                <div class="grid-2" style="margin-bottom:14px;align-items:start">
+                  <div>
+                    <div class="card-hd"><span>Karplus ³J–二面角 φ 构象速查</span></div>
+                    <div class="plot-wrap" style="height:145px;margin-bottom:8px">
+                      <canvas id="canvas-karplus"></canvas>
+                    </div>
+                    <div class="control-row">
+                      <div class="control-header"><span>H–C–C–H 二面角 φ</span><span class="control-val" id="val-karp-phi">180°</span></div>
+                      <input type="range" id="rng-karp-phi" min="0" max="180" step="5" value="180" />
+                    </div>
+                    <div class="control-row">
+                      <div class="control-header"><span>电负性取代基个数 (–OH / –Cl / –F)</span><span class="control-val" id="val-karp-ewg">0 个</span></div>
+                      <input type="range" id="rng-karp-ewg" min="0" max="3" step="1" value="0" />
+                    </div>
+                    <div id="out-karplus" class="callout callout-green" style="margin-bottom:0"></div>
+                  </div>
+
+                  <div>
+                    <div class="card-hd">
+                      <span>取代苯环 ¹³C / ¹H 经验位移预测</span>
+                      <div class="btn-group">
+                        <button class="btn btn-sm" id="btn-benz-para">对位</button>
+                        <button class="btn btn-sm" id="btn-benz-ortho">邻位</button>
+                        <button class="btn btn-sm" id="btn-benz-meta">间位</button>
+                        <button class="btn btn-sm" id="btn-benz-clear">清空</button>
+                      </div>
+                    </div>
+                    <div class="inline-fields" style="grid-template-columns: repeat(3, 1fr);gap:6px" id="benz-sub-selects"></div>
+                    <svg id="svg-benzene-ring" viewBox="0 0 460 280" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto"></svg>
+                    <div id="benz-type-summary" class="callout" style="margin-top:6px;margin-bottom:0;font-size:12px"></div>
+                  </div>
+                </div>
+                <div class="plot-wrap h-240" style="margin-bottom:8px">
+                  <canvas id="canvas-benz-1h"></canvas>
+                </div>
+                <div class="scroll" style="max-height:200px">
+                  <table class="data-table" id="table-benz-shifts"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Charcoal Instrument Sidebar (FSCs Signature) -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>仪器与解析控制</h2>
+
+            <div class="switch" id="switch-1d-nucleus">
+              <button class="active" data-nuc="1H">¹H 质子谱</button>
+              <button data-nuc="13C">¹³C 碳谱</button>
+            </div>
+
+            <div class="drop" id="dropzone-1d">
+              <div style="font-size:12px;margin-bottom:8px">拖拽 <strong>.jdx / .dx / .csv</strong> 实测谱至此</div>
+              <label class="btn btn-sm primary" style="cursor:pointer;margin:0">
+                📂 选择本地谱图文件
+                <input type="file" id="file-1d-import" accept=".jdx,.dx,.jcamp,.csv,.tsv,.txt" style="display:none" />
+              </label>
+            </div>
+
+            <div class="two">
+              <div>
+                <label class="fl">谱仪场强</label>
+                <select id="sel-1d-freq">
+                  <option value="300">300 MHz</option>
+                  <option value="400" selected>400 MHz</option>
+                  <option value="500">500 MHz</option>
+                  <option value="600">600 MHz</option>
+                  <option value="800">800 MHz</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">溶剂峰标尺</label>
+                <select id="sel-1d-solvent">
+                  <option value="none">不叠加</option>
+                  <option value="CDCl3">CDCl₃ (7.26)</option>
+                  <option value="DMSO">DMSO-d₆ (2.49)</option>
+                  <option value="CD3OD">CD₃OD (3.31)</option>
+                  <option value="Acetone">Acetone-d₆ (2.05)</option>
+                  <option value="D2O">D₂O (4.79)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two" style="margin-bottom:4px">
+              <button class="btn btn-sm" id="btn-1d-d2o">💧 D₂O 交换</button>
+              <button class="btn btn-sm" id="btn-send-to-verify-side">⚖️ 结构校验</button>
+            </div>
+
+            <details open id="real-spec-controls">
+              <summary>预处理、定标与寻峰校准</summary>
+              <div class="two" style="margin-bottom:8px">
+                <button class="btn btn-sm" id="btn-1d-baseline" title="非对称迭代基线拉平 (nmrglue/airPLS 思路)">📐 基线拉平</button>
+                <button class="btn btn-sm" id="btn-1d-autoref" title="按检测到的 TMS 或残余溶剂峰自动校准 ppm 零点">🎯 自动定标</button>
+              </div>
+              <div class="control-row">
+                <div class="control-header"><span>化学位移定标微调 (Δδ)</span><span class="control-val" id="val-1d-refshift">+0.000 ppm</span></div>
+                <input type="range" id="rng-1d-refshift" min="-0.3" max="0.3" step="0.005" value="0" />
+              </div>
+              <div class="control-row">
+                <div class="control-header"><span>寻峰相对阈值</span><span class="control-val" id="val-real-thresh">3.0%</span></div>
+                <input type="range" id="rng-real-thresh" min="1" max="15" step="0.5" value="3.0" />
+              </div>
+              <div class="two" style="align-items:center">
+                <div>
+                  <label class="fl">已知总氢数校准</label>
+                  <input type="number" id="inp-real-totalh" class="mono-input" placeholder="自动" min="0" />
+                </div>
+                <div style="padding-top:16px">
+                  <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#e2dee5">
+                    <input type="checkbox" id="chk-real-excl-solv" checked /> 剔除溶剂/TMS
+                  </label>
+                </div>
+              </div>
+            </details>
+
+            <details>
+              <summary>内置参考有机谱图样本</summary>
+              <label class="fl">选择参考分子</label>
+              <select id="sel-1d-preset"></select>
+            </details>
+          </div>
+
+          <div class="card notes">
+            <h2>科研解谱提示</h2>
+            <div id="notes-1d-body">
+              <div class="note-item"><strong>1. 先排溶剂与水峰</strong>：比对残余氘代溶剂与 H₂O 峰位，避免误判为目标产物信号。</div>
+              <div class="note-item"><strong>2. 活泼氢鉴别</strong>：若存在宽单峰，开启 <code>D₂O 交换</code> 或对照重水振摇谱确认 –OH / –NH。</div>
+              <div class="note-item"><strong>3. 结构确证</strong>：点击「结构校验」可将当前实测谱直接叠加至结构画板的预测谱并计算 MAE。</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 2: STRUCTURE SKETCHER & NMR PREDICTOR ==================== -->
+    <section class="tab-panel" id="tab-predict">
+      <div class="layout">
+        <!-- Left Work Area: Sketcher + Predicted Spectrum + Assignment Table -->
+        <div class="work">
+          <div class="card">
+            <div class="titleRow">
+              <div>
+                <h2>交互式化学结构画板</h2>
+                <div class="sub">绘制结构或输入 SMILES，实时预测 ¹H / ¹³C / DEPT-135 核磁谱图并支持原子↔谱峰双向高亮</div>
+              </div>
+            </div>
+
+            <div class="btn-group" style="margin-bottom:8px">
+              <select id="sel-sketch-tpl" style="width:auto;min-width:190px"></select>
+              <input type="text" id="inp-sketch-smiles" class="mono-input" placeholder="输入 SMILES，如 CC(=O)Oc1ccccc1C(=O)O" style="flex:1;min-width:180px" />
+              <button class="btn primary btn-sm" id="btn-sketch-smiles">生成结构</button>
+            </div>
+
+            <div class="sketch-toolbar" id="sketch-tools">
+              <button class="btn btn-sm active" data-stool="bond" data-order="1">✏️ 单键</button>
+              <button class="btn btn-sm" data-stool="bond" data-order="2">＝ 双键</button>
+              <button class="btn btn-sm" data-stool="bond" data-order="3">≡ 三键</button>
+              <button class="btn btn-sm" data-stool="erase">🧹 擦除</button>
+              <span class="sketch-sep"></span>
+              <button class="btn btn-sm" data-stool="ring6-ar">⬡ 苯环</button>
+              <button class="btn btn-sm" data-stool="ring6">⬡ 环己烷</button>
+              <button class="btn btn-sm" data-stool="ring5">⬠ 环戊烷</button>
+              <button class="btn btn-sm" data-stool="ring-pyr">吡啶</button>
+              <button class="btn btn-sm" data-stool="ring-fur">呋喃</button>
+              <span class="sketch-sep"></span>
+              <button class="btn btn-sm" id="btn-sketch-undo">↩ 撤销</button>
+              <button class="btn btn-sm" id="btn-sketch-center">⌖ 居中</button>
+              <button class="btn btn-sm" id="btn-sketch-clear">清空</button>
+            </div>
+
+            <div class="sketch-toolbar" id="sketch-atoms-fgs" style="padding:5px 10px">
+              <span style="font-size:11px;color:var(--muted)">原子:</span>
+              <button class="btn btn-sm" data-selem="C">C</button>
+              <button class="btn btn-sm" data-selem="N">N</button>
+              <button class="btn btn-sm" data-selem="O">O</button>
+              <button class="btn btn-sm" data-selem="S">S</button>
+              <button class="btn btn-sm" data-selem="F">F</button>
+              <button class="btn btn-sm" data-selem="Cl">Cl</button>
+              <button class="btn btn-sm" data-selem="Br">Br</button>
+              <button class="btn btn-sm" data-selem="I">I</button>
+              <span class="sketch-sep"></span>
+              <span style="font-size:11px;color:var(--muted)">基团:</span>
+              <button class="btn btn-sm" data-stool="fg-OH">–OH</button>
+              <button class="btn btn-sm" data-stool="fg-OCH3">–OMe</button>
+              <button class="btn btn-sm" data-stool="fg-NH2">–NH₂</button>
+              <button class="btn btn-sm" data-stool="fg-CHO">–CHO</button>
+              <button class="btn btn-sm" data-stool="fg-COOH">–COOH</button>
+              <button class="btn btn-sm" data-stool="fg-COCH3">–Ac</button>
+              <button class="btn btn-sm" data-stool="fg-COOCH3">–CO₂Me</button>
+              <button class="btn btn-sm" data-stool="fg-NO2">–NO₂</button>
+              <button class="btn btn-sm" data-stool="fg-CN">–CN</button>
+            </div>
+
+            <div class="sketch-canvas-wrap">
+              <canvas id="canvas-mol-sketch"></canvas>
+            </div>
+          </div>
+
+          <!-- Predicted Spectrum Plot Card -->
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2>预测核磁共振谱图</h2>
+                <div class="sub">悬停下方归属表行或画板原子可双向高亮对应信号</div>
+              </div>
+              <div class="tools">
+                <button class="btn btn-sm" id="btn-copy-pred-acs">📋 复制预测数据</button>
+              </div>
+            </div>
+            <div class="plot-wrap h-280">
+              <canvas id="canvas-pred-spec"></canvas>
+            </div>
+            <div id="pred-acs-box" class="acs-box"></div>
+          </div>
+
+          <!-- Tabbed Assignment & Quantitative Verification -->
+          <div class="card analysis">
+            <nav class="subnav" data-subnav="pred">
+              <button class="active" data-sub="sub-pred-assign">预测化学位移归属表</button>
+              <button data-sub="sub-pred-verify" id="tabbtn-pred-verify">预测 vs 实测定量比对</button>
+            </nav>
+            <div class="subpanel-wrap">
+              <div class="subpanel active" id="sub-pred-assign">
+                <div class="scroll" style="max-height:280px">
+                  <table class="data-table" id="table-pred-assign"></table>
+                </div>
+              </div>
+              <div class="subpanel" id="sub-pred-verify">
+                <div id="out-pred-verify-summary" class="callout">点击右侧「叠加 1D 实测谱并评分」即可定量计算预测谱与实测谱的 MAE 与匹配覆盖率。</div>
+                <div class="scroll" style="max-height:260px">
+                  <table class="data-table" id="table-pred-verify"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Sidebar: Prediction Controls & KPIs -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>预测与验证控制</h2>
+
+            <div class="switch" id="pred-mode-btns">
+              <button class="active" data-pmode="1H">¹H</button>
+              <button data-pmode="13C">¹³C</button>
+              <button data-pmode="DEPT135">DEPT-135</button>
+            </div>
+
+            <div class="two">
+              <div>
+                <label class="fl">模拟场强</label>
+                <select id="sel-pred-freq">
+                  <option value="300">300 MHz</option>
+                  <option value="400">400 MHz</option>
+                  <option value="500" selected>500 MHz</option>
+                  <option value="600">600 MHz</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">预测溶剂</label>
+                <select id="sel-pred-solvent">
+                  <option value="CDCl3" selected>CDCl₃</option>
+                  <option value="DMSO">DMSO-d₆</option>
+                  <option value="CD3OD">CD₃OD</option>
+                  <option value="D2O">D₂O</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two" style="margin-bottom:10px">
+              <button class="btn btn-sm" id="btn-pred-d2o">💧 D₂O 交换</button>
+              <button class="btn primary btn-sm" id="btn-pred-overlay">⚖️ 叠加实测谱</button>
+            </div>
+
+            <div class="kpi-grid dark-kpi" id="pred-mol-kpis"></div>
+          </div>
+
+          <div class="card notes">
+            <h2>结构预测说明</h2>
+            <div class="note-item"><strong>双向联动</strong>：鼠标移至画板原子或左侧归属表行，即可定位对应的化学位移与裂分峰。</div>
+            <div class="note-item"><strong>DEPT-135 判别</strong>：<code>CH / CH₃</code> 峰朝上，<code>CH₂</code> 峰朝下，季碳 <code>Cq</code> 消失。</div>
+            <div class="note-item"><strong>实测一致性验证</strong>：叠加 1D 实测谱后自动输出平均绝对误差 (MAE) 与质子覆盖率，快速筛选候选结构。</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 3: MULTI-SPECTRUM COMPARISON & PEAK CHANGES ==================== -->
+    <section class="tab-panel" id="tab-compare">
+      <div class="contextLine">
+        <div class="ctx-text" id="info-cmp-preset">支持多张实测谱与预测谱的层叠、叠加与差谱分析。</div>
+        <span class="tag" id="cmp-change-summary">匹配 0 · 消失 0 · 新增 0</span>
+      </div>
+
+      <div class="layout">
+        <!-- Left Work Area: Multi-Spectrum Plot + Mechanistic Root Causes -->
+        <div class="work">
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2>多谱图可视化对比</h2>
+                <div class="sub">差谱模式：绿色朝上 (+) 为新增/增强峰 · 红色朝下 (−) 为消失/减弱峰</div>
+              </div>
+              <div class="tools">
+                <div class="switch-light" id="cmp-mode-btns">
+                  <button class="active" data-cmpmode="stacked">层叠 Stacked</button>
+                  <button data-cmpmode="overlay">同轴 Overlay</button>
+                  <button data-cmpmode="diff">差谱 Target − Ref</button>
+                </div>
+                <button class="btn btn-sm" id="btn-cmp-reset">↺ 重置</button>
+              </div>
+            </div>
+
+            <div class="plot-wrap h-380">
+              <canvas id="canvas-cmp"></canvas>
+            </div>
+          </div>
+
+          <!-- Tabbed Mechanistic Diagnosis & Delta Table -->
+          <div class="card analysis">
+            <nav class="subnav" data-subnav="cmp">
+              <button class="active" data-sub="sub-cmp-causes">峰变化可能原因推断 (Target vs. Ref)</button>
+              <button data-sub="sub-cmp-deltas">逐峰位移 / 峰宽 / 裂分明细表</button>
+            </nav>
+            <div class="subpanel-wrap">
+              <div class="subpanel active" id="sub-cmp-causes">
+                <div id="out-cmp-causes"></div>
+              </div>
+              <div class="subpanel" id="sub-cmp-deltas">
+                <div class="scroll" style="max-height:300px">
+                  <table class="data-table" id="table-cmp-deltas"></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Sidebar: Import, Presets, Ref/Target, Layer Manager -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>对比谱图管理</h2>
+
+            <div class="drop" id="dropzone-cmp">
+              <div style="font-size:12px;margin-bottom:8px">批量拖拽多张 <strong>.jdx / .csv</strong> 谱图</div>
+              <label class="btn btn-sm primary" style="cursor:pointer;margin:0">
+                ➕ 添加多张谱图
+                <input type="file" id="file-cmp-import" accept=".jdx,.dx,.jcamp,.csv,.tsv,.txt" multiple style="display:none" />
+              </label>
+            </div>
+
+            <div class="two">
+              <button class="btn btn-sm" id="btn-cmp-add-real1d">+ 引入 1D 谱</button>
+              <button class="btn btn-sm" id="btn-cmp-add-pred">+ 引入预测谱</button>
+            </div>
+
+            <div style="margin-bottom:10px">
+              <label class="fl">科研典型对比场景</label>
+              <select id="sel-cmp-preset"></select>
+            </div>
+
+            <div class="two">
+              <div>
+                <label class="fl">基准谱 (Ref)</label>
+                <select id="sel-cmp-ref"></select>
+              </div>
+              <div>
+                <label class="fl">对比谱 (Target)</label>
+                <select id="sel-cmp-tgt"></select>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px">
+              <span style="font-size:11.5px;color:#e9c9ff;font-weight:700;letter-spacing:0.5px">图层缩放与零点对齐</span>
+              <button class="btn btn-sm" id="btn-cmp-clear" style="padding:3px 8px;font-size:11px">清空</button>
+            </div>
+            <div id="cmp-layer-list" style="max-height:340px;overflow-y:auto;padding-right:2px"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== WORKSPACE 4: 2D CORRELATION NMR ==================== -->
+    <section class="tab-panel" id="tab-2d">
+      <div class="layout">
+        <!-- Left Work Area: 2D Contour Plot + Spin Table -->
+        <div class="work">
+          <div class="card graph">
+            <div class="titleRow">
+              <div>
+                <h2>2D 核磁关联谱图解析</h2>
+                <div class="sub">点击谱图任意交叉峰可绘出正交绿线，追踪同核 / 异核键连与空间邻近关系</div>
+              </div>
+              <div class="tools">
+                <div class="switch-light" id="exp-2d-btns">
+                  <button data-exp="COSY">COSY</button>
+                  <button class="active" data-exp="DQF-COSY">DQF-COSY</button>
+                  <button data-exp="TOCSY">TOCSY</button>
+                  <button data-exp="HSQC">HSQC</button>
+                  <button data-exp="HMBC">HMBC</button>
+                  <button data-exp="NOESY">NOESY</button>
+                  <button data-exp="ROESY">ROESY</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="noesy-regime-bar" class="callout callout-warn" style="display:none;margin-bottom:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <span><strong>分子翻滚速率区 (ω₀τ_c)：</strong>小/中/大分子 NOESY 交叉峰符号差异</span>
+                <div class="btn-group" id="regime-2d-btns">
+                  <button class="btn btn-sm active" data-regime="small">小分子 (ω₀τ_c ≪ 1)</button>
+                  <button class="btn btn-sm" data-regime="mid">中分子 (ω₀τ_c ≈ 1, NOESY 趋零)</button>
+                  <button class="btn btn-sm" data-regime="large">大分子 (ω₀τ_c ≫ 1)</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="hmbc-artifact-bar" class="callout callout-warn" style="display:none;margin-bottom:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <span><strong>HMBC 伪峰预警：</strong>未完全滤除的直接键连 ¹J_CH 会在碳水平线两侧裂分为对称双峰，归属远程 C–H 相关时需排除。</span>
+                <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600">
+                  <input type="checkbox" id="chk-hmbc-1j" checked /> 显示 ¹J_CH 突破双峰
+                </label>
+              </div>
+            </div>
+
+            <div class="plot-wrap h-480">
+              <canvas id="canvas-2d"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><span>当前有机体系自旋归属表</span></div>
+            <div class="scroll" style="max-height:240px">
+              <table class="data-table" id="table-2d-spins"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Dark Sidebar: Case Selector + Cross-Peak Inspector -->
+        <aside class="rail">
+          <div class="card settings">
+            <h2>2D 体系选择</h2>
+            <label class="fl">有机结构案例</label>
+            <select id="sel-2d-case" style="margin-bottom:10px"></select>
+            <div id="info-2d-case" class="muted-note"></div>
+          </div>
+
+          <div class="card notes">
+            <h2>交叉峰交互检查器</h2>
+            <div id="inspector-2d-peak" class="muted-note">
+              点击左侧二维谱图中的任意对角峰或交叉峰，即可绘出正交关联线并查看具体归属、偶合路径与相位符号。
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div><strong>Tsinghua University, Solar Energy Conversion and Storage Lab</strong> · NMR 解析台 (NMR Interpretation v2.0)</div>
+      <div style="margin-top:3px;font-size:11.5px">离线本地运行 · 支持 JCAMP-DX (.jdx/.dx) 与 CSV 实测谱图解析、结构预测验证、多谱对比与 2D 归属</div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL 1: SOLVENT & IHD REFERENCE ==================== -->
+  <dialog id="dlg-ref">
+    <div class="dlg-head">
+      <h3>🧪 分子式不饱和度 (IHD) &amp; 氘代溶剂残余峰速查</h3>
+      <button class="btn btn-sm" id="btn-close-ref">关闭</button>
+    </div>
+
+    <div class="card-hd" style="margin-bottom:8px">
+      <span>分子式不饱和度 Ω 与活泼氢守恒计算</span>
+      <div class="btn-group">
+        <button class="btn btn-sm" data-formula-preset="C10H18O">香叶醇 C₁₀H₁₈O</button>
+        <button class="btn btn-sm" data-formula-preset="C15H22O5">青蒿素 C₁₅H₂₂O₅</button>
+        <button class="btn btn-sm" data-formula-preset="C7H8O3">C₇H₈O₃</button>
+      </div>
+    </div>
+
+    <div class="inline-fields" style="grid-template-columns: 1.4fr 1fr 1fr;">
+      <div>
+        <label class="field-label">分子式 (C,H,O,N,S,P,F,Cl,Br,I)</label>
+        <input type="text" id="inp-eluc-formula" class="mono-input" value="C10H18O" />
+      </div>
+      <div>
+        <label class="field-label">DEPT 碳上氢总数</label>
+        <input type="number" id="inp-eluc-depth" class="mono-input" value="17" min="0" />
+      </div>
+      <div>
+        <label class="field-label">¹³C 不饱和碳/羰基贡献 Ω</label>
+        <input type="number" id="inp-eluc-unsatc" class="mono-input" value="2" min="0" />
+      </div>
+    </div>
+
+    <label style="font-size:12px;display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;color:var(--muted)">
+      <input type="checkbox" id="chk-eluc-n5" /> 含五价氮（硝基 / 季铵盐，按 Ω = C + 1 − H/2 − X/2 + 3N/2 计算）
+    </label>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)" id="eluc-ihd-kpis"></div>
+    <div id="eluc-ihd-hints" class="callout callout-green" style="margin-bottom:16px"></div>
+
+    <div class="card-hd" style="margin-bottom:6px"><span>常用氘代溶剂残余峰、水峰与 ¹³C 裂分表</span></div>
+    <div class="scroll" style="max-height:210px;margin-bottom:14px">
+      <table class="data-table" id="table-solvents-ning"></table>
+    </div>
+
+    <div class="card-hd" style="margin-bottom:6px">
+      <span>常见实验室残留溶剂与硅脂杂质速查 (Fulmer 2010)</span>
+      <select id="sel-fulmer-solv" style="width:auto;font-size:12px;padding:3px 8px">
+        <option value="CDCl3">在 CDCl₃ 中</option>
+        <option value="CD3OD">在 CD₃OD 中</option>
+        <option value="DMSO">在 DMSO-d₆ 中</option>
+        <option value="Acetone">在 Acetone-d₆ 中</option>
+        <option value="D2O">在 D₂O 中</option>
+      </select>
+    </div>
+    <div class="scroll" style="max-height:220px">
+      <table class="data-table" id="table-fulmer-impurities"></table>
+    </div>
+  </dialog>
+
+  <!-- ==================== MODAL 2: PRINTABLE RESEARCH REPORT PREVIEW ==================== -->
+  <dialog id="dlg-report">
+    <div class="dlg-head">
+      <h3>📄 核磁共振科研解析报告预览</h3>
+      <div class="btn-group">
+        <button class="btn btn-sm primary" id="btn-copy-report">📋 复制纯文本</button>
+        <button class="btn btn-sm" id="btn-print-report">🖨️ 打印 / 存为 PDF</button>
+        <button class="btn btn-sm" id="btn-close-report">关闭</button>
+      </div>
+    </div>
+    <div id="report-preview-body" style="font-size:13px;line-height:1.65"></div>
+  </dialog>
+
+  <script src="js/nmr-data.js"></script>
+  <script src="js/nmr-physics.js"></script>
+  <script src="js/ning-data.js"></script>
+  <script src="js/jcamp-parser.js"></script>
+  <script src="js/mol-editor.js"></script>
+  <script src="js/nmr-predictor.js"></script>
+  <script src="js/research-analyzer.js"></script>
+  <script src="js/nmr-compare.js"></script>
+  <script src="js/plot-1d.js"></script>
+  <script src="js/plot-2d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
