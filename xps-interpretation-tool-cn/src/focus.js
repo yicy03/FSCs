@@ -10,10 +10,14 @@ const studyFields=['Name','Control','Known','Possible','Elements','Likely','Matr
 const splitTags=v=>v.split(/[\s,，;；、/]+/).filter(Boolean);
 const symbol=orb=>orb.split(' ')[0];
 const elemList='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+// Accept closed-choice labels stored in projects from the other edition.
+const originalStudyLabels={"Matrix": ["Unspecified", "Oxide / ceramic", "Metal / alloy", "Polymer / organic material", "Carbon material", "Sulfide", "Mineral / salt", "Semiconductor / heterojunction", "Supported catalyst"], "Electrical": ["Unknown", "Conductor", "Semiconductor", "Insulator / mixed conductivity"], "Process": ["Unspecified", "Air exposure / adsorption", "Annealing / heating", "Oxidation treatment", "Reduction treatment", "Ion sputtering", "Reaction atmosphere / in situ", "Illumination / prolonged acquisition"]};
 function normalizeStudy(input={}){
   const obj={};
   for(const field of studyFields){
     let v=input[field]??groups[field]?.[0]??'';
+    const originalIndex=originalStudyLabels[field]?.indexOf(v)??-1;
+    if(originalIndex>=0)v=groups[field][originalIndex];
     if(typeof v!=='string'||v.length>2000||groups[field]&&!groups[field].includes(v))throw Error('样品字段无效，请检查 '+field);
     obj[field]=v.trim();
   }
@@ -95,7 +99,7 @@ function matchControl(f){
 }
 function comparisonSettings(s){
   const c=s.cfg;
-  return JSON.stringify([groupKey(s),c.shift,c.bg,c.resolution,c.mode,c.ap,c.source,c.orb,!!s.cropped,c.low,c.high,c.mix,c.free,c.equalW,c.useTransmission,!!s.cal,!!s.band,c.noise||null,s.result?.rows.map(r=>[!!r.tail,!!r.fixE,!!r.fixW,!!r.locked])]);
+  return JSON.stringify([groupKey(s),c.shift,c.bg,c.resolution,c.mode,c.ap,c.source,c.orb,photonEnergy(s)??null,c.prom,c.distance,c.tol,!!s.cropped,c.low,c.high,c.mix,c.free,c.equalW,c.useTransmission,!!s.cal,!!s.band,c.noise||null,s.result?.rows.map(r=>[!!r.tail,!!r.fixE,!!r.fixW,!!r.locked])]);
 }
 function compareOne(f){
   const s=files.find(x=>x.id===f.id&&!x.control);
@@ -132,7 +136,9 @@ function compareOne(f){
     if(c.cfg.ap!==s.cfg.ap)r.why.push('两组气相条件不同，先核对能量参照');
     if(!!s.data.demo!==!!c.data.demo)r.why.push('实测与模拟数据不可用于差异判断');
     const a=s.data.meta,b=c.data.meta;
-    if(a&&b&&Math.abs(a.photon-b.photon)>1)r.why.push('激发能量不同，需排查探测深度或俄歇峰干扰');
+    const hv=photonEnergy(s),hv0=photonEnergy(c);
+    if(hv>0&&hv0>0&&Math.abs(hv-hv0)>1)r.why.push('激发能量不同，需排查探测深度或俄歇峰干扰');
+    else if((hv>0)!==(hv0>0))r.why.push('一侧缺少光子能量，需核实激发条件');
     if(a&&b&&a.pass!==b.pass||s.cfg.resolution!==c.cfg.resolution||s.cfg.source!==c.cfg.source)r.widthWhy.push('通能、光源设置或仪器展宽不同');
     if(s.trace.actualBg!==c.trace.actualBg||s.cfg.useTransmission!==c.cfg.useTransmission||s.cfg.equalW!==c.cfg.equalW||p.fitted&&(s.cfg.mix!==c.cfg.mix||s.cfg.free!==c.cfg.free||s.result.rows.length!==c.result?.rows.length||p.split!==q.split||p.split&&p.ratio!==q.ratio))r.widthWhy.push('背景或分峰模型不同');
     if(Math.max(s.trace.step,c.trace.step)>1.5*Math.min(s.trace.step,c.trace.step))r.widthWhy.push('采样步长差异较大');
@@ -368,7 +374,7 @@ function targetList(){
       const observed=points.filter(p=>!p.manual&&p.hits.some(h=>h.orb===orb));
       const blocked=(covered.length?covered:refs).every(l=>!sourceAllows(hv,l.be))||
         (covered.length&&points.some(p=>!sourceAllows(hv,p.e)&&covered.some(l=>Math.abs(l.be-p.e)<=s.cfg.tol))&&!observed.length);
-      const status=blocked?'当前光源不可达':!(hv>0)?'光源未知，采集条件未验证':covered.length?'光源可达':'参考区间未覆盖';
+      const status=blocked?'当前光源不可达':!(hv>0)?'光源未知，采集条件未验证'+(covered.length?'':' · 参考区间未覆盖'):covered.length?'光源可达':'参考区间未覆盖';
       const text=observed.map(p=>fmt(p.e,2)+(p.fitted?' 模型':' 峰顶')+'（'+
         (p.recommended[0]?.orb===orb?candidateText11(p.recommended[0]):'仅位置匹配')+'）').join('、');
       return '<tr><td>'+html(orb)+'</td><td>'+html(windowLabel(s))+'</td><td>'+html(blocked?'—':text||'—')+'</td><td>'+status+'</td></tr>';

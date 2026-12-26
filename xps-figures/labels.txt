@@ -1,0 +1,127 @@
+open|Publication figure|期刊制图
+close|Close figure editor|关闭制图
+source|Spectra and layout|谱图与布局
+mode|Figure type|图型
+single|Single spectrum / fit|单谱与分峰拟合
+panels|Multiple regions|多谱区组图
+joint|Joint fit panels|联合拟合组图
+overlay|Overlay|同轴叠加
+stack|Stacked|分层叠谱
+difference|Overlay + difference|叠谱与差谱
+add|Add spectrum|添加谱图
+choose|Select a spectrum|选择谱图
+select|Spectrum|谱图
+columns|Columns|面板列数
+panelTitle|Panel heading|面板标题
+name|Legend label|图例名称
+order|Reorder spectra using the arrows. The first spectrum is the reference and the second is the target.|可用箭头排序。第一条为基准，第二条为目标。
+commonAll|Only the first two curves are drawn. All selected spectra determine the common range and normalization.|仅绘制前两条，所有选中谱图共同决定能窗与归一化范围。
+up|Move up|上移
+down|Move down|下移
+remove|Remove from figure|从图中移除
+signal|Signal|信号
+raw|Input intensity|输入强度
+net|Net intensity|净强度
+norm|Scaling|归一化
+none|Original scale|不归一化
+height|Peak height|按峰高
+area|Positive area|按正面积
+model|Fit layers|拟合图层
+fit|Show available fits|显示已有拟合
+parts|Component lines|分峰曲线
+fill|Light component fills|分峰浅色填充
+base|Background|背景线
+res|Residual below fit|下方残差图
+points|Data as open circles|实测空心点
+names|Component names, one per row|分峰图例名，每行一个
+noFit|No fit is available. Run a fit in the analysis panel to add components and residuals.|当前没有拟合结果。请先在分析页运行拟合，再绘制分峰与残差。
+fitInfo|Components include the background for display. Each doublet forms one component. Residual = input − model.|图中分峰叠加背景，同一双峰合并为一个组分。残差为输入强度减模型。
+sizeTitle|Publication size|出版尺寸
+preset|Width preset|栏宽预设
+custom|Custom|自定义
+w|Width (mm)|宽度 (mm)
+h|Height (mm)|高度 (mm)
+typeTitle|Type and strokes|文字与线条
+font|Axis titles (pt)|轴题字号 (pt)
+tick|Ticks (pt)|刻度字号 (pt)
+leg|Legend (pt)|图例字号 (pt)
+lw|Stroke (pt)|线宽 (pt)
+marker|Dot diameter (pt)|点直径 (pt)
+palette|Palette|配色
+journal|Deep blue and coral|靛蓝与珊瑚
+accessible|Colorblind-friendly|色觉友好
+cool|Ocean|海洋
+mono|Monochrome|黑白
+legend|Legend|图例
+frame|Full frame|封闭坐标框
+yticks|Y values|纵轴数值
+patterns|Line patterns|区分线型
+textTitle|Labels and axes|文字与坐标
+title|Heading|图题
+xlabel|X-axis label|横轴标题
+ylabel|Y-axis label|纵轴标题
+letter|Panel letter|面板字母
+lo|Low BE (eV)|低结合能 (eV)
+hi|High BE (eV)|高结合能 (eV)
+step|X tick interval (eV)|横轴间隔 (eV)
+ymin|Y minimum|纵轴下限
+ymax|Y maximum|纵轴上限
+auto|Label detected peaks or fitted centers|标记实测峰顶或拟合中心
+notes|Annotations, one energy and label per line|峰标注，每行填写能量和标签
+autoText|Automatic|自动
+annotations|Only mark assignments supported by independent evidence. Clear both bounds for automatic limits.|仅标注有独立证据支持的归属。上下限同时留空可恢复自动范围。
+export|Export|导出图件
+format|File format|格式
+dpi|Resolution|分辨率
+reset|Reset|重置
+plotData|Plot data CSV|作图数据 CSV
+print|Print / system PDF|打印 / 系统 PDF
+remember|Save layout in project|保存版式到项目
+recover|Recall saved layout|恢复已存版式
+remembered|Layout saved in this workspace. Export the project JSON to keep it.|版式已保留在工作区，请导出项目 JSON 以便下次使用。
+stored|Layout restored. Check the selected spectra and window before export.|版式已恢复。导出前请核实当前谱图与能窗。
+ready|Ready to export|可导出
+writing|Rendering file…|正在生成文件…
+done|File prepared|文件已生成
+vector|Vector · editable text|矢量 · 可编辑文字
+raster|RGB · white background|RGB · 白底
+check|Before submission|投稿前检查
+guides|Check the current journal instructions. Presets set physical size only.|预设提供物理尺寸参考，请按目标期刊当前要求核对。
+demo|Simulated data. Do not submit as measurements.|模拟数据，不得作为实测结果提交。
+nature|For Nature, check 5–7 pt lettering and height up to 170 mm.|Nature 建议核查 5–7 pt 文字与 170 mm 高度上限。
+science|Review lettering below 5 pt or lines thinner than 0.5 pt.|请核查低于 5 pt 的文字或细于 0.5 pt 的线条。
+shift|Energy corrections are included. Document the reference and shifts in the caption.|已应用能轴校正，请在图注说明参照及平移量。
+trans|Pointwise transmission correction is active.|包含逐点传输校正。
+fallback|Check failed or fallback backgrounds before interpreting the plot.|存在失效或回退背景，解释前需复查。
+gaps|Acquisition gaps remain visible. Lines stop at each gap.|存在采集缺口，曲线在缺口处断开。
+conditions|Comparison quality flags are present. Review the comparison panel before assigning shifts.|存在可比性警告，请先复核多谱图对比页再解释位移。
+normalized|Intensity is normalized within the common range. Do not infer concentration from peak height.|已在共同能窗内归一化，不能据峰高直接推断含量。
+differenceNote|Difference = target − reference. The two traces use the common grid without peak alignment.|差谱为目标减基准。两条曲线采用共同网格，不按峰顶对齐。
+fitOff|Fit layers are hidden.|已隐藏拟合图层。
+convergence|A model did not converge. Check the fit before use.|有模型未收敛，请先复核拟合。
+multiLabels|Manual annotations apply only to a single panel.|手动峰标注仅用于单面板图。
+manualY|Manual intensity range. All displayed data must fit inside it.|当前为手动强度范围，必须包含全部显示数据。
+count|Select one trace, up to six panels or two to twelve comparable spectra.|单谱请选择一条，组图最多六条，对比请选择 2–12 条。
+invalid|Invalid figure settings or unavailable spectra. Check the selection.|版式参数无效或所选谱图已失效，请核查。
+badLetter|Use one panel letter from a to z, leaving enough letters for all panels.|请填写一个英文字母，并为后续面板预留足够字母。
+mix|Keep simulated and measured spectra separate.|模拟谱和实测谱需分别绘图。
+badValue|The series contains invalid values. Check the input and fit.|曲线数值无效，请核实输入数据和拟合。
+xRange|Choose a continuous energy range within every selected scan or clear both bounds.|请设定所有所选谱均覆盖的有效能窗，或同时清空上下限。
+yRange|Set two increasing intensity limits or leave both blank.|请同时填写递增的纵轴上下限或均留空。
+croppedY|The specified Y limits would clip the data. Expand them or use automatic limits.|当前纵轴范围会截去数据，请扩大范围或恢复自动。
+jointMissing|Run a joint fit first and select only included scans.|请先运行联合拟合，仅选择实际参与拟合的谱图。
+crowded|X tick labels overlap. Increase the interval or width, or clear the interval.|横轴刻度过密，请增大刻度间距、加宽图幅或清空间隔。
+size|Insufficient plot area. Increase height or width, reduce the number of panels or hide the legend.|绘图区不足，请增加高度或宽度、减少面板数量或隐藏图例。
+shortAxis|Axis title does not fit. Shorten it or enlarge the panel.|轴题过长，请缩短文字或增大面板。
+shortTitle|Shorten the heading or peak label, or increase the width.|请缩短标题或峰标注，或加宽面板。
+shortLegend|A legend entry is too long. Shorten its label or increase the width.|图例过长，请修改名称或加宽面板。
+overlap|Too many overlapping labels. Keep fewer labels or use a wider figure.|峰标注过密，请减少标注或加宽图幅。
+badNotes|Use one energy and label per line within the plotted range, for example 284.8 C–C. Stacked plots use spectrum labels.|请按“284.8 C–C”每行输入窗内能量和名称。叠谱使用分层图例。
+glyph|Some characters are outside the embedded PDF font. Use Print / system PDF, SVG or a raster format.|部分文字超出内嵌 PDF 字体范围。可用系统打印生成 PDF，或导出 SVG、PNG、TIFF。
+error|Export failed. Check the settings or try another format.|导出失败，请检查参数或更换格式。
+printing|Choose Save as PDF, 100% scale, no margins or headers. Verify the physical page size.|请选另存为 PDF、100% 比例、无边距和页眉页脚，并核对纸张尺寸。
+preview|Preview|预览
+resetColor|Use palette colors|恢复预设配色
+missing|Choose a trace to add.|请选择要添加的谱图。
+placeholder|Short label|简短名称
+manual|Current analysis window. No smoothing or peak alignment is applied.|按当前分析能窗绘图，不额外平滑或按峰顶对齐。

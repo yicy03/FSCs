@@ -171,13 +171,16 @@ function jShape(x,fn,e,amp){
   for(let i=1;i<x.length;i++)area+=(y[i]+y[i-1])*(x[i]-x[i-1])/2;
   return {e,apex,w:root(x.at(-1))-root(x[0]),area,y};
 }
+function jModesValid(o){
+  return Object.keys(jModes).every(k=>k==='g2'&&o[k]==='linked'||k==='split'&&o[k]==='within'||['shared','local','fixed'].includes(o[k]))&&
+    ['range','raw','noise'].includes(o.weight)&&['tougaard','linear','constant','active','activeLine'].includes(o.bg)&&[1,3,5,7].includes(o.starts)&&
+    ['raw','edge'].includes(o.lossBase);
+}
 function jointFit(items,options={}){
   const o={...jDefault,...options},params=[],shared=new Map(),warnings=[],finite=Number.isFinite;
   const check=(v,msg)=>{if(!v)throw Error(msg);};
   check(items.length>=1&&items.length<=12,'请选择 1–12 条窄谱。');
-  check(Object.keys(jModes).every(k=>k==='g2'&&o[k]==='linked'||k==='split'&&o[k]==='within'||['shared','local','fixed'].includes(o[k]))&&
-    ['range','raw','noise'].includes(o.weight)&&['tougaard','linear','constant','active','activeLine'].includes(o.bg)&&[1,3,5,7].includes(o.starts)&&
-    ['raw','edge'].includes(o.lossBase)&&o.threshold>=0&&o.threshold<=100&&[o.threshold,o.cp,o.D,o.extend,o.drift,o.dsplit,o.lag].every(finite)&&o.cp>0&&o.cp<=50&&o.D>=0&&o.D<=1e6&&o.extend>=0&&o.extend<=250&&
+  check(jModesValid(o)&&o.threshold>=0&&o.threshold<=100&&[o.threshold,o.cp,o.D,o.extend,o.drift,o.dsplit,o.lag].every(finite)&&o.cp>0&&o.cp<=50&&o.D>=0&&o.D<=1e6&&o.extend>=0&&o.extend<=250&&
     o.drift>0&&o.drift<=10&&o.dsplit>0&&o.dsplit<=5&&Number.isInteger(o.lag)&&o.lag>=-1&&o.lag<=30,'请核对模式、正值范围、延拓或协方差滞后设置。');
   function make(i,k,j,start,low,high,mode='local'){
     // Within-spectrum splitting: one active column receives all paired derivatives.

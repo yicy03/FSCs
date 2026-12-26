@@ -900,7 +900,7 @@ $('svgBtn').onclick=$('exportFig').onclick=()=>{
   save(figure.outerHTML,'image/svg+xml;charset=utf-8',current().data.name+'.svg');
 };
 function projectText(){
-  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,comparison:comparison||undefined,study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
+  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,comparison:comparison||undefined,figure:XPSFigures.snapshot(),study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
     ({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,scale,trans,gasOK,windows:band?.limits??null,fitted:!!result}))});
 }
 function restore(text){
@@ -948,6 +948,7 @@ function restore(text){
   series=restoreSeries(doc.series);jointState=nextJoint;comparison=nextCmp;
   study=nextStudy;watch=nextWatch;
   nextId=Math.max(...next.map(s=>s.id),...watch.map(f=>f.id),...watch.map(f=>f.ref||0))+1;
+  XPSFigures.restoreLayout(doc.figure,next);
   files=next;switchFile(doc.active);if(nextJoint){tab='joint';render();}else if(series.enabled&&sampleGroups().length>1){tab='series';render();}else if(current().band){tab='band';render();}
 }
 $('saveProject').onclick=()=>{

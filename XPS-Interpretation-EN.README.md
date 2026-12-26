@@ -1,8 +1,14 @@
-# XPS Interpretation · English edition 12.0
+# XPS Interpretation · English edition 13.0
 
 Tsinghua University, Solar Energy Conversion and Storage Lab
 
 Download [XPS Interpretation](XPS-Interpretation-EN.html) and open the HTML file in a modern browser. Spectra, fits, plots and reports stay on your device. Save a project JSON before closing the page.
+
+## Publication figure
+
+Import a spectrum and check its energy scale and analysis window. Run a fit to include components and residuals. Open **Publication figure** from the plot, comparison, joint fit or export dialog. In difference mode the second trace is the target and the first is the reference. All selected scans contribute to the common window.
+
+Set the final dimensions, lettering, line widths, colors and annotations. Export vector PDF or SVG, a 300/600/1200 dpi PNG or TIFF, or the underlying plot data as CSV. Use **Save layout in project** before exporting project JSON. After opening that project, select **Recall saved layout**. See [figure methods and limits](xps-figures/README.md).
 
 ## Compare spectra
 
@@ -31,13 +37,15 @@ Open **Analysis report** to preview, save script-free HTML or print to PDF. **Ex
 
 The labels `confirmed`, `pending`, `structural`, `spacing-only` and `broad-region` describe orbital screening evidence. An `unassigned` window has no recommended first candidate. A constrained doublet partner does not supply independent evidence. Energy-scale trials preserve the measured window and do not automatically shift the input.
 
-This edition follows the [Chinese 12.0 page](XPS-Interpretation.html). The heading and color scheme follow the [IR tool](IR-Interpretation.html). **Method & reference library** documents the reference abbreviations and examples.
+This edition follows the [Chinese 13.0 page](XPS-Interpretation.html). The heading and color scheme follow the [IR tool](IR-Interpretation.html). **Method & reference library** documents the reference abbreviations and examples.
 
 - The KCl entry is labeled **Potassium chloride (KCl)**. The label alone does not establish a mineral phase.
 - **Aluminum hydroxide** describes Al(OH)₃ without assuming a particular polymorph. **Argentite** retains the upstream Ag₂S mineral name. The name does not distinguish polymorphs by XPS.
 - **PHI Kr · cross-check 9.1** and references such as M xx retain the source locators.
 
 ## Verification
+
+The 13.0 regression against 12.0 preserved 84 ordered candidate lists and first grades, and all 41 comparable fit R² values. A separate check covered 1,502 narrow regions in 308 archived files. These are repeat checks on historical inputs.
 
 The same driver processed 42 historical spectra through both language editions. Counts below give **correct / wrong / no qualifying first candidate**. The stricter measure requires the first candidate itself to be confirmed. A lower-ranked candidate cannot replace it.
 

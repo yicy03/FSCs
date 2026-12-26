@@ -34,14 +34,14 @@ def inventory(source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('source', type=Path, help='unmodified Chinese 12.0 src directory')
+    parser.add_argument('source', type=Path, help='unmodified Chinese 13.0 src directory')
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
     destination = ROOT/'src'
     if source == destination.resolve() or not (source/'template.html').is_file():
         parser.error('Supply the upstream source directory, not the English output.')
-    if not (source/'compare12.js').is_file() or '<div class="version">12.0</div>' not in (source/'template.html').read_text(encoding='utf-8'):
-        parser.error('Use the Chinese 12.0 sources including compare12.js.')
+    if not (source/'compare12.js').is_file() or '<div class="version">13.0</div>' not in (source/'template.html').read_text(encoding='utf-8'):
+        parser.error('Use the Chinese 13.0 sources including compare12.js.')
     dictionary = json.loads((ROOT/'i18n/zh_en.json').read_text(encoding='utf-8'))
     # Parse the three closed sets of sample options from the same source snapshot.
     # Older projects store the source labels. Free-text fields must be kept verbatim.
@@ -76,13 +76,11 @@ def main():
         if name == 'style.css':
             continue
         if name == 'focus.js':
-            original = 'function normalizeStudy(input={}){'
-            text = text.replace(original, '// Recognize the closed-choice labels stored in Chinese projects.\n'
-                                'const originalStudyLabels='+json.dumps(aliases, ensure_ascii=True)+';\n'+original)
-            guard = "    if(typeof v!=='string'||v.length>2000"
-            text = text.replace(guard, """    const originalIndex=originalStudyLabels[field]?.indexOf(v)??-1;
-    if(originalIndex>=0)v=groups[field][originalIndex];
-"""+guard)
+            text, count = re.subn(r'^const originalStudyLabels=.*?;$',
+                                  lambda _: 'const originalStudyLabels='+json.dumps(aliases, ensure_ascii=True)+';',
+                                  text, flags=re.M)
+            if count != 1:
+                raise ValueError('Missing study category aliases')
         if name == 'series.js':
             text = text.replace("'Baseline sample'+", "'Baseline sample · '+")
             text = text.replace("keys.length+' samples</h3>", "keys.length+(keys.length===1?' sample':' samples')+'</h3>")
@@ -119,7 +117,7 @@ def main():
   <h1 class="ts-name">XPS Interpretation</h1>
   <div class="sub-title">Photoelectron Spectroscopy · Workbench</div>
   <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
-  <div class="version">12.0</div>
+  <div class="version">13.0</div>
   '''+text[end:]
         text = re.sub(r'[ \t]+$', '', text, flags=re.M).rstrip()+'\n'
         (destination/name).write_text(text, encoding='utf-8')

@@ -1,0 +1,418 @@
+// Independent of chemical assignments and fit initializers. No alignment to maxima.
+let comparison=null,cmpImportPending=false,cmpDemo=null;
+const cmpModes={stack:'层叠',overlay:'同轴',diff:'差谱'};
+const cmpNorms={height:'峰高归一',area:'正面积归一',none:'保留强度'};
+const cmpColors=['#334c70','#8a287d','#007c75','#b66410','#3159cc','#be4947','#6d7111','#26799b'];
+const cmpName=s=>s.group+' · '+s.data.name;
+function cmpCompatible(a,b){
+  if(!a||!b||a===b||a.cfg.mode!==b.cfg.mode||!!a.data.demo!==!!b.data.demo)return false;
+  const t=a.trace,u=b.trace;
+  const min=Math.min(t.x.at(-1)-t.x[0],u.x.at(-1)-u.x[0]);
+  return Math.min(t.x.at(-1),u.x.at(-1))-Math.max(t.x[0],u.x[0])>=.65*min&&
+    ![a,b].some(z=>z.data.meta?.auger||z.band||isBandOnly(z.data.meta));
+}
+function cmpDefaults(list,focus){
+  const paired=s=>list.some(q=>cmpCompatible(s,q));
+  const first=focus&&list.includes(focus)&&paired(focus)?focus:list.find(paired)||focus||list[0];
+  const group=[first,...list.filter(s=>cmpCompatible(first,s))].slice(0,12);
+  return {ids:group.map(s=>s.id),ref:first.id,target:group[1]?.id??null,mode:'overlay',
+    signal:first.cfg.mode==='survey'?'raw':'net',norm:'height',lo:null,hi:null,gate:1,limit:null,verified:'',include:false};
+}
+function cmpRead(v,list){
+  const ids=new Set(list.map(a=>a.id)),valid=n=>n===null||Number.isFinite(n);
+  if(!v||!Array.isArray(v.ids)||!v.ids.length||v.ids.length>12||new Set(v.ids).size!==v.ids.length||
+    !v.ids.every(i=>ids.has(i))||!v.ids.includes(v.ref)||v.target===v.ref||
+    (v.ids.length===1?v.target!==null:!v.ids.includes(v.target))||
+    !Object.keys(cmpModes).includes(v.mode)||!Object.keys(cmpNorms).includes(v.norm)||!['raw','net'].includes(v.signal)||
+    ![v.lo,v.hi,v.limit].every(valid)||(v.lo===null)!==(v.hi===null)||v.lo!=null&&v.lo>=v.hi||
+    !Number.isFinite(v.gate)||v.gate<=0||v.gate>20||v.limit!=null&&v.limit<=0||
+    typeof v.verified!=='string'||typeof v.include!=='boolean')throw Error('请检查基准、目标、能量区间、配对半径（0–20 eV，不含 0）与正的复核线。');
+  return {ids:v.ids.slice(),ref:v.ref,target:v.target,mode:v.mode,signal:v.signal,norm:v.norm,
+    lo:v.lo,hi:v.hi,gate:v.gate,limit:v.limit,verified:v.verified,include:v.include};
+}
+function cmpSignature(c,list){
+  return JSON.stringify([c.ref,c.ids,c.lo,c.hi,c.gate,c.limit,c.ids.map(i=>{
+    const s=list.find(q=>q.id===i);
+    return [s.group,s.control,s.cfg,s.cal,s.cropped,!!s.band,s.gasOK,s.data.meta?.pass,s.data.meta?.photon,
+      s.trace.peaks.map(p=>[p.e,p.width])];
+  })]);
+}
+// Piecewise linear interpolation only within shared, continuous measured support.
+function cmpSample(x,y,grid){
+  let j=0;
+  return grid.map(e=>{
+    while(j+1<x.length-1&&x[j+1]<e)j++;
+    if(e<x[j]||e>x[j+1])throw Error('插值超出实测范围。');
+    const f=(e-x[j])/(x[j+1]-x[j]);
+    return y[j]*(1-f)+y[j+1]*f;
+  });
+}
+function cmpArea(x,y){
+  let total=0;
+  for(let i=1;i<x.length;i++){
+    const a=y[i-1],b=y[i],pos=Math.max(a,b);
+    if(pos<=0)continue;
+    total+=(x[i]-x[i-1])*.5*(Math.min(a,b)<0?pos*(pos/Math.abs(a-b)):a+b);
+  }
+  return total;
+}
+function cmpWarnings(a,b){
+  const list=[],m=a.data.meta,n=b.data.meta;
+  const x=a.cfg,y=b.cfg;
+  if([a,b].some(s=>Math.abs(s.trace.comparison?.change)>20))list.push('积分对背景敏感');
+  if(a.trace.actualBg!==b.trace.actualBg||x.useTransmission!==y.useTransmission)list.push('背景或传输校正不同');
+  if(a.trace.rescued||b.trace.rescued||[a,b].some(s=>s.trace.balance?.percent>=10))list.push('背景回退或负面积偏高');
+  if(Math.abs(x.low-y.low)>1||Math.abs(x.high-y.high)>1)list.push('原背景端点相差超过 1 eV');
+  if(x.prom!==y.prom||x.distance!==y.distance)list.push('寻峰参数不同');
+  if(m?.pass&&n?.pass&&Math.abs(m.pass-n.pass)>.01)list.push('通能不同');
+  if(x.resolution!==y.resolution||Math.max(a.trace.step,b.trace.step)>1.1*Math.min(a.trace.step,b.trace.step))list.push('分辨率或采样不同');
+  const hv=photonEnergy(a),hv0=photonEnergy(b);
+  if((hv>0)!==(hv0>0))list.push('一侧缺少光子能量，需核实激发条件');
+  else if(x.source!==y.source||hv>0&&hv0>0&&Math.abs(hv-hv0)>.1)list.push('光源条件不同');
+  if((m?.pass>0)!==(n?.pass>0))list.push('一侧缺少通能记录');
+  if(x.ap!==y.ap||[a,b].some(s=>s.cfg.ap&&!s.gasOK))list.push('压力或气相信号待核');
+  if([a,b].some(s=>s.cropped||s.data.demo!==a.data.demo))list.push('截取全谱或混合数据来源');
+  if([a,b].some(s=>s.data.recordedShift!=null&&Math.abs(s.data.recordedShift-s.cfg.shift)>1e-5))list.push('文件记录与现有平移不同');
+  if(x.orb&&y.orb&&!x.guessed&&!y.guessed&&x.orb!==y.orb)list.push('已指定的轨道不同');
+  return list;
+}
+function cmpPeaks(s,lo,hi){
+  return s.trace.peaks.filter(p=>p.e>=lo&&p.e<=hi&&p.loCross>=lo&&p.hiCross<=hi&&
+    !weakReason(s,p)&&sourceAllows(photonEnergy(s),p.e)).sort((a,b)=>a.e-b.e);
+}
+function cmpInterpret(s,r,p,q,c,verified,warnings){
+  const d=p.e-q.e,w=p.width-q.width,step=Math.max(s.trace.step,r.trace.step);
+  const bits=[],gate=Math.max(step,c.limit||0);
+  const bound=(a,b)=>a.cal&&Math.abs(b.e-a.cal.target)<=Math.max(.05,a.trace.step);
+  const hazards=[...warnings];
+  const constrained=bound(s,p)||bound(r,q);
+  for(const [a,v] of [[s,p],[r,q]]){
+    if(a.trace.interference?.some(h=>Math.abs(h.e-v.e)<Math.min(.4,a.cfg.tol)))hazards.push('可能含卫星、损失或俄歇干扰');
+    if(a.cfg.resolution>0&&a.trace.step>a.cfg.resolution/2)hazards.push('仪器带宽内采样不足');
+    if(v.localSn!=null&&v.localSn<5&&!a.trace.noise?.warning)hazards.push('局部信噪不足');
+  }
+  const orb=s.cfg.orb===r.cfg.orb&&!s.cfg.guessed&&!r.cfg.guessed?displayedModelOrb(s):'';
+  if(orb){
+    const branches=(a,v)=>new Set(matches(v.e,a.trace.peaks,a.cfg.tol,orb).map(h=>h.branch).filter(Boolean));
+    const u=branches(s,p),v=branches(r,q);
+    if(u.size&&v.size&&![...u].some(k=>v.has(k)))hazards.push('两侧可能是不同的自旋分支');
+  }
+  const moved=Math.abs(d)>gate+1e-9;
+  if(!verified)hazards.push('未确认能标和峰对应');
+  if(c.limit==null)hazards.push('未设复核线');
+  const shapeOK=!hazards.length;
+  if(constrained)hazards.push('峰位受能标参照约束，宽度另行核查');
+  if(!moved)bits.push(Math.abs(d)<=step+1e-9?'位移不超过较大采样步长。':'未超过峰移复核线。');
+  if(hazards.length)bits.push('仅描述。'+[...new Set(hazards)].join('、')+'。');
+  if(moved&&!hazards.length){
+    bits.push(d>0?'向高结合能移动。可检验局域电子密度降低、配体吸电子增强或末态屏蔽减弱。':'向低结合能移动。可检验电子富集、还原或末态屏蔽增强。');
+    bits.push('先排除参照漂移、荷电和重叠峰权重变化。');
+    if(orb==='O 1s')bits.push('核查晶格氧、羟基和吸附物，单凭肩峰不能确定氧空位。');
+    if(orb==='C 1s')bits.push('排查吸附碳参照和含氧碳组分比例变化。');
+    if(['Fe 2p','Co 2p','Cu 2p','Ni 2p','Mn 2p'].includes(orb))bits.push('检查多重态、振激伴峰及可用的俄歇线。');
+    if(orb&&/ (2p|[345]d|[456]f)$/.test(orb))bits.push('核对自旋轨道伴支是否同步及分裂是否稳定。');
+  }
+  if(shapeOK&&Math.abs(w)>Math.max(step*2,.1*q.width))
+    bits.push(w>0?'表观展宽可查多种配位叠加、差分荷电和仪器展宽。':'表观变窄可查重叠组分减少、荷电更均一或分辨率改变。');
+  return {d,w,why:bits.join(''),eligible:!hazards.length,moved};
+}
+function cmpPairs(ref,target,c,lo,hi,verified){
+  const a=ref.s,b=target.s,warnings=cmpWarnings(a,b),rows=[];
+  const base=cmpPeaks(a,lo,hi),dest=cmpPeaks(b,lo,hi);
+  const near=(p,set)=>set.filter(q=>Math.abs(q.e-p.e)<=c.gate+1e-9);
+  // Require uniqueness on both sides. A crowded interval is not an assignment.
+  const paired=new Set();
+  for(const q of base){
+    const cand=near(q,dest);
+    if(cand.length!==1||near(cand[0],base).length!==1){
+      rows.push({q,why:cand.length?'多个对应可能，请缩小配对半径或人工分峰。':'基准峰未配对。核查位移范围、信噪与并峰。'});continue;
+    }
+    const p=cand[0];paired.add(p);
+    rows.push({p,q,...cmpInterpret(b,a,p,q,c,verified,warnings)});
+  }
+  for(const p of dest)if(!paired.has(p))rows.push({p,why:near(p,base).length?'目标峰对应不唯一。':'仅在目标侧检出候选，先排除峰移、信噪和背景变化。'});
+  const linked=rows.filter(row=>row.eligible),moved=linked.filter(row=>row.moved);
+  let inference='';
+  if(linked.length>=2&&moved.length){
+    const v=linked.map(z=>z.d),span=Math.max(...v)-Math.min(...v);
+    if(moved.length===linked.length&&v.every(x=>x*v[0]>0)&&span<=Math.max(c.limit,a.trace.step,b.trace.step))
+      inference='多峰近似同向等幅移动。先查能量零点、整体荷电、样品偏压。若半导体多条独立芯线同步，再核查能带弯曲与费米能级变化。双峰两支不算独立化学证据。';
+    else if(span>2*Math.max(c.limit,a.trace.step,b.trace.step))inference='各峰位移不一致。共同零点平移不足以解释，先查峰顶切换及差分荷电，再用其他芯线和俄歇参数区分局域配位与屏蔽效应。';
+  }
+  return {ref,target,rows,inference,warnings,excluded:[a.trace.peaks.length-base.length,b.trace.peaks.length-dest.length]};
+}
+function cmpCompute(c,list){
+  cmpRead(c,list);
+  if(!c.target)throw Error('请至少选择两条有共同能量区间的谱。可批量导入，或先试用示例。');
+  const scans=[c.ref,...c.ids.filter(i=>i!==c.ref)].map(i=>list.find(q=>q.id===i));
+  const full=scans[0].cfg.mode==='survey';
+  if(scans.some(s=>!!s.data.demo!==!!scans[0].data.demo))throw Error('模拟谱与实测谱请分开比较。');
+  if(scans.some(s=>s.data.meta?.auger||isBandOnly(s.data.meta)||s.band))throw Error('本视图比较结合能谱，请移除俄歇动能、价带或 UPS 区。');
+  if(scans.some(s=>s.cfg.mode!==scans[0].cfg.mode))throw Error('请分别比较全谱和窄谱。');
+  if(scans.some(s=>s.trace.breaks.size))throw Error('存在能量缺口，已停止插值。请先在各谱的主界面选择连续区间。');
+  const xmin=Math.max(...scans.map(s=>s.trace.x[0])),xmax=Math.min(...scans.map(s=>s.trace.x.at(-1)));
+  const lo=c.lo??xmin,hi=c.hi??xmax;
+  if(!(xmax>xmin))throw Error('所选谱没有共同能量区间。请移除不相交的谱。');
+  if(lo<xmin-1e-8||hi>xmax+1e-8)throw Error('窗口必须位于共同实测区间 '+fmt(xmin,4)+' – '+fmt(xmax,4)+' eV 内。');
+  const l=Math.max(lo,xmin),h=Math.min(hi,xmax);
+  if(scans.some(s=>h-l<4*s.trace.step-1e-8))throw Error('共同窗口过窄，至少需要四个采样间隔。');
+  if(full&&c.signal==='net')throw Error('全谱请使用原始强度。');
+  const bad=scans.some(s=>s.trace.failed||!(s.trace.area>0));
+  if(!full&&bad&&c.signal==='net')throw Error('存在无效背景或非正净面积。可切换到原始强度检查，暂停逐峰配对。');
+  const set=new Set([l,h]);
+  for(const s of scans)for(const e of s.trace.x)if(e>l&&e<h)set.add(e);
+  if(set.size>250000)throw Error('共同能量网格超过 25 万点，请缩小窗口。');
+  const grid=[...set].sort((a,b)=>a-b);
+  const lines=scans.map((s,i)=>{
+    const raw=cmpSample(s.trace.x,c.signal==='raw'?s.trace.y:s.trace.net,grid);
+    const factor=c.norm==='area'?cmpArea(grid,raw):c.norm==='height'?extent(raw)[1]:1;
+    if(!Number.isFinite(factor)||factor<=0)throw Error('窗口内没有有效正强度，无法归一。');
+    const y=raw.map(v=>v/factor);
+    if(!y.every(Number.isFinite))throw Error('强度超出计算范围。');
+    return {s,y,factor,color:cmpColors[i%cmpColors.length],key:'S'+(i+1)};
+  });
+  const target=lines.find(q=>q.s.id===c.target),ref=lines[0];
+  const diff=target.y.map((v,i)=>v-ref.y[i]);
+  if(!diff.every(Number.isFinite))throw Error('差谱强度超出数值范围，请检查原始强度或归一设置。');
+  const verified=c.verified!==''&&c.verified===cmpSignature(c,list);
+  const disabled=full||bad;
+  const parts=disabled?[]:lines.slice(1).map(q=>cmpPairs(ref,q,c,l,h,verified));
+  return {c,lines,grid,ref,target,diff,lo:l,hi:h,parts,verified,disabled};
+}
+
+function cmpRange(y){
+  if(y.length<=3600)return y.map((_,i)=>i);
+  const pick=[];
+  for(let j=0;j<y.length;){
+    const k=Math.min(j+Math.ceil(y.length/1600),y.length);
+    let a=j,b=j;
+    for(let i=j+1;i<k;i++){if(y[i]<y[a])a=i;if(y[i]>y[b])b=i;}
+    pick.push(j,Math.min(a,b),Math.max(a,b),k-1);j=k;
+  }
+  return [...new Set(pick)];
+}
+function cmpGraph(z,standalone=false){
+  const {c,ref,target,lines,grid,diff,lo,hi}=z;
+  const stacked=c.mode==='stack',delta=c.mode==='diff',H=stacked?Math.max(350,106*lines.length+86):370;
+  const x=e=>86+804*(hi-e)/(hi-lo),bottom=H-55;
+  const label=(x,y,v,anchor='middle',color='#46556a')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="13" fill="'+color+'">'+html(v)+'</text>';
+  const values=delta?[diff]:lines.map(a=>a.y),ranges=values.map(extent);
+  let min=Math.min(0,...ranges.map(a=>a[0])),max=Math.max(0,...ranges.map(a=>a[1]));
+  if(delta){max=Math.max(Math.abs(min),max);min=-max;}
+  if(!(max>min)){min=-1;max=1;}
+  const lane=(bottom-34)/(stacked?lines.length:1);
+  const y=(v,i=0)=>34+(stacked?i*lane:0)+(max-v)/(max-min)*(lane-(stacked?14:0));
+  const head=(delta?target.key+' − '+ref.key+'　':'')+cmpModes[c.mode]+'　/　'+(c.signal==='net'?'净强度':'原始强度')+'　/　'+cmpNorms[c.norm];
+  const legend=delta?[ref,target]:lines,viewHeight=H+(standalone?legend.length*23+14:0);
+  let g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 '+viewHeight+'" style="width:100%;height:auto;font-family:system-ui,sans-serif" role="img" aria-label="'+html(head)+'"><rect width="920" height="'+H+'" fill="white"/>'+label(86,19,head,'start');
+  for(let i=0;i<=6;i++){
+    const v=hi-(hi-lo)*i/6,X=x(v);
+    g+='<path stroke="#ece7f0" d="M'+X+' 30V'+bottom+'"/>'+label(X,bottom+20,fmt(v,hi-lo<1?3:hi-lo<12?2:1));
+  }
+  if(!stacked)for(let i=0;i<=4;i++){
+    const v=min+(max-min)*i/4;
+    g+='<path stroke="#ece7f0" d="M86 '+y(v)+'H890"/>'+label(78,y(v)+4,Number(v.toPrecision(4)),'end');
+  }
+  const point=(i,v,j)=>fmt(x(grid[i]),2)+','+fmt(y(v,j),2);
+  for(const [j,ys]of values.entries()){
+    const color=lines[j].color;
+    if(stacked)g+=label(70,y((min+max)/2,j),lines[j].key,'end',color);
+    if(stacked||j===0)g+='<path stroke="#adacba" d="M86 '+y(0,j)+'H890"/>';
+    const indices=cmpRange(ys);
+    if(delta){
+      const pos=[],neg=[];
+      for(let k=1;k<indices.length;k++){
+        const a=indices[k-1],b=indices[k],v=ys[a],w=ys[b],p=point(a,v,0),q=point(b,w,0);
+        if(v*w<0){
+          const zero=fmt(x(grid[a]+(grid[b]-grid[a])*v/(v-w)),2)+','+fmt(y(0),2);
+          (v>0?pos:neg).push('M'+p+'L'+zero);(w>0?pos:neg).push('M'+zero+'L'+q);
+        }else (v+w>=0?pos:neg).push('M'+p+'L'+q);
+      }
+      for(const [segments,stroke] of [[pos,'#007c59'],[neg,'#bf3a3c']])if(segments.length)g+='<path fill="none" stroke-linecap="round" stroke="'+stroke+'" stroke-width="2" d="'+segments.join('')+'"/>';
+    }else{
+      g+='<path fill="none" stroke="'+color+'" stroke-width="'+(lines[j]===target?2.3:1.6)+'" '+(j>=8?'stroke-dasharray="6 3"':'')+' d="M'+indices.map(i=>point(i,ys[i],j)).join('L')+'"/>';
+    }
+  }
+  g+=label(488,H-9,'结合能 BE / eV　　高 → 低');
+  if(standalone)legend.forEach((a,i)=>{
+    const name=cmpName(a.s);
+    g+=label(84,H+18+23*i,a.key+(a===ref?' 基准':a===target?' 目标':'')+'　'+(name.length>52?name.slice(0,50)+'…':name),'start',delta?'#334c70':a.color);
+  });
+  return g+'</svg>';
+}
+function cmpRowText(a){
+  return [fmt(a.q?.e,3),fmt(a.p?.e,3),signed(a.d),fmt(a.q?.width,3),fmt(a.p?.width,3),signed(a.w),a.why];
+}
+const cmpHeaders=['基准 BE','目标 BE','ΔBE','基准 W','目标 W','ΔW','复核与可能机制'];
+function cmpSummary(z){
+  const {c,lines,target,ref,verified,parts}=z;
+  const head=cmpModes[c.mode]+' · '+cmpNorms[c.norm]+' · '+(c.signal==='raw'?'原始':'净')+'强度　｜　'+fmt(z.lo,3)+' – '+fmt(z.hi,3)+' eV';
+  let out='<h3>多谱图对比　·　'+html(head)+'</h3>'+cmpGraph(z);
+  out+='<div class="cmpLegend">'+lines.map(a=>'<span style="color:'+a.color+'">● '+a.key+' '+(a===ref?'基准 ':a===target?'目标 ':'')+html(cmpName(a.s))+'</span>　').join('')+'</div>';
+  if(c.mode==='diff')out+=para(target.key+' 减 '+ref.key+'。绿色向上为正，红色向下为负。峰移也可产生一正一负的差谱，不等同于物种生成或消耗。','mini');
+  if(z.grid.length>3600)out+=para('图形按局部极值简化，曲线 CSV 保留完整网格。','mini');
+  out+=para('只在共同实测窗口线性插值，不移动峰位。逐峰分析使用各自原网格上的自动净谱峰顶。W 为半突出度宽，单位均为 eV。强度与含量不可直接等同。','mini');
+  if(lines.some(a=>a.s.cfg.guessed))out+=para('存在自动预填的轨道。仅按实测峰顶比较，请在主界面复核轨道及自旋分支。','mini');
+  if(lines.some(a=>!a.s.data.meta?.pass||!(photonEnergy(a.s)>0)))out+=para('部分通能或光源未记录。请查仪器日志，核实采集条件后再勾选可比性。','mini');
+  if(c.gate<=Math.max(...lines.map(v=>v.s.trace.step)))out+=para('配对半径不大于最大采样步长，可能漏配。','flag');
+  if(c.norm==='none')out+=para('未归一，请确认计数单位、采集时间、通量及传输校正一致。','flag');
+  out+='<details><summary>采集与归一信息</summary>'+reportTable(['编号','样品与谱区','能轴平移 / eV','步长 / eV','背景','通能 / eV','光子 / eV','归一除数'],lines.map(a=>[a.key,cmpName(a.s),signed(a.s.cfg.shift),fmt(a.s.trace.step,4),a.s.trace.actualBg,fmt(a.s.data.meta?.pass),fmt(photonEnergy(a.s)),Number(a.factor.toPrecision(6))]))+'</details>';
+  if(z.disabled)return out+para('全谱仅供预览。背景无效或净面积非正也会暂停逐峰配对，请改用有效的高分辨窄谱。','flag');
+  out+=para('峰位差为各目标减基准。双向唯一配对半径 '+fmt(c.gate,3)+' eV，复核线 '+(c.limit==null?'未设置':fmt(c.limit,3)+' eV')+'。'+(verified?'已人工核实可比性，仍保留质量检查。':'未确认可比性，仅展示数值。'),'mini');
+  for(const pair of [...parts].sort((a,b)=>Number(b.target===target)-Number(a.target===target))){
+    const {rows,inference,excluded}=pair;
+    out+='<section class="cmpResult"><h3>'+pair.target.key+' − '+ref.key+'　'+html(cmpName(pair.target.s))+'</h3>';
+    if(inference)out+=para(inference,'flag');
+    const matched=rows.filter(v=>v.d!=null);
+    if(matched.length&&!matched.some(v=>v.eligible)){
+      const strongest=matched.reduce((a,b)=>Math.abs(a.d)>=Math.abs(b.d)?a:b);
+      out+=para('已配对 '+matched.length+' 个峰。最大绝对位移对应 '+fmt(strongest.q.e,3)+' → '+fmt(strongest.p.e,3)+' eV（ΔBE '+signed(strongest.d)+' eV）。先复核参照、重叠和采集条件，暂缓化学归因。','mini');
+    }
+    if(excluded.some(Boolean))out+=para('基准 / 目标各排除 '+excluded.join(' / ')+' 个峰。可能位于窗外、覆盖不足、信号弱或当前光源不可达。','mini');
+    out+=rows.length?reportTable(cmpHeaders,rows.map(cmpRowText)):para('未发现两侧可比较的有效峰。','flag');
+    out+='</section>';
+  }
+  return out+para('化学解释均为待检验假设。位移需超过较粗采样步长及用户复核线，表观宽度变化筛查取两个步长与基准宽度 10% 的较大者。以上均非统计显著性检验。请用独立芯线、同条件重复扫描和能标记录验证。','mini');
+}
+function cmpReport(){
+  if(!comparison?.include)return '';
+  try{return '<h2>独立谱图对比</h2>'+cmpSummary(cmpCompute(comparison,files)).replaceAll('<details>','<details open>');}
+  catch(e){return para('多谱图对比尚不可用。'+e.message,'flag');}
+}
+function cmpDownload(z,what){
+  const {c,grid,lines,diff,ref,target,parts}=z;
+  const clean=s=>Array.from(cmpName(s).replace(/[\\/:*?"<>|\x00-\x1F]/g,'_')).slice(0,24).join('');
+  const prefix=(ref.s.data.demo?'XPS-模拟-':'XPS-')+clean(target.s)+'-vs-'+clean(ref.s)+'-'+lines.length+'谱';
+  if(what==='svg')return save(cmpGraph(z,true),'image/svg+xml;charset=utf-8',prefix+'-'+c.mode+'.svg');
+  if(what==='data')return csv('对比曲线-'+c.signal+'-'+c.norm,[['BE_eV',...lines.map(a=>a.key+' '+cmpName(a.s)),target.key+' - '+ref.key],
+    ...grid.map((e,i)=>[e,...lines.map(a=>a.y[i]),diff[i]])],prefix);
+  const rows=[['基准','目标','基准BE_eV','目标BE_eV','ΔBE_eV','基准W_eV','目标W_eV','ΔW_eV','复核与可能机制','配对半径_eV','复核线_eV','已确认可比性','峰组提示','基准能轴平移_eV','目标能轴平移_eV']];
+  for(const p of parts)for(const r of p.rows)rows.push([cmpName(ref.s),cmpName(p.target.s),r.q?.e,r.p?.e,r.d,r.q?.width,r.p?.width,r.w,r.why,c.gate,c.limit,z.verified?'是':'否',p.inference,ref.s.cfg.shift,p.target.s.cfg.shift]);
+  if(rows.length===1)throw Error('暂无有效峰，仍可导出曲线。');
+  return csv('多谱逐峰对比',rows,prefix);
+}
+
+function cmpExample12(){
+  const list=['基准','处理 A','处理 B'].map((name,i)=>{
+    const x=Array.from({length:321},(_,j)=>524+j*.05);
+    const g=(e,mu,w)=>Math.exp(-4*Math.log(2)*((e-mu)/w)**2);
+    const y=x.map(e=>15+90*g(e,530+[0,.38,-.21][i],1+.15*i)+[40,36,65][i]*g(e,533+[0,.38,.32][i],1.15));
+    const s=create({name:'模拟 O 1s',x,y,warnings:[],orb:'O 1s',exercise:true,demo:true});
+    s.group=name;return s;
+  });
+  const cfg=cmpDefaults(list,list[0]);cfg.limit=.15;cfg.verified=cmpSignature(cfg,list);
+  return {list,cfg};
+}
+function cmpOpen(){
+  cmpDemo=null;
+  if(!comparison||comparison.ids.some(i=>!files.some(s=>s.id===i)))comparison=cmpDefaults(files,current());
+  if(!$('compareDialog').open)$('compareDialog').showModal();
+  cmpRender();
+}
+function cmpAfterImport(start,append){
+  const prior=comparison;
+  comparison=cmpDefaults(files,append&&prior?files.find(s=>s.id===prior.ref):files[start]);
+  if(append&&prior&&prior.ids.every(i=>files.some(s=>s.id===i))){
+    const ref=files.find(s=>s.id===prior.ref);
+    const ids=[...prior.ids,...files.slice(start).filter(s=>cmpCompatible(ref,s)).map(s=>s.id)].slice(0,12);
+    comparison={...prior,ids,target:prior.target??ids.find(i=>i!==prior.ref)??null,verified:'',include:false};
+  }
+  cmpOpen();
+}
+function cmpContext(){
+  return cmpDemo||{list:files,cfg:comparison};
+}
+function cmpRender(){
+  const {list,cfg:c}=cmpContext();
+  const chosen=[c.ref,...c.ids.filter(i=>i!==c.ref)];
+  const select=(id,label,opts,v)=>'<label>'+label+'<select id="cmp'+id+'">'+choices(opts,String(v))+'</select></label>';
+  const options=chosen.map((i,j)=>[String(i),'S'+(j+1)+' · '+cmpName(list.find(s=>s.id===i))]);
+  const num=(id,txt,v,hint)=>'<label>'+txt+'<input type="number" step="any" id="cmp'+id+'" value="'+html(v??'')+'" placeholder="'+hint+'"></label>';
+  $('cmpExample').textContent=cmpDemo?'返回我的谱图':'试用三谱示例';
+  const layers=list.map(s=>'<label class="cmpLayer"><input type="checkbox" data-layer="'+s.id+'" '+(chosen.includes(s.id)?'checked ':'')+(c.ref===s.id?'disabled':'')+'><span>'+html(cmpName(s))+'<small>'+fmt(s.trace.x[0],1)+' – '+fmt(s.trace.x.at(-1),1)+' eV　'+(s.cfg.mode==='survey'?'全谱':'窄谱')+'</small></span></label>').join('');
+  const panel='<aside><h3>图层　'+chosen.length+' / '+list.length+'</h3><p class="mini">最多 12 条。先在下方改选基准，再取消原基准。自动选择按窗口重叠，需核实峰归属。</p><div id="cmpLayers">'+layers+'</div>'+
+    select('Ref','基准谱',list.map(s=>[String(s.id),cmpName(s)]),c.ref)+select('Target','目标谱 · 差谱与重点分析',options.slice(1),c.target)+
+    '<div class="cmpTwo">'+select('Signal','信号',[['net','净强度'],['raw','原始强度']],c.signal)+select('Norm','强度标度',Object.entries(cmpNorms),c.norm)+
+    num('Lo','下界 / eV',c.lo,'共同区间')+num('Hi','上界 / eV',c.hi,'共同区间')+num('Gate','配对半径 / eV',c.gate,'1')+num('Limit','峰移复核线 / eV',c.limit,'重复性估计')+'</div>'+
+    '<p class="mini">填写后点应用。上下界同时留空恢复共同区间。复核线请依据能标误差和重复测量设定。</p>'+
+    '<label class="cmpLayer"><input type="checkbox" id="cmpVerify" '+(c.verified&&c.verified===cmpSignature(c,list)?'checked':'')+'>已核实同一谱区、峰对应、共同能标、采集条件和背景可比</label>'+
+    '<div class="inline"><button id="cmpApply" class="primary">应用设置</button><button id="cmpReset">重置</button></div></aside>';
+  const buttons=Object.entries(cmpModes).map(([id,name])=>'<button data-mode="'+id+'" aria-pressed="'+(id===c.mode)+'">'+name+'</button>').join('');
+  $('cmpBody').innerHTML=(cmpDemo?para('三条模拟谱。复核线 0.15 eV 仅供演示，不改变当前项目。','flag'):'')+
+    '<div class="cmpGrid"><div class="cmpMain"><div class="inline cmpTabs">'+buttons+'<button id="cmpSwap" '+(c.target?'':'disabled')+'>交换基准与目标</button></div>'+
+    '<p id="cmpError" role="alert"></p><div id="cmpOutput"></div></div>'+panel+'</div>';
+  try{
+    const z=cmpCompute(c,list);
+    $('cmpOutput').innerHTML='<div class="inline cmpSave"><button data-export="data">曲线 CSV</button><button data-export="peaks" '+(z.disabled?'disabled':'')+'>逐峰 CSV</button><button data-export="svg">图形 SVG</button>'+
+      (cmpDemo?'':'<label class="cmpLayer"><input type="checkbox" id="cmpInclude" '+(c.include?'checked':'')+'>写入分析报告</label><button id="cmpPreview">预览报告</button>')+
+      '</div>'+cmpSummary(z);
+  }catch(e){$('cmpError').textContent=e.message;}
+}
+function cmpAction(el){
+  const {list,cfg:prev}=cmpContext();
+  let c={...prev,ids:prev.ids.slice()};
+  const set=(obj)=>{if(cmpDemo)cmpDemo.cfg=obj;else comparison=obj;cmpRender();};
+  const {id,dataset:d}=el;
+  if(id==='cmpReset')return set(cmpDefaults(list,list.find(a=>a.id===c.ref)));
+  if(id==='cmpInclude'){prev.include=el.checked;return;}
+  if(d.export)return cmpDownload(cmpCompute(c,list),d.export);
+  if(id==='cmpPreview'){
+    prev.include=true;$('cmpInclude').checked=true;openReport();return;
+  }
+  if(id==='cmpApply'){
+    const read=n=>{const el=$('cmp'+n);if(el.validity?.badInput)throw Error('请填写有效数值。');return el.value.trim()?number('cmp'+n):null;};
+    c.lo=read('Lo');c.hi=read('Hi');c.limit=read('Limit');c.gate=read('Gate');
+    c.verified=$('cmpVerify').checked?cmpSignature(c,list):'';
+  }else if(d.mode)c.mode=d.mode;
+  else if(id==='cmpSignal')c.signal=el.value;
+  else if(id==='cmpNorm')c.norm=el.value;
+  else if(id==='cmpTarget')c.target=Number(el.value);
+  else if(id==='cmpSwap'||id==='cmpRef'){
+    const ref=id==='cmpSwap'?c.target:+el.value;
+    if(!c.ids.includes(ref)){
+      if(c.ids.length>=12)throw Error('请先减少至 11 条或更少。');
+      c.ids.push(ref);
+    }
+    if(c.target===ref||!c.target)c.target=c.ref;
+    c.ref=ref;c.verified='';
+  }else if(d.layer){
+    const key=Number(d.layer);
+    if(el.checked&&!c.ids.includes(key)){
+      if(c.ids.length>=12)throw Error('最多同时显示 12 条。');
+      c.ids.push(key);
+    }else if(!el.checked&&key!==c.ref)c.ids=c.ids.filter(i=>i!==key);
+    if(!c.ids.includes(c.target))c.target=c.ids.find(i=>i!==c.ref)??null;
+    c.verified='';
+  }else return;
+  set(cmpRead(c,list));
+}
+function setupCompare12(){
+  $('compareBtn').onclick=cmpOpen;
+  $('cmpAdd').onclick=()=>{
+    cmpDemo=null;$('compareDialog').close();$('importBtn').click();
+    $('append').value=files.some(s=>s.data.demo)?'series':'more';cmpImportPending=true;
+  };
+  $('cmpExample').onclick=()=>{cmpDemo=cmpDemo?null:cmpExample12();cmpRender();};
+  const box=$('cmpBody');
+  function act(el){
+    const y=$('cmpLayers').scrollTop;
+    try{cmpAction(el);}catch(e){if(el.id!=='cmpApply')cmpRender();$('cmpError').textContent=e.message;}
+    $('cmpLayers').scrollTop=y;
+  }
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b);});
+  box.addEventListener('input',e=>{
+    if(e.target.type==='number'){
+      $('cmpVerify').checked=false;
+      $('cmpError').textContent='数值尚未应用，请完成设置后点“应用设置”，或重置。';
+      for(const el of box.querySelectorAll('select,[data-layer],.cmpMain button,#cmpInclude'))el.disabled=true;
+    }
+  });
+  box.addEventListener('change',e=>{
+    if(e.target.id==='cmpVerify'&&$('cmpOutput').children.length&&!$('cmpRef').disabled){
+      const {list,cfg}=cmpContext();
+      cfg.verified=e.target.checked?cmpSignature(cfg,list):'';
+      cmpRender();return;
+    }
+    if(e.target.matches('select,[data-layer],#cmpInclude'))act(e.target);
+  });
+}

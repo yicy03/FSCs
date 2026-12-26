@@ -14,7 +14,7 @@ const scripts=[...document.querySelectorAll("script")].map(s=>s.textContent).joi
 const saved=[];
 const $=id=>document.getElementById(id);
 const app=new Function('window','document','saved',scripts+
-  '\nsave=(...a)=>saved.push(a);return {jCreate,jointExport,jointRestore,setJ(p){jointState=p},ingest,create,evidence9,renderReport,restore,projectText,seriesRow,seriesTrack,seriesMeaning,seriesClick,groupKey,files:()=>files,series:()=>series,replace(a){files=a;active=0;series=freshSeries();jointState=null;switchFile(0)},cmp:typeof cmpCompute==="function"?{compute:cmpCompute,defaults:cmpDefaults,render:cmpRender,open:cmpOpen,summary:cmpSummary,state:()=>comparison,validate:cmpRead}:null};')(window,document,saved);
+  '\nsave=(...a)=>saved.push(a);return {fig:XPSFigures,jCompute,fitNow,switchFile,jCreate,jointExport,jointRestore,setJ(p){jointState=p},ingest,create,evidence9,renderReport,restore,projectText,seriesRow,seriesTrack,seriesMeaning,seriesClick,groupKey,files:()=>files,series:()=>series,replace(a){files=a;active=0;series=freshSeries();jointState=null;switchFile(0)},cmp:typeof cmpCompute==="function"?{compute:cmpCompute,defaults:cmpDefaults,render:cmpRender,open:cmpOpen,summary:cmpSummary,state:()=>comparison,validate:cmpRead}:null};')(window,document,saved);
 function synth(name,ps,lo=524,hi=540,step=.05){
  const x=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+step*i);
  const y=x.map(e=>12+ps.reduce((a,[c,w=1,h=100])=>a+h*Math.exp(-4*Math.log(2)*((e-c)/w)**2),0));

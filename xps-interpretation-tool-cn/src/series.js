@@ -21,13 +21,14 @@ function restoreSeries(v){
   const o=freshSeries();if(v==null)return o;
   function bad(){throw Error('项目中的系列设置无效。');}
   const key=g=>typeof g==='string'&&/^[CS]:./.test(g)&&g.length<=502;
+  if([v.notes,v.tracks].some(q=>q!=null&&(typeof q!=='object'||Array.isArray(q))))bad();
   if(!Array.isArray(v.order)||!v.order.every(key)||v.orb&&!orbitals.includes(v.orb))bad();
   o.enabled=!!v.enabled;o.order=v.order;o.orb=v.orb||'';
   for(const [g,n] of Object.entries(v.notes||{})){
     if(!key(g)||typeof n!=='string'||n.length>1000)bad();o.notes[g]=n;
   }
   for(const [orb,t] of Object.entries(v.tracks||{})){
-    if(!orbitals.includes(orb)||!key(t.ref)||![t.lo,t.hi,t.be,t.w].every(n=>n===null||Number.isFinite(n))||
+    if(!t||typeof t!=='object'||Array.isArray(t)||!orbitals.includes(orb)||!key(t.ref)||![t.lo,t.hi,t.be,t.w].every(n=>n===null||Number.isFinite(n))||
       (t.lo==null)!==(t.hi==null)||t.lo!=null&&t.lo>=t.hi||[t.be,t.w].some(n=>n!=null&&n<=0)||typeof t.confirmed!=='string')bad();
     o.tracks[orb]={ref:t.ref,lo:t.lo,hi:t.hi,be:t.be,w:t.w,confirmed:t.confirmed};
   }
@@ -70,6 +71,7 @@ function augerPair(s,p){
   if(ke<lo||ke>hi)return {issue:'请复核 '+label+' 动能坐标'};
   return {ke,alpha:ke+p.e};
 }
+const seriesAnchorNote='该峰可能已用作能标参照，位置受约束';
 function seriesRow(g,orb,c){
   const regions=files.filter(s=>groupKey(s)===g&&seriesCore(s)&&s.cfg.orb===orb);
   if(regions.length!==1)return {g,block:regions.length?'同轨道有多个谱区，请分组':'缺独立窄谱'};
@@ -82,8 +84,9 @@ function seriesRow(g,orb,c){
   if(block)return {g,s,block};
   if(!sourceAllows(photonEnergy(s),p.e))return {g,s,block:'当前光源不可达'};
   const why=quality(s,p,orb);
+  if(t.rescued)why.push('自动背景已回退，仅供定位');
   const anchored=s.cal&&Math.abs(p.e-s.cal.target)<=Math.max(.05,t.step);
-  if(anchored)why.push('该峰可能已用作能标参照，位置受约束');
+  if(anchored)why.push(seriesAnchorNote);
   if(s.cfg.resolution&&t.step>s.cfg.resolution/2)why.push('仪器带宽内采样不足');
   const altBg=s.trace.actualBg==='linear'?'shirley':'linear';
   const alt=background(t.x,t.y,altBg);
@@ -97,7 +100,7 @@ function seriesRow(g,orb,c){
   if(t.comparison.change!=null&&Math.abs(t.comparison.change)>20)why.push('积分对背景敏感');
   const aug=augerPair(s,p);
   if(aug?.issue)why.push(aug.issue);
-  const extras=t.peaks.filter(q=>q!==p&&!weakReason(s,q));
+  const extras=t.peaks.filter(q=>q!==p&&!weakReason(s,q)&&sourceAllows(photonEnergy(s),q.e));
   return {g,s,p,why,extras,aug,altPeak,altBg,anchored};
 }
 function extraChanges(a,b){
@@ -143,9 +146,10 @@ function seriesTrack(orb){
     r.changes=extraChanges(r,base);
     r.why.push(...base.why.map(n=>'基准'+n));
     const m=a.data.meta,n=b.data.meta;
-    if(m&&n&&(!m.pass||!n.pass))r.why.push('通能记录不完整');
+    if((m||n)&&(!m?.pass||!n?.pass))r.why.push('通能记录不完整');
     if(m?.pass&&n?.pass&&Math.abs(m.pass-n.pass)>.01)r.why.push('通能不同');
-    if(Math.abs((m?.photon??a.cfg.hv??0)-(n?.photon??b.cfg.hv??0))>.1||a.cfg.source!==b.cfg.source)r.why.push('激发条件不同');
+    if((photonEnergy(a)>0)!==(photonEnergy(b)>0))r.why.push('一侧缺少光子能量，需核实激发条件');
+    else if(Math.abs((photonEnergy(a)??0)-(photonEnergy(b)??0))>.1||a.cfg.source!==b.cfg.source)r.why.push('激发条件不同');
     if(a.cfg.resolution!==b.cfg.resolution||Math.abs(a.trace.step-b.trace.step)>.05*Math.min(a.trace.step,b.trace.step))r.why.push('分辨率或步长不同');
     if(a.trace.actualBg!==b.trace.actualBg||a.cfg.useTransmission!==b.cfg.useTransmission||a.cfg.distance!==b.cfg.distance||a.cfg.prom!==b.cfg.prom)r.why.push('背景或寻峰规则不同');
     if(a.cfg.ap!==b.cfg.ap)r.why.push('压力条件变化，复核气相、散射与电势');
@@ -159,9 +163,10 @@ function seriesTrack(orb){
     const l=branches(r),h=branches(base);
     if(l.size&&h.size&&![...l].some(v=>h.has(v)))r.why.push('可能选中不同自旋分支');
     const ok=confirmed&&!r.why.length;
-    r.flagE=ok&&c.be!=null&&Math.abs(r.de)>c.be;
-    r.flagW=ok&&c.w!=null&&Math.abs(r.dw)>c.w;
-    r.status=!ok?'仅描述':(r.flagE||r.flagW)?'超过复核阈值 · '+[r.flagE?'峰位':'',r.flagW?'宽度':''].filter(Boolean).join(' '):
+    r.shapeOK=confirmed&&r.why.every(q=>q===seriesAnchorNote||q==='基准'+seriesAnchorNote);
+    r.flagE=ok&&c.be!=null&&Math.abs(r.de)>c.be+1e-9;
+    r.flagW=r.shapeOK&&c.w!=null&&Math.abs(r.dw)>c.w+1e-9;
+    r.status=!ok&&r.shapeOK?'峰位受约束 · '+(r.flagW?'宽度超过复核阈值':c.w?'宽度未超阈值':'未设宽度阈值'):!ok?'仅描述':(r.flagE||r.flagW)?'超过复核阈值 · '+[r.flagE?'峰位':'',r.flagW?'宽度':''].filter(Boolean).join(' '):
       c.be&&c.w?'均未超阈值':c.be||c.w?'已设项未超阈值':'未设置阈值';
   }
   return {orb,c,rows,base,confirmed};
@@ -178,11 +183,14 @@ function seriesMeaning(t,r){
   if(change.added.length)parts.push('新增候选 '+peakNumbers(change.added)+' eV。');
   if(change.lost.length)parts.push('原 '+peakNumbers(change.lost)+' eV 附近未再配对。');
   if(r.anchored||base.anchored)parts.push('参照峰的位移受校正过程约束，勿从中独立推断电荷转移。');
-  else if(r.flagE||Math.abs(r.de)>=.5){
+  else if(r.flagE&&Math.abs(r.de)>Math.max(r.s.trace.step,base.s.trace.step)+1e-9){
     parts.push(r.de>0?'主峰向高 BE 侧移动，可能涉及局域电子密度降低、末态屏蔽减弱或正荷电。':'主峰向低 BE 侧移动，可能涉及电子富集、末态屏蔽增强或荷电减轻。');
   }
-  if(r.flagW||Math.abs(r.dw)>=.3)parts.push(r.dw>0?'包络变宽，可检验多种配位环境叠加、未分辨多重态或差分荷电。':'包络变窄，可检验重叠贡献减少、荷电更均一或仪器分辨率变化。');
-  if(Math.abs(r.da)>.12)parts.push('半宽不对称向'+(r.da>0?'高':'低')+' BE 侧变化，复核邻峰、能损尾及背景。');
+  else if(Math.abs(r.de)<=Math.max(r.s.trace.step,base.s.trace.step)+1e-9)parts.push('位移不超过较大采样步长，不单凭方向解释机制。');
+  else if(t.c.be!=null&&Math.abs(r.de)<=t.c.be)parts.push('峰移未超过设定复核线，不从方向推断化学变化。');
+  else if(Math.abs(r.de)>=Math.max(r.s.trace.step,base.s.trace.step))parts.push('峰顶差仅作描述，需先核实能标、同支对应及复核线。');
+  if(r.flagW)parts.push(r.dw>0?'包络变宽，可检验多种配位环境叠加、未分辨多重态或差分荷电。':'包络变窄，可检验重叠贡献减少、荷电更均一或仪器分辨率变化。');
+  if(r.shapeOK&&Math.abs(r.da)>.12)parts.push('半宽不对称向'+(r.da>0?'高':'低')+' BE 侧变化，复核邻峰、能损尾及背景。');
   const sat=r.extras.filter(q=>q.e-r.p.e>5&&q.e-r.p.e<11.5);
   if(orb==='Cu 2p'&&r.p.e>929&&r.p.e<937){
     if(sat.length)parts.push('高 BE 侧 '+peakNumbers(sat)+' eV 的结构与 Cu(II) 电荷转移振激相容。Cu(0) 与 Cu(II) 的 α′ 可重叠，需联查主线和损失谱。');
@@ -296,7 +304,7 @@ function seriesCSV(){
 function seriesPanel(s){
   const keys=sampleGroups(),orbs=seriesOrbs();
   const orb=orbs.includes(series.orb)?series.orb:seriesTracks()[0]?.orb||orbs[0];
-  let out='<div class="titleRow"><h3>系列对比 · '+keys.length+' 个样品</h3><div class="inline"><button id="seriesExport">导出差异 CSV</button><button id="seriesReport">预览报告</button></div></div>'+
+  let out='<div class="titleRow"><h3>系列对比 · '+keys.length+' 个样品</h3><div class="inline"><button id="showComparison" class="primary">多谱图对比与差谱</button><button id="seriesExport">导出差异 CSV</button><button id="seriesReport">预览报告</button></div></div>'+
     para('导入时选“新建系列”或“向系列添加新样品”。同一样品的多条窄谱可用“添加到当前样品”。核实下表的分组与顺序，报告会列出所有共有轨道。','mini');
   out+=table(['顺序','名称与条件','已导入谱区'],keys.map((g,i)=>'<tr><td>S'+(i+1)+' <button data-up="'+i+'" '+(!i?'disabled':'')+' aria-label="向前移">↑</button> <button data-down="'+i+'" '+(i===keys.length-1?'disabled':'')+' aria-label="向后移">↓</button></td><td><b>'+html(groupLabel(g))+'</b><br><input class="stateNote" maxlength="1000" id="state'+i+'" placeholder="条件、组成或处理步骤" value="'+html(series.notes[g]||'')+'"></td><td>'+files.filter(f=>groupKey(f)===g).map(f=>'<button data-pick="'+files.indexOf(f)+'">'+html(f.data.meta?.auger?f.data.label:f.cfg.mode==='survey'?'全谱':displayedModelOrb(f)||(f.cfg.guessed?blockedPresetLabel:'未定'))+'</button>').join(' ')+'</td></tr>'));
   out+='<div class="inline"><button id="saveStates">保存条件</button><button id="useForSeries">将当前谱区移至</button><input id="moveName" maxlength="480" list="knownGroups" value="'+html(s.group)+'"><datalist id="knownGroups">'+keys.filter(g=>g.slice(0,2)===groupKey(s).slice(0,2)).map(g=>'<option value="'+html(g.slice(2))+'"></option>').join('')+'</datalist></div>'+para('单击谱区按钮选择当前谱。填写已有名称可合并分组，填写新名称则拆出一组。移组后复核原有定量和关注峰。','mini');
@@ -324,6 +332,7 @@ function seriesClick(el){
     if(!name)throw Error('请输入目标样品名称。');
     if(name!==s.group){s.group=name;s.quant=false;s.rsf=null;invalidateSeries();}
   }
+  if(el.id==='showComparison')return cmpOpen();
   if(el.id==='seriesExport')return seriesCSV();
   if(el.id==='seriesReport')return openReport();
   if(el.id==='trackReset')delete series.tracks[$('trackOrb').value];
@@ -336,6 +345,9 @@ function seriesClick(el){
   render();
 }
 function setupSeries(){
+  for(const event of ['input','change'])$('panel').addEventListener(event,e=>{
+    if(tab==='series'&&['trackLo','trackHi','trackRef'].includes(e.target.id)&&$('trackOK'))$('trackOK').checked=false;
+  });
   $('seriesBtn').onclick=()=>{tab='series';adding=false;render();};
   $('exportSeries').onclick=()=>attempt(seriesCSV);
   $('panel').addEventListener('change',e=>{

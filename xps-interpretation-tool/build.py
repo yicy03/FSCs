@@ -18,6 +18,9 @@ for tag, file in [("STYLE", "style.css"), ("LIBRARY", "library.js"), ("ENGINE", 
     if tag == "APP":
         content = "\n".join((src/f).read_text(encoding='utf-8') for f in ['xlsx.js','focus.js','series.js','compare12.js','review.js','fit7.js','joint.js','advanced.js','tools8.js','report.js']) + "\n" + content
     page = page.replace(token, content)
+# Inline the shared plate renderer, SVG/PDF fonts and high-resolution encoders.
+from runpy import run_path
+page = run_path(str(root.parent / "xps-figures" / "assemble.py"))["assemble"](page, 'en')
 blocks = findall(r"<script>([\s\S]*?)</script>", page)
 assert len(blocks) == 3
 for block in blocks:

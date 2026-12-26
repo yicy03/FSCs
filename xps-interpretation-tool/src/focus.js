@@ -10,7 +10,7 @@ const studyFields=['Name','Control','Known','Possible','Elements','Likely','Matr
 const splitTags=v=>v.split(/[\s,，;；、/]+/).filter(Boolean);
 const symbol=orb=>orb.split(' ')[0];
 const elemList='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
-// Recognize the closed-choice labels stored in Chinese projects.
+// Accept closed-choice labels stored in projects from the other edition.
 const originalStudyLabels={"Matrix": ["\u672a\u6307\u5b9a", "\u6c27\u5316\u7269 / \u9676\u74f7", "\u91d1\u5c5e / \u5408\u91d1", "\u805a\u5408\u7269 / \u6709\u673a\u7269", "\u78b3\u6750\u6599", "\u786b\u5316\u7269", "\u77ff\u7269 / \u76d0", "\u534a\u5bfc\u4f53 / \u5f02\u8d28\u7ed3", "\u8d1f\u8f7d\u578b\u50ac\u5316\u5242"], "Electrical": ["\u672a\u77e5", "\u5bfc\u4f53", "\u534a\u5bfc\u4f53", "\u7edd\u7f18\u4f53 / \u6df7\u5408\u5bfc\u7535\u6027"], "Process": ["\u672a\u6307\u5b9a", "\u7a7a\u6c14\u66b4\u9732 / \u5438\u9644", "\u9000\u706b / \u52a0\u70ed", "\u6c27\u5316\u5904\u7406", "\u8fd8\u539f\u5904\u7406", "\u79bb\u5b50\u6e85\u5c04", "\u53cd\u5e94\u6c14\u6c1b / \u539f\u4f4d", "\u5149\u7167 / \u957f\u65f6\u95f4\u91c7\u96c6"]};
 function normalizeStudy(input={}){
   const obj={};

@@ -237,3 +237,28 @@ aside .switch{background:#434046}aside .switch button{color:#fff;white-space:nor
 aside .primary{color:white}aside .settings button{white-space:normal}
 button[id="removeFile"]{white-space:normal}
 @media(max-width:600px){.header .actions{justify-content:center}.contextLine button{white-space:normal}.samples{flex-wrap:wrap}#files{min-width:120px}.bandBox{display:block}}
+
+#compareDialog{width:min(1320px,97vw);max-width:none;max-height:94vh;padding:24px;overflow:auto}
+#compareDialog h2{margin:0 16px 0 0}
+.cmpTop,.cmpTabs,.cmpSave,.cmpLegend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cmpTop{padding-right:32px;margin-bottom:10px}
+.cmpGrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.cmpGrid aside{min-width:0;background:#faf8fd;border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start}
+.cmpGrid aside h3{margin:0}
+.cmpGrid aside label{display:block;margin:9px 0}
+.cmpGrid input[type=number],.cmpGrid select{display:block;min-width:0;width:100%}
+.cmpMain{min-width:0;overflow-wrap:anywhere}
+.cmpMain .cmpResult table{min-width:700px;font-size:13px}
+.cmpMain .cmpResult td:last-child{white-space:normal;min-width:210px;line-height:1.65}
+.cmpMain .cmpResult h3{margin:16px 0 8px}
+.cmpGrid label.cmpLayer{display:flex;align-items:flex-start;gap:7px;line-height:1.5;overflow-wrap:anywhere;font-size:13px}
+.cmpLayer input{flex:none;margin-top:2px}
+.cmpLayer small{display:block;color:var(--muted)}
+#cmpLayers{max-height:220px;overflow:auto;border-block:1px solid var(--line)}
+.cmpTabs button[aria-pressed=true],#compareBtn{background:var(--thu);color:white;border-color:var(--thu)}
+.cmpTwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 9px}
+#cmpError{color:#9b3708;font-weight:550}
+#cmpError:empty{display:none}
+.cmpLegend{font-size:13px}
+.cmpSave{margin:10px 0}
+@media(max-width:900px){.cmpGrid{grid-template-columns:minmax(0,1fr)}.cmpGrid aside{grid-row:1}.cmpGrid aside #cmpLayers{max-height:145px}#compareDialog{padding:12px}.cmpMain .scroll{max-width:100%}}

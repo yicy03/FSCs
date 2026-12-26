@@ -131,7 +131,7 @@ function switchFile(i){
 }
 function loadDemo(){
   jointState=null;
-  study=normalizeStudy();watch=[];series=freshSeries();
+  study=normalizeStudy();watch=[];series=freshSeries();comparison=null;
   files=demoData().map(create);
   switchFile(0);
 }
@@ -738,7 +738,9 @@ $('removeFile').onclick=()=>{
   if(files.length<=1)return;
   if(!current().control&&files.filter(s=>!s.control).length===1){tell('请保留最后一条待测谱，或直接导入新样品。');return;}
   if(!window.confirm('从项目移除 '+current().data.name+' 及其批注？'))return;
-  files.splice(active,1);
+  const removed=files[active].id;
+  if(comparison?.ids.includes(removed))comparison=null;
+  files.splice(active,1);invalidateSeries();
   switchFile(Math.min(active,files.length-1));
 };
 $('importBtn').onclick=()=>{
@@ -794,14 +796,15 @@ async function ingest(input){
     if(append&&files.some(s=>s.data.demo))throw Error('请先将实测数据作为新样品导入，避免与模拟数据混合。');
     if(!append){if(!current().data.demo||current().data.exercise)study=normalizeStudy();watch=[];}
     jointState=null;files=append?[...files,...next]:next;
-    if(!append)series=freshSeries();else invalidateSeries();
+    if(!append){series=freshSeries();comparison=null;}else invalidateSeries();
     if(sampleGroups().filter(g=>g.startsWith('S:')).length>1)series.enabled=true;
     $('pasted').value='';
     $('importDialog').close();switchFile(start);
     if(sampleGroups().length>1&&['series','more','new'].includes(action)){tab='series';render();}
+    if(cmpImportPending){cmpImportPending=false;cmpAfterImport(start,append);}
   }catch(e){$('importError').textContent=e.message;}
 }
-$('importDialog').addEventListener('close',()=>{readVersion++;});
+$('importDialog').addEventListener('close',()=>{readVersion++;cmpImportPending=false;});
 $('upload').onchange=e=>{
   const input=Array.from(e.target.files);e.target.value='';ingest(input);
 };
@@ -821,14 +824,14 @@ function save(text,type,filename){
   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-function csv(name,rows){
+function csv(name,rows,prefix){
   function cell(v){
     if(v==null)return '';
     if(typeof v==='number')return String(v);
     const safe=/^\s*[=+@-]/.test(v)?"'"+v:String(v);
     return '"'+safe.replace(/"/g,'""')+'"';
   }
-  save('\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8',(sampleGroups().length>1?groupTag(groupKey(current()))+'-':'')+current().data.name+'-'+name+'.csv');
+  save('\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8',(prefix??((sampleGroups().length>1?groupTag(groupKey(current()))+'-':'')+current().data.name))+'-'+name+'.csv');
 }
 $('exportJoint').onclick=()=>{$('exportDialog').close();$('jointBtn').onclick();$('jOutput')?.scrollIntoView?.();};
 $('exportBtn').onclick=()=>{
@@ -897,7 +900,7 @@ $('svgBtn').onclick=$('exportFig').onclick=()=>{
   save(figure.outerHTML,'image/svg+xml;charset=utf-8',current().data.name+'.svg');
 };
 function projectText(){
-  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
+  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,comparison:comparison||undefined,figure:XPSFigures.snapshot(),study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
     ({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,scale,trans,gasOK,windows:band?.limits??null,fitted:!!result}))});
 }
 function restore(text){
@@ -941,12 +944,17 @@ function restore(text){
   });
   if(!next.some(s=>!s.control))throw Error('项目至少需要一条待测谱。');
   const nextJoint=['XPS-local-6','XPS-local-7','XPS-local-8','XPS-local-9'].includes(doc.format)&&doc.joint?jointRestore(doc.joint,next):null;
-  series=restoreSeries(doc.series);jointState=nextJoint;
+  const nextCmp=doc.comparison==null?null:cmpRead(doc.comparison,next);
+  series=restoreSeries(doc.series);jointState=nextJoint;comparison=nextCmp;
   study=nextStudy;watch=nextWatch;
   nextId=Math.max(...next.map(s=>s.id),...watch.map(f=>f.id),...watch.map(f=>f.ref||0))+1;
+  XPSFigures.restoreLayout(doc.figure,next);
   files=next;switchFile(doc.active);if(nextJoint){tab='joint';render();}else if(series.enabled&&sampleGroups().length>1){tab='series';render();}else if(current().band){tab='band';render();}
 }
-$('saveProject').onclick=()=>save(projectText(),'application/json','XPS-project.json');
+$('saveProject').onclick=()=>{
+  try{save(projectText(),'application/json','XPS-project.json');}
+  catch(err){window.alert('项目未保存。'+err.message);}
+};
 $('openProject').onclick=()=>$('project').click();
 $('project').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
@@ -960,7 +968,7 @@ $('project').onchange=async e=>{
   }catch(err){$('importError').textContent=err.message;}
 };
 $('reviewLinks').innerHTML=refIndex;
-setupSeries();
+setupSeries();setupCompare12();
 setupFocus();
 $('demoBtn').onclick=()=>{$('importDialog').close();loadDemo();};
 loadDemo();

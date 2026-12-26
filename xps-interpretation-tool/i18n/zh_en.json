@@ -2298,7 +2298,7 @@
   "多谱图对比": "Compare spectra",
   "关闭多谱图对比": "Close spectrum comparison",
   " · 参考区间未覆盖": " · Reference interval not covered",
-  "<header><p class=\"mini\">XPS 解析台　 /　12.0　　　": "<header><p class=\"mini\">XPS Workbench / 12.0 ",
+  "<header><p class=\"mini\">XPS 解析台　 /　13.0　　　": "<header><p class=\"mini\">XPS Workbench / 13.0 ",
   " 个样品</h3><div class=\"inline\"><button id=\"showComparison\" class=\"primary\">多谱图对比与差谱</button><button id=\"seriesExport\">导出差异 CSV</button><button id=\"seriesReport\">预览报告</button></div></div>": " samples</h3><div class=\"inline\"><button id=\"showComparison\" class=\"primary\">Compare spectra and differences</button><button id=\"seriesExport\">Export differences CSV</button><button id=\"seriesReport\">Preview report</button></div></div>",
   "峰顶差仅作描述，需先核实能标、同支对应及复核线。": "The peak difference is descriptive only. Check energy referencing, branch correspondence and the shift threshold first.",
   "峰移未超过设定复核线，不从方向推断化学变化。": "The shift does not exceed the review threshold. Its direction alone does not support a chemical interpretation.",

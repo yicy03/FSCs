@@ -70,7 +70,10 @@ function jCompute(plan,list=files){
 function jointSave(){
   if(!jAvailable())return null;
   const {orb,rows,o,result}=jointState;
-  return {orb,rows,o,fitted:!!result,checked:!!result?.checks};
+  const doc={orb,rows,o,fitted:!!result,checked:!!result?.checks};
+  // Keep unfinished input from creating a project that cannot be reopened.
+  jointRestore({...doc,fitted:false},files);
+  return doc;
 }
 function jointRestore(doc,list){
   const bad=()=>{throw Error('项目中的联合拟合参数不完整或无效。');};
@@ -78,19 +81,19 @@ function jointRestore(doc,list){
   if(!Array.isArray(doc.rows)||!allowed.length||doc.rows.length!==allowed.length||typeof doc.fitted!=='boolean'||!doc.o)bad();
   const o={};
   for(const k of Object.keys(jDefault)){
-    const v=doc.o[k]===undefined&&['starts','K','lossBase','threshold'].includes(k)?jDefault[k]:doc.o[k];if(typeof jDefault[k]==='number'?v!==null&&!Number.isFinite(v):typeof v!=='string'||v.length>30)bad();
+    const v=doc.o[k]===undefined&&['starts','K','lossBase','threshold'].includes(k)?jDefault[k]:doc.o[k];if(typeof jDefault[k]==='number'?!Number.isFinite(v):typeof v!=='string'||v.length>30)bad();
     o[k]=v;
   }
   function subset(obj,keys){
     const row={};
-    for(const k of keys){if(obj[k]!==null&&!Number.isFinite(obj[k]))bad();row[k]=obj[k];}
+    for(const k of keys){if(!(obj[k]===null&&(k==='noise'||k==='Gi'))&&!Number.isFinite(obj[k]))bad();row[k]=obj[k];}
     return row;
   }
   const rows=doc.rows.map((r,i)=>{
-    if(!r||r.id!==allowed[i].id||typeof r.use!=='boolean'||!Array.isArray(r.terms)||!r.terms.length||r.terms.length>8)bad();
+    if(!r||r.id!==allowed[i].id||typeof r.use!=='boolean'||!Array.isArray(r.terms)||!r.terms.length||r.terms.length>8||r.terms.some(t=>!t||typeof t!=='object'))bad();
     return {id:r.id,use:r.use,...subset({K:.025,...r},['G','B','C','K','noise']),terms:r.terms.map((t,j)=>({tieG:j>0&&t.tieG===true,extra:j>0&&t.extra===true,...subset({Gi:null,...t},['Gi']),lockSplit:t.lockSplit===true,lockAlpha:t.lockAlpha===true,...subset(t,['e','g','g2','a','split','ratio'])}))};
   });
-  if(!['edge','raw'].includes(o.lossBase))bad();
+  if(!jModesValid(o))bad();
   const plan={stamp:jStamp(list),orb:doc.orb,rows,o,result:null};
   if(doc.fitted){jCompute(plan,list);if(doc.checked===true)jSensitivity(plan,list);}
   return plan;
@@ -281,7 +284,7 @@ function jointExport(key,plan){
     ['初值序号','收敛','初始目标','最终目标','迭代','自由中心值'],
     ...r.trials.map(t=>[t.id,t.ok?'是':'否',t.initial,t.loss,t.iter,...t.centers]),
     ...sel.map((v,i)=>['谱 '+(i+1),jLabel(files.find(f=>f.id===v.id))]),...r.warnings.map(t=>['注意',t]),
-    ...(r.checks?[['对照模型','谱','ΔE₀','新峰顶','新谱间差','R2','DW','ΔBIC','ΔAICc','检查'],...r.checks.map(p=>[p.name,p.i+1,p.delta,p.apex,p.shift,p.r2,p.dw,p.bic,p.aicc,p.flag])]:[]),
+    ...(r.checks?[['对照模型','谱','ΔE₀','新峰顶','新谱间差','R2','DW','ΔBIC','ΔAICc','检查'],...r.checks.map(p=>[p.name,p.i<0?'—':p.i+1,p.delta,p.apex,p.shift,p.r2,p.dw,p.bic,p.aicc,p.flag])]:[]),
     ...(r.windowTest&&!r.windowTest.error?[['局部窗口下限','上限','点数','中心','中心差','分裂差','DW','收敛'],[r.windowTest.low,r.windowTest.high,r.windowTest.n,r.windowTest.e,r.windowTest.delta,r.windowTest.dsplit,r.windowTest.dw,r.windowTest.ok?'是':'否']]:[]),
     ['参数','初值','估计','标准误','95%下限','95%上限','状态'],
     ...r.stats.map(p=>[p.label,p.start,p.value,p.se,p.lower,p.upper,p.bound?'触边':jModeText[p.mode]]),

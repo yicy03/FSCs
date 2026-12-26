@@ -40,7 +40,7 @@ event(document.querySelector('[data-mode="diff"]'),'click');
 assert.equal(f.state().mode,'diff');assert.equal($('cmpError').textContent,'');
 $('cmpInclude').checked=true;event($('cmpInclude'),'change');
 const project=app.projectText(),report=app.renderReport();
-assert(report.includes('Spectrum comparison'));assert(report.includes('12.0'));assert.doesNotMatch(report,/\p{Script=Han}/u);assert(!/<img onerror|<script|NaN|undefined/.test(report));
+assert(report.includes('Spectrum comparison'));assert(report.includes('13.0'));assert.doesNotMatch(report,/\p{Script=Han}/u);assert(!/<img onerror|<script|NaN|undefined/.test(report));
 app.restore(project);assert.equal(app.projectText(),project);assert.equal(app.renderReport(),report);
 $('compareBtn').onclick();for(let key of ['data','peaks','svg'])event(document.querySelector('[data-export="'+key+'"]'),'click');
 assert.equal(saved.length,3);

@@ -128,7 +128,7 @@ function renderReport(){
   const title=study.Name||sample[0].data.name||'未命名样品';
   const day=new Date().toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'});
   let out='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html(title)+' · XPS 分析报告</title><style>'+reportStyle+'.stackPlot{break-inside:avoid}.track{margin:18px 0}.track .scroll{overflow:auto}.track svg{display:block;max-width:100%}.track p{overflow-wrap:anywhere}.track h3{border-top:2px solid #158276;padding-top:10px}@media print{.track .scroll{overflow:visible}.track table{font-size:9pt}}</style></head><body>';
-  out+='<header><p class="mini">XPS 解析台　 /　11.4.1　　　'+html(day)+'　·　待测 '+sample.length+' 区　·　对照 '+controls.length+' 区</p><h1>'+html(title)+' · XPS 分析报告</h1></header>';
+  out+='<header><p class="mini">XPS 解析台　 /　13.0　　　'+html(day)+'　·　待测 '+sample.length+' 区　·　对照 '+controls.length+' 区</p><h1>'+html(title)+' · XPS 分析报告</h1></header>';
   if(files.some(s=>s.data.demo))out+=para('模拟样品。报告仅演示分析流程，不作为实测结果。','flag');
   const details=[['已知组成',study.Known],['可能组成',study.Possible],['已知元素',study.Elements],['可能元素',study.Likely],['材料',study.Matrix],['导电性',study.Electrical],['处理',study.Process],['能标和补偿',study.Reference],['对照名称',study.Control],['关注轨道',study.Targets],['研究问题',study.Question]].filter(([,v])=>v&&v!=='未指定'&&v!=='未知');
   out+='<h2>01　样品与判读条件</h2>'+ (details.length?reportTable(['用户提供的信息','内容'],details):para('未补充样品背景，按谱图及当前设置分析。'));
@@ -146,7 +146,7 @@ function renderReport(){
     if(evaluated.length)out+=para('超过用户复核阈值的项目　'+evaluated.map(r=>(r.f.orb||'待定轨道')+' '+fmt(r.p.e,3)+' eV　'+[r.clear?'ΔBE '+signed(r.de)+' eV':'',r.wide?'Δ宽度 '+signed(r.dw)+' eV':''].filter(Boolean).join('，')).join(' / '),'readout');
     out+=focus.map((r,i)=>focusCard(r,i)).join('')+relativeChecks(focus);
   }else out+=para('未指定单个关注峰。多样品的自动追踪结果另见系列对比（如已启用）。');
-  out+=jointReport()+seriesReport()+'<h2>03　元素组成与矿物线位</h2>'+sampleGroups().filter(g=>g.startsWith('S:')).map(g=>reportSummary(g)).join('');
+  out+=jointReport()+cmpReport()+seriesReport()+'<h2>03　元素组成与矿物线位</h2>'+sampleGroups().filter(g=>g.startsWith('S:')).map(g=>reportSummary(g)).join('');
   out+='<h2>04　各谱区的输入信号与分析结果</h2>'+[...sample,...controls].map(s=>regionReport(s,focus)).join('');
   out+='<h2>05　适用范围与文献索引</h2>'+para('结合能与宽度单位为 eV，面积为输入强度乘 eV，组分比例限于模型内部。建议比较同背景、同区间与同采集条件的数据。高 R² 仍可能伴随强相关残差。BIC 仅在相同数据与噪声假设下比较，DW 接近 2 表示相邻相关性较弱。')+
     para('H　van der Heide，X-ray Photoelectron Spectroscopy，2 版，表 4.4、第 5、6 章、§8.1.3 和附录 C。M　Kloprogge & Wood，Handbook of Mineral Spectroscopy，卷 1，导论 xx–xxi 及表中印刷页。')+

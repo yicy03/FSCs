@@ -12,7 +12,7 @@
   <h1 class="ts-name">XPS 解析台</h1>
   <div class="sub-title">光电子能谱 · XPS INTERPRETATION</div>
   <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
-  <div class="version">11.4.1</div>
+  <div class="version">13.0</div>
   <div class="actions"><button class="bare" id="infoBtn">方法与谱库</button><button id="reportBtn">分析报告</button><button id="exportBtn">导出结果 ↓</button><button class="primary" id="importBtn">＋ 导入谱图</button></div>
 </div></header>
 <main class="wrap">
@@ -20,7 +20,7 @@
     <span id="source" class="tag"></span><div id="files" role="group" aria-label="当前样品的谱图"></div>
     <button id="removeFile" class="bare">移除当前谱</button>
   </div>
-  <section class="contextLine"><button id="studyBtn">样品信息</button><span id="studyStrip"></span><button id="jointBtn">联合拟合</button><button id="seriesBtn">系列对比</button><button id="watchBtn">关注峰</button></section>
+  <section class="contextLine"><button id="studyBtn">样品信息</button><span id="studyStrip"></span><button id="jointBtn">联合拟合</button><button id="compareBtn">多谱图对比</button><button id="seriesBtn">系列对比</button><button id="watchBtn">关注峰</button></section>
   <div id="message" hidden role="alert"></div>
   <div class="layout">
    <section class="work">
@@ -109,10 +109,12 @@
 </dialog>
 <dialog id="infoDialog" class="wide"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
  <h2>方法与谱库</h2>
+ <p><b>多谱图对比</b>　同时导入多条谱或向已有样品追加，选择同一区域的基准谱和目标谱。可层叠、同轴或看目标减基准的正负差谱。使用现有能轴，不按峰顶自动对齐。差谱的正负成对结构也可能来自单纯位移。若要比较多个芯线的共同位移，请在系列对比中按样品分组。</p>
+ <p>配对与解释　对比页支持 2–12 条实测谱。配对半径限制候选搜索范围，复核线由仪器校准与重测误差决定，两者用途不同。复核前先检查独立芯线与参照峰。详见 <a target="_blank" rel="noopener" href="https://mmrc.caltech.edu/XPS%20Info/Practical%20Guides%20to%20XPS/XPS%20guide%20charge%20neutralization.pdf">Baer 等的荷电与参照指南</a> 和 <a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/abs/pii/S0368204898002783">XPS 成键与弛豫效应研究</a>。</p>
  <p><b>系列对比</b>　为不同状态设置不同样品名，选择基准、轨道、峰窗与复核阈值。按同一 BE 窗口内的自动峰顶进行对比，不把包络宽度当作拟合 FWHM。对照与待测独立校正。H 226–230 · F 258–259、421–426。</p>
  <div id="reviewLinks"></div>
  <p><b>背景复核</b>　扣背景后分别计算零线上下的面积，线段跨零点时分段积分。负面积绝对值达到正面积的 10% 提醒复核并限制系列判读，达到 25% 暂停整窗定量。为软件经验门槛，需结合谱形和端点复核。</p>
- <p><b>11.4.1 窄谱筛查</b>　能标告警是假设，不是校准测量。目标窗、假设为碳的窗不投票，重复线位不是独立参照。同峰竞争而无法推荐时不列首项。首项口径只取列表第一项；确认口径还要求同一项为确认，不递补次选。确认仅指轨道筛查证据，不是元素、物相或价态鉴定。能标未验证时最高为待证。hν 未知时仍可能有轨道确认，采集条件未验证。负净面积线索不可定量。带警确认须优先复核。参考环境只说明文献样品。不会自动平移能轴或修改拟合、定量。</p>
+ <p><b>12.0 窄谱筛查</b>　能标告警是假设，不是校准测量。目标窗、假设为碳的窗不投票，重复线位不是独立参照。同峰竞争而无法推荐时不列首项。首项口径只取列表第一项；确认口径还要求同一项为确认，不递补次选。确认仅指轨道筛查证据，不是元素、物相或价态鉴定。能标未验证时最高为待证。hν 未知时仍可能有轨道确认，采集条件未验证。负净面积线索不可定量。带警确认须优先复核。参考环境只说明文献样品。不会自动平移能轴或修改拟合、定量。</p>
  <p>将同一次测量的不同原始窄区放入同一样品组，保持平移为零。同组 C、O 窗通过检查后，仅显示以烃碳为 284.8 eV 的条件试算。不同样品须分组。重复参照、差分荷电、碳化物和表面污染都可能使该假设无效。跨窗提示不得作为独立命中。</p>
  <p>新增参考　Heide 表 C.2（Lu 4d），Biesinger 等 Appl. Surf. Sci. 257, 2717（Co），J. Mater. Sci. 10.1007/s10853-017-1039-0（Nb–C），Gd₂O₃ 双包络 S1386947723002126。宽区提示只用于形态比较。</p>
  <p><b>9.5.1 五轮实测更新</b>　首选候选只作筛查。宽峰稀土初筛依据 H 表 C.2。Yb 4d 和 La 3d 另查两支的结构。宽峰筛查和间距提示均不触发自动定量。手动指定同组盐类芯线可检查共同偏移。原始能轴下另有唯一碳、氧窄区且两者偏移相近时，可见假设参照的试算结果。全部功能均不自动移轴。XI 数组要求逐区点数完整。参考来源及盲测中未命中的谱见五轮检验报告。</p>
