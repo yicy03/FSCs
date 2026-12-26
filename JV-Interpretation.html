@@ -718,7 +718,7 @@ body.focus .is-deep .plot-wrap{height:max(300px,100dvh - 238px)}
   <h1 class="ts-name">J–V 解析台</h1>
   <div class="sub-title">光伏器件特性分析 · JV Studio</div>
   <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
-  <div class="version">v1.3</div>
+  <div class="version">v1.3.1</div>
   <div class="header-actions">
     <button id="drop" class="primary"><i data-i="Upload"></i>导入 Excel</button>
     <button id="project"><i data-i="FolderOpen"></i>项目<i data-i="ChevronDown"></i></button>
@@ -1097,7 +1097,7 @@ globalThis.JVEnglish=false;globalThis.TTF=["AAEAAAATAQAABAAwRkZUTWie8ucAAiDcAAAA
 
   function analyze(points, pin = 100) {
     const warnings = [];
-    const result = {pce:null, jsc:null, voc:null, ff:null, pmax:null, vmp:null, jmp:null, sign:1, warnings};
+    const result = {pce:null, jsc:null, voc:null, ff:null, pmax:null, vmp:null, jmp:null, sign:null, warnings};
     const sweeps = split(points);
     if (sweeps.length > 1) {
       warnings.push('检测到电压折返，请拆分各次扫描后再计算');
@@ -1128,11 +1128,14 @@ globalThis.JVEnglish=false;globalThis.TTF=["AAEAAAATAQAABAAwRkZUTWie8ucAAiDcAAAA
       const [v1,j1] = a[k-1], [v2,j2] = a[k];
       j0 = j1 + (-v1 / (v2-v1)) * (j2-j1);
     }
-    const near = k < 0 ? a[a.length-1][1] : a[k][1];
-    result.sign = (j0 ?? near) < 0 ? -1 : 1;
+    // A truncated scan may consist solely of the consuming branch above Voc.
+    // A sign can only be assigned with a short-circuit or generating-side reference.
+    if (j0 !== null && j0 !== 0) result.sign = Math.sign(j0);
+    const warnSign = () => warnings.push('无法确定电流极性，保留原始 J。请补测 0 V 处的非零电流，或覆盖 Voc 及其发电侧。');
     if (j0 === null) warnings.push('电压范围未覆盖 0 V，无法确定 Jsc');
     else result.jsc = Math.abs(j0);
     if (j0 === 0) {
+      warnSign();
       warnings.push('Jsc 为零，无法确定光伏发电区间');
       return result;
     }
@@ -1150,13 +1153,19 @@ globalThis.JVEnglish=false;globalThis.TTF=["AAEAAAATAQAABAAwRkZUTWie8ucAAiDcAAAA
       if (x < 0) negativeRoot = true;
     }
     if (!roots.length) {
+      if (result.sign === null) warnSign();
       warnings.push(negativeRoot ? '仅负电压侧存在电流零点，请核对电压极性' : '正电压侧未测到电流零点，无法确定 Voc');
       return result;
     }
     const voc = result.voc = roots[0];
     if (roots.length > 1) warnings.push('正电压侧存在多个电流零点，Voc 取距 0 V 最近者');
     if (negativeRoot) warnings.push('正负电压侧均有电流零点，请核对极性');
-    if (j0 === null) return result;
+    if (j0 === null) {
+      const before = a.find(([v,j]) => v > 0 && v < voc && j !== 0);
+      if (before) result.sign = Math.sign(before[1]);
+      else warnSign();
+      return result;
+    }
     const branch = [[0, result.jsc]];
     for (const [v,j] of a) if (v > 0 && v < voc) branch.push([v, j * result.sign]);
     branch.push([voc,0]);
@@ -1312,6 +1321,52 @@ globalThis.JVEnglish=false;globalThis.TTF=["AAEAAAATAQAABAAwRkZUTWie8ucAAiDcAAAA
       amperes: /(?:^|[^a-z])(?:i|current|amps?|amperes?)(?=$|[^a-z])|电流/i.test(s) && !/density|密度/i.test(s) };
   }
 
+  // JV Studio: keep unit context and independent scan ranges across blank rows.
+  const blankCell = x => !String(x ?? '').trim();
+  function blankContinuation(rows, left, right) {
+    // Only extend the original header context across fully empty rows. New
+    // headers, metadata or a switch to unrelated columns use normal detection.
+    for (let i = left + 1; i < right; ++i) {
+      if ((rows[i] || []).some(x => !blankCell(x))) return false;
+    }
+    const a = rows[left], b = rows[right];
+    let common = 0;
+    for (let c = 0; c < Math.min(a.length,b.length); ++c) {
+      if (number(a[c]) !== null && number(b[c]) !== null && ++common >= 2) return true;
+    }
+    return false;
+  }
+  function separateScans(rows, first, last, r, end, v, j, sampleCol, label) {
+    // A missing value alone is not a separator. Require a blank pair and two
+    // distinct measured voltages on each side before inferring a scan break.
+    const empty = row => blankCell(row?.[v]) && blankCell(row?.[j]);
+    for (let i = last + 1; i < r; ++i) if (!empty(rows[i])) return false;
+    const left = number(rows[last][v]), right = number(rows[r][v]);
+    function neighbor(start, step, voltage) {
+      for (let i = start + step; i >= first && i <= end; i += step) {
+        const row = rows[i];
+        if (empty(row)) break;
+        if (sampleCol >= 0 && step > 0) {
+          const next = String(row[sampleCol] ?? '').trim().slice(0,60);
+          if (next && next !== label) break;
+        }
+        const x = number(row[v]);
+        if (x !== null && x !== voltage && number(row[j]) !== null) return x;
+      }
+      return null;
+    }
+    const prev = neighbor(last,-1,left), next = neighbor(r,1,right);
+    if (prev === null || next === null) return false;
+    const before = left-prev, after = next-right;
+    if (Math.sign(before) !== Math.sign(after)) return true;
+    // A same-direction restart must move back against the local step. Allow
+    // small instrument jitter at a repeated voltage within a continuous scan.
+    const span = Math.max(prev,left,right,next)-Math.min(prev,left,right,next);
+    const eps = Math.max(16*Number.EPSILON*Math.max(Math.abs(left),Math.abs(right)),
+      Math.min(.001*span,.03*Math.min(Math.abs(before),Math.abs(after))));
+    return (right-left)*Math.sign(before) < -eps;
+  }
+
   // Data in adjacent columns need not start or finish on the same row.
   function mapBlock(rows, start, end, headerStart, result) {
     if (end <= start) return;
@@ -1412,6 +1467,12 @@ globalThis.JVEnglish=false;globalThis.TTF=["AAEAAAATAQAABAAwRkZUTWie8ucAAiDcAAAA
           }
         }
         if (value === null || number(row[j]) === null) continue;
+        if (first >= 0 && distinct && r > last+1 &&
+            separateScans(rows,first,last,r,end,v,j,sampleCol,label)) {
+          save();
+          first = -1;
+          distinct = false;
+        }
         if (first === -1) { first = r; initial = value; }
         else if (initial !== value) distinct = true;
         last = r;
@@ -1434,7 +1495,7 @@ globalThis.JVEnglish=false;globalThis.TTF=["AAEAAAATAQAABAAwRkZUTWie8ucAAiDcAAAA
         if (text && start !== -1 && (!count || row.some(x => ['v','j'].includes(header(x).axis)))) headerInGap = true;
         continue;
       }
-      if (start >= 0 && (headerInGap || r - end > 5)) {
+      if (start >= 0 && (headerInGap || (r - end > 5 && !blankContinuation(rows,end,r)))) {
         mapBlock(rows, start, end, headerStart, result);
         headerStart = end + 1;
         start = -1;
@@ -2386,7 +2447,8 @@ function renderChart(ds,c,tab){
   else if(kind==='open')circle(x,y,r,'#ffffff',col,.7);
   else if(kind!=='none')circle(x,y,r,col)
  }
- const yfactor=d=>c.sign==='raw'?1:c.sign==='neg'?-d.m.sign:d.m.sign;
+ if(!S&&c.sign!=='raw'&&drawn.some(d=>d.m.sign===null))warnings.push('部分扫描无法判断极性，相关曲线保留原始电流方向。');
+ const yfactor=d=>c.sign==='raw'||d.m.sign===null?1:c.sign==='neg'?-d.m.sign:d.m.sign;
  put(`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}mm" height="${c.height}mm" viewBox="0 0 ${W} ${H}" font-family="Arial, Liberation Sans, Helvetica, Microsoft YaHei, sans-serif" role="img"><title>${S?'Photovoltaic parameters':'Current density–voltage characteristics'}</title>`);
  rect(0,0,W,H,'#ffffff');
  let missing=0,visible=0;
@@ -3145,7 +3207,7 @@ function makeCSV(kind){
   }
  }else if(kind==='points'){
   rows.push(['数据','样品','分组','序号','Voltage (V)','J (mA/cm²)','电流绘图乘数','来源']);
-  for(let d of ds)d.points.forEach(([v,j],i)=>rows.push([sim,d.name,d.group,i+1,v,j,config.curves.sign==='raw'?1:config.curves.sign==='pos'?d.m.sign:-d.m.sign,d.source]))
+  for(let d of ds)d.points.forEach(([v,j],i)=>rows.push([sim,d.name,d.group,i+1,v,j,config.curves.sign==='raw'||d.m.sign===null?1:config.curves.sign==='pos'?d.m.sign:-d.m.sign,d.source]))
  }else{
   let plotted=choose(ds,config.curves);
   rows.push(['数据','样品','分组','J-V图中显示','PCE (%)','Jsc (mA/cm²)','Voc (V)','FF (%)','Pmax (mW/cm²)','Vmp (V)','Jmp (mA/cm²)','入射光强 (mW/cm²)','扫描方向','测点数','扫描段','原始电流归一符号','导入后手动反转V','来源','提示']);
@@ -3512,6 +3574,12 @@ $('fold').onclick=()=>{
       a.push([v,mean*sign]);
     }
     if (a.length < rows.length) warnings.push('duplicate');
+    if (a.length >= 2 && m.sign === null) {
+      // Keep J unchanged for raw-data export. Suppress all polarity-dependent values.
+      out.sc.reason = out.oc.reason = 'polarity';
+      warnings.push('polarity');
+      return out;
+    }
     out.sc = fit(a,0,sc);
     out.oc = fit(a,m.voc,oc);
     if (a.length < 2) { warnings.push('few'); return out; }
@@ -4065,6 +4133,7 @@ const colorKeys=['fitColor','point','reverse','biasColor','bandColor'];
 const safe=(o,k)=>typeof o?.[k]==='number'&&Number.isFinite(o[k]);
 const number=(v,p=4)=>!Number.isFinite(v)?'—':(Math.abs(v)>=1e6||v!==0&&Math.abs(v)<.001)?v.toExponential(3):String(+v.toPrecision(p));
 const codeText={
+ polarity:t('电流极性不确定。请补充发电区扫描点后再分析。','Unknown polarity. Include data from the generating region before analysis.'),
  multi:t('含多次扫描，请先按电压折返拆分','Split the data at voltage reversals first'), invalid:t('已忽略无效点','Invalid points ignored'),duplicate:t('重复电压已取均值','Duplicate voltages averaged'),few:t('不同电压点不足','Too few distinct voltages'),
  bias:t('指定电压超出实测范围','Bias outside measured range'),level:t('功率阈值无效','Invalid threshold'),band:t('功率窗口不可用，检查 Jsc 和 Voc','Power window unavailable. Check Jsc and Voc'),
  anchor:t('拟合点未覆盖目标电压','Fit points do not span the target voltage'),window:t('窗口宽度无效','Invalid window width'),points:t('不足 3 个不同电压点，建议扩大窗口','Fewer than 3 voltages. Try a wider window'),flat:t('斜率接近零，电阻无法分辨','Slope too flat to resolve resistance'),sign:t('电流斜率为正，检查数据或极性','Positive slope. Check data and polarity'),noisy:t('斜率的 95% 置信区间含零，电阻未报告','Slope 95% CI includes zero. Resistance withheld'),numeric:t('数值不稳定','Unstable calculation'),
@@ -4075,7 +4144,7 @@ const describe=codes=>uniq(codes.filter(Boolean)).map(v=>codeText[v]||v).join(' 
 const fitNote=f=>describe([f.reason,...f.warnings]);
 const modelNote=f=>f?describe([f.reason,...f.warnings]):t('尚未拟合','Not fitted');
 const numKeys=['focus','up','down'];
-let chosen={},checked=new WeakMap(),modeled=new WeakMap(),run=0,progress='',version=0;
+let chosen={},checked=new WeakMap(),modeled=new WeakMap(),run=0,progress='',paused=false,version=0;
 function reset(raw,keepMode=false){
  const mode=keepMode?config.deep?.mode:null;
  const c={...defaults(),mode:mode||'resistance',sc:60,oc:40,area:'',temp:25,cells:1,bias:.8,level:95,width:183,height:88,style:'custom',font:8,tickFont:7,legendFont:7,metric:'rsApp',fitColor:'#c54832',point:'#2767b4',biasColor:'#27232a',bandColor:'#eee7f8',allMarkers:false,reverse:'#c54832',focus:-1,up:-1,down:-1,includeFlagged:false};
@@ -4084,7 +4153,7 @@ function reset(raw,keepMode=false){
  for(const k of colorKeys)if(parseColor(raw?.[k]))c[k]=parseColor(raw[k]);
  for(const k of ['frame','grid','zero','dots','nLabel','includeFlagged','allMarkers'])if(typeof raw?.[k]==='boolean')c[k]=raw[k];
  chosen={};for(const k of numKeys)if(Number.isSafeInteger(raw?.[k])&&curves[raw[k]]){c[k]=raw[k];chosen[k]=curves[raw[k]]}
- config.deep=c;checked=new WeakMap();modeled=new WeakMap();run++;progress='';version++;
+ config.deep=c;checked=new WeakMap();modeled=new WeakMap();run++;progress='';paused=false;version++;
 }
 function details(d){
  const c=config.deep,key=[c.sc,c.oc,c.level,c.bias].join('/');let old=checked.get(d);
@@ -4092,11 +4161,11 @@ function details(d){
  return old.data
 }
 function model(d,compute=false){
- const c=config.deep,key=c.temp+'/'+c.cells;let f=modeled.get(d);
- if(f&&f.key===key&&f.points===d.points&&f.m===d.m)return f.result;
+ const c=config.deep,key=[c.temp,c.cells,d.m.sign,d.m.voc,d.m.jsc].join('/');let f=modeled.get(d);
+ if(f&&f.key===key&&f.points===d.points)return f.result;
  if(!compute)return null;
  let z=details(d),result=JVDiode.fit(z.a,d.m,c);
- modeled.set(d,{key,points:d.points,m:d.m,result});return result
+ modeled.set(d,{key,points:d.points,result});return result
 }
 const mode=()=>config.deep.mode,title=()=>modes[mode()];
 const val=(d,k,filter=false)=>{
@@ -4201,20 +4270,25 @@ function change(el){
  }
  if(!Object.hasOwn(c,k))return;
  c[k]=v;
- if(['temp','cells','metric'].includes(k)){run++;progress=''}
+ if(['temp','cells','metric'].includes(k)){run++;progress='';paused=false}
  refresh();
- if(c.mode==='distribution'&&modelKeys.includes(c.metric)&&['temp','cells','metric'].includes(k))batch()
 }
 function batch(){
- const ds=selected(),c=config.deep;
- if(progress){run++;progress='';refresh(false);return}
+ const c=config.deep;let ds=selected();
+ if(progress){run++;progress='';paused=true;refresh(false);return}
+ paused=false;
  const token=++run;let i=0;
  function step(){
   if(token!==run)return;
   if(tab!=='deep'||cfg()!==c){progress='';return}
+  // Reconcile the selection and any modified scans between slices.
+  if(i){
+   const current=selected();
+   if(current.length!==ds.length||current.some((d,k)=>d!==ds[k]||k<i&&!model(d))){ds=current;i=0}
+  }
   const start=Date.now();
   while(i<ds.length){
-   const d=ds[i++];if(d.on&&curves.includes(d))model(d,true);
+   const d=ds[i++];model(d,true);
    if(Date.now()-start>35)break
   }
   if(i<ds.length){
@@ -4224,7 +4298,7 @@ function batch(){
     setTimeout(step,8)
   }else{
     progress='';refresh(false);
-    toast(t('已完成拟合','Fits complete')+` · ${ds.filter(d=>model(d)?.ok).length}/${ds.length} `+t('收敛且通过基本检查','passed initial checks'))
+    if(ds.length)toast(t('已完成拟合','Fits complete')+` · ${ds.filter(d=>model(d)?.ok).length}/${ds.length} `+t('收敛且通过基本检查','passed initial checks'))
   }
  }
  if(ds.length)step()
@@ -4248,9 +4322,8 @@ function demoPair(){
 function switchTo(m){
  if(!Object.hasOwn(modes,m))return;
  if(!config.deep)reset();
- run++;progress='';tab='deep';config.deep.mode=m;tableMode='';
+ run++;progress='';paused=false;tab='deep';config.deep.mode=m;tableMode='';
  refresh(false);
- if(m==='distribution'&&modelKeys.includes(config.deep.metric)&&selected().some(d=>!model(d)))batch()
 }
 function selector(k,ds,label){
  const none=k==='focus'&&ds.length?'':`<option value="">${ds.length?t('请选择扫描','Choose a scan'):t('无可用扫描','No matching scan')}</option>`;
@@ -4294,7 +4367,7 @@ function summarizeView(ds){
   panels=[fitPanel(z.oc,'Near Voc',c),fitPanel(z.sc,'Near 0 V',c)].filter(Boolean);
   foot+=`<div class="dx-grid">${resistanceBox(t('开路附近 · Rs,app','Near Voc · Rs,app'),z.oc,c)}${resistanceBox(t('短路附近 · Rsh,app','Near 0 V · Rsh,app'),z.sc,c)}</div>`+
   message(t('斜率单位为 mA cm⁻² V⁻¹。局部微分电阻包含其他电学贡献，尤其开路斜率还受二极管影响。可用单二极管拟合交叉检查。','Slopes are in mA cm⁻² V⁻¹. Local resistance includes other contributions, especially the diode response at Voc. Compare with the diode fit.'));
-  empty=t('拟合窗口没有可用点。请检查零点、增大窗口或选择其他扫描。','No points in the fit windows. Check the intercepts, widen the windows or choose another scan.')
+  empty=z.warnings.includes('polarity')?codeText.polarity:t('拟合窗口没有可用点。请检查零点、增大窗口或选择其他扫描。','No points in the fit windows. Check the intercepts, widen the windows or choose another scan.')
  }else if(view==='diode'){
   const f=model(d,true);
   cards=strip(readout('Rs',f.rs,rv),readout('Rsh',f.rsh,rv),readout(t('理想因子 n','Ideality factor n'),f.n),readout('RMSE',f.rmse,ja));
@@ -4310,7 +4383,7 @@ function summarizeView(ds){
  }else if(view==='power'){
   cards=strip(readout('Pmax',m.pmax,pa),readout('Vmp',m.vmp,'V'),readout('Jmp',m.jmp,ja),readout('Rmp',z.rmp,rv));
   const a=z.a,power=[];
-  if(a.length>1){
+  if(m.sign!==null&&a.length>1){
    for(let i=1;i<a.length;i++){
     const [x,y]=a[i-1],[u,v]=a[i],n=Math.max(1,Math.min(60,Math.ceil(700/a.length)));
     for(let k=0;k<n;k++){let w=x+(u-x)*k/n;power.push([w,w*(y+(v-y)*k/n)])}
@@ -4325,7 +4398,7 @@ function summarizeView(ds){
   foot+=message(`V = ${c.bias} V   ·   J = ${number(z.jBias)} ${ja}   ·   P = ${number(z.pBias)} ${pa}`+
    (c.area?`   ·   Rmp = ${number(norm(z.rmp,c))} Ω   ·   Pmax = ${number(m.pmax==null?null:m.pmax*c.area)} mW`:''));
   foot+=message(describe(z.warnings.filter(w=>['bias','band','level'].includes(w))),true);
-  empty=t('需要单次扫描的两个不同电压点。','Need two distinct voltages in a single scan.')
+  empty=m.sign===null&&z.warnings.includes('polarity')?codeText.polarity:t('需要单次扫描的两个不同电压点。','Need two distinct voltages in a single scan.')
  }else if(view==='pair'){
   pick=selector('up',ds.filter(asc),t('升压 ↑','Rising ↑'))+selector('down',ds.filter(desc),t('降压 ↓','Falling ↓'));
   const g=mode()==='pair'?pair():null,u=chosen.up,b=chosen.down;
@@ -4352,7 +4425,7 @@ function summarizeView(ds){
   foot=message(t('图中按所选方式分组，上方显示全部有效扫描的合并统计。缺失值始终排除。','Cards pool valid scans. The plot groups scans as selected. Missing values are always excluded.'));
   if(k.endsWith('App')||modelKeys.includes(k))foot+=message(t('低可信度指局部拟合 R² < 0.90，或模型触及边界、参数约束弱、残差偏大。','Low confidence means a local R² below 0.90 or a model with high residuals, an active bound or weak constraints.')+
    (c.includeFlagged?t(' 当前纳入这些结果。',' Included here.'):t(' 当前排除这些结果。',' Excluded here.')),c.includeFlagged);
-  if(modelKeys.includes(k)&&ds.some(d=>!model(d)))foot+=message(t('部分扫描尚未拟合，请点击「拟合全部勾选曲线」。','Some scans are pending. Choose Fit all selected scans.'),true);
+  if(modelKeys.includes(k)&&ds.some(d=>!model(d)))foot+=message(!paused?t('正在拟合所选曲线，完成后将更新统计。','Fitting selected scans. Statistics will update when complete.'):t('部分扫描尚未拟合，请点击「拟合全部勾选曲线」。','Some scans are pending. Choose Fit all selected scans.'),true);
   empty=t('当前参数没有可用值。请检查拟合诊断和样品选择。','No valid results. Review the diagnostics and scan selection.')
  }
  return {pick,cards,foot,panels,empty,caption}
@@ -4425,8 +4498,8 @@ function files(){
  const d=chosen.focus;
  if(d&&ds.includes(d)&&!['pair','distribution'].includes(mode())){
   const z=details(d),f=model(d),sc=new Set(z.sc.points),oc=new Set(z.oc.points);
-  const pred=(a,v)=>a.slope==null?null:a.intercept+a.slope*v;
-  list.push(['scan.csv',csv([[headers,'V (V)','J normalized (mA/cm²)','P (mW/cm²)','In SC window','Jsc fit (mA/cm²)','In OC window','Joc fit (mA/cm²)','Diode J (mA/cm²)','Residual (mA/cm²)'],...z.a.map((p,i)=>[d.name,p[0],p[1],p[0]*p[1],+sc.has(p),sc.has(p)?pred(z.sc,p[0]):null,+oc.has(p),oc.has(p)?pred(z.oc,p[0]):null,f?.pred[i]?.[1],f?.residuals[i]?.[1]])])])
+  const hasSign=d.m.sign!==null,pred=(a,v)=>a.slope==null?null:a.intercept+a.slope*v;
+  list.push(['scan.csv',csv([[headers,'V (V)',hasSign?'J normalized (mA/cm²)':'J raw (mA/cm²)','P (mW/cm²)','In SC window','Jsc fit (mA/cm²)','In OC window','Joc fit (mA/cm²)','Diode J (mA/cm²)','Residual (mA/cm²)'],...z.a.map((p,i)=>[d.name,p[0],p[1],hasSign?p[0]*p[1]:null,+sc.has(p),sc.has(p)?pred(z.sc,p[0]):null,+oc.has(p),oc.has(p)?pred(z.oc,p[0]):null,f?.pred[i]?.[1],f?.residuals[i]?.[1]])])])
  }
  return list
 }
@@ -4486,10 +4559,12 @@ function render(){
   if(!sizeError&&extra)$('dxDemo').onclick=()=>replaceCurrent(demoPair)
  }
  $('quickSVG').disabled=$('exportBtn').disabled=!plot||!!progress;
- parameterTable(ds)
+ parameterTable(ds);
+ // Project restore and newly selected scans need the same fit policy as navigation.
+ if(view==='distribution'&&modelKeys.includes(c.metric)&&!paused&&!progress&&ds.some(d=>!model(d)))batch()
 }
 function methods(){
- return `<div class="help dx-help"><h3>${t('深入分析 · 输入数据','Advanced analysis · Input')}</h3><p>${t('针对光照下的单次 J–V 扫描。按 V 递增排序，重复电压取平均，电流密度 J（mA/cm²）统一为发电区为正。缺失零点不外推。每组统计以扫描为单位，重复测量不能直接视为独立器件。','Use a single illuminated sweep. Points are sorted by voltage and duplicate voltages averaged. J (mA/cm²) is positive in the generating region. Missing intercepts are never extrapolated. Repeated scans can come from one device. Check independence before comparing groups.')}</p>
+ return `<div class="help dx-help"><h3>${t('深入分析 · 输入数据','Advanced analysis · Input')}</h3><p>${t('针对光照下的单次 J–V 扫描。按 V 递增排序，重复电压取平均，电流密度 J（mA/cm²）统一为发电区为正。缺失零点不外推。未覆盖 0 V 时，须有实测 Voc 或过零区间及其发电侧的数据点，才能判定电流极性。极性不明时保留原始 J，不计算功率和电阻。每组统计以扫描为单位，重复测量不能直接视为独立器件。','Use a single illuminated sweep. Points are sorted by voltage and duplicate voltages averaged. J (mA/cm²) is positive in the generating region. Missing intercepts are never extrapolated. Without 0 V, polarity requires a measured or bracketed Voc and data on its generating side. If polarity is unknown, raw J is retained and power and resistance are withheld. Repeated scans can come from one device. Check independence before comparing groups.')}</p>
  <h3>${modes.resistance}</h3><p>${t('以 0 V 和 Voc 为中心，在分别设置的 ±mV 范围内拟合 J = aV + b。普通最小二乘回归至少需要 3 个不同电压点，实测范围必须覆盖目标。Rsh,app（短路）和 Rs,app（开路）均按 −1000/a 计算，单位 Ω·cm²。除以有效面积（cm²）得到 Ω。','Fit J = aV + b by ordinary least squares around 0 V and Voc, using the specified half-widths in mV. Each window needs at least three distinct voltages spanning the target. Rsh,app at short circuit and Rs,app at open circuit both equal −1000/a in Ω cm². Divide by active area in cm² to obtain Ω.')}</p>
  <p>${t('局部斜率代表微分电阻。开路处二极管的微分电阻会影响 Rs,app。建议改变窗口宽度检查稳定性。斜率近零、非负或双侧 95% Student t 置信区间含零时不报阻值。标准误假设各点误差独立、同方差，不能代替多器件测量。','These are differential resistances. The diode contribution at open circuit affects Rs,app. Vary the window to check sensitivity. Nonnegative or nearly flat slopes and slopes whose two-sided 95% Student t interval includes zero yield no resistance. Slope SE assumes independent, constant-variance errors. It does not quantify device-to-device spread.')}</p>
  <h3>${modes.diode}</h3><p class="dx-equation">U = V + J Rs / 1000<br>J = Jph − J0 [exp(qU / (n N kB T)) − 1] − 1000 U / Rsh</p>
