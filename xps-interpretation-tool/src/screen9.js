@@ -170,6 +170,8 @@ function independentReferences12(votes,excluded=[]){
     left.refs.every(([orb])=>right.refs.every(([other])=>other!==orb))));
 }
 function rawAxisVotes12(t,s,scans){
+  // Peers on the original energy scale cannot validate a separately shifted trace.
+  if(!s||!sameAcquisition109(s,s))return [];
   return scans.flatMap((scan,block)=>{
     const peak=scan.trace.peaks[0];
     if(scan===s||!sameAcquisition109(scan,s)||scan.cfg.mode!=='narrow'||!(scan.trace.area>0)||

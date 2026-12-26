@@ -21,13 +21,14 @@ function restoreSeries(v){
   const o=freshSeries();if(v==null)return o;
   function bad(){throw Error('Invalid series settings in project. ');}
   const key=g=>typeof g==='string'&&/^[CS]:./.test(g)&&g.length<=502;
+  if([v.notes,v.tracks].some(q=>q!=null&&(typeof q!=='object'||Array.isArray(q))))bad();
   if(!Array.isArray(v.order)||!v.order.every(key)||v.orb&&!orbitals.includes(v.orb))bad();
   o.enabled=!!v.enabled;o.order=v.order;o.orb=v.orb||'';
   for(const [g,n] of Object.entries(v.notes||{})){
     if(!key(g)||typeof n!=='string'||n.length>1000)bad();o.notes[g]=n;
   }
   for(const [orb,t] of Object.entries(v.tracks||{})){
-    if(!orbitals.includes(orb)||!key(t.ref)||![t.lo,t.hi,t.be,t.w].every(n=>n===null||Number.isFinite(n))||
+    if(!t||typeof t!=='object'||Array.isArray(t)||!orbitals.includes(orb)||!key(t.ref)||![t.lo,t.hi,t.be,t.w].every(n=>n===null||Number.isFinite(n))||
       (t.lo==null)!==(t.hi==null)||t.lo!=null&&t.lo>=t.hi||[t.be,t.w].some(n=>n!=null&&n<=0)||typeof t.confirmed!=='string')bad();
     o.tracks[orb]={ref:t.ref,lo:t.lo,hi:t.hi,be:t.be,w:t.w,confirmed:t.confirmed};
   }
@@ -70,6 +71,7 @@ function augerPair(s,p){
   if(ke<lo||ke>hi)return {issue:'Cross-check '+label+' kinetic energy coordinates'};
   return {ke,alpha:ke+p.e};
 }
+const seriesAnchorNote='Peak may be an energy reference; position constrained';
 function seriesRow(g,orb,c){
   const regions=files.filter(s=>groupKey(s)===g&&seriesCore(s)&&s.cfg.orb===orb);
   if(regions.length!==1)return {g,block:regions.length?'Multiple regions for the same orbital. Assign groups.':'Missing independent narrow spectrum'};
@@ -82,8 +84,9 @@ function seriesRow(g,orb,c){
   if(block)return {g,s,block};
   if(!sourceAllows(photonEnergy(s),p.e))return {g,s,block:'inaccessible under the current source'};
   const why=quality(s,p,orb);
+  if(t.rescued)why.push('fallback background, use for peak location only');
   const anchored=s.cal&&Math.abs(p.e-s.cal.target)<=Math.max(.05,t.step);
-  if(anchored)why.push('Peak may be an energy reference; position constrained');
+  if(anchored)why.push(seriesAnchorNote);
   if(s.cfg.resolution&&t.step>s.cfg.resolution/2)why.push('Insufficient sampling within instrument bandwidth');
   const altBg=s.trace.actualBg==='linear'?'shirley':'linear';
   const alt=background(t.x,t.y,altBg);
@@ -97,7 +100,7 @@ function seriesRow(g,orb,c){
   if(t.comparison.change!=null&&Math.abs(t.comparison.change)>20)why.push('Integral sensitive to background');
   const aug=augerPair(s,p);
   if(aug?.issue)why.push(aug.issue);
-  const extras=t.peaks.filter(q=>q!==p&&!weakReason(s,q));
+  const extras=t.peaks.filter(q=>q!==p&&!weakReason(s,q)&&sourceAllows(photonEnergy(s),q.e));
   return {g,s,p,why,extras,aug,altPeak,altBg,anchored};
 }
 function extraChanges(a,b){
@@ -141,11 +144,12 @@ function seriesTrack(orb){
       delete r.de;delete r.dw;delete r.da;delete r.dalpha;r.status='No common main-peak window; comparison suspended';continue;
     }
     r.changes=extraChanges(r,base);
-    r.why.push(...base.why.map(n=>'Baseline sample'+n));
+    r.why.push(...base.why.map(n=>'Baseline sample · '+n));
     const m=a.data.meta,n=b.data.meta;
-    if(m&&n&&(!m.pass||!n.pass))r.why.push('Incomplete pass energy records');
+    if((m||n)&&(!m?.pass||!n?.pass))r.why.push('Incomplete pass energy records');
     if(m?.pass&&n?.pass&&Math.abs(m.pass-n.pass)>.01)r.why.push('Different pass energies');
-    if(Math.abs((m?.photon??a.cfg.hv??0)-(n?.photon??b.cfg.hv??0))>.1||a.cfg.source!==b.cfg.source)r.why.push('Different excitation conditions');
+    if((photonEnergy(a)>0)!==(photonEnergy(b)>0))r.why.push('photon energy missing for one spectrum, verify excitation conditions');
+    else if(Math.abs((photonEnergy(a)??0)-(photonEnergy(b)??0))>.1||a.cfg.source!==b.cfg.source)r.why.push('Different excitation conditions');
     if(a.cfg.resolution!==b.cfg.resolution||Math.abs(a.trace.step-b.trace.step)>.05*Math.min(a.trace.step,b.trace.step))r.why.push('Different resolutions or steps');
     if(a.trace.actualBg!==b.trace.actualBg||a.cfg.useTransmission!==b.cfg.useTransmission||a.cfg.distance!==b.cfg.distance||a.cfg.prom!==b.cfg.prom)r.why.push('Different backgrounds or detection rules');
     if(a.cfg.ap!==b.cfg.ap)r.why.push('Pressure conditions changed; check gas phase, scattering and potential');
@@ -159,9 +163,10 @@ function seriesTrack(orb){
     const l=branches(r),h=branches(base);
     if(l.size&&h.size&&![...l].some(v=>h.has(v)))r.why.push('Different spin branches may have been selected');
     const ok=confirmed&&!r.why.length;
-    r.flagE=ok&&c.be!=null&&Math.abs(r.de)>c.be;
-    r.flagW=ok&&c.w!=null&&Math.abs(r.dw)>c.w;
-    r.status=!ok?'Descriptive only':(r.flagE||r.flagW)?'Exceeds cross-check threshold · '+[r.flagE?'Peak position':'',r.flagW?'Width':''].filter(Boolean).join(' '):
+    r.shapeOK=confirmed&&r.why.every(q=>q===seriesAnchorNote||q==='Baseline sample · '+seriesAnchorNote);
+    r.flagE=ok&&c.be!=null&&Math.abs(r.de)>c.be+1e-9;
+    r.flagW=r.shapeOK&&c.w!=null&&Math.abs(r.dw)>c.w+1e-9;
+    r.status=!ok&&r.shapeOK?'Position constrained · '+(r.flagW?'width change exceeds threshold':c.w?'width change within threshold':'width threshold missing'):!ok?'Descriptive only':(r.flagE||r.flagW)?'Exceeds cross-check threshold · '+[r.flagE?'Peak position':'',r.flagW?'Width':''].filter(Boolean).join(' '):
       c.be&&c.w?'Neither exceeds threshold':c.be||c.w?'No configured threshold exceeded':'No threshold set';
   }
   return {orb,c,rows,base,confirmed};
@@ -178,11 +183,14 @@ function seriesMeaning(t,r){
   if(change.added.length)parts.push('New candidate '+peakNumbers(change.added)+' eV. ');
   if(change.lost.length)parts.push('Previous '+peakNumbers(change.lost)+' eV position no longer paired. ');
   if(r.anchored||base.anchored)parts.push('Calibration constrains reference-peak shifts. Do not infer charge transfer independently from them. ');
-  else if(r.flagE||Math.abs(r.de)>=.5){
+  else if(r.flagE&&Math.abs(r.de)>Math.max(r.s.trace.step,base.s.trace.step)+1e-9){
     parts.push(r.de>0?'The main peak shifts to higher BE. Possible causes include lower local electron density, weaker final-state screening or positive charging. ':'The main peak shifts to lower BE. Possible causes include electron enrichment, stronger final-state screening or reduced charging. ');
   }
-  if(r.flagW||Math.abs(r.dw)>=.3)parts.push(r.dw>0?'The envelope broadens. Test overlapping coordination environments, unresolved multiplets or differential charging. ':'The envelope narrows. Test reduced overlap, more uniform charging or a change in instrumental resolution. ');
-  if(Math.abs(r.da)>.12)parts.push('Half-width asymmetry shifts toward the '+(r.da>0?'higher':'lower')+' BE side. Check neighboring peaks, energy loss tails and background. ');
+  else if(Math.abs(r.de)<=Math.max(r.s.trace.step,base.s.trace.step)+1e-9)parts.push('The shift does not exceed the coarser sampling step. Its direction alone cannot establish a mechanism.');
+  else if(t.c.be!=null&&Math.abs(r.de)<=t.c.be)parts.push('The shift does not exceed the review threshold. Its direction alone does not support a chemical interpretation.');
+  else if(Math.abs(r.de)>=Math.max(r.s.trace.step,base.s.trace.step))parts.push('The peak difference is descriptive only. Check energy referencing, branch correspondence and the shift threshold first.');
+  if(r.flagW)parts.push(r.dw>0?'The envelope broadens. Test overlapping coordination environments, unresolved multiplets or differential charging. ':'The envelope narrows. Test reduced overlap, more uniform charging or a change in instrumental resolution. ');
+  if(r.shapeOK&&Math.abs(r.da)>.12)parts.push('Half-width asymmetry shifts toward the '+(r.da>0?'higher':'lower')+' BE side. Check neighboring peaks, energy loss tails and background. ');
   const sat=r.extras.filter(q=>q.e-r.p.e>5&&q.e-r.p.e<11.5);
   if(orb==='Cu 2p'&&r.p.e>929&&r.p.e<937){
     if(sat.length)parts.push('High-BE side: '+peakNumbers(sat)+' eV structure is consistent with Cu(II) charge-transfer shake-up. Cu(0) and Cu(II) α′ can overlap. Inspect main lines and loss spectra together. ');
@@ -201,7 +209,7 @@ function seriesMeaning(t,r){
   if(orb==='Pd 3d')parts.push('Oxygen coordination and metallic screening can both affect the main peak. Compare branch spacings and check asymmetric tails and X-ray-induced reduction. ');
   if(orb==='O 1s')parts.push('Distinguish lattice oxygen, hydroxyl, adsorbates and gas-phase O₂. A high-BE shoulder alone cannot quantify oxygen vacancies. ');
   if(!parts.length)parts.push('Numerical differences only. Use repeat scans under identical conditions to estimate resolvable changes. ');
-  return parts.join('');
+  return parts.map(part=>part.trim()).join(' ');
 }
 
 function seriesPlot(t){
@@ -296,7 +304,7 @@ function seriesCSV(){
 function seriesPanel(s){
   const keys=sampleGroups(),orbs=seriesOrbs();
   const orb=orbs.includes(series.orb)?series.orb:seriesTracks()[0]?.orb||orbs[0];
-  let out='<div class="titleRow"><h3>Series comparison · '+keys.length+' samples</h3><div class="inline"><button id="seriesExport">Export differences CSV</button><button id="seriesReport">Preview report</button></div></div>'+
+  let out='<div class="titleRow"><h3>Series comparison · '+keys.length+(keys.length===1?' sample':' samples')+'</h3><div class="inline"><button id="showComparison" class="primary">Compare spectra and differences</button><button id="seriesExport">Export differences CSV</button><button id="seriesReport">Preview report</button></div></div>'+
     para('At import choose “New series” or “Add new samples to series”. Use “Add to current sample” for additional narrow spectra of the same sample. Verify grouping and order below. The report lists all common orbitals. ','mini');
   out+=table(['Order','Name and conditions','Imported regions'],keys.map((g,i)=>'<tr><td>S'+(i+1)+' <button data-up="'+i+'" '+(!i?'disabled':'')+' aria-label="Move earlier">↑</button> <button data-down="'+i+'" '+(i===keys.length-1?'disabled':'')+' aria-label="Move later">↓</button></td><td><b>'+html(groupLabel(g))+'</b><br><input class="stateNote" maxlength="1000" id="state'+i+'" placeholder="Conditions, composition or treatment" value="'+html(series.notes[g]||'')+'"></td><td>'+files.filter(f=>groupKey(f)===g).map(f=>'<button data-pick="'+files.indexOf(f)+'">'+html(f.data.meta?.auger?f.data.label:f.cfg.mode==='survey'?'survey spectrum':displayedModelOrb(f)||(f.cfg.guessed?blockedPresetLabel:'Undetermined'))+'</button>').join(' ')+'</td></tr>'));
   out+='<div class="inline"><button id="saveStates">Save conditions</button><button id="useForSeries">Move current region to </button><input id="moveName" maxlength="480" list="knownGroups" value="'+html(s.group)+'"><datalist id="knownGroups">'+keys.filter(g=>g.slice(0,2)===groupKey(s).slice(0,2)).map(g=>'<option value="'+html(g.slice(2))+'"></option>').join('')+'</datalist></div>'+para('Click a region to select its spectrum. Enter an existing name to merge groups or a new name to split one out. Check existing quantification and watched peaks after regrouping. ','mini');
@@ -324,6 +332,7 @@ function seriesClick(el){
     if(!name)throw Error('Enter the target sample name. ');
     if(name!==s.group){s.group=name;s.quant=false;s.rsf=null;invalidateSeries();}
   }
+  if(el.id==='showComparison')return cmpOpen();
   if(el.id==='seriesExport')return seriesCSV();
   if(el.id==='seriesReport')return openReport();
   if(el.id==='trackReset')delete series.tracks[$('trackOrb').value];
@@ -336,6 +345,9 @@ function seriesClick(el){
   render();
 }
 function setupSeries(){
+  for(const event of ['input','change'])$('panel').addEventListener(event,e=>{
+    if(tab==='series'&&['trackLo','trackHi','trackRef'].includes(e.target.id)&&$('trackOK'))$('trackOK').checked=false;
+  });
   $('seriesBtn').onclick=()=>{tab='series';adding=false;render();};
   $('exportSeries').onclick=()=>attempt(seriesCSV);
   $('panel').addEventListener('change',e=>{

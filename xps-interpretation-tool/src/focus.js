@@ -10,10 +10,14 @@ const studyFields=['Name','Control','Known','Possible','Elements','Likely','Matr
 const splitTags=v=>v.split(/[\s,，;；、/]+/).filter(Boolean);
 const symbol=orb=>orb.split(' ')[0];
 const elemList='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+// Recognize the closed-choice labels stored in Chinese projects.
+const originalStudyLabels={"Matrix": ["\u672a\u6307\u5b9a", "\u6c27\u5316\u7269 / \u9676\u74f7", "\u91d1\u5c5e / \u5408\u91d1", "\u805a\u5408\u7269 / \u6709\u673a\u7269", "\u78b3\u6750\u6599", "\u786b\u5316\u7269", "\u77ff\u7269 / \u76d0", "\u534a\u5bfc\u4f53 / \u5f02\u8d28\u7ed3", "\u8d1f\u8f7d\u578b\u50ac\u5316\u5242"], "Electrical": ["\u672a\u77e5", "\u5bfc\u4f53", "\u534a\u5bfc\u4f53", "\u7edd\u7f18\u4f53 / \u6df7\u5408\u5bfc\u7535\u6027"], "Process": ["\u672a\u6307\u5b9a", "\u7a7a\u6c14\u66b4\u9732 / \u5438\u9644", "\u9000\u706b / \u52a0\u70ed", "\u6c27\u5316\u5904\u7406", "\u8fd8\u539f\u5904\u7406", "\u79bb\u5b50\u6e85\u5c04", "\u53cd\u5e94\u6c14\u6c1b / \u539f\u4f4d", "\u5149\u7167 / \u957f\u65f6\u95f4\u91c7\u96c6"]};
 function normalizeStudy(input={}){
   const obj={};
   for(const field of studyFields){
     let v=input[field]??groups[field]?.[0]??'';
+    const originalIndex=originalStudyLabels[field]?.indexOf(v)??-1;
+    if(originalIndex>=0)v=groups[field][originalIndex];
     if(typeof v!=='string'||v.length>2000||groups[field]&&!groups[field].includes(v))throw Error('Invalid sample field. Check '+field);
     obj[field]=v.trim();
   }
@@ -95,7 +99,7 @@ function matchControl(f){
 }
 function comparisonSettings(s){
   const c=s.cfg;
-  return JSON.stringify([groupKey(s),c.shift,c.bg,c.resolution,c.mode,c.ap,c.source,c.orb,!!s.cropped,c.low,c.high,c.mix,c.free,c.equalW,c.useTransmission,!!s.cal,!!s.band,c.noise||null,s.result?.rows.map(r=>[!!r.tail,!!r.fixE,!!r.fixW,!!r.locked])]);
+  return JSON.stringify([groupKey(s),c.shift,c.bg,c.resolution,c.mode,c.ap,c.source,c.orb,photonEnergy(s)??null,c.prom,c.distance,c.tol,!!s.cropped,c.low,c.high,c.mix,c.free,c.equalW,c.useTransmission,!!s.cal,!!s.band,c.noise||null,s.result?.rows.map(r=>[!!r.tail,!!r.fixE,!!r.fixW,!!r.locked])]);
 }
 function compareOne(f){
   const s=files.find(x=>x.id===f.id&&!x.control);
@@ -132,7 +136,9 @@ function compareOne(f){
     if(c.cfg.ap!==s.cfg.ap)r.why.push('Gas-phase conditions differ. Check energy references first.');
     if(!!s.data.demo!==!!c.data.demo)r.why.push('Measured and simulated data cannot establish differences');
     const a=s.data.meta,b=c.data.meta;
-    if(a&&b&&Math.abs(a.photon-b.photon)>1)r.why.push('Excitation energies differ. Check probing depth and Auger interference.');
+    const hv=photonEnergy(s),hv0=photonEnergy(c);
+    if(hv>0&&hv0>0&&Math.abs(hv-hv0)>1)r.why.push('Excitation energies differ. Check probing depth and Auger interference.');
+    else if((hv>0)!==(hv0>0))r.why.push('photon energy missing for one spectrum, verify excitation conditions');
     if(a&&b&&a.pass!==b.pass||s.cfg.resolution!==c.cfg.resolution||s.cfg.source!==c.cfg.source)r.widthWhy.push('Pass energy, source setting or instrumental broadening differs');
     if(s.trace.actualBg!==c.trace.actualBg||s.cfg.useTransmission!==c.cfg.useTransmission||s.cfg.equalW!==c.cfg.equalW||p.fitted&&(s.cfg.mix!==c.cfg.mix||s.cfg.free!==c.cfg.free||s.result.rows.length!==c.result?.rows.length||p.split!==q.split||p.split&&p.ratio!==q.ratio))r.widthWhy.push('Background or component model differs');
     if(Math.max(s.trace.step,c.trace.step)>1.5*Math.min(s.trace.step,c.trace.step))r.widthWhy.push('Sampling steps differ substantially');
@@ -368,7 +374,7 @@ function targetList(){
       const observed=points.filter(p=>!p.manual&&p.hits.some(h=>h.orb===orb));
       const blocked=(covered.length?covered:refs).every(l=>!sourceAllows(hv,l.be))||
         (covered.length&&points.some(p=>!sourceAllows(hv,p.e)&&covered.some(l=>Math.abs(l.be-p.e)<=s.cfg.tol))&&!observed.length);
-      const status=blocked?'inaccessible under the current source':!(hv>0)?'Unknown source; acquisition conditions unverified':covered.length?'Accessible under source':'Reference interval not covered';
+      const status=blocked?'inaccessible under the current source':!(hv>0)?'Unknown source; acquisition conditions unverified'+(covered.length?'':' · Reference interval not covered'):covered.length?'Accessible under source':'Reference interval not covered';
       const text=observed.map(p=>fmt(p.e,2)+(p.fitted?' Model':' Apex')+' ('+
         (p.recommended[0]?.orb===orb?candidateText11(p.recommended[0]):'Position match only')+')').join(', ');
       return '<tr><td>'+html(orb)+'</td><td>'+html(windowLabel(s))+'</td><td>'+html(blocked?'—':text||'—')+'</td><td>'+status+'</td></tr>';

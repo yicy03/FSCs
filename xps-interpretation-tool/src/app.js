@@ -131,7 +131,7 @@ function switchFile(i){
 }
 function loadDemo(){
   jointState=null;
-  study=normalizeStudy();watch=[];series=freshSeries();
+  study=normalizeStudy();watch=[];series=freshSeries();comparison=null;
   files=demoData().map(create);
   switchFile(0);
 }
@@ -389,7 +389,7 @@ function fitPanel(s){
   });
   const modelOrb=displayedModelOrb(s);
   const preset=anchors.filter(a=>a[0]===c.orb&&a[2]>0).map(a=>[a[2]+'',(modelOrb?a[3]+' · ':'')+a[2]+' eV']);
-  return '<div class="titleRow"><h3>'+(f?'Fit results':'Component starting values')+' · '+rows.length+' Group</h3><div class="inline"><button id="addRow">+ Add component</button><button class="primary" id="solve">Run fit</button></div></div>'+
+  return '<div class="titleRow"><h3>'+(f?'Fit results':'Component starting values')+' · '+rows.length+(rows.length===1?' component':' components')+'</h3><div class="inline"><button id="addRow">+ Add component</button><button class="primary" id="solve">Run fit</button></div></div>'+
     (editor.length?'<div class="fitgrid">'+table(['Component','Main peak / eV','Peak width / eV',...(c.free?['Partner width / eV']:[]),'Splitting Δ / eV','Low/high area ratio','High-BE tail','Lock position','Lock width','Lock all','Area','Fraction %',''],editor)+'</div>':'<p class="notice">Select components on the plot or enter starting values, then run the fit.</p>')+
     (seriesCore(s)?'<div class="inline"><button id="trialModels">Compare line shapes</button><small>Compare symmetric, tailed and independent-width doublet models on the same data</small></div>'+previewTable(s):'')+
     modelOptions(s)+modelSummary(f)+noisePanel(s)+evidenceBlock(s)+
@@ -603,7 +603,7 @@ $('panel').onchange=({target:el})=>attempt(()=>{
     if(d.field==='split'||el.type==='checkbox')render();
     else {
       const heading=$('panel').querySelector('h3');
-      if(heading)heading.textContent='Component starting values · '+s.initial.length+' Group';
+      if(heading)heading.textContent='Component starting values · '+s.initial.length+(s.initial.length===1?' component':' components');
       for(const row of $('panel').querySelectorAll('.fitgrid tbody tr')){
         row.children[row.children.length-3].textContent='—';
         row.children[row.children.length-2].textContent='—';
@@ -738,7 +738,9 @@ $('removeFile').onclick=()=>{
   if(files.length<=1)return;
   if(!current().control&&files.filter(s=>!s.control).length===1){tell('Retain the last sample spectrum or import a new sample. ');return;}
   if(!window.confirm('Remove '+current().data.name+' and its annotations from the project?'))return;
-  files.splice(active,1);
+  const removed=files[active].id;
+  if(comparison?.ids.includes(removed))comparison=null;
+  files.splice(active,1);invalidateSeries();
   switchFile(Math.min(active,files.length-1));
 };
 $('importBtn').onclick=()=>{
@@ -794,14 +796,15 @@ async function ingest(input){
     if(append&&files.some(s=>s.data.demo))throw Error('Import measured data as a new sample first. Do not mix measured and simulated data. ');
     if(!append){if(!current().data.demo||current().data.exercise)study=normalizeStudy();watch=[];}
     jointState=null;files=append?[...files,...next]:next;
-    if(!append)series=freshSeries();else invalidateSeries();
+    if(!append){series=freshSeries();comparison=null;}else invalidateSeries();
     if(sampleGroups().filter(g=>g.startsWith('S:')).length>1)series.enabled=true;
     $('pasted').value='';
     $('importDialog').close();switchFile(start);
     if(sampleGroups().length>1&&['series','more','new'].includes(action)){tab='series';render();}
+    if(cmpImportPending){cmpImportPending=false;cmpAfterImport(start,append);}
   }catch(e){$('importError').textContent=e.message;}
 }
-$('importDialog').addEventListener('close',()=>{readVersion++;});
+$('importDialog').addEventListener('close',()=>{readVersion++;cmpImportPending=false;});
 $('upload').onchange=e=>{
   const input=Array.from(e.target.files);e.target.value='';ingest(input);
 };
@@ -821,14 +824,14 @@ function save(text,type,filename){
   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-function csv(name,rows){
+function csv(name,rows,prefix){
   function cell(v){
     if(v==null)return '';
     if(typeof v==='number')return String(v);
     const safe=/^\s*[=+@-]/.test(v)?"'"+v:String(v);
     return '"'+safe.replace(/"/g,'""')+'"';
   }
-  save('\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8',(sampleGroups().length>1?groupTag(groupKey(current()))+'-':'')+current().data.name+'-'+name+'.csv');
+  save('\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8',(prefix??((sampleGroups().length>1?groupTag(groupKey(current()))+'-':'')+current().data.name))+'-'+name+'.csv');
 }
 $('exportJoint').onclick=()=>{$('exportDialog').close();$('jointBtn').onclick();$('jOutput')?.scrollIntoView?.();};
 $('exportBtn').onclick=()=>{
@@ -897,7 +900,7 @@ $('svgBtn').onclick=$('exportFig').onclick=()=>{
   save(figure.outerHTML,'image/svg+xml;charset=utf-8',current().data.name+'.svg');
 };
 function projectText(){
-  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
+  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,comparison:comparison||undefined,study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
     ({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,scale,trans,gasOK,windows:band?.limits??null,fitted:!!result}))});
 }
 function restore(text){
@@ -941,12 +944,16 @@ function restore(text){
   });
   if(!next.some(s=>!s.control))throw Error('The project needs at least one sample spectrum. ');
   const nextJoint=['XPS-local-6','XPS-local-7','XPS-local-8','XPS-local-9'].includes(doc.format)&&doc.joint?jointRestore(doc.joint,next):null;
-  series=restoreSeries(doc.series);jointState=nextJoint;
+  const nextCmp=doc.comparison==null?null:cmpRead(doc.comparison,next);
+  series=restoreSeries(doc.series);jointState=nextJoint;comparison=nextCmp;
   study=nextStudy;watch=nextWatch;
   nextId=Math.max(...next.map(s=>s.id),...watch.map(f=>f.id),...watch.map(f=>f.ref||0))+1;
   files=next;switchFile(doc.active);if(nextJoint){tab='joint';render();}else if(series.enabled&&sampleGroups().length>1){tab='series';render();}else if(current().band){tab='band';render();}
 }
-$('saveProject').onclick=()=>save(projectText(),'application/json','XPS-project.json');
+$('saveProject').onclick=()=>{
+  try{save(projectText(),'application/json','XPS-project.json');}
+  catch(err){window.alert('Could not save the project. '+err.message);}
+};
 $('openProject').onclick=()=>$('project').click();
 $('project').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
@@ -960,7 +967,7 @@ $('project').onchange=async e=>{
   }catch(err){$('importError').textContent=err.message;}
 };
 $('reviewLinks').innerHTML=refIndex;
-setupSeries();
+setupSeries();setupCompare12();
 setupFocus();
 $('demoBtn').onclick=()=>{$('importDialog').close();loadDemo();};
 loadDemo();

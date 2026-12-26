@@ -70,7 +70,10 @@ function jCompute(plan,list=files){
 function jointSave(){
   if(!jAvailable())return null;
   const {orb,rows,o,result}=jointState;
-  return {orb,rows,o,fitted:!!result,checked:!!result?.checks};
+  const doc={orb,rows,o,fitted:!!result,checked:!!result?.checks};
+  // Keep unfinished input from creating a project that cannot be reopened.
+  jointRestore({...doc,fitted:false},files);
+  return doc;
 }
 function jointRestore(doc,list){
   const bad=()=>{throw Error('Joint fit parameters in the project are incomplete or invalid. ');};
@@ -78,19 +81,19 @@ function jointRestore(doc,list){
   if(!Array.isArray(doc.rows)||!allowed.length||doc.rows.length!==allowed.length||typeof doc.fitted!=='boolean'||!doc.o)bad();
   const o={};
   for(const k of Object.keys(jDefault)){
-    const v=doc.o[k]===undefined&&['starts','K','lossBase','threshold'].includes(k)?jDefault[k]:doc.o[k];if(typeof jDefault[k]==='number'?v!==null&&!Number.isFinite(v):typeof v!=='string'||v.length>30)bad();
+    const v=doc.o[k]===undefined&&['starts','K','lossBase','threshold'].includes(k)?jDefault[k]:doc.o[k];if(typeof jDefault[k]==='number'?!Number.isFinite(v):typeof v!=='string'||v.length>30)bad();
     o[k]=v;
   }
   function subset(obj,keys){
     const row={};
-    for(const k of keys){if(obj[k]!==null&&!Number.isFinite(obj[k]))bad();row[k]=obj[k];}
+    for(const k of keys){if(!(obj[k]===null&&(k==='noise'||k==='Gi'))&&!Number.isFinite(obj[k]))bad();row[k]=obj[k];}
     return row;
   }
   const rows=doc.rows.map((r,i)=>{
-    if(!r||r.id!==allowed[i].id||typeof r.use!=='boolean'||!Array.isArray(r.terms)||!r.terms.length||r.terms.length>8)bad();
+    if(!r||r.id!==allowed[i].id||typeof r.use!=='boolean'||!Array.isArray(r.terms)||!r.terms.length||r.terms.length>8||r.terms.some(t=>!t||typeof t!=='object'))bad();
     return {id:r.id,use:r.use,...subset({K:.025,...r},['G','B','C','K','noise']),terms:r.terms.map((t,j)=>({tieG:j>0&&t.tieG===true,extra:j>0&&t.extra===true,...subset({Gi:null,...t},['Gi']),lockSplit:t.lockSplit===true,lockAlpha:t.lockAlpha===true,...subset(t,['e','g','g2','a','split','ratio'])}))};
   });
-  if(!['edge','raw'].includes(o.lossBase))bad();
+  if(!jModesValid(o))bad();
   const plan={stamp:jStamp(list),orb:doc.orb,rows,o,result:null};
   if(doc.fitted){jCompute(plan,list);if(doc.checked===true)jSensitivity(plan,list);}
   return plan;
@@ -281,7 +284,7 @@ function jointExport(key,plan){
     ['Start index','Converged','Initial objective','Final objective','Iterations','Free center value'],
     ...r.trials.map(t=>[t.id,t.ok?'Yes':'No',t.initial,t.loss,t.iter,...t.centers]),
     ...sel.map((v,i)=>['Spectrum '+(i+1),jLabel(files.find(f=>f.id===v.id))]),...r.warnings.map(t=>['Caution',t]),
-    ...(r.checks?[['Comparison model','Spectrum','ΔE₀','New apex','New between-spectrum difference','R2','DW','ΔBIC','ΔAICc','Check'],...r.checks.map(p=>[p.name,p.i+1,p.delta,p.apex,p.shift,p.r2,p.dw,p.bic,p.aicc,p.flag])]:[]),
+    ...(r.checks?[['Comparison model','Spectrum','ΔE₀','New apex','New between-spectrum difference','R2','DW','ΔBIC','ΔAICc','Check'],...r.checks.map(p=>[p.name,p.i<0?'—':p.i+1,p.delta,p.apex,p.shift,p.r2,p.dw,p.bic,p.aicc,p.flag])]:[]),
     ...(r.windowTest&&!r.windowTest.error?[['Local window lower bound','Upper bound','Points','Center','Center difference','Splitting difference','DW','Converged'],[r.windowTest.low,r.windowTest.high,r.windowTest.n,r.windowTest.e,r.windowTest.delta,r.windowTest.dsplit,r.windowTest.dw,r.windowTest.ok?'Yes':'No']]:[]),
     ['Parameter','Starting value','Estimate','Standard error','95% lower bound','95% upper bound','Status'],
     ...r.stats.map(p=>[p.label,p.start,p.value,p.se,p.lower,p.upper,p.bound?'At bound':jModeText[p.mode]]),

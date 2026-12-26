@@ -244,6 +244,42 @@ aside .switch{background:#434046}aside .switch button{color:#fff;white-space:nor
 aside .primary{color:white}aside .settings button{white-space:normal}
 button[id="removeFile"]{white-space:normal}
 @media(max-width:600px){.header .actions{justify-content:center}.contextLine button{white-space:normal}.samples{flex-wrap:wrap}#files{min-width:120px}.bandBox{display:block}}
+
+#compareDialog{width:min(1320px,97vw);max-width:none;max-height:94vh;padding:24px;overflow:auto}
+#compareDialog h2{margin:0 16px 0 0}
+.cmpTop,.cmpTabs,.cmpSave,.cmpLegend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cmpTop{padding-right:32px;margin-bottom:10px}
+.cmpGrid{display:grid;grid-template-columns:minmax(0,1fr) 334px;gap:18px}
+.cmpGrid aside{min-width:0;background:#faf8fd;border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start}
+.cmpGrid aside h3{margin:0}
+.cmpGrid aside label{display:block;margin:9px 0}
+.cmpGrid input[type=number],.cmpGrid select{display:block;min-width:0;width:100%}
+.cmpMain{min-width:0;overflow-wrap:anywhere}
+.cmpMain .cmpResult table{min-width:700px;font-size:13px}
+.cmpMain .cmpResult td:last-child{white-space:normal;min-width:210px;line-height:1.65}
+.cmpMain .cmpResult h3{margin:16px 0 8px}
+.cmpGrid label.cmpLayer{display:flex;align-items:flex-start;gap:7px;line-height:1.5;overflow-wrap:anywhere;font-size:13px}
+.cmpLayer input{flex:none;margin-top:2px}
+.cmpLayer small{display:block;color:var(--muted)}
+#cmpLayers{max-height:220px;overflow:auto;border-block:1px solid var(--line)}
+.cmpTabs button[aria-pressed=true],#compareBtn{background:var(--thu);color:white;border-color:var(--thu)}
+.cmpTwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 9px}
+#cmpError{color:#9b3708;font-weight:550}
+#cmpError:empty{display:none}
+.cmpLegend{font-size:13px}
+.cmpSave{margin:10px 0}
+@media(max-width:900px){.cmpGrid{grid-template-columns:minmax(0,1fr)}.cmpGrid aside{grid-row:1}.cmpGrid aside #cmpLayers{max-height:145px}#compareDialog{padding:12px}.cmpMain .scroll{max-width:100%}}
+.cmpGrid aside .inline{flex-wrap:wrap}
+.cmpTwo label{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+.cmpTwo input,.cmpTwo select{margin-top:4px}
+.cmpGrid aside .cmpTwo label{display:flex}
+.cmpGrid aside .cmpLayer small{color:#596378}
+.cmpGrid aside .mini{line-height:1.45}
+.cmpGrid aside .cmpLayer input{flex:none}
+.cmpGrid .cmpMain .cmpResult td:last-child{white-space:normal;min-width:245px}
+.cmpGrid aside #cmpLayers span{min-width:0}
+#compareDialog .cmpTop button{white-space:normal}
+@media(max-width:450px){.cmpGrid aside{padding:10px}.cmpGrid .cmpTwo{grid-template-columns:minmax(0,1fr)}.cmpGrid aside .cmpTwo label{margin:3px 0}}
 </style>
 </head>
 <body>
@@ -251,7 +287,7 @@ button[id="removeFile"]{white-space:normal}
   <h1 class="ts-name">XPS Interpretation</h1>
   <div class="sub-title">Photoelectron Spectroscopy · Workbench</div>
   <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
-  <div class="version">11.4.1</div>
+  <div class="version">12.0</div>
   <div class="actions"><button class="bare" id="infoBtn">Method & reference library</button><button id="reportBtn">Analysis report</button><button id="exportBtn">Export results ↓</button><button class="primary" id="importBtn">+ Import spectra</button></div>
 </div></header>
 <main class="wrap">
@@ -259,7 +295,7 @@ button[id="removeFile"]{white-space:normal}
     <span id="source" class="tag"></span><div id="files" role="group" aria-label="Spectra for the current sample"></div>
     <button id="removeFile" class="bare">Remove current spectrum</button>
   </div>
-  <section class="contextLine"><button id="studyBtn">Sample information</button><span id="studyStrip"></span><button id="jointBtn">Joint fit</button><button id="seriesBtn">Series comparison</button><button id="watchBtn">Watched peaks</button></section>
+  <section class="contextLine"><button id="studyBtn">Sample information</button><span id="studyStrip"></span><button id="jointBtn">Joint fit</button><button id="compareBtn">Compare spectra</button><button id="seriesBtn">Series comparison</button><button id="watchBtn">Watched peaks</button></section>
   <div id="message" hidden role="alert"></div>
   <div class="layout">
    <section class="work">
@@ -310,6 +346,11 @@ button[id="removeFile"]{white-space:normal}
   </div>
   <footer><span>Local processing · data stay on this page</span><span id="libraryInfo"></span></footer>
 </main>
+<dialog id="compareDialog" aria-labelledby="compareTitle">
+ <form method="dialog"><button class="close" aria-label="Close spectrum comparison">×</button></form>
+ <div class="cmpTop"><h2 id="compareTitle">Compare spectra</h2><button id="cmpAdd">+ Add spectra</button><button id="cmpExample">Try three spectra</button></div>
+ <div id="cmpBody"></div>
+</dialog>
 <dialog class="wide" id="studyDialog">
  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
  <h2>Sample information and research question</h2>
@@ -386,10 +427,12 @@ button[id="removeFile"]{white-space:normal}
 </dialog>
 <dialog id="infoDialog" class="wide"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
  <h2>Method & reference library</h2>
+ <p><b>Compare spectra</b> Import several spectra at once or add them to an existing sample. Select a reference and a target from the same region. Stack the spectra, overlay them or subtract the reference from the target. No alignment to peak maxima is applied. A shift alone can produce positive and negative lobes. To check for correlated shifts across core levels, group regions by sample in Series comparison.</p>
+ <p>Matching and interpretation. Compare 2–12 spectra. The match radius limits the search for possible partners. Set the shift threshold using calibration uncertainty and repeatability. Check independent core levels and reference peaks before interpreting shifts. See <a target="_blank" rel="noopener" href="https://mmrc.caltech.edu/XPS%20Info/Practical%20Guides%20to%20XPS/XPS%20guide%20charge%20neutralization.pdf">Baer et al. on charging and referencing</a> and <a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/abs/pii/S0368204898002783">XPS study of bonding and relaxation</a>. </p>
  <p><b>Series comparison</b> Give different sample states distinct names. Set baseline, orbital, peak window and cross-check thresholds. Compare detected apices within the same BE window. Envelope width is not fitted FWHM. Calibrate controls and samples separately. H 226–230 · F 258–259, 421–426.</p>
  <div id="reviewLinks"></div>
  <p><b>Background cross-check</b> After background subtraction, integrate above and below zero separately, splitting segments at zero crossings. Absolute negative area of 10% of positive area triggers review and limits series interpretation; 25% suspends whole-window quantification. These are empirical software thresholds. Check line shape and endpoints.</p>
- <p><b>11.4.1 Narrow-spectrum screening</b> An energy-scale alert is a hypothesis, not a calibration measurement. Neither the target nor the assumed carbon window contributes a vote; duplicate positions are not independent references. Unresolved same-peak competition yields no first candidate. Top-1 scoring uses the first entry only. Confirmed scoring also requires that entry to be confirmed; no runner-up is substituted. Confirmation applies only to orbital screening, not identification of an element, phase or oxidation state. An unverified energy scale caps the grade at pending. Unknown hν can still yield orbital confirmation with acquisition unverified. Negative net area cannot support quantification. Flagged confirmations require priority review. A reference environment describes only its reference sample. No automatic changes to axis, fit or quantification.</p>
+ <p><b>12.0 Narrow-spectrum screening</b> An energy-scale alert is a hypothesis, not a calibration measurement. Neither the target nor the assumed carbon window contributes a vote; duplicate positions are not independent references. Unresolved same-peak competition yields no first candidate. Top-1 scoring uses the first entry only. Confirmed scoring also requires that entry to be confirmed; no runner-up is substituted. Confirmation applies only to orbital screening, not identification of an element, phase or oxidation state. An unverified energy scale caps the grade at pending. Unknown hν can still yield orbital confirmation with acquisition unverified. Negative net area cannot support quantification. Flagged confirmations require priority review. A reference environment describes only its reference sample. No automatic changes to axis, fit or quantification.</p>
  <p>Group distinct original narrow regions from the same acquisition under one sample with zero shift. If C and O windows pass checks, only a conditional trial with hydrocarbon carbon at 284.8 eV is displayed. Separate different samples. Duplicate references, differential charging, carbides and surface contamination can invalidate the hypothesis. Cross-window clues are not independent hits.</p>
  <p>Additional references: Heide Table C.2 (Lu 4d); Biesinger et al., Appl. Surf. Sci. 257, 2717 (Co); J. Mater. Sci. 10.1007/s10853-017-1039-0 (Nb–C); Gd₂O₃ double envelope S1386947723002126. Broad-region clues are for shape comparison only.</p>
  <p><b>9.5.1 Five-round measured-data update</b> First candidates are screening results only. Broad rare-earth peaks are screened using H Table C.2; Yb 4d and La 3d also require checking both branches. Broad-region and spacing clues never trigger automatic quantification. Manually specified same-group salt core lines can test a common offset. Unique carbon and oxygen narrow regions with similar offsets on the original axis allow a hypothetical reference trial. No feature shifts the axis automatically. XI arrays require complete point counts in each region. See the five-round test report for references and blind misses.</p>
@@ -980,6 +1023,8 @@ function independentReferences12(votes,excluded=[]){
     left.refs.every(([orb])=>right.refs.every(([other])=>other!==orb))));
 }
 function rawAxisVotes12(t,s,scans){
+  // Peers on the original energy scale cannot validate a separately shifted trace.
+  if(!s||!sameAcquisition109(s,s))return [];
   return scans.flatMap((scan,block)=>{
     const peak=scan.trace.peaks[0];
     if(scan===s||!sameAcquisition109(scan,s)||scan.cfg.mode!=='narrow'||!(scan.trace.area>0)||
@@ -2450,10 +2495,14 @@ const studyFields=['Name','Control','Known','Possible','Elements','Likely','Matr
 const splitTags=v=>v.split(/[\s,，;；、/]+/).filter(Boolean);
 const symbol=orb=>orb.split(' ')[0];
 const elemList='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+// Recognize the closed-choice labels stored in Chinese projects.
+const originalStudyLabels={"Matrix": ["\u672a\u6307\u5b9a", "\u6c27\u5316\u7269 / \u9676\u74f7", "\u91d1\u5c5e / \u5408\u91d1", "\u805a\u5408\u7269 / \u6709\u673a\u7269", "\u78b3\u6750\u6599", "\u786b\u5316\u7269", "\u77ff\u7269 / \u76d0", "\u534a\u5bfc\u4f53 / \u5f02\u8d28\u7ed3", "\u8d1f\u8f7d\u578b\u50ac\u5316\u5242"], "Electrical": ["\u672a\u77e5", "\u5bfc\u4f53", "\u534a\u5bfc\u4f53", "\u7edd\u7f18\u4f53 / \u6df7\u5408\u5bfc\u7535\u6027"], "Process": ["\u672a\u6307\u5b9a", "\u7a7a\u6c14\u66b4\u9732 / \u5438\u9644", "\u9000\u706b / \u52a0\u70ed", "\u6c27\u5316\u5904\u7406", "\u8fd8\u539f\u5904\u7406", "\u79bb\u5b50\u6e85\u5c04", "\u53cd\u5e94\u6c14\u6c1b / \u539f\u4f4d", "\u5149\u7167 / \u957f\u65f6\u95f4\u91c7\u96c6"]};
 function normalizeStudy(input={}){
   const obj={};
   for(const field of studyFields){
     let v=input[field]??groups[field]?.[0]??'';
+    const originalIndex=originalStudyLabels[field]?.indexOf(v)??-1;
+    if(originalIndex>=0)v=groups[field][originalIndex];
     if(typeof v!=='string'||v.length>2000||groups[field]&&!groups[field].includes(v))throw Error('Invalid sample field. Check '+field);
     obj[field]=v.trim();
   }
@@ -2535,7 +2584,7 @@ function matchControl(f){
 }
 function comparisonSettings(s){
   const c=s.cfg;
-  return JSON.stringify([groupKey(s),c.shift,c.bg,c.resolution,c.mode,c.ap,c.source,c.orb,!!s.cropped,c.low,c.high,c.mix,c.free,c.equalW,c.useTransmission,!!s.cal,!!s.band,c.noise||null,s.result?.rows.map(r=>[!!r.tail,!!r.fixE,!!r.fixW,!!r.locked])]);
+  return JSON.stringify([groupKey(s),c.shift,c.bg,c.resolution,c.mode,c.ap,c.source,c.orb,photonEnergy(s)??null,c.prom,c.distance,c.tol,!!s.cropped,c.low,c.high,c.mix,c.free,c.equalW,c.useTransmission,!!s.cal,!!s.band,c.noise||null,s.result?.rows.map(r=>[!!r.tail,!!r.fixE,!!r.fixW,!!r.locked])]);
 }
 function compareOne(f){
   const s=files.find(x=>x.id===f.id&&!x.control);
@@ -2572,7 +2621,9 @@ function compareOne(f){
     if(c.cfg.ap!==s.cfg.ap)r.why.push('Gas-phase conditions differ. Check energy references first.');
     if(!!s.data.demo!==!!c.data.demo)r.why.push('Measured and simulated data cannot establish differences');
     const a=s.data.meta,b=c.data.meta;
-    if(a&&b&&Math.abs(a.photon-b.photon)>1)r.why.push('Excitation energies differ. Check probing depth and Auger interference.');
+    const hv=photonEnergy(s),hv0=photonEnergy(c);
+    if(hv>0&&hv0>0&&Math.abs(hv-hv0)>1)r.why.push('Excitation energies differ. Check probing depth and Auger interference.');
+    else if((hv>0)!==(hv0>0))r.why.push('photon energy missing for one spectrum, verify excitation conditions');
     if(a&&b&&a.pass!==b.pass||s.cfg.resolution!==c.cfg.resolution||s.cfg.source!==c.cfg.source)r.widthWhy.push('Pass energy, source setting or instrumental broadening differs');
     if(s.trace.actualBg!==c.trace.actualBg||s.cfg.useTransmission!==c.cfg.useTransmission||s.cfg.equalW!==c.cfg.equalW||p.fitted&&(s.cfg.mix!==c.cfg.mix||s.cfg.free!==c.cfg.free||s.result.rows.length!==c.result?.rows.length||p.split!==q.split||p.split&&p.ratio!==q.ratio))r.widthWhy.push('Background or component model differs');
     if(Math.max(s.trace.step,c.trace.step)>1.5*Math.min(s.trace.step,c.trace.step))r.widthWhy.push('Sampling steps differ substantially');
@@ -2808,7 +2859,7 @@ function targetList(){
       const observed=points.filter(p=>!p.manual&&p.hits.some(h=>h.orb===orb));
       const blocked=(covered.length?covered:refs).every(l=>!sourceAllows(hv,l.be))||
         (covered.length&&points.some(p=>!sourceAllows(hv,p.e)&&covered.some(l=>Math.abs(l.be-p.e)<=s.cfg.tol))&&!observed.length);
-      const status=blocked?'inaccessible under the current source':!(hv>0)?'Unknown source; acquisition conditions unverified':covered.length?'Accessible under source':'Reference interval not covered';
+      const status=blocked?'inaccessible under the current source':!(hv>0)?'Unknown source; acquisition conditions unverified'+(covered.length?'':' · Reference interval not covered'):covered.length?'Accessible under source':'Reference interval not covered';
       const text=observed.map(p=>fmt(p.e,2)+(p.fitted?' Model':' Apex')+' ('+
         (p.recommended[0]?.orb===orb?candidateText11(p.recommended[0]):'Position match only')+')').join(', ');
       return '<tr><td>'+html(orb)+'</td><td>'+html(windowLabel(s))+'</td><td>'+html(blocked?'—':text||'—')+'</td><td>'+status+'</td></tr>';
@@ -2916,13 +2967,14 @@ function restoreSeries(v){
   const o=freshSeries();if(v==null)return o;
   function bad(){throw Error('Invalid series settings in project. ');}
   const key=g=>typeof g==='string'&&/^[CS]:./.test(g)&&g.length<=502;
+  if([v.notes,v.tracks].some(q=>q!=null&&(typeof q!=='object'||Array.isArray(q))))bad();
   if(!Array.isArray(v.order)||!v.order.every(key)||v.orb&&!orbitals.includes(v.orb))bad();
   o.enabled=!!v.enabled;o.order=v.order;o.orb=v.orb||'';
   for(const [g,n] of Object.entries(v.notes||{})){
     if(!key(g)||typeof n!=='string'||n.length>1000)bad();o.notes[g]=n;
   }
   for(const [orb,t] of Object.entries(v.tracks||{})){
-    if(!orbitals.includes(orb)||!key(t.ref)||![t.lo,t.hi,t.be,t.w].every(n=>n===null||Number.isFinite(n))||
+    if(!t||typeof t!=='object'||Array.isArray(t)||!orbitals.includes(orb)||!key(t.ref)||![t.lo,t.hi,t.be,t.w].every(n=>n===null||Number.isFinite(n))||
       (t.lo==null)!==(t.hi==null)||t.lo!=null&&t.lo>=t.hi||[t.be,t.w].some(n=>n!=null&&n<=0)||typeof t.confirmed!=='string')bad();
     o.tracks[orb]={ref:t.ref,lo:t.lo,hi:t.hi,be:t.be,w:t.w,confirmed:t.confirmed};
   }
@@ -2965,6 +3017,7 @@ function augerPair(s,p){
   if(ke<lo||ke>hi)return {issue:'Cross-check '+label+' kinetic energy coordinates'};
   return {ke,alpha:ke+p.e};
 }
+const seriesAnchorNote='Peak may be an energy reference; position constrained';
 function seriesRow(g,orb,c){
   const regions=files.filter(s=>groupKey(s)===g&&seriesCore(s)&&s.cfg.orb===orb);
   if(regions.length!==1)return {g,block:regions.length?'Multiple regions for the same orbital. Assign groups.':'Missing independent narrow spectrum'};
@@ -2977,8 +3030,9 @@ function seriesRow(g,orb,c){
   if(block)return {g,s,block};
   if(!sourceAllows(photonEnergy(s),p.e))return {g,s,block:'inaccessible under the current source'};
   const why=quality(s,p,orb);
+  if(t.rescued)why.push('fallback background, use for peak location only');
   const anchored=s.cal&&Math.abs(p.e-s.cal.target)<=Math.max(.05,t.step);
-  if(anchored)why.push('Peak may be an energy reference; position constrained');
+  if(anchored)why.push(seriesAnchorNote);
   if(s.cfg.resolution&&t.step>s.cfg.resolution/2)why.push('Insufficient sampling within instrument bandwidth');
   const altBg=s.trace.actualBg==='linear'?'shirley':'linear';
   const alt=background(t.x,t.y,altBg);
@@ -2992,7 +3046,7 @@ function seriesRow(g,orb,c){
   if(t.comparison.change!=null&&Math.abs(t.comparison.change)>20)why.push('Integral sensitive to background');
   const aug=augerPair(s,p);
   if(aug?.issue)why.push(aug.issue);
-  const extras=t.peaks.filter(q=>q!==p&&!weakReason(s,q));
+  const extras=t.peaks.filter(q=>q!==p&&!weakReason(s,q)&&sourceAllows(photonEnergy(s),q.e));
   return {g,s,p,why,extras,aug,altPeak,altBg,anchored};
 }
 function extraChanges(a,b){
@@ -3036,11 +3090,12 @@ function seriesTrack(orb){
       delete r.de;delete r.dw;delete r.da;delete r.dalpha;r.status='No common main-peak window; comparison suspended';continue;
     }
     r.changes=extraChanges(r,base);
-    r.why.push(...base.why.map(n=>'Baseline sample'+n));
+    r.why.push(...base.why.map(n=>'Baseline sample · '+n));
     const m=a.data.meta,n=b.data.meta;
-    if(m&&n&&(!m.pass||!n.pass))r.why.push('Incomplete pass energy records');
+    if((m||n)&&(!m?.pass||!n?.pass))r.why.push('Incomplete pass energy records');
     if(m?.pass&&n?.pass&&Math.abs(m.pass-n.pass)>.01)r.why.push('Different pass energies');
-    if(Math.abs((m?.photon??a.cfg.hv??0)-(n?.photon??b.cfg.hv??0))>.1||a.cfg.source!==b.cfg.source)r.why.push('Different excitation conditions');
+    if((photonEnergy(a)>0)!==(photonEnergy(b)>0))r.why.push('photon energy missing for one spectrum, verify excitation conditions');
+    else if(Math.abs((photonEnergy(a)??0)-(photonEnergy(b)??0))>.1||a.cfg.source!==b.cfg.source)r.why.push('Different excitation conditions');
     if(a.cfg.resolution!==b.cfg.resolution||Math.abs(a.trace.step-b.trace.step)>.05*Math.min(a.trace.step,b.trace.step))r.why.push('Different resolutions or steps');
     if(a.trace.actualBg!==b.trace.actualBg||a.cfg.useTransmission!==b.cfg.useTransmission||a.cfg.distance!==b.cfg.distance||a.cfg.prom!==b.cfg.prom)r.why.push('Different backgrounds or detection rules');
     if(a.cfg.ap!==b.cfg.ap)r.why.push('Pressure conditions changed; check gas phase, scattering and potential');
@@ -3054,9 +3109,10 @@ function seriesTrack(orb){
     const l=branches(r),h=branches(base);
     if(l.size&&h.size&&![...l].some(v=>h.has(v)))r.why.push('Different spin branches may have been selected');
     const ok=confirmed&&!r.why.length;
-    r.flagE=ok&&c.be!=null&&Math.abs(r.de)>c.be;
-    r.flagW=ok&&c.w!=null&&Math.abs(r.dw)>c.w;
-    r.status=!ok?'Descriptive only':(r.flagE||r.flagW)?'Exceeds cross-check threshold · '+[r.flagE?'Peak position':'',r.flagW?'Width':''].filter(Boolean).join(' '):
+    r.shapeOK=confirmed&&r.why.every(q=>q===seriesAnchorNote||q==='Baseline sample · '+seriesAnchorNote);
+    r.flagE=ok&&c.be!=null&&Math.abs(r.de)>c.be+1e-9;
+    r.flagW=r.shapeOK&&c.w!=null&&Math.abs(r.dw)>c.w+1e-9;
+    r.status=!ok&&r.shapeOK?'Position constrained · '+(r.flagW?'width change exceeds threshold':c.w?'width change within threshold':'width threshold missing'):!ok?'Descriptive only':(r.flagE||r.flagW)?'Exceeds cross-check threshold · '+[r.flagE?'Peak position':'',r.flagW?'Width':''].filter(Boolean).join(' '):
       c.be&&c.w?'Neither exceeds threshold':c.be||c.w?'No configured threshold exceeded':'No threshold set';
   }
   return {orb,c,rows,base,confirmed};
@@ -3073,11 +3129,14 @@ function seriesMeaning(t,r){
   if(change.added.length)parts.push('New candidate '+peakNumbers(change.added)+' eV. ');
   if(change.lost.length)parts.push('Previous '+peakNumbers(change.lost)+' eV position no longer paired. ');
   if(r.anchored||base.anchored)parts.push('Calibration constrains reference-peak shifts. Do not infer charge transfer independently from them. ');
-  else if(r.flagE||Math.abs(r.de)>=.5){
+  else if(r.flagE&&Math.abs(r.de)>Math.max(r.s.trace.step,base.s.trace.step)+1e-9){
     parts.push(r.de>0?'The main peak shifts to higher BE. Possible causes include lower local electron density, weaker final-state screening or positive charging. ':'The main peak shifts to lower BE. Possible causes include electron enrichment, stronger final-state screening or reduced charging. ');
   }
-  if(r.flagW||Math.abs(r.dw)>=.3)parts.push(r.dw>0?'The envelope broadens. Test overlapping coordination environments, unresolved multiplets or differential charging. ':'The envelope narrows. Test reduced overlap, more uniform charging or a change in instrumental resolution. ');
-  if(Math.abs(r.da)>.12)parts.push('Half-width asymmetry shifts toward the '+(r.da>0?'higher':'lower')+' BE side. Check neighboring peaks, energy loss tails and background. ');
+  else if(Math.abs(r.de)<=Math.max(r.s.trace.step,base.s.trace.step)+1e-9)parts.push('The shift does not exceed the coarser sampling step. Its direction alone cannot establish a mechanism.');
+  else if(t.c.be!=null&&Math.abs(r.de)<=t.c.be)parts.push('The shift does not exceed the review threshold. Its direction alone does not support a chemical interpretation.');
+  else if(Math.abs(r.de)>=Math.max(r.s.trace.step,base.s.trace.step))parts.push('The peak difference is descriptive only. Check energy referencing, branch correspondence and the shift threshold first.');
+  if(r.flagW)parts.push(r.dw>0?'The envelope broadens. Test overlapping coordination environments, unresolved multiplets or differential charging. ':'The envelope narrows. Test reduced overlap, more uniform charging or a change in instrumental resolution. ');
+  if(r.shapeOK&&Math.abs(r.da)>.12)parts.push('Half-width asymmetry shifts toward the '+(r.da>0?'higher':'lower')+' BE side. Check neighboring peaks, energy loss tails and background. ');
   const sat=r.extras.filter(q=>q.e-r.p.e>5&&q.e-r.p.e<11.5);
   if(orb==='Cu 2p'&&r.p.e>929&&r.p.e<937){
     if(sat.length)parts.push('High-BE side: '+peakNumbers(sat)+' eV structure is consistent with Cu(II) charge-transfer shake-up. Cu(0) and Cu(II) α′ can overlap. Inspect main lines and loss spectra together. ');
@@ -3096,7 +3155,7 @@ function seriesMeaning(t,r){
   if(orb==='Pd 3d')parts.push('Oxygen coordination and metallic screening can both affect the main peak. Compare branch spacings and check asymmetric tails and X-ray-induced reduction. ');
   if(orb==='O 1s')parts.push('Distinguish lattice oxygen, hydroxyl, adsorbates and gas-phase O₂. A high-BE shoulder alone cannot quantify oxygen vacancies. ');
   if(!parts.length)parts.push('Numerical differences only. Use repeat scans under identical conditions to estimate resolvable changes. ');
-  return parts.join('');
+  return parts.map(part=>part.trim()).join(' ');
 }
 
 function seriesPlot(t){
@@ -3191,7 +3250,7 @@ function seriesCSV(){
 function seriesPanel(s){
   const keys=sampleGroups(),orbs=seriesOrbs();
   const orb=orbs.includes(series.orb)?series.orb:seriesTracks()[0]?.orb||orbs[0];
-  let out='<div class="titleRow"><h3>Series comparison · '+keys.length+' samples</h3><div class="inline"><button id="seriesExport">Export differences CSV</button><button id="seriesReport">Preview report</button></div></div>'+
+  let out='<div class="titleRow"><h3>Series comparison · '+keys.length+(keys.length===1?' sample':' samples')+'</h3><div class="inline"><button id="showComparison" class="primary">Compare spectra and differences</button><button id="seriesExport">Export differences CSV</button><button id="seriesReport">Preview report</button></div></div>'+
     para('At import choose “New series” or “Add new samples to series”. Use “Add to current sample” for additional narrow spectra of the same sample. Verify grouping and order below. The report lists all common orbitals. ','mini');
   out+=table(['Order','Name and conditions','Imported regions'],keys.map((g,i)=>'<tr><td>S'+(i+1)+' <button data-up="'+i+'" '+(!i?'disabled':'')+' aria-label="Move earlier">↑</button> <button data-down="'+i+'" '+(i===keys.length-1?'disabled':'')+' aria-label="Move later">↓</button></td><td><b>'+html(groupLabel(g))+'</b><br><input class="stateNote" maxlength="1000" id="state'+i+'" placeholder="Conditions, composition or treatment" value="'+html(series.notes[g]||'')+'"></td><td>'+files.filter(f=>groupKey(f)===g).map(f=>'<button data-pick="'+files.indexOf(f)+'">'+html(f.data.meta?.auger?f.data.label:f.cfg.mode==='survey'?'survey spectrum':displayedModelOrb(f)||(f.cfg.guessed?blockedPresetLabel:'Undetermined'))+'</button>').join(' ')+'</td></tr>'));
   out+='<div class="inline"><button id="saveStates">Save conditions</button><button id="useForSeries">Move current region to </button><input id="moveName" maxlength="480" list="knownGroups" value="'+html(s.group)+'"><datalist id="knownGroups">'+keys.filter(g=>g.slice(0,2)===groupKey(s).slice(0,2)).map(g=>'<option value="'+html(g.slice(2))+'"></option>').join('')+'</datalist></div>'+para('Click a region to select its spectrum. Enter an existing name to merge groups or a new name to split one out. Check existing quantification and watched peaks after regrouping. ','mini');
@@ -3219,6 +3278,7 @@ function seriesClick(el){
     if(!name)throw Error('Enter the target sample name. ');
     if(name!==s.group){s.group=name;s.quant=false;s.rsf=null;invalidateSeries();}
   }
+  if(el.id==='showComparison')return cmpOpen();
   if(el.id==='seriesExport')return seriesCSV();
   if(el.id==='seriesReport')return openReport();
   if(el.id==='trackReset')delete series.tracks[$('trackOrb').value];
@@ -3231,6 +3291,9 @@ function seriesClick(el){
   render();
 }
 function setupSeries(){
+  for(const event of ['input','change'])$('panel').addEventListener(event,e=>{
+    if(tab==='series'&&['trackLo','trackHi','trackRef'].includes(e.target.id)&&$('trackOK'))$('trackOK').checked=false;
+  });
   $('seriesBtn').onclick=()=>{tab='series';adding=false;render();};
   $('exportSeries').onclick=()=>attempt(seriesCSV);
   $('panel').addEventListener('change',e=>{
@@ -3240,6 +3303,425 @@ function setupSeries(){
       const g=sampleGroups()[+e.target.id.slice(5)],v=e.target.value.trim();
       if(v)series.notes[g]=v;else delete series.notes[g];
     }
+  });
+}
+
+// Independent of chemical assignments and fit initializers. No alignment to maxima.
+let comparison=null,cmpImportPending=false,cmpDemo=null;
+const cmpModes={stack:'Stacked',overlay:'Overlay',diff:'Difference'};
+const cmpNorms={height:'Peak height',area:'Positive area',none:'No scaling'};
+const cmpColors=['#334c70','#8a287d','#007c75','#b66410','#3159cc','#be4947','#6d7111','#26799b'];
+const cmpName=s=>s.group+' · '+s.data.name;
+function cmpCompatible(a,b){
+  if(!a||!b||a===b||a.cfg.mode!==b.cfg.mode||!!a.data.demo!==!!b.data.demo)return false;
+  const t=a.trace,u=b.trace;
+  const min=Math.min(t.x.at(-1)-t.x[0],u.x.at(-1)-u.x[0]);
+  return Math.min(t.x.at(-1),u.x.at(-1))-Math.max(t.x[0],u.x[0])>=.65*min&&
+    ![a,b].some(z=>z.data.meta?.auger||z.band||isBandOnly(z.data.meta));
+}
+function cmpDefaults(list,focus){
+  const paired=s=>list.some(q=>cmpCompatible(s,q));
+  const first=focus&&list.includes(focus)&&paired(focus)?focus:list.find(paired)||focus||list[0];
+  const group=[first,...list.filter(s=>cmpCompatible(first,s))].slice(0,12);
+  return {ids:group.map(s=>s.id),ref:first.id,target:group[1]?.id??null,mode:'overlay',
+    signal:first.cfg.mode==='survey'?'raw':'net',norm:'height',lo:null,hi:null,gate:1,limit:null,verified:'',include:false};
+}
+function cmpRead(v,list){
+  const ids=new Set(list.map(a=>a.id)),valid=n=>n===null||Number.isFinite(n);
+  if(!v||!Array.isArray(v.ids)||!v.ids.length||v.ids.length>12||new Set(v.ids).size!==v.ids.length||
+    !v.ids.every(i=>ids.has(i))||!v.ids.includes(v.ref)||v.target===v.ref||
+    (v.ids.length===1?v.target!==null:!v.ids.includes(v.target))||
+    !Object.keys(cmpModes).includes(v.mode)||!Object.keys(cmpNorms).includes(v.norm)||!['raw','net'].includes(v.signal)||
+    ![v.lo,v.hi,v.limit].every(valid)||(v.lo===null)!==(v.hi===null)||v.lo!=null&&v.lo>=v.hi||
+    !Number.isFinite(v.gate)||v.gate<=0||v.gate>20||v.limit!=null&&v.limit<=0||
+    typeof v.verified!=='string'||typeof v.include!=='boolean')throw Error('Check the reference, target and energy range. The match radius must be positive and at most 20 eV. If set, the shift threshold must be positive.');
+  return {ids:v.ids.slice(),ref:v.ref,target:v.target,mode:v.mode,signal:v.signal,norm:v.norm,
+    lo:v.lo,hi:v.hi,gate:v.gate,limit:v.limit,verified:v.verified,include:v.include};
+}
+function cmpSignature(c,list){
+  return JSON.stringify([c.ref,c.ids,c.lo,c.hi,c.gate,c.limit,c.ids.map(i=>{
+    const s=list.find(q=>q.id===i);
+    return [s.group,s.control,s.cfg,s.cal,s.cropped,!!s.band,s.gasOK,s.data.meta?.pass,s.data.meta?.photon,
+      s.trace.peaks.map(p=>[p.e,p.width])];
+  })]);
+}
+// Piecewise linear interpolation only within shared, continuous measured support.
+function cmpSample(x,y,grid){
+  let j=0;
+  return grid.map(e=>{
+    while(j+1<x.length-1&&x[j+1]<e)j++;
+    if(e<x[j]||e>x[j+1])throw Error('Interpolation would exceed the measured range.');
+    const f=(e-x[j])/(x[j+1]-x[j]);
+    return y[j]*(1-f)+y[j+1]*f;
+  });
+}
+function cmpArea(x,y){
+  let total=0;
+  for(let i=1;i<x.length;i++){
+    const a=y[i-1],b=y[i],pos=Math.max(a,b);
+    if(pos<=0)continue;
+    total+=(x[i]-x[i-1])*.5*(Math.min(a,b)<0?pos*(pos/Math.abs(a-b)):a+b);
+  }
+  return total;
+}
+function cmpWarnings(a,b){
+  const list=[],m=a.data.meta,n=b.data.meta;
+  const x=a.cfg,y=b.cfg;
+  if([a,b].some(s=>Math.abs(s.trace.comparison?.change)>20))list.push('Integral sensitive to background');
+  if(a.trace.actualBg!==b.trace.actualBg||x.useTransmission!==y.useTransmission)list.push('background or transmission correction differs');
+  if(a.trace.rescued||b.trace.rescued||[a,b].some(s=>s.trace.balance?.percent>=10))list.push('fallback background or excessive negative area');
+  if(Math.abs(x.low-y.low)>1||Math.abs(x.high-y.high)>1)list.push('original background endpoints differ by more than 1 eV');
+  if(x.prom!==y.prom||x.distance!==y.distance)list.push('peak detection settings differ');
+  if(m?.pass&&n?.pass&&Math.abs(m.pass-n.pass)>.01)list.push('Different pass energies');
+  if(x.resolution!==y.resolution||Math.max(a.trace.step,b.trace.step)>1.1*Math.min(a.trace.step,b.trace.step))list.push('resolution or sampling differs');
+  const hv=photonEnergy(a),hv0=photonEnergy(b);
+  if((hv>0)!==(hv0>0))list.push('photon energy missing for one spectrum, verify excitation conditions');
+  else if(x.source!==y.source||hv>0&&hv0>0&&Math.abs(hv-hv0)>.1)list.push('source conditions differ');
+  if((m?.pass>0)!==(n?.pass>0))list.push('pass energy missing for one spectrum');
+  if(x.ap!==y.ap||[a,b].some(s=>s.cfg.ap&&!s.gasOK))list.push('check pressure or gas-phase contributions');
+  if([a,b].some(s=>s.cropped||s.data.demo!==a.data.demo))list.push('cropped survey or mixed data sources');
+  if([a,b].some(s=>s.data.recordedShift!=null&&Math.abs(s.data.recordedShift-s.cfg.shift)>1e-5))list.push('recorded and current energy shifts differ');
+  if(x.orb&&y.orb&&!x.guessed&&!y.guessed&&x.orb!==y.orb)list.push('assigned orbitals differ');
+  return list;
+}
+function cmpPeaks(s,lo,hi){
+  return s.trace.peaks.filter(p=>p.e>=lo&&p.e<=hi&&p.loCross>=lo&&p.hiCross<=hi&&
+    !weakReason(s,p)&&sourceAllows(photonEnergy(s),p.e)).sort((a,b)=>a.e-b.e);
+}
+function cmpInterpret(s,r,p,q,c,verified,warnings){
+  const d=p.e-q.e,w=p.width-q.width,step=Math.max(s.trace.step,r.trace.step);
+  const bits=[],gate=Math.max(step,c.limit||0);
+  const bound=(a,b)=>a.cal&&Math.abs(b.e-a.cal.target)<=Math.max(.05,a.trace.step);
+  const hazards=[...warnings];
+  const constrained=bound(s,p)||bound(r,q);
+  for(const [a,v] of [[s,p],[r,q]]){
+    if(a.trace.interference?.some(h=>Math.abs(h.e-v.e)<Math.min(.4,a.cfg.tol)))hazards.push('possible satellite, loss or Auger interference');
+    if(a.cfg.resolution>0&&a.trace.step>a.cfg.resolution/2)hazards.push('Insufficient sampling within instrument bandwidth');
+    if(v.localSn!=null&&v.localSn<5&&!a.trace.noise?.warning)hazards.push('low local signal-to-noise ratio');
+  }
+  const orb=s.cfg.orb===r.cfg.orb&&!s.cfg.guessed&&!r.cfg.guessed?displayedModelOrb(s):'';
+  if(orb){
+    const branches=(a,v)=>new Set(matches(v.e,a.trace.peaks,a.cfg.tol,orb).map(h=>h.branch).filter(Boolean));
+    const u=branches(s,p),v=branches(r,q);
+    if(u.size&&v.size&&![...u].some(k=>v.has(k)))hazards.push('possible spin–orbit branch mismatch');
+  }
+  const moved=Math.abs(d)>gate+1e-9;
+  if(!verified)hazards.push('energy scale and peak correspondence unverified');
+  if(c.limit==null)hazards.push('shift threshold missing');
+  const shapeOK=!hazards.length;
+  if(constrained)hazards.push('referencing constrains the peak position, assess width separately');
+  if(!moved)bits.push(Math.abs(d)<=step+1e-9?'The shift does not exceed the coarser sampling step. ':'The shift does not exceed the review threshold. ');
+  if(hazards.length)bits.push('Descriptive only — '+[...new Set(hazards)].join(', ')+'. ');
+  if(moved&&!hazards.length){
+    bits.push(d>0?'Higher binding energy. Consider lower local electron density, stronger electron withdrawal by ligands or weaker final-state screening. ':'Lower binding energy. Consider increased local electron density, reduction or stronger final-state screening. ');
+    bits.push('First rule out reference drift, charging and changes in the relative intensities of overlapping peaks. ');
+    if(orb==='O 1s')bits.push('Examine lattice oxygen, hydroxyl groups and adsorbates. A shoulder alone cannot establish oxygen vacancies. ');
+    if(orb==='C 1s')bits.push('Check adventitious carbon referencing and changes in the relative amounts of oxygenated carbon. ');
+    if(['Fe 2p','Co 2p','Cu 2p','Ni 2p','Mn 2p'].includes(orb))bits.push('Check multiplet structure, shake-up satellites and any available Auger lines. ');
+    if(orb&&/ (2p|[345]d|[456]f)$/.test(orb))bits.push('Check whether the spin–orbit partner shifts together with the main branch and whether the splitting stays constant. ');
+  }
+  if(shapeOK&&Math.abs(w)>Math.max(step*2,.1*q.width))
+    bits.push(w>0?'For apparent broadening, check for overlapping coordination environments, differential charging and instrumental broadening. ':'Apparent narrowing may reflect fewer overlapping components, more uniform charging or a change in resolution. ');
+  return {d,w,why:bits.join(''),eligible:!hazards.length,moved};
+}
+function cmpPairs(ref,target,c,lo,hi,verified){
+  const a=ref.s,b=target.s,warnings=cmpWarnings(a,b),rows=[];
+  const base=cmpPeaks(a,lo,hi),dest=cmpPeaks(b,lo,hi);
+  const near=(p,set)=>set.filter(q=>Math.abs(q.e-p.e)<=c.gate+1e-9);
+  // Require uniqueness on both sides. A crowded interval is not an assignment.
+  const paired=new Set();
+  for(const q of base){
+    const cand=near(q,dest);
+    if(cand.length!==1||near(cand[0],base).length!==1){
+      rows.push({q,why:cand.length?'Multiple possible matches. Reduce the match radius or fit the components manually. ':'Unmatched reference peak. Check the shift range, signal-to-noise ratio and unresolved peaks. '});continue;
+    }
+    const p=cand[0];paired.add(p);
+    rows.push({p,q,...cmpInterpret(b,a,p,q,c,verified,warnings)});
+  }
+  for(const p of dest)if(!paired.has(p))rows.push({p,why:near(p,base).length?'Multiple possible matches for this target peak. ':'Candidate detected only in the target. Check shifts, signal-to-noise ratio and background changes. '});
+  const linked=rows.filter(row=>row.eligible),moved=linked.filter(row=>row.moved);
+  let inference='';
+  if(linked.length>=2&&moved.length){
+    const v=linked.map(z=>z.d),span=Math.max(...v)-Math.min(...v);
+    if(moved.length===linked.length&&v.every(x=>x*v[0]>0)&&span<=Math.max(c.limit,a.trace.step,b.trace.step))
+      inference='Several peaks shift together by similar amounts. Check the energy zero, uniform charging and sample bias first. If independent core levels of a semiconductor move together, investigate band bending and Fermi level changes. The two branches of a doublet are not independent chemical evidence. ';
+    else if(span>2*Math.max(c.limit,a.trace.step,b.trace.step))inference='Shifts differ across peaks. A common offset alone cannot explain the pattern. Check for a change in the dominant peak and for differential charging. Use other core levels and Auger parameters to distinguish local coordination from screening effects. ';
+  }
+  return {ref,target,rows,inference,warnings,excluded:[a.trace.peaks.length-base.length,b.trace.peaks.length-dest.length]};
+}
+function cmpCompute(c,list){
+  cmpRead(c,list);
+  if(!c.target)throw Error('Select at least two spectra with overlapping energy ranges. Import multiple files or try the example.');
+  const scans=[c.ref,...c.ids.filter(i=>i!==c.ref)].map(i=>list.find(q=>q.id===i));
+  const full=scans[0].cfg.mode==='survey';
+  if(scans.some(s=>!!s.data.demo!==!!scans[0].data.demo))throw Error('Compare simulated and measured spectra separately.');
+  if(scans.some(s=>s.data.meta?.auger||isBandOnly(s.data.meta)||s.band))throw Error('This view compares binding energies. Exclude Auger kinetic energy, valence band and UPS regions.');
+  if(scans.some(s=>s.cfg.mode!==scans[0].cfg.mode))throw Error('Compare survey spectra and narrow scans separately.');
+  if(scans.some(s=>s.trace.breaks.size))throw Error('A gap in the energy grid prevents interpolation. Select a continuous range for each spectrum in the main view.');
+  const xmin=Math.max(...scans.map(s=>s.trace.x[0])),xmax=Math.min(...scans.map(s=>s.trace.x.at(-1)));
+  const lo=c.lo??xmin,hi=c.hi??xmax;
+  if(!(xmax>xmin))throw Error('No common energy range. Remove spectra without overlap.');
+  if(lo<xmin-1e-8||hi>xmax+1e-8)throw Error('Choose a window within the common measured range of '+fmt(xmin,4)+' – '+fmt(xmax,4)+' eV.');
+  const l=Math.max(lo,xmin),h=Math.min(hi,xmax);
+  if(scans.some(s=>h-l<4*s.trace.step-1e-8))throw Error('The common window must span at least four sampling intervals.');
+  if(full&&c.signal==='net')throw Error('Use raw intensity for survey spectra.');
+  const bad=scans.some(s=>s.trace.failed||!(s.trace.area>0));
+  if(!full&&bad&&c.signal==='net')throw Error('Invalid background or nonpositive net area. Use raw intensity for visual review. Peak matching is disabled.');
+  const set=new Set([l,h]);
+  for(const s of scans)for(const e of s.trace.x)if(e>l&&e<h)set.add(e);
+  if(set.size>250000)throw Error('The common energy grid exceeds 250,000 points. Narrow the window.');
+  const grid=[...set].sort((a,b)=>a-b);
+  const lines=scans.map((s,i)=>{
+    const raw=cmpSample(s.trace.x,c.signal==='raw'?s.trace.y:s.trace.net,grid);
+    const factor=c.norm==='area'?cmpArea(grid,raw):c.norm==='height'?extent(raw)[1]:1;
+    if(!Number.isFinite(factor)||factor<=0)throw Error('No positive signal in this window. Normalization is unavailable.');
+    const y=raw.map(v=>v/factor);
+    if(!y.every(Number.isFinite))throw Error('Intensity is outside the numerical range.');
+    return {s,y,factor,color:cmpColors[i%cmpColors.length],key:'S'+(i+1)};
+  });
+  const target=lines.find(q=>q.s.id===c.target),ref=lines[0];
+  const diff=target.y.map((v,i)=>v-ref.y[i]);
+  if(!diff.every(Number.isFinite))throw Error('Difference intensity is out of range. Check the raw signal and scaling.');
+  const verified=c.verified!==''&&c.verified===cmpSignature(c,list);
+  const disabled=full||bad;
+  const parts=disabled?[]:lines.slice(1).map(q=>cmpPairs(ref,q,c,l,h,verified));
+  return {c,lines,grid,ref,target,diff,lo:l,hi:h,parts,verified,disabled};
+}
+
+function cmpRange(y){
+  if(y.length<=3600)return y.map((_,i)=>i);
+  const pick=[];
+  for(let j=0;j<y.length;){
+    const k=Math.min(j+Math.ceil(y.length/1600),y.length);
+    let a=j,b=j;
+    for(let i=j+1;i<k;i++){if(y[i]<y[a])a=i;if(y[i]>y[b])b=i;}
+    pick.push(j,Math.min(a,b),Math.max(a,b),k-1);j=k;
+  }
+  return [...new Set(pick)];
+}
+function cmpGraph(z,standalone=false){
+  const {c,ref,target,lines,grid,diff,lo,hi}=z;
+  const stacked=c.mode==='stack',delta=c.mode==='diff',H=stacked?Math.max(350,106*lines.length+86):370;
+  const x=e=>86+804*(hi-e)/(hi-lo),bottom=H-55;
+  const label=(x,y,v,anchor='middle',color='#46556a')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="13" fill="'+color+'">'+html(v)+'</text>';
+  const values=delta?[diff]:lines.map(a=>a.y),ranges=values.map(extent);
+  let min=Math.min(0,...ranges.map(a=>a[0])),max=Math.max(0,...ranges.map(a=>a[1]));
+  if(delta){max=Math.max(Math.abs(min),max);min=-max;}
+  if(!(max>min)){min=-1;max=1;}
+  const lane=(bottom-34)/(stacked?lines.length:1);
+  const y=(v,i=0)=>34+(stacked?i*lane:0)+(max-v)/(max-min)*(lane-(stacked?14:0));
+  const head=(delta?target.key+' − '+ref.key+'　':'')+cmpModes[c.mode]+'　/　'+(c.signal==='net'?'Net intensity':'Raw intensity')+'　/　'+cmpNorms[c.norm];
+  const legend=delta?[ref,target]:lines,viewHeight=H+(standalone?legend.length*23+14:0);
+  let g='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 '+viewHeight+'" style="width:100%;height:auto;font-family:system-ui,sans-serif" role="img" aria-label="'+html(head)+'"><rect width="920" height="'+H+'" fill="white"/>'+label(86,19,head,'start');
+  for(let i=0;i<=6;i++){
+    const v=hi-(hi-lo)*i/6,X=x(v);
+    g+='<path stroke="#ece7f0" d="M'+X+' 30V'+bottom+'"/>'+label(X,bottom+20,fmt(v,hi-lo<1?3:hi-lo<12?2:1));
+  }
+  if(!stacked)for(let i=0;i<=4;i++){
+    const v=min+(max-min)*i/4;
+    g+='<path stroke="#ece7f0" d="M86 '+y(v)+'H890"/>'+label(78,y(v)+4,Number(v.toPrecision(4)),'end');
+  }
+  const point=(i,v,j)=>fmt(x(grid[i]),2)+','+fmt(y(v,j),2);
+  for(const [j,ys]of values.entries()){
+    const color=lines[j].color;
+    if(stacked)g+=label(70,y((min+max)/2,j),lines[j].key,'end',color);
+    if(stacked||j===0)g+='<path stroke="#adacba" d="M86 '+y(0,j)+'H890"/>';
+    const indices=cmpRange(ys);
+    if(delta){
+      const pos=[],neg=[];
+      for(let k=1;k<indices.length;k++){
+        const a=indices[k-1],b=indices[k],v=ys[a],w=ys[b],p=point(a,v,0),q=point(b,w,0);
+        if(v*w<0){
+          const zero=fmt(x(grid[a]+(grid[b]-grid[a])*v/(v-w)),2)+','+fmt(y(0),2);
+          (v>0?pos:neg).push('M'+p+'L'+zero);(w>0?pos:neg).push('M'+zero+'L'+q);
+        }else (v+w>=0?pos:neg).push('M'+p+'L'+q);
+      }
+      for(const [segments,stroke] of [[pos,'#007c59'],[neg,'#bf3a3c']])if(segments.length)g+='<path fill="none" stroke-linecap="round" stroke="'+stroke+'" stroke-width="2" d="'+segments.join('')+'"/>';
+    }else{
+      g+='<path fill="none" stroke="'+color+'" stroke-width="'+(lines[j]===target?2.3:1.6)+'" '+(j>=8?'stroke-dasharray="6 3"':'')+' d="M'+indices.map(i=>point(i,ys[i],j)).join('L')+'"/>';
+    }
+  }
+  g+=label(488,H-9,'Binding energy / eV   (high → low)');
+  if(standalone)legend.forEach((a,i)=>{
+    const name=cmpName(a.s);
+    g+=label(84,H+18+23*i,a.key+(a===ref?' reference':a===target?' target':'')+'　'+(name.length>52?name.slice(0,50)+'…':name),'start',delta?'#334c70':a.color);
+  });
+  return g+'</svg>';
+}
+function cmpRowText(a){
+  return [fmt(a.q?.e,3),fmt(a.p?.e,3),signed(a.d),fmt(a.q?.width,3),fmt(a.p?.width,3),signed(a.w),a.why];
+}
+const cmpHeaders=['Ref. BE','Target BE','ΔBE','Ref. W','Target W','ΔW','Assessment and possible mechanisms'];
+function cmpSummary(z){
+  const {c,lines,target,ref,verified,parts}=z;
+  const head=cmpModes[c.mode]+' · '+cmpNorms[c.norm]+' · '+(c.signal==='raw'?'Raw':'Net')+' intensity · '+fmt(z.lo,3)+' – '+fmt(z.hi,3)+' eV';
+  let out='<h3>Compare spectra · '+html(head)+'</h3>'+cmpGraph(z);
+  out+='<div class="cmpLegend">'+lines.map(a=>'<span style="color:'+a.color+'">● '+a.key+' '+(a===ref?'reference · ':a===target?'target · ':'')+html(cmpName(a.s))+'</span>　').join('')+'</div>';
+  if(c.mode==='diff')out+=para(target.key+' minus '+ref.key+'. Green is positive and red is negative. A shift alone can produce paired lobes of opposite sign. They do not establish the formation or loss of a species.','mini');
+  if(z.grid.length>3600)out+=para('The plot retains local extrema. The curves CSV contains the full grid.','mini');
+  out+=para('Curves use linear interpolation within the shared measured range without aligning peaks. Peak positions come from automatic net-spectrum maxima on each original grid. W is the width at half prominence. Positions and widths are in eV. Intensity alone does not measure abundance.','mini');
+  if(lines.some(a=>a.s.cfg.guessed))out+=para('Some orbital labels are automatic. The comparison uses measured peak maxima. Verify each orbital and spin–orbit branch in the main view.','mini');
+  if(lines.some(a=>!a.s.data.meta?.pass||!(photonEnergy(a.s)>0)))out+=para('Some pass energies or source settings are missing. Check the instrument log before confirming comparability.','mini');
+  if(c.gate<=Math.max(...lines.map(v=>v.s.trace.step)))out+=para('The match radius is no larger than the coarsest sampling step. You may miss matches.','flag');
+  if(c.norm==='none')out+=para('Unscaled intensity. Check that count units, acquisition time, flux and transmission correction agree.','flag');
+  out+='<details><summary>Acquisition and normalization</summary>'+reportTable(['ID','Sample and region','Energy shift / eV','Step / eV','Background','Pass energy / eV','Photon energy / eV','Normalization divisor'],lines.map(a=>[a.key,cmpName(a.s),signed(a.s.cfg.shift),fmt(a.s.trace.step,4),a.s.trace.actualBg,fmt(a.s.data.meta?.pass),fmt(photonEnergy(a.s)),Number(a.factor.toPrecision(6))]))+'</details>';
+  if(z.disabled)return out+para('Survey spectra are for visual comparison only. An invalid background or nonpositive net area also disables peak matching. Use valid high-resolution scans.','flag');
+  out+=para('Each shift is target minus reference. Matching requires a unique peak on each side within a radius of '+fmt(c.gate,3)+' eV. Shift threshold '+(c.limit==null?'Not set':fmt(c.limit,3)+' eV')+'. '+(verified?'You confirmed comparability. Quality checks still apply.':'Comparability unconfirmed. Only numerical differences are shown.'),'mini');
+  for(const pair of [...parts].sort((a,b)=>Number(b.target===target)-Number(a.target===target))){
+    const {rows,inference,excluded}=pair;
+    out+='<section class="cmpResult"><h3>'+pair.target.key+' − '+ref.key+'　'+html(cmpName(pair.target.s))+'</h3>';
+    if(inference)out+=para(inference,'flag');
+    const matched=rows.filter(v=>v.d!=null);
+    if(matched.length&&!matched.some(v=>v.eligible)){
+      const strongest=matched.reduce((a,b)=>Math.abs(a.d)>=Math.abs(b.d)?a:b);
+      out+=para('Found '+matched.length+(matched.length===1?' peak pair':' peak pairs')+'. The largest absolute shift was '+fmt(strongest.q.e,3)+' → '+fmt(strongest.p.e,3)+' eV (ΔBE '+signed(strongest.d)+' eV). Check referencing, peak overlap and acquisition conditions before assigning a chemical cause.','mini');
+    }
+    if(excluded.some(Boolean))out+=para('Excluded from reference / target — '+excluded.join(' / ')+' peaks. Check the selected range, peak coverage, signal strength and photon energy.','mini');
+    out+=rows.length?reportTable(cmpHeaders,rows.map(cmpRowText)):para('No usable peaks to compare in this pair.','flag');
+    out+='</section>';
+  }
+  return out+para('Treat these mechanisms as hypotheses. A shift must exceed both the coarser sampling step and the user threshold. Width screening uses the greater of two sampling steps or 10% of the reference width. These checks do not establish statistical significance. Verify with independent core levels, repeat scans under matching conditions and calibration records.','mini');
+}
+function cmpReport(){
+  if(!comparison?.include)return '';
+  try{return '<h2>Spectrum comparison</h2>'+cmpSummary(cmpCompute(comparison,files)).replaceAll('<details>','<details open>');}
+  catch(e){return para('Spectrum comparison is unavailable. '+e.message,'flag');}
+}
+function cmpDownload(z,what){
+  const {c,grid,lines,diff,ref,target,parts}=z;
+  const clean=s=>Array.from(cmpName(s).replace(/[\\/:*?"<>|\x00-\x1F]/g,'_')).slice(0,24).join('');
+  const prefix=(ref.s.data.demo?'XPS-simulated-':'XPS-')+clean(target.s)+'-vs-'+clean(ref.s)+'-'+lines.length+'-spectra';
+  if(what==='svg')return save(cmpGraph(z,true),'image/svg+xml;charset=utf-8',prefix+'-'+c.mode+'.svg');
+  if(what==='data')return csv('Curves-'+c.signal+'-'+c.norm,[['BE_eV',...lines.map(a=>a.key+' '+cmpName(a.s)),target.key+' - '+ref.key],
+    ...grid.map((e,i)=>[e,...lines.map(a=>a.y[i]),diff[i]])],prefix);
+  const rows=[['Reference','Target','Reference_BE_eV','Target_BE_eV','ΔBE_eV','Reference_W_eV','Target_W_eV','ΔW_eV','Assessment and possible mechanisms','Match_radius_eV','Shift_threshold_eV','Comparability confirmed','Shift pattern','Reference_energy_shift_eV','Target_energy_shift_eV']];
+  for(const p of parts)for(const r of p.rows)rows.push([cmpName(ref.s),cmpName(p.target.s),r.q?.e,r.p?.e,r.d,r.q?.width,r.p?.width,r.w,r.why,c.gate,c.limit,z.verified?'Yes':'No',p.inference,ref.s.cfg.shift,p.target.s.cfg.shift]);
+  if(rows.length===1)throw Error('No usable peaks. You can still export the curves.');
+  return csv('Peak-comparison',rows,prefix);
+}
+
+function cmpExample12(){
+  const list=['Reference','Treatment A','Treatment B'].map((name,i)=>{
+    const x=Array.from({length:321},(_,j)=>524+j*.05);
+    const g=(e,mu,w)=>Math.exp(-4*Math.log(2)*((e-mu)/w)**2);
+    const y=x.map(e=>15+90*g(e,530+[0,.38,-.21][i],1+.15*i)+[40,36,65][i]*g(e,533+[0,.38,.32][i],1.15));
+    const s=create({name:'Simulated O 1s',x,y,warnings:[],orb:'O 1s',exercise:true,demo:true});
+    s.group=name;return s;
+  });
+  const cfg=cmpDefaults(list,list[0]);cfg.limit=.15;cfg.verified=cmpSignature(cfg,list);
+  return {list,cfg};
+}
+function cmpOpen(){
+  cmpDemo=null;
+  if(!comparison||comparison.ids.some(i=>!files.some(s=>s.id===i)))comparison=cmpDefaults(files,current());
+  if(!$('compareDialog').open)$('compareDialog').showModal();
+  cmpRender();
+}
+function cmpAfterImport(start,append){
+  const prior=comparison;
+  comparison=cmpDefaults(files,append&&prior?files.find(s=>s.id===prior.ref):files[start]);
+  if(append&&prior&&prior.ids.every(i=>files.some(s=>s.id===i))){
+    const ref=files.find(s=>s.id===prior.ref);
+    const ids=[...prior.ids,...files.slice(start).filter(s=>cmpCompatible(ref,s)).map(s=>s.id)].slice(0,12);
+    comparison={...prior,ids,target:prior.target??ids.find(i=>i!==prior.ref)??null,verified:'',include:false};
+  }
+  cmpOpen();
+}
+function cmpContext(){
+  return cmpDemo||{list:files,cfg:comparison};
+}
+function cmpRender(){
+  const {list,cfg:c}=cmpContext();
+  const chosen=[c.ref,...c.ids.filter(i=>i!==c.ref)];
+  const select=(id,label,opts,v)=>'<label>'+label+'<select id="cmp'+id+'">'+choices(opts,String(v))+'</select></label>';
+  const options=chosen.map((i,j)=>[String(i),'S'+(j+1)+' · '+cmpName(list.find(s=>s.id===i))]);
+  const num=(id,txt,v,hint)=>'<label>'+txt+'<input type="number" step="any" id="cmp'+id+'" value="'+html(v??'')+'" placeholder="'+hint+'"></label>';
+  $('cmpExample').textContent=cmpDemo?'Back to my spectra':'Try three spectra';
+  const layers=list.map(s=>'<label class="cmpLayer"><input type="checkbox" data-layer="'+s.id+'" '+(chosen.includes(s.id)?'checked ':'')+(c.ref===s.id?'disabled':'')+'><span>'+html(cmpName(s))+'<small>'+fmt(s.trace.x[0],1)+' – '+fmt(s.trace.x.at(-1),1)+' eV　'+(s.cfg.mode==='survey'?'survey spectrum':'narrow spectrum')+'</small></span></label>').join('');
+  const panel='<aside><h3>Spectra · '+chosen.length+' / '+list.length+'</h3><p class="mini">Select up to 12 spectra. Choose a new reference below before removing the old one. Automatic selection uses overlap of energy ranges. Check the peak assignments.</p><div id="cmpLayers">'+layers+'</div>'+
+    select('Ref','Reference spectrum',list.map(s=>[String(s.id),cmpName(s)]),c.ref)+select('Target','Target for difference and review',options.slice(1),c.target)+
+    '<div class="cmpTwo">'+select('Signal','Signal',[['net','Net intensity'],['raw','Raw intensity']],c.signal)+select('Norm','Scaling',Object.entries(cmpNorms),c.norm)+
+    num('Lo','Lower bound / eV',c.lo,'Shared range')+num('Hi','Upper bound / eV',c.hi,'Shared range')+num('Gate','Match radius / eV',c.gate,'1')+num('Limit','Peak shift threshold / eV',c.limit,'From repeat scans')+'</div>'+
+    '<p class="mini">Select Apply settings after editing. Clear both bounds to use the full common range. Set the shift threshold from calibration uncertainty and repeat scans.</p>'+
+    '<label class="cmpLayer"><input type="checkbox" id="cmpVerify" '+(c.verified&&c.verified===cmpSignature(c,list)?'checked':'')+'>I checked that the regions and peaks correspond, the energy scales agree, and the acquisition conditions and backgrounds are comparable.</label>'+
+    '<div class="inline"><button id="cmpApply" class="primary">Apply settings</button><button id="cmpReset">Reset</button></div></aside>';
+  const buttons=Object.entries(cmpModes).map(([id,name])=>'<button data-mode="'+id+'" aria-pressed="'+(id===c.mode)+'">'+name+'</button>').join('');
+  $('cmpBody').innerHTML=(cmpDemo?para('Three simulated spectra. The 0.15 eV threshold is for demonstration only. Your project stays unchanged.','flag'):'')+
+    '<div class="cmpGrid"><div class="cmpMain"><div class="inline cmpTabs">'+buttons+'<button id="cmpSwap" '+(c.target?'':'disabled')+'>Swap reference and target</button></div>'+
+    '<p id="cmpError" role="alert"></p><div id="cmpOutput"></div></div>'+panel+'</div>';
+  try{
+    const z=cmpCompute(c,list);
+    $('cmpOutput').innerHTML='<div class="inline cmpSave"><button data-export="data">Curves CSV</button><button data-export="peaks" '+(z.disabled?'disabled':'')+'>Peak table CSV</button><button data-export="svg">Export SVG</button>'+
+      (cmpDemo?'':'<label class="cmpLayer"><input type="checkbox" id="cmpInclude" '+(c.include?'checked':'')+'>Include in analysis report</label><button id="cmpPreview">Preview report</button>')+
+      '</div>'+cmpSummary(z);
+  }catch(e){$('cmpError').textContent=e.message;}
+}
+function cmpAction(el){
+  const {list,cfg:prev}=cmpContext();
+  let c={...prev,ids:prev.ids.slice()};
+  const set=(obj)=>{if(cmpDemo)cmpDemo.cfg=obj;else comparison=obj;cmpRender();};
+  const {id,dataset:d}=el;
+  if(id==='cmpReset')return set(cmpDefaults(list,list.find(a=>a.id===c.ref)));
+  if(id==='cmpInclude'){prev.include=el.checked;return;}
+  if(d.export)return cmpDownload(cmpCompute(c,list),d.export);
+  if(id==='cmpPreview'){
+    prev.include=true;$('cmpInclude').checked=true;openReport();return;
+  }
+  if(id==='cmpApply'){
+    const read=n=>{const el=$('cmp'+n);if(el.validity?.badInput)throw Error('Enter a valid number.');return el.value.trim()?number('cmp'+n):null;};
+    c.lo=read('Lo');c.hi=read('Hi');c.limit=read('Limit');c.gate=read('Gate');
+    c.verified=$('cmpVerify').checked?cmpSignature(c,list):'';
+  }else if(d.mode)c.mode=d.mode;
+  else if(id==='cmpSignal')c.signal=el.value;
+  else if(id==='cmpNorm')c.norm=el.value;
+  else if(id==='cmpTarget')c.target=Number(el.value);
+  else if(id==='cmpSwap'||id==='cmpRef'){
+    const ref=id==='cmpSwap'?c.target:+el.value;
+    if(!c.ids.includes(ref)){
+      if(c.ids.length>=12)throw Error('Reduce the selection to 11 spectra or fewer first.');
+      c.ids.push(ref);
+    }
+    if(c.target===ref||!c.target)c.target=c.ref;
+    c.ref=ref;c.verified='';
+  }else if(d.layer){
+    const key=Number(d.layer);
+    if(el.checked&&!c.ids.includes(key)){
+      if(c.ids.length>=12)throw Error('You can display up to 12 spectra at once.');
+      c.ids.push(key);
+    }else if(!el.checked&&key!==c.ref)c.ids=c.ids.filter(i=>i!==key);
+    if(!c.ids.includes(c.target))c.target=c.ids.find(i=>i!==c.ref)??null;
+    c.verified='';
+  }else return;
+  set(cmpRead(c,list));
+}
+function setupCompare12(){
+  $('compareBtn').onclick=cmpOpen;
+  $('cmpAdd').onclick=()=>{
+    cmpDemo=null;$('compareDialog').close();$('importBtn').click();
+    $('append').value=files.some(s=>s.data.demo)?'series':'more';cmpImportPending=true;
+  };
+  $('cmpExample').onclick=()=>{cmpDemo=cmpDemo?null:cmpExample12();cmpRender();};
+  const box=$('cmpBody');
+  function act(el){
+    const y=$('cmpLayers').scrollTop;
+    try{cmpAction(el);}catch(e){if(el.id!=='cmpApply')cmpRender();$('cmpError').textContent=e.message;}
+    $('cmpLayers').scrollTop=y;
+  }
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b);});
+  box.addEventListener('input',e=>{
+    if(e.target.type==='number'){
+      $('cmpVerify').checked=false;
+      $('cmpError').textContent='You have unapplied edits. Finish editing and select Apply settings, or reset the fields.';
+      for(const el of box.querySelectorAll('select,[data-layer],.cmpMain button,#cmpInclude'))el.disabled=true;
+    }
+  });
+  box.addEventListener('change',e=>{
+    if(e.target.id==='cmpVerify'&&$('cmpOutput').children.length&&!$('cmpRef').disabled){
+      const {list,cfg}=cmpContext();
+      cfg.verified=e.target.checked?cmpSignature(cfg,list):'';
+      cmpRender();return;
+    }
+    if(e.target.matches('select,[data-layer],#cmpInclude'))act(e.target);
   });
 }
 
@@ -3691,13 +4173,16 @@ function jShape(x,fn,e,amp){
   for(let i=1;i<x.length;i++)area+=(y[i]+y[i-1])*(x[i]-x[i-1])/2;
   return {e,apex,w:root(x.at(-1))-root(x[0]),area,y};
 }
+function jModesValid(o){
+  return Object.keys(jModes).every(k=>k==='g2'&&o[k]==='linked'||k==='split'&&o[k]==='within'||['shared','local','fixed'].includes(o[k]))&&
+    ['range','raw','noise'].includes(o.weight)&&['tougaard','linear','constant','active','activeLine'].includes(o.bg)&&[1,3,5,7].includes(o.starts)&&
+    ['raw','edge'].includes(o.lossBase);
+}
 function jointFit(items,options={}){
   const o={...jDefault,...options},params=[],shared=new Map(),warnings=[],finite=Number.isFinite;
   const check=(v,msg)=>{if(!v)throw Error(msg);};
   check(items.length>=1&&items.length<=12,'Select 1–12 narrow spectra. ');
-  check(Object.keys(jModes).every(k=>k==='g2'&&o[k]==='linked'||k==='split'&&o[k]==='within'||['shared','local','fixed'].includes(o[k]))&&
-    ['range','raw','noise'].includes(o.weight)&&['tougaard','linear','constant','active','activeLine'].includes(o.bg)&&[1,3,5,7].includes(o.starts)&&
-    ['raw','edge'].includes(o.lossBase)&&o.threshold>=0&&o.threshold<=100&&[o.threshold,o.cp,o.D,o.extend,o.drift,o.dsplit,o.lag].every(finite)&&o.cp>0&&o.cp<=50&&o.D>=0&&o.D<=1e6&&o.extend>=0&&o.extend<=250&&
+  check(jModesValid(o)&&o.threshold>=0&&o.threshold<=100&&[o.threshold,o.cp,o.D,o.extend,o.drift,o.dsplit,o.lag].every(finite)&&o.cp>0&&o.cp<=50&&o.D>=0&&o.D<=1e6&&o.extend>=0&&o.extend<=250&&
     o.drift>0&&o.drift<=10&&o.dsplit>0&&o.dsplit<=5&&Number.isInteger(o.lag)&&o.lag>=-1&&o.lag<=30,'Check the mode, positive ranges, extension and covariance lag settings. ');
   function make(i,k,j,start,low,high,mode='local'){
     // Within-spectrum splitting: one active column receives all paired derivatives.
@@ -3983,7 +4468,10 @@ function jCompute(plan,list=files){
 function jointSave(){
   if(!jAvailable())return null;
   const {orb,rows,o,result}=jointState;
-  return {orb,rows,o,fitted:!!result,checked:!!result?.checks};
+  const doc={orb,rows,o,fitted:!!result,checked:!!result?.checks};
+  // Keep unfinished input from creating a project that cannot be reopened.
+  jointRestore({...doc,fitted:false},files);
+  return doc;
 }
 function jointRestore(doc,list){
   const bad=()=>{throw Error('Joint fit parameters in the project are incomplete or invalid. ');};
@@ -3991,19 +4479,19 @@ function jointRestore(doc,list){
   if(!Array.isArray(doc.rows)||!allowed.length||doc.rows.length!==allowed.length||typeof doc.fitted!=='boolean'||!doc.o)bad();
   const o={};
   for(const k of Object.keys(jDefault)){
-    const v=doc.o[k]===undefined&&['starts','K','lossBase','threshold'].includes(k)?jDefault[k]:doc.o[k];if(typeof jDefault[k]==='number'?v!==null&&!Number.isFinite(v):typeof v!=='string'||v.length>30)bad();
+    const v=doc.o[k]===undefined&&['starts','K','lossBase','threshold'].includes(k)?jDefault[k]:doc.o[k];if(typeof jDefault[k]==='number'?!Number.isFinite(v):typeof v!=='string'||v.length>30)bad();
     o[k]=v;
   }
   function subset(obj,keys){
     const row={};
-    for(const k of keys){if(obj[k]!==null&&!Number.isFinite(obj[k]))bad();row[k]=obj[k];}
+    for(const k of keys){if(!(obj[k]===null&&(k==='noise'||k==='Gi'))&&!Number.isFinite(obj[k]))bad();row[k]=obj[k];}
     return row;
   }
   const rows=doc.rows.map((r,i)=>{
-    if(!r||r.id!==allowed[i].id||typeof r.use!=='boolean'||!Array.isArray(r.terms)||!r.terms.length||r.terms.length>8)bad();
+    if(!r||r.id!==allowed[i].id||typeof r.use!=='boolean'||!Array.isArray(r.terms)||!r.terms.length||r.terms.length>8||r.terms.some(t=>!t||typeof t!=='object'))bad();
     return {id:r.id,use:r.use,...subset({K:.025,...r},['G','B','C','K','noise']),terms:r.terms.map((t,j)=>({tieG:j>0&&t.tieG===true,extra:j>0&&t.extra===true,...subset({Gi:null,...t},['Gi']),lockSplit:t.lockSplit===true,lockAlpha:t.lockAlpha===true,...subset(t,['e','g','g2','a','split','ratio'])}))};
   });
-  if(!['edge','raw'].includes(o.lossBase))bad();
+  if(!jModesValid(o))bad();
   const plan={stamp:jStamp(list),orb:doc.orb,rows,o,result:null};
   if(doc.fitted){jCompute(plan,list);if(doc.checked===true)jSensitivity(plan,list);}
   return plan;
@@ -4194,7 +4682,7 @@ function jointExport(key,plan){
     ['Start index','Converged','Initial objective','Final objective','Iterations','Free center value'],
     ...r.trials.map(t=>[t.id,t.ok?'Yes':'No',t.initial,t.loss,t.iter,...t.centers]),
     ...sel.map((v,i)=>['Spectrum '+(i+1),jLabel(files.find(f=>f.id===v.id))]),...r.warnings.map(t=>['Caution',t]),
-    ...(r.checks?[['Comparison model','Spectrum','ΔE₀','New apex','New between-spectrum difference','R2','DW','ΔBIC','ΔAICc','Check'],...r.checks.map(p=>[p.name,p.i+1,p.delta,p.apex,p.shift,p.r2,p.dw,p.bic,p.aicc,p.flag])]:[]),
+    ...(r.checks?[['Comparison model','Spectrum','ΔE₀','New apex','New between-spectrum difference','R2','DW','ΔBIC','ΔAICc','Check'],...r.checks.map(p=>[p.name,p.i<0?'—':p.i+1,p.delta,p.apex,p.shift,p.r2,p.dw,p.bic,p.aicc,p.flag])]:[]),
     ...(r.windowTest&&!r.windowTest.error?[['Local window lower bound','Upper bound','Points','Center','Center difference','Splitting difference','DW','Converged'],[r.windowTest.low,r.windowTest.high,r.windowTest.n,r.windowTest.e,r.windowTest.delta,r.windowTest.dsplit,r.windowTest.dw,r.windowTest.ok?'Yes':'No']]:[]),
     ['Parameter','Starting value','Estimate','Standard error','95% lower bound','95% upper bound','Status'],
     ...r.stats.map(p=>[p.label,p.start,p.value,p.se,p.lower,p.upper,p.bound?'At bound':jModeText[p.mode]]),
@@ -4558,7 +5046,7 @@ function renderReport(){
   const title=study.Name||sample[0].data.name||'Unnamed sample';
   const day=new Date().toLocaleDateString('en-US',{timeZone:'Asia/Shanghai'});
   let out='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html(title)+' · XPS analysis report</title><style>'+reportStyle+'.stackPlot{break-inside:avoid}.track{margin:18px 0}.track .scroll{overflow:auto}.track svg{display:block;max-width:100%}.track p{overflow-wrap:anywhere}.track h3{border-top:2px solid #660874;padding-top:10px}@media print{.track .scroll{overflow:visible}.track table{font-size:9pt}}</style></head><body>';
-  out+='<header><p class="mini">XPS Workbench / 11.4.1 '+html(day)+' · sample: '+sample.length+' regions · control: '+controls.length+' regions</p><h1>'+html(title)+' · XPS analysis report</h1></header>';
+  out+='<header><p class="mini">XPS Workbench / 12.0 '+html(day)+' · sample: '+sample.length+' regions · control: '+controls.length+' regions</p><h1>'+html(title)+' · XPS analysis report</h1></header>';
   if(files.some(s=>s.data.demo))out+=para('Simulated sample. This report illustrates the workflow; it does not report measurements. ','flag');
   const details=[['Known composition',study.Known],['Possible composition',study.Possible],['Known elements',study.Elements],['Possible elements',study.Likely],['Material',study.Matrix],['Conductivity',study.Electrical],['Treatment',study.Process],['Energy scale and compensation',study.Reference],['Control name',study.Control],['Orbitals of interest',study.Targets],['Research question',study.Question]].filter(([,v])=>v&&v!=='Unspecified'&&v!=='Unknown');
   out+='<h2>01 Sample and interpretation conditions</h2>'+ (details.length?reportTable(['User-provided information','Content'],details):para('No sample background supplied. Analysis uses the spectrum and current settings. '));
@@ -4576,7 +5064,7 @@ function renderReport(){
     if(evaluated.length)out+=para('Items exceeding user cross-check thresholds '+evaluated.map(r=>(r.f.orb||'Orbital pending')+' '+fmt(r.p.e,3)+' eV　'+[r.clear?'ΔBE '+signed(r.de)+' eV':'',r.wide?'Δwidth '+signed(r.dw)+' eV':''].filter(Boolean).join(', ')).join(' / '),'readout');
     out+=focus.map((r,i)=>focusCard(r,i)).join('')+relativeChecks(focus);
   }else out+=para('No individual watched peak specified. See Series comparison for automatic tracking across samples if enabled. ');
-  out+=jointReport()+seriesReport()+'<h2>03 Elemental composition and mineral positions</h2>'+sampleGroups().filter(g=>g.startsWith('S:')).map(g=>reportSummary(g)).join('');
+  out+=jointReport()+cmpReport()+seriesReport()+'<h2>03 Elemental composition and mineral positions</h2>'+sampleGroups().filter(g=>g.startsWith('S:')).map(g=>reportSummary(g)).join('');
   out+='<h2>04 Input signal and results by region</h2>'+[...sample,...controls].map(s=>regionReport(s,focus)).join('');
   out+='<h2>05 Scope and reference index</h2>'+para('Binding energies and widths are in eV; area is input intensity times eV. Component fractions apply only within the model. Compare like backgrounds, windows and acquisition conditions. High R² can coexist with strongly correlated residuals. Compare BIC only for the same data and noise assumptions. DW near 2 indicates weak adjacent correlation. ')+
     para('H: van der Heide, X-ray Photoelectron Spectroscopy, 2nd ed., Table 4.4, Chapters 5 and 6, §8.1.3 and Appendix C. M: Kloprogge & Wood, Handbook of Mineral Spectroscopy, vol. 1, introduction xx–xxi and printed pages listed in the tables. ')+
@@ -4721,7 +5209,7 @@ function switchFile(i){
 }
 function loadDemo(){
   jointState=null;
-  study=normalizeStudy();watch=[];series=freshSeries();
+  study=normalizeStudy();watch=[];series=freshSeries();comparison=null;
   files=demoData().map(create);
   switchFile(0);
 }
@@ -4979,7 +5467,7 @@ function fitPanel(s){
   });
   const modelOrb=displayedModelOrb(s);
   const preset=anchors.filter(a=>a[0]===c.orb&&a[2]>0).map(a=>[a[2]+'',(modelOrb?a[3]+' · ':'')+a[2]+' eV']);
-  return '<div class="titleRow"><h3>'+(f?'Fit results':'Component starting values')+' · '+rows.length+' Group</h3><div class="inline"><button id="addRow">+ Add component</button><button class="primary" id="solve">Run fit</button></div></div>'+
+  return '<div class="titleRow"><h3>'+(f?'Fit results':'Component starting values')+' · '+rows.length+(rows.length===1?' component':' components')+'</h3><div class="inline"><button id="addRow">+ Add component</button><button class="primary" id="solve">Run fit</button></div></div>'+
     (editor.length?'<div class="fitgrid">'+table(['Component','Main peak / eV','Peak width / eV',...(c.free?['Partner width / eV']:[]),'Splitting Δ / eV','Low/high area ratio','High-BE tail','Lock position','Lock width','Lock all','Area','Fraction %',''],editor)+'</div>':'<p class="notice">Select components on the plot or enter starting values, then run the fit.</p>')+
     (seriesCore(s)?'<div class="inline"><button id="trialModels">Compare line shapes</button><small>Compare symmetric, tailed and independent-width doublet models on the same data</small></div>'+previewTable(s):'')+
     modelOptions(s)+modelSummary(f)+noisePanel(s)+evidenceBlock(s)+
@@ -5193,7 +5681,7 @@ $('panel').onchange=({target:el})=>attempt(()=>{
     if(d.field==='split'||el.type==='checkbox')render();
     else {
       const heading=$('panel').querySelector('h3');
-      if(heading)heading.textContent='Component starting values · '+s.initial.length+' Group';
+      if(heading)heading.textContent='Component starting values · '+s.initial.length+(s.initial.length===1?' component':' components');
       for(const row of $('panel').querySelectorAll('.fitgrid tbody tr')){
         row.children[row.children.length-3].textContent='—';
         row.children[row.children.length-2].textContent='—';
@@ -5328,7 +5816,9 @@ $('removeFile').onclick=()=>{
   if(files.length<=1)return;
   if(!current().control&&files.filter(s=>!s.control).length===1){tell('Retain the last sample spectrum or import a new sample. ');return;}
   if(!window.confirm('Remove '+current().data.name+' and its annotations from the project?'))return;
-  files.splice(active,1);
+  const removed=files[active].id;
+  if(comparison?.ids.includes(removed))comparison=null;
+  files.splice(active,1);invalidateSeries();
   switchFile(Math.min(active,files.length-1));
 };
 $('importBtn').onclick=()=>{
@@ -5384,14 +5874,15 @@ async function ingest(input){
     if(append&&files.some(s=>s.data.demo))throw Error('Import measured data as a new sample first. Do not mix measured and simulated data. ');
     if(!append){if(!current().data.demo||current().data.exercise)study=normalizeStudy();watch=[];}
     jointState=null;files=append?[...files,...next]:next;
-    if(!append)series=freshSeries();else invalidateSeries();
+    if(!append){series=freshSeries();comparison=null;}else invalidateSeries();
     if(sampleGroups().filter(g=>g.startsWith('S:')).length>1)series.enabled=true;
     $('pasted').value='';
     $('importDialog').close();switchFile(start);
     if(sampleGroups().length>1&&['series','more','new'].includes(action)){tab='series';render();}
+    if(cmpImportPending){cmpImportPending=false;cmpAfterImport(start,append);}
   }catch(e){$('importError').textContent=e.message;}
 }
-$('importDialog').addEventListener('close',()=>{readVersion++;});
+$('importDialog').addEventListener('close',()=>{readVersion++;cmpImportPending=false;});
 $('upload').onchange=e=>{
   const input=Array.from(e.target.files);e.target.value='';ingest(input);
 };
@@ -5411,14 +5902,14 @@ function save(text,type,filename){
   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-function csv(name,rows){
+function csv(name,rows,prefix){
   function cell(v){
     if(v==null)return '';
     if(typeof v==='number')return String(v);
     const safe=/^\s*[=+@-]/.test(v)?"'"+v:String(v);
     return '"'+safe.replace(/"/g,'""')+'"';
   }
-  save('\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8',(sampleGroups().length>1?groupTag(groupKey(current()))+'-':'')+current().data.name+'-'+name+'.csv');
+  save('\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8',(prefix??((sampleGroups().length>1?groupTag(groupKey(current()))+'-':'')+current().data.name))+'-'+name+'.csv');
 }
 $('exportJoint').onclick=()=>{$('exportDialog').close();$('jointBtn').onclick();$('jOutput')?.scrollIntoView?.();};
 $('exportBtn').onclick=()=>{
@@ -5487,7 +5978,7 @@ $('svgBtn').onclick=$('exportFig').onclick=()=>{
   save(figure.outerHTML,'image/svg+xml;charset=utf-8',current().data.name+'.svg');
 };
 function projectText(){
-  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
+  return JSON.stringify({format:'XPS-local-9',joint:jointSave(),series,comparison:comparison||undefined,study,watch,active,files:files.map(({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,result,scale,trans,gasOK,band})=>
     ({id,group,control,cal,cropped,data,cfg,initial,manual,reviews,rsf,quant,scale,trans,gasOK,windows:band?.limits??null,fitted:!!result}))});
 }
 function restore(text){
@@ -5531,12 +6022,16 @@ function restore(text){
   });
   if(!next.some(s=>!s.control))throw Error('The project needs at least one sample spectrum. ');
   const nextJoint=['XPS-local-6','XPS-local-7','XPS-local-8','XPS-local-9'].includes(doc.format)&&doc.joint?jointRestore(doc.joint,next):null;
-  series=restoreSeries(doc.series);jointState=nextJoint;
+  const nextCmp=doc.comparison==null?null:cmpRead(doc.comparison,next);
+  series=restoreSeries(doc.series);jointState=nextJoint;comparison=nextCmp;
   study=nextStudy;watch=nextWatch;
   nextId=Math.max(...next.map(s=>s.id),...watch.map(f=>f.id),...watch.map(f=>f.ref||0))+1;
   files=next;switchFile(doc.active);if(nextJoint){tab='joint';render();}else if(series.enabled&&sampleGroups().length>1){tab='series';render();}else if(current().band){tab='band';render();}
 }
-$('saveProject').onclick=()=>save(projectText(),'application/json','XPS-project.json');
+$('saveProject').onclick=()=>{
+  try{save(projectText(),'application/json','XPS-project.json');}
+  catch(err){window.alert('Could not save the project. '+err.message);}
+};
 $('openProject').onclick=()=>$('project').click();
 $('project').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
@@ -5550,7 +6045,7 @@ $('project').onchange=async e=>{
   }catch(err){$('importError').textContent=err.message;}
 };
 $('reviewLinks').innerHTML=refIndex;
-setupSeries();
+setupSeries();setupCompare12();
 setupFocus();
 $('demoBtn').onclick=()=>{$('importDialog').close();loadDemo();};
 loadDemo();

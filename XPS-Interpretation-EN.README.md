@@ -1,40 +1,53 @@
-# XPS Interpretation — English edition, 11.4.1
+# XPS Interpretation · English edition 12.0
 
 Tsinghua University, Solar Energy Conversion and Storage Lab
 
-Open [XPS Interpretation](XPS-Interpretation-EN.html) in a modern browser. The page includes the reference library, fitting engine, plots and report generator. No installation, server or network connection is required. Imported data stay in the page. Save a project JSON before closing it.
+Download [XPS Interpretation](XPS-Interpretation-EN.html) and open the HTML file in a modern browser. Spectra, fits, plots and reports stay on your device. Save a project JSON before closing the page.
 
-## Read a spectrum
+## Compare spectra
 
-1. Choose **Import spectra**. Import a measured spectrum as a new sample, or load the simulated sample to explore. Keep controls separate; group complementary regions only when they belong to the same sample. The import dialog documents the supported text, VAMAS, XI/MRS and XLSX variants.
-2. Check the energy axis, photon energy and any recorded correction. Inspect the original trace, background and endpoints before fitting. A fit preset is not an independent orbital assignment.
-3. Use **Peak attribution** to distinguish the measured main peak, position-only matches and constrained model branches. Use **Peak fitting** for component fits or **Joint fit** to compare physical constraints across narrow spectra.
-4. Save individual lines under **Watched peaks**, or compare samples using **Series comparison**. Mineral comparison needs independent lines; elemental quantification requires comparable measurements and appropriate response factors. The valence band panel includes VBM extrapolation, work function and heterojunction offsets.
-5. Preview the **Analysis report**, download a script-free HTML report or print to PDF. **Export results** also offers CSV, SVG and a restorable project JSON. Sample names, annotations and filenames remain as supplied by the user.
+Select **Compare spectra → Try three spectra** to explore the simulated O 1s example without changing the open project. One treatment shifts both peaks by about +0.38 eV. The other moves the two peaks in different directions. Switch to **Difference** and select **Swap reference and target** to reverse the subtraction.
 
-## What the evidence grades mean
+1. Select **Add spectra**, or use the spectra already in the workspace. Choose 2–12 scans of the same region. Automatic selection uses energy overlap. Check the orbital and spin–orbit branch yourself.
+2. Choose a **Reference spectrum** and a **Target**. **Stacked** and **Overlay** show the selection. **Difference** shows target minus reference, with positive values in green and negative values in red. The peak tables compare each remaining scan to the reference.
+3. Choose raw or net intensity. Compare peak heights, normalize by positive area or select **No scaling**. A change to the selection can change the common measured range. The tool interpolates curves within this range without shifting peak maxima. Normalized intensities alone cannot establish concentration changes.
+4. Set **Match radius** to bound the search for corresponding peaks. A pair requires a unique candidate in both directions. The separate **Peak shift threshold** should reflect calibration uncertainty and replicate measurements. Check the conditions, confirm comparability and select **Apply settings**.
+5. Select **Include in analysis report** to save this view in a report. **Curves CSV** retains the common grid, **Peak table CSV** includes paired and unmatched peaks, and **Export SVG** saves the displayed plot. Project JSON preserves the comparison settings. The English reader accepts the Chinese edition’s material, conductivity and treatment choices. Free text, filenames and existing notes keep their original language. Save an English copy separately if you need the original in the Chinese edition.
 
-`confirmed`, `pending`, `structural`, `spacing-only` and `broad-region` refer to **orbital screening evidence**, not definitive chemical-state or mineral identification. An `unassigned` window has no recommended first candidate. A constrained doublet partner is not independent evidence. Energy-scale trials are hypotheses: the axis is not shifted; the original window is kept. Only for spectrum reading; not a basis for fitting or quantification.
+### How to read changes
 
-## Origin and terminology
+- ΔBE is the target peak maximum minus the reference maximum. A pure peak shift can produce opposite lobes in a difference spectrum. Verify peak correspondence before proposing formation or loss of a species.
+- A shift must exceed the larger sampling step and the review threshold before the program suggests directional mechanisms. A peak used for energy referencing cannot establish its own shift. If quality checks pass, its width remains available for review.
+- **W** measures width at half prominence on each original net spectrum. Fitted centers and FWHM are separate outputs. The width screen uses the greater of two sampling steps and 10% of the reference width. These are review criteria, not statistical significance tests.
+- If peaks move together, check referencing, charging and bias. To compare independent core levels, group regions by sample in **Series comparison**. For unequal movements, check unresolved components and differential charging before considering coordination, charge redistribution or final-state screening. A single shift cannot establish oxidation state. See [Baer et al. on charge neutralization and referencing](https://mmrc.caltech.edu/XPS%20Info/Practical%20Guides%20to%20XPS/XPS%20guide%20charge%20neutralization.pdf).
 
-This edition localizes the Chinese XPS Workbench **11.4.1**, not the infrared analysis engine. Its page header, purple palette and card styling follow this repository’s [IR tool](IR-Interpretation.html). The Chinese edition is independent and was not edited. Library anchors, numeric constraints and reference locations are inherited from XPS; **Method & reference library** explains the reference abbreviations and the scope of the examples.
+## Analyze individual spectra and series
 
-- The source labels the KCl template *potassium salt* and gives KCl. The English label is **Potassium chloride (KCl)**; it does not independently establish a mineral phase.
-- The Al(OH)₃ template is labeled **Aluminum hydroxide**. The upstream label and formula do not establish a particular polymorph; the translation does not assume gibbsite, bayerite or nordstrandite.
-- **Argentite** translates the upstream mineral name for the Ag₂S entry, not an XPS distinction between Ag₂S polymorphs. **PHI Kr · cross-check 9.1** preserves the upstream locator without interpreting what “9.1” refers to. Reference labels such as M xx retain their printed-page notation.
+Use **Import spectra** for text, VAMAS, XI/MRS or XLSX data. Keep controls separate. Inspect the energy scale, photon energy, background and endpoints before fitting. Check **Peak attribution** for measured peaks and competing explanations. Use **Peak fitting** for components, **Joint fit** for constraints across narrow scans and **Watched peaks** for specific lines. Use suitable sensitivity factors and comparable acquisitions for quantification.
 
-## Rebuild and verify
+Open **Analysis report** to preview, save script-free HTML or print to PDF. **Export results** includes CSV, SVG and a restorable project JSON.
 
-From the repository root, run `python3 xps-interpretation-tool/build.py` with Node.js on the path. It assembles the English sources, syntax-checks all three inline scripts separately and together, and rejects residual Han characters before writing the page. See the [source and validation instructions](xps-interpretation-tool/README.md) for dictionary replay and browser testing.
+## Evidence grades and terminology
 
-The unchanged headless driver ran on both the rebuilt Chinese page and the English release using the same 42 spectra. Counts are **correct / wrong / no qualifying first candidate**. A confirmed score requires the first candidate itself to be confirmed; lower-ranked entries are not promoted.
+The labels `confirmed`, `pending`, `structural`, `spacing-only` and `broad-region` describe orbital screening evidence. An `unassigned` window has no recommended first candidate. A constrained doublet partner does not supply independent evidence. Energy-scale trials preserve the measured window and do not automatically shift the input.
 
-| Context | First candidate | Confirmed first candidate |
+This edition follows the [Chinese 12.0 page](XPS-Interpretation.html). The heading and color scheme follow the [IR tool](IR-Interpretation.html). **Method & reference library** documents the reference abbreviations and examples.
+
+- The KCl entry is labeled **Potassium chloride (KCl)**. The label alone does not establish a mineral phase.
+- **Aluminum hydroxide** describes Al(OH)₃ without assuming a particular polymorph. **Argentite** retains the upstream Ag₂S mineral name. The name does not distinguish polymorphs by XPS.
+- **PHI Kr · cross-check 9.1** and references such as M xx retain the source locators.
+
+## Verification
+
+The same driver processed 42 historical spectra through both language editions. Counts below give **correct / wrong / no qualifying first candidate**. The stricter measure requires the first candidate itself to be confirmed. A lower-ranked candidate cannot replace it.
+
+| Input | First candidate | Confirmed first candidate |
 |---|---:|---:|
 | Single anonymous window | 34 / 0 / 8 | 0 / 0 / 42 |
 | Full file | 36 / 0 / 6 | 21 / 0 / 21 |
 
-All 84 ordered orbital lists and first-candidate grades agreed. All 41 available unrounded R² values agreed exactly; the remaining spectrum had no fit in either edition. Offline Chrome testing covered import, fit, all eight analysis panels, a watched peak, downloadable report, four CSV exports and reopening a saved project. No page errors, visible `undefined`/`NaN`, or Han characters in the tested English exports were found.
+The anonymous windows in this set lacked independent energy-scale evidence. All 84 ordered candidate lists and first-candidate grades matched between editions. All 41 available fit R² values matched exactly. One window had nonpositive net area and remained unfitted in both. An additional comparison of 308 historical files covering 1,502 narrow regions found identical peak positions, candidate order, grades and energy-scale status. These checks test consistency on archived data. They do not measure chemical-state accuracy on new samples.
 
-**The single-window confirmed count of 0/42 is not a fault.** A single anonymous window carries one column of data and no other region from the same acquisition to corroborate it, and the absolute energy scale has not been independently calibrated. A confirmed verdict needs independent support, so under this input the confirmed count is necessarily zero - the 34 first candidates are still the right orbital assignments, they simply sit one grade lower. For a confirmed verdict, import the whole acquisition (its other regions corroborate each other) and record the real photon energy and an independent energy-scale reference.
+For the [measured Cu(111) series](https://github.com/surfaceanalytics/xpsdeeplearning/blob/316df462330f7d858032ea68e7254d0097288a83/src/xpsdeeplearning/data/measured/Cu%28111%29%20oxidation.vms), the English and Chinese exports agreed on six Cu 2p peak pairs and three unmatched target peaks. The final scan showed a +0.642 eV shift and a +1.906 eV width change for the lower-BE peak relative to vacuum metal. The report flags acquisition and background issues before any chemical attribution.
+
+See [build and test instructions](xps-interpretation-tool/README.md) for the source, translation and validation workflow.
