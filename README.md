@@ -6,7 +6,8 @@ Solar cells
 
 | Tool | What it does |
 |---|---|
-| [IR-Interpretation.html](IR-Interpretation.html) | Infrared and Raman spectrum interpreter — assigns functional groups, infers structure from band patterns, walks the spectrum region by region, and identifies the anion family of a mineral. Runs entirely in the browser; no server, no build step, no network. See [its notes](IR-Interpretation.README.md). |
+| [IR Interpretation — English](IR-Interpretation-EN.html) | Offline IR and Raman analysis, multi-spectrum comparison, peak-shift interpretation and publication figures in SVG, PDF, TIFF and PNG. See the [guide](IR-Interpretation-EN.README.md). |
+| [红外光谱解析 — 中文版](IR-Interpretation.html) | 离线红外与拉曼谱解析、多谱对比、位移分析与期刊作图。支持矢量图和高分辨率位图。见[使用说明](IR-Interpretation.README.md)。 |
 | [XPS Interpretation — English](XPS-Interpretation-EN.html) | Offline XPS workbench for peak attribution, constrained fitting, series comparison and evidence-graded reports. See [methods, limits and validation](XPS-Interpretation-EN.README.md). |
 | [XPS 解析台 — 中文版](XPS-Interpretation.html) | 离线解析光电子能谱，支持峰位归属、约束拟合、系列对比与图文报告。见[使用与验证说明](XPS-Interpretation.README.md)。 |
 | [NMR Interpretation — English](NMR-Interpretation-EN.html) | Offline ¹H/¹³C/DEPT/2D NMR workbench with JCAMP-DX/CSV import, baseline & shift referencing, Fulmer impurity screening, qNMR, 2D structure sketcher & predictor, and multi-spectrum mechanistic diff. See [notes & validation](NMR-Interpretation-EN.README.md). |
@@ -27,12 +28,12 @@ Solar cells
 
 ## IR-Interpretation source
 
-The HTML file is generated from the sources in `ir-spectra-tool/`:
+Both standalone IR editions share the engine and figure code in `ir-spectra-tool/`:
 
 ```sh
 cd ir-spectra-tool
 python3 make_browser_build.py    # knowledge base -> JavaScript
-python3 assemble_html.py         # JavaScript + template -> IR-Interpretation.html
+python3 assemble_html.py         # generate Chinese and English HTML pages
 ```
 
 `assemble_html.py` verifies that every inlined script parses before writing, and

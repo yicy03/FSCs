@@ -1,117 +1,40 @@
-# IR-Interpretation
+# 红外与拉曼光谱解析
 
-Infrared and Raman spectrum interpreter — a single self-contained HTML file.
+[中文版](https://yicy03.github.io/FSCs/IR-Interpretation.html) · [English](https://yicy03.github.io/FSCs/IR-Interpretation-EN.html) · [英文说明](IR-Interpretation-EN.README.md)
 
-Tsinghua University, Solar Energy Conversion and Storage Lab
+下载任一 HTML 即可在本地浏览器中打开。两版使用同一个解析引擎、知识库和绘图模块。切换语言会保留数据、当前选谱及批注。中文界面保留英文版的详细判据、文献和部分原始提示，便于逐项核对。导入文件在本地处理。
 
-## Use
+## 导入与核对
 
-Open `IR-Interpretation.html` in any modern browser. That is the whole
-installation: the knowledge base, the analysis engine, the chart and the
-interface are all inlined. No server, no build step, no network access, and no
-data ever leaves the page.
+- 单谱可拖入 JCAMP-DX（.dx、.jdx）或双列文本与 CSV。横轴为波数，单位 cm⁻¹。建议在 CSV 标题行明确标注 `Wavenumber,Absorbance` 或 `wavenumber_cm-1,transmittance_percent`。没有明确单位时请检查信号方向。
+- 同一样品的拉曼数据可作为第二个文件导入。导入两张或更多红外谱时请用 **导入多张红外谱**，或先将第二个文件的用途改为多谱对比。
+- 选择具体谱图可单独检查结构、候选归属、峰位、半峰宽和人工批注。峰表与批注请在关闭页面前导出。酰卤等类别需独立证据支持。
+- 红外对比可切换叠加、层叠、差谱。固定参照谱和目标谱后，Δ 为目标波数减参照波数，负值对应红移。配峰考虑距离、峰宽和归属，每个峰至多配对一次。仪器分辨率和局部采样间隔会影响有效阈值。频率接近并不能确认振动模式相同。
 
-Drop an IR spectrum on the page, or press **load a demo spectrum** to try it
-immediately. Select **Compare IR files** for an IR batch, or try the three
-simulated traces in **Comparison demo**. The second-file selector still
-controls the original drop area, including the paired IR/Raman workflow.
+## 期刊作图
 
-Under **Review peak**, select a band and save your annotation. Export the
-peak CSV before closing the page to retain notes, candidates, sources, band
-widths, input units and processing settings. Use **Minimum IR peak prominence**
-to filter weak peaks by a percentage of the processed signal span. The CLI
-accepts the same value through `--prominence-percent`.
+1. 导入数据后点击 **期刊作图**。也可以从多谱对比区点 **绘制对比图**，或从当前样品点 **绘制单谱图**。多谱入口会沿用视图、参照谱、目标谱、可见谱线以及缩放区间。
+2. 选择图形类型和信号。原始信号按输入方向显示，分数透过率按百分数表达。处理后信号使用分析区的透过率转换、基线和 ATR 设置。逐谱归一化采用每条完整曲线的最小值与最大值。差谱在共同覆盖范围内线性插值后按目标谱减参照谱计算。
+3. 选择栏宽或自定义尺寸。图内英文坐标标题可直接编辑。可改图例、配色、线型、线宽、分图编号、坐标上下限、波数方向、边框和网格。标注可以自动挑选当前范围的强峰，也可手动勾选实测峰并输入文字。标注过密时优先保留突出度较高的峰，检查预览下方的提示。
+4. 导出前核对样品名称、单位、截断提示、实际图幅和字号。绘图使用采样点连线，遇到明显缺口会断开。层叠图使用相同的纵轴比例。独立归一化后请勿用峰高直接推算浓度。
+5. **绘图数据 CSV** 保存绘图范围内的波数、信号、单位与分段编号，便于复核。它和解析区的峰表、位移表用途不同。
 
-## Compare IR spectra
+| 版式参考 | 预设宽度 |
+|---|---|
+| [Nature 图版指南](https://research-figure-guide.nature.com/figures/building-and-exporting-figure-panels/) | 单栏 89 mm，双栏 183 mm |
+| [Science 修稿指南](https://www.science.org/content/page/instructions-preparing-revised-manuscript) | 单栏 57 mm，双栏 121 mm，三栏 184 mm |
 
-1. Choose a reference and a target. Swap them to reverse the sign of Δ.
-   **+ Add IR** keeps existing annotations. Select **Inspect IR spectrum**
-   to review one trace independently of the comparison pair.
-2. Overlay or stack the visible traces. Use the region menu, scroll to zoom,
-   drag to pan or click a pair in the table. Double-click to fit the data.
-   The difference view subtracts the reference from the target. The two
-   processed curves are interpolated linearly on the union of their grids
-   inside shared coverage. Gaps larger than five median grid steps break the
-   lines. The tool leaves the wavenumber axes unchanged.
-3. The default 0–1 scale uses each full trace's minimum and maximum.
-   Choose **Processed absorbance** for subtraction on a common scale.
-   Compare raw heights only if path length, concentration, technique and
-   processing are comparable. Check the original trace for clipping.
-4. **Match within** limits the candidate separation (default ±40 cm⁻¹).
-   Pairing preserves peak order and uses distance, shape width and shared
-   assignments. Each maximum is used once. Matches with close competitors,
-   weak peaks and conflicting mode assignments need review. A missing
-   partner can result from overlap, coverage or a detection threshold.
-5. **Flag shifts** sets the minimum magnitude (default 4 cm⁻¹). The local
-   limit also accounts for sampling steps and declared resolution.
-   These are screening heuristics. Estimate uncertainty with repeat scans
-   and a calibration standard. **Export shift CSV** includes all rows
-   for the pair, both positions and FWHMs, Δ, limits, flags and hypotheses.
+栏宽只提供排版起点。请按具体期刊、栏目及投稿阶段核对最新要求。在图注中说明测试方式、样品条件、预处理和归一化方法。演示曲线仅用于测试。
 
-### Reading a shift
+| 格式 | 使用建议 |
+|---|---|
+| PDF | 矢量曲线和文字，嵌入 Liberation Sans。中文或缺失字形会提示通过浏览器打印为 PDF，请用无边距、100% 缩放并关闭页眉页脚。 |
+| SVG | 保留矢量路径和文字，便于排版与编辑。中文字体取决于目标设备。 |
+| PNG | 无损 RGB，支持 300、600、1200 dpi。 |
+| TIFF | 无压缩 RGB，支持相同的分辨率，文件较大。 |
 
-For a comparable vibration, Δ = target − reference. At fixed reduced mass,
-a weaker effective restoring force lowers the frequency. A red-shifted,
-broader X–H envelope together with a red-shifted carbonyl suggests a test
-for hydrogen bonding by dilution or changing temperature. Conjugation,
-coordination, ring strain, mode coupling and isotope substitution can also
-affect positions. If separated bands move by about the same amount, check
-calibration first. A change between different compounds does not establish
-a perturbation to one molecular vibration. See the
-[hydrogen-bond examples](https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Chemistry_of_the_Main_Group_Elements_%28Barron%29/02%3A_Hydrogen/2.07%3A_The_Hydrogen_Bond)
-and [carbonyl comparison](https://openstax.org/books/organic-chemistry/pages/21-10-spectroscopy-of-carboxylic-acid-derivatives).
+## 源码与验证
 
-## Input formats
+在 `ir-spectra-tool` 目录运行 `python3 make_browser_build.py` 和 `python3 assemble_html.py`，同时生成两种语言入口。源文件位于 [build/figures](ir-spectra-tool/build/figures/)，绘图格式导出沿用仓库中的 JV 实现。字体许可见 [OFL.txt](ir-spectra-tool/build/figures/OFL.txt)。
 
-* JCAMP-DX  (`.dx`, `.jdx`)
-* two-column CSV or whitespace-delimited text (wavenumber, intensity)
-
-For delimited data, prefer explicit headers such as
-`wavenumber_cm-1,transmittance_percent` or `Wavenumber,Absorbance`.
-The tool estimates direction when no recognized header is present. Check
-the result for unusual or truncated spectra. Comparison needs absorbance
-or transmission converted to absorbance. Reflectance and dispersion are
-excluded. A Raman spectrum of
-the same sample may be added as a second file; the tool then cross-checks the
-two effects against each other.
-
-## What it does
-
-* assigns functional groups to every detected band, with the source of each
-  frequency and the strength of the evidence;
-* infers structure from band patterns (ester vs ketone, alkene substitution,
-  aromatic substitution pattern, amide type, ...);
-* walks the spectrum region by region, from 4000 down to 400 cm-1;
-* measures band shape (sharp / blunt / broad);
-* identifies the anion family of a mineral spectrum;
-* separates reliable assignments from merely possible ones.
-
-## Where the group frequencies come from
-
-The knowledge base was distilled and cross-validated against five independent
-sources:
-
-1. Mayo, Miller & Hannah, *Course Notes on the Interpretation of Infrared and
-   Raman Spectra*, Wiley 2004
-2. Ning, *Interpretation of Organic Spectra*, Wiley 2011, Ch. 5
-3. Chukanov et al., *IR Spectra of Minerals and Related Compounds*, Springer
-   (965 reference mineral spectra)
-4. Lin-Vien et al., *The Handbook of Infrared and Raman Characteristic
-   Frequencies of Organic Molecules*, Elsevier 1991, Ch. 18 and Appendix 1
-5. Thompson, *Infrared Spectroscopy*, Pan Stanford 2018
-
-The command line tool (`irana`, same knowledge base) lives in the repository
-and is verified against those sources by 535 automated checks.
-
-## Building it
-
-The HTML file is generated, so the sources are kept rather than the output:
-
-```sh
-python3 make_browser_build.py    # knowledge base -> JS
-python3 assemble_html.py         # JS + template -> IR-Interpretation.html
-```
-
-`assemble_html.py` checks that every inlined script parses before writing, and
-`tests/test_js_parity.py` checks that the browser engine and the Python engine
-give identical answers on the same spectra.
+安装 pytest 和 Node.js 后，运行 `python3 -m pytest -q tests/test_publication_plot.py` 可验证图幅、坐标、图例、峰标注、缺口及双语构建。

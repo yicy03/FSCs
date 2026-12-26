@@ -311,6 +311,10 @@ class SignalsAndBuild(unittest.TestCase):
                 assemble_html.main()  # Includes node --check of every script.
             expected = (build / "template.html").read_text().replace("/*__IRANA_KB__*/", kb_source)
             expected = expected.replace("/*__IRANA_ENGINE__*/", engine_source)
+            for marker, content in assemble_html.figure_assets().items():
+                self.assertEqual(expected.count(marker), 1)
+                expected = expected.replace(marker, content)
+            expected = expected.replace('<html lang="en">', '<html lang="zh-CN">', 1)
             self.assertEqual(output.read_text(), expected)
 
     def test_default_assembly_targets_the_shipped_app(self):
@@ -321,7 +325,10 @@ class SignalsAndBuild(unittest.TestCase):
             with patch.object(assemble_html, "HERE", str(staging / "tool")), patch.object(
                     sys, "argv", ["assemble_html.py", "--template", str(ROOT / "build/template.html")]):
                 assemble_html.main()
-                self.assertTrue((staging / "IR-Interpretation.html").is_file())
+                cn = (staging / "IR-Interpretation.html").read_text()
+                en = (staging / "IR-Interpretation-EN.html").read_text()
+                self.assertIn('<html lang="zh-CN">', cn)
+                self.assertEqual(en, cn.replace('<html lang="zh-CN">', '<html lang="en">', 1))
             template = staging / "missing-marker.html"
             template.write_text("<html></html>")
             with patch.object(sys, "argv", ["assemble_html.py", "--template", str(template)]), self.assertRaises(SystemExit):

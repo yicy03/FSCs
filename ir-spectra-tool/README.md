@@ -112,7 +112,11 @@ page shows the plotted spectrum with detected peaks, the structural findings,
 and a band-by-band assignment table.
 
 For multi-spectrum IR work open the standalone
-[IR-Interpretation.html](../IR-Interpretation.html) and select **Compare IR files**.
+[English](../IR-Interpretation-EN.html) or [Chinese](../IR-Interpretation.html)
+edition. Select **Compare IR files** for a batch and **Publication figure**
+for editable SVG and PDF or high-resolution PNG and TIFF. See the
+[figure guide](README.quickstart.html.md#publication-figures) and the
+shared sources in [build/figures](build/figures/).
 See the [comparison guide](README.quickstart.html.md#compare-ir-spectra)
 for the sign convention, interpolation rules, matching limits, examples
 and interpretation of shifts. Run `python3 -m pytest -q tests/test_ir_comparison.py`

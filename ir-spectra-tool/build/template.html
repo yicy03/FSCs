@@ -172,11 +172,15 @@
   #shiftTable .blue { color:#1360ae; font-weight:bold; }
   #shiftTable .red { color:#b03627; font-weight:bold; }
   #compareTools summary { cursor:pointer; color:var(--thu); }
+/*__IRANA_FIGURE_CSS__*/
 </style>
 </head>
 <body>
 <div class="wrap">
 
+  <div class="language-bar">
+    <button id="langCN" lang="zh-CN">中文</button><button id="langEN" lang="en">English</button>
+  </div>
   <div class="header">
     <h1 class="ts-name">IR-Interpretation</h1>
     <div class="sub-title">Infrared &amp; Raman Spectrum Interpreter</div>
@@ -184,6 +188,7 @@
   </div>
 
   <div class="card">
+    <button class="make-figure" id="makeFigure" disabled>Publication figure</button>
     <h2>Spectrum input</h2>
     <div class="drop" id="drop">
       <b>Drop an IR spectrum here</b><br>
@@ -237,6 +242,7 @@
   </div>
 
   <div class="card" id="compareTools" hidden>
+    <button class="make-figure" id="makeCompare">Plot comparison</button>
     <h2>IR comparison</h2>
     <div class="row pair">
       <label>Reference <select id="refSample"></select></label>
@@ -284,6 +290,7 @@
   </div>
 
   <div class="card hidden" id="chartCard">
+    <button class="make-figure" id="makeSingle">Plot this spectrum</button>
     <div id="inspectWrap" hidden><label>Inspect IR spectrum <select id="sampleSelect"></select></label></div>
     <h2 id="chartTitle">Absorbance spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
@@ -337,6 +344,8 @@
   </div>
 </div>
 
+<dialog id="studio" aria-labelledby="studioTitle"></dialog>
+<div id="printFigure"></div>
 <script>
 /*__IRANA_KB__*/
 </script>
@@ -352,6 +361,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var state = { ir: null, raman: null, result: null, rawIr: null, rawRam: null };
+
+/*__IRANA_LANGUAGE__*/
 
   /* the preprocessing switches (Wartewig Ch. 10) and the organometallic
      library switch (Nakamoto Part B Ch. 2) */
@@ -594,6 +605,14 @@
       if (layers.some(l => !series[l.i].raw.y.declaredOrientation)) caution.push("Some intensity directions are inferred from the data. Check axis units.");
       if (ref.gaps.size || target.gaps.size) caution.push("Large data gaps excluded from subtraction.");
       $("pairCaution").textContent = caution.join(" ");
+      if (chinese) {
+        $("pairSummary").textContent = data.moved+" 处候选位移 · "+data.paired+" 对匹配峰 · Δ = 目标谱 − 参照谱 · 典型阈值 ≥ "+fmt(data.limit)+" cm⁻¹";
+        $("pairCaution").textContent = (data.offset!==null?"可能存在整体偏移（"+fmt(data.offset)+" cm⁻¹），未自动校正。":"")+
+          "峰位相近不能确认振动模式相同。请核对峰归属、样品条件及仪器校准。"+
+          (ref.clipped||target.clipped?"存在透射截断，请复核原始谱。":"")+
+          (layers.some(l=>!series[l.i].raw.y.declaredOrientation)?"部分信号方向来自推断，请核对单位。":"")+
+          (ref.gaps.size||target.gaps.size?"差谱已排除大采样缺口。":"");
+      }
       renderPairs();
       renderPlot();
     } catch (error) {
@@ -601,6 +620,7 @@
     }
   }
 
+  const trText = tr;
   function renderPairs() {
     if (!pairResult) return;
     const filter = $("rowFilter").value;
@@ -619,15 +639,15 @@
       const delta = tr.insertCell();
       delta.textContent = (r.delta > 0 ? "+" : "") + fmt(r.delta);
       if (shifted(r)) delta.className = r.status;
-      tr.insertCell().textContent = r.status;
+      tr.insertCell().textContent = trText(r.status);
       tr.insertCell().textContent = fmt(r.ref?.width) + " → " + fmt(r.target?.width);
-      tr.insertCell().textContent = r.mode || "—";
-      tr.insertCell().textContent = r.note;
+      tr.insertCell().textContent = trText(r.mode) || "—";
+      tr.insertCell().textContent = L(r.note,shiftNoteCN(r));
       return tr;
     }));
     if (!rows.length) {
       const td = body.insertRow().insertCell();
-      td.colSpan = 6; td.textContent = "No peaks for this selection.";
+      td.colSpan = 6; td.textContent = L("No peaks for this selection.","当前筛选条件下无峰。");
     }
     body.parentElement.parentElement.scrollTop = 0;
   }
@@ -736,6 +756,9 @@
       (diff ? "Target − reference · " : "") +
       ($("plotScale").value === "unit" ? "Each spectrum scaled independently to 0–1" : "Processed absorbance") +
       (stacked ? "" : " · Shaded intervals mark candidate red and blue shifts");
+    if (chinese) $("plotReadout").textContent = fmt(right)+" – "+fmt(left)+" cm⁻¹ · "+
+      (diff?"目标谱 − 参照谱 · ":"")+($("plotScale").value==="unit"?"逐谱归一化 0–1":"处理后吸光度")+
+      (stacked?"":" · 阴影表示候选红移和蓝移区间");
   }
   const fit = () => { viewport = null; renderPlot(); };
   $("plotRange").onchange = function() {
@@ -777,14 +800,14 @@
         y.push(.7*band(3400-i*18,44+i*12) + band(1726-i*7,10) +
           .32*band(2930,14) + .25*band(1450,9) + .48*band(1180,14) + .25*band(780,13));
       }
-      return {file:{name:"Simulated " + label},raw:{x,y,yUnits:"Absorbance"},reviews:new Map()};
+      return {demo:true,file:{name:"Simulated " + label},raw:{x,y,yUnits:"Absorbance"},reviews:new Map()};
     });
     $("plotMode").value = "overlay";
     $("matchWindow").value = $("matchWindow").defaultValue;
     $("shiftFloor").value = $("shiftFloor").defaultValue;
     installSeries(simulated,null,0,2);
     $("demoNote").style.display = "";
-    $("demoNote").textContent = "Simulated spectra for testing. X–H moves by −36 cm⁻¹ and broadens. The carbonyl moves by −14 cm⁻¹. Four bands stay fixed.";
+    $("demoNote").textContent = chinese?"三条模拟谱仅用于测试。X–H 峰位移动 −36 cm⁻¹ 且展宽，羰基峰移动 −14 cm⁻¹，另有四峰不动。":"Simulated spectra for testing. X–H moves by −36 cm⁻¹ and broadens. The carbonyl moves by −14 cm⁻¹. Four bands stay fixed.";
   };
 
   function showReview() {
@@ -804,7 +827,7 @@
   $("saveReview").onclick = function () {
     const wn = Number($("reviewBand").value), note = $("reviewText").value.trim();
     if (note) reviews.set(wn, note); else reviews.delete(wn);
-    $("reviewStatus").textContent = note ? "Annotation recorded for this peak." : "Annotation cleared.";
+    $("reviewStatus").textContent = note ? L("Annotation recorded for this peak.","已保存此峰的批注。") : L("Annotation cleared.","已清除批注。");
   };
   function exportPeaks() {
     const opts = getOpts();
@@ -915,6 +938,7 @@
   /* ---------------- rendering ---------------- */
   function render() {
     var res = state.result;
+    $("makeFigure").disabled=false;
     $("chartCard").classList.remove("hidden");
     $("findCard").classList.remove("hidden");
     $("assignCard").classList.remove("hidden");
@@ -925,12 +949,16 @@
     if (state.rawIr.yUnits && !(res.prepNotes || []).some(n => n.startsWith("converted"))) {
       $("chartTitle").textContent = "IR spectrum · " + state.rawIr.yUnits;
     }
+    if (chinese) $("chartTitle").textContent = state.rawIr.yUnits && !(res.prepNotes || []).some(n=>n.startsWith("converted"))
+      ? "红外谱 · " + state.rawIr.yUnits : tr($("chartTitle").textContent);
     drawChart({ x: res.spectrumX, y: res.spectrumY }, res.peaks);
     $("chartNote").textContent = res.n_peaks + " peaks detected in " +
       res.spectrumX.length + " points" +
       (res.prepNotes && res.prepNotes.length ? " (" + res.prepNotes.join("; ") + ")" : "") +
       (res.raman ? "; a Raman spectrum was also supplied for cross-checking" : "");
 
+    if (chinese) $("chartNote").textContent = "共 " + res.spectrumX.length + " 个采样点，检出 " + res.n_peaks + " 个峰" +
+      (res.prepNotes.length ? " · " + res.prepNotes.join(" · ") : "") + (res.raman?" · 已与拉曼谱交叉核对":"");
     drawComparison();
     showReview();
     $("reviewStatus").textContent = "";
@@ -1033,6 +1061,7 @@
         '<table><thead><tr><th>cm-1</th><th>rel</th><th>shape</th><th>assignment</th></tr></thead><tbody>' +
         rows + "</tbody></table></div>";
     }).join("");
+    if (chinese) for (const id of ["expectCheck","findings","tabPrimary","tabPossible","walkthrough"]) localize($(id));
   }
 
   /* tabs */
@@ -1048,6 +1077,7 @@
 
   $("reset").onclick = function () {
     ++loadVersion; series = []; reviews = new Map(); clearComparison();
+    $("makeFigure").disabled=true;
     state.ir = state.raman = state.result = null;
     state.rawIr = state.rawRam = null;
     $("files").textContent = ""; $("err").textContent = "";
@@ -1111,6 +1141,7 @@
       "as the range 2980-2850 cm-1; the demo uses the four individual alkane " +
       "stretches of Table 2.1 (2960, 2925, 2870, 2850), so the spectrum has " +
       "bands on both sides of the 3000 cm-1 division.";
+    if (chinese) $("demoNote").textContent="1-己烯示例（教材第 15 章，习题 1，曲线 9C）。1647 cm⁻¹ 的 C=C 伸缩与 910、994 cm⁻¹ 的面外振动共同支持端乙烯基。1825 cm⁻¹ 是 910 cm⁻¹ 的倍频。";
     run({ x: xs, y: ys }, null);
   };
 
@@ -1142,7 +1173,12 @@
     });
     $("refTable").innerHTML = html + "</tbody></table>";
   }
-  renderReference();
+  localize(document.querySelector(".wrap"),true);
+  $("langCN").onclick=()=>changeLanguage(true);
+  $("langEN").onclick=()=>changeLanguage(false);
+  changeLanguage(chinese);
+
+/*__IRANA_FIGURE__*/
 
   window.addEventListener("resize", function () {
     if (state.result) renderPlot();

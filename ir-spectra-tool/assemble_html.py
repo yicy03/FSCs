@@ -6,6 +6,8 @@ the UI all inlined, so it can be opened straight from disk or served as a
 static page - no server, no build step, no network.
 """
 import argparse
+import base64
+import json
 import os
 import subprocess
 
@@ -18,9 +20,33 @@ def read(path):
         return fh.read()
 
 
+# Keep the source assets independent of the staging directory used for KB builds.
+FIGURES = os.path.join(HERE, "build", "figures")
+
+
+def figure_assets():
+    def asset(name):
+        return read(os.path.join(FIGURES, name))
+
+    fonts = []
+    for weight in ("Regular", "Bold"):
+        name = "LiberationSans-" + weight + ".ttf"
+        with open(os.path.join(FIGURES, name), "rb") as fh:
+            fonts.append(base64.b64encode(fh.read()).decode("ascii"))
+    return {
+        "/*__IRANA_FIGURE_CSS__*/": asset("figure.css"),
+        "/*__IRANA_LANGUAGE__*/": asset("language.js"),
+        "/*__IRANA_FIGURE__*/": "\n".join((
+            "/*\n" + asset("OFL.txt") + "*/",
+            "const figureFonts = " + json.dumps(fonts) + ", formats = {};",
+            asset("export.js"), asset("plot.js"), asset("studio.js"))),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(HERE), "IR-Interpretation.html"))
+    ap.add_argument("--out", help="Write only one page to this path")
+    ap.add_argument("--lang", choices=("zh-CN", "en"), help="Default interface language")
     ap.add_argument("--template", default=os.path.join(HERE, "build", "template.html"))
     args = ap.parse_args()
 
@@ -32,6 +58,10 @@ def main():
             raise SystemExit("expected exactly one " + marker + " in the template")
 
     html = template
+    for marker, content in figure_assets().items():
+        if html.count(marker) != 1:
+            raise SystemExit("expected exactly one " + marker + " in the template")
+        html = html.replace(marker, content)
     html = html.replace("/*__IRANA_KB__*/", kb_js)
     html = html.replace("/*__IRANA_ENGINE__*/", engine_js)
 
@@ -48,10 +78,14 @@ def main():
                              % (i, r.stderr[:1200]))
     print("all %d script blocks parse" % len(chunks))
 
-    with open(args.out, "w", encoding="utf-8") as fh:
-        fh.write(html)
-    size = os.path.getsize(args.out)
-    print("wrote %s (%.1f KB)" % (args.out, size / 1024.0))
+    languages = [args.lang or "zh-CN"] if args.out or args.lang else ["zh-CN", "en"]
+    for language in languages:
+        name = "IR-Interpretation" + ("-EN" if language == "en" else "") + ".html"
+        out = args.out or os.path.join(os.path.dirname(HERE), name)
+        page = html.replace('<html lang="en">', '<html lang="' + language + '">', 1)
+        with open(out, "w", encoding="utf-8") as fh:
+            fh.write(page)
+        print("wrote %s (%.1f KB)" % (out, os.path.getsize(out) / 1024.0))
 
 
 if __name__ == "__main__":

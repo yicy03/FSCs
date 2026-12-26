@@ -6,7 +6,9 @@ Tsinghua University, Solar Energy Conversion and Storage Lab
 
 ## Use
 
-Open `IR-Interpretation.html` in any modern browser. That is the whole
+Open [IR-Interpretation-EN.html](https://yicy03.github.io/FSCs/IR-Interpretation-EN.html)
+in any modern browser. [IR-Interpretation.html](https://yicy03.github.io/FSCs/IR-Interpretation.html)
+opens in Chinese. Switch languages on the page to keep your files and annotations. That is the whole
 installation: the knowledge base, the analysis engine, the chart and the
 interface are all inlined. No server, no build step, no network access, and no
 data ever leaves the page.
@@ -21,6 +23,37 @@ peak CSV before closing the page to retain notes, candidates, sources, band
 widths, input units and processing settings. Use **Minimum IR peak prominence**
 to filter weak peaks by a percentage of the processed signal span. The CLI
 accepts the same value through `--prominence-percent`.
+
+## Publication figures
+
+Import your data and select **Publication figure**. The **Plot comparison**
+shortcut takes the selected pair, visible layers, scale and zoom from the
+comparison view. **Plot this spectrum** opens the inspected trace. A paired
+Raman measurement is available in the plot-type menu.
+
+1. Choose single, overlay, stacked or difference. Check the intensity
+   direction. **Original signal** keeps the input orientation and expresses
+   fractional transmission in percent. **Processed signal** uses the
+   analysis settings. Normalization uses each full trace before cropping.
+   Difference is target minus reference on the common grid, after scaling.
+2. Set the width and height in millimetres and typography in points.
+   Presets use [Nature's panel widths](https://research-figure-guide.nature.com/figures/building-and-exporting-figure-panels/)
+   of 89 and 183 mm and [Science's layout guide](https://www.science.org/content/page/instructions-preparing-revised-manuscript)
+   at 57, 121 and 184 mm. Check the journal, article type and submission stage.
+3. Edit legend labels, line styles, colors, axis titles and limits. The
+   monochrome option varies dash patterns. Peak labels come from detected
+   maxima or minima on the selected trace. Pick strong peaks automatically
+   or check individual peaks and edit the text. Overlapping labels are
+   suppressed in order of prominence. Inspect any warnings.
+4. Export an editable SVG or a vector PDF. PDF embeds Liberation Sans.
+   For characters outside the font, use the offered browser print route
+   with margins disabled, 100% scale and no headers or footers. Check the
+   preview before saving. PNG and uncompressed RGB TIFF support 300, 600
+   and 1200 dpi at final size. Pixel counts are rounded to whole pixels.
+5. **Plot data CSV** exports points in the selected interval with units,
+   segment indices and a processing note. Document instrument settings,
+   normalization and sample conditions in your caption. Demo data are
+   simulated and intended for testing.
 
 ## Compare IR spectra
 
@@ -101,17 +134,24 @@ sources:
 5. Thompson, *Infrared Spectroscopy*, Pan Stanford 2018
 
 The command line tool (`irana`, same knowledge base) lives in the repository
-and is verified against those sources by 535 automated checks.
+and has a separate automated regression suite.
 
 ## Building it
 
-The HTML file is generated, so the sources are kept rather than the output:
+Run these commands in `ir-spectra-tool/` to generate both standalone editions:
 
 ```sh
 python3 make_browser_build.py    # knowledge base -> JS
-python3 assemble_html.py         # JS + template -> IR-Interpretation.html
+python3 assemble_html.py         # JS + template + figure assets -> both pages
 ```
 
 `assemble_html.py` checks that every inlined script parses before writing, and
 `tests/test_js_parity.py` checks that the browser engine and the Python engine
 give identical answers on the same spectra.
+
+
+Figure code lives in `build/figures/`. The vector and raster writers are
+adapted from the JV tool in this repository. The bundled font license is
+in `build/figures/OFL.txt`. Run `python3 -m pytest -q tests/test_publication_plot.py`
+with Node.js installed to check the physical sizes, editable paths, gaps,
+layer scaling, preflight warnings and language builds.
