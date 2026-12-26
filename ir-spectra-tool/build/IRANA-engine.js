@@ -15,9 +15,14 @@ function parseSpectrum(text, fileName) {
   if (isJcamp) return parseJcamp(text, fileName);
 
   const xs = [], ys = [];
+  let yUnits = "";
   for (const line of text.split(/\r?\n/)) {
     const row = line.trim();
     if (!row) continue;
+    if (!xs.length && /^"?(?:wave[ -]?number|wn|cm-1)\b/i.test(row.replace(/_/g, " "))) {
+      const header = row.split(/[,;\t]/);
+      if (header[1]) yUnits = header[1].trim().replace(/"/g, "");
+    }
     const parts = row.split(/[,;\s]+/).filter(Boolean);
     if (parts.length < 2) continue;
     if (!parts.every(token => number.test(token) && Number.isFinite(Number(token)))) continue;
@@ -27,7 +32,17 @@ function parseSpectrum(text, fileName) {
   }
   if (!xs.length) throw new Error("no numeric data found in " + (fileName || "the file"));
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
-  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]) };
+  const y = idx.map(i => ys[i]);
+  const unit = yUnits.toLowerCase().replace(/[ _-]/g, "");
+  if (["transmittance","transmission","%t","%transmission","%transmittance",
+       "transmittancepercent","transmittance(%)","transmittance%"].includes(unit)) {
+    y.declaredOrientation = "transmittance";
+    y.percentT = unit.includes("%") || unit.includes("percent");
+  } else if (["absorbance","abs","reflectance"].includes(unit)) {
+    y.declaredOrientation = "absorbance";
+    y.reflectance = unit === "reflectance";
+  } else if (unit === "dispersionindex") y.dispersion = true;
+  return { x: idx.map(i => xs[i]), y, yUnits };
 }
 
 /* A JCAMP-DX reader that follows the FORMAT, not a subset of it.
@@ -177,7 +192,8 @@ function parseJcamp(text, fileName) {
   y.resolution = xunits === '1/CM' ? num('RESOLUTION') : null;
   const label = (head.YLABEL || "").split("$$")[0].trim().toLowerCase();
   // Mayo Ch. 1 IX.A.1: “log10(1/T) = A = εcl”; low T means high A.
-  if (unit === "transmittance" || (!unit && label === "% transmission"))
+  y.percentT = (unit || label).startsWith("%");
+  if (["transmittance","transmission","%t","% t","% transmission","% transmittance"].includes(unit || label))
     y.declaredOrientation = "transmittance";
   else if (["absorbance", "(micromol/mol)-1m-1 (base 10)", "reflectance"].includes(unit))
     y.declaredOrientation = "absorbance";
@@ -673,7 +689,7 @@ function preprocessSpectrum(x, y, opts = {}) {
   }
   /* 1. transmittance -> absorbance (Wartewig 10.3) */
   if (orientation === "transmittance" && (opts.auto_abs ?? true)) {
-    procY = toAbsorbance(procY);
+    procY = toAbsorbance(procY, y.percentT ? 100 : undefined);
     orientation = "absorbance";
     notes.push("converted %T to absorbance (A = -log10 T, Wartewig Sec. 10.3)");
   }
@@ -1024,6 +1040,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     for (const assignment of assignments || []) if (wns.includes(assignment.wavenumber)) {
       const note = {then: conclusion, bands: wns};
       for (const [index, witnesses] of matched.entries()) {
+        if (rule.coupled_modes?.[index] && witnesses.some(p => p.wavenumber === assignment.wavenumber))
+          note.coupled = rule.coupled_modes[index];
         if (rule.structural_groups?.[index] && witnesses.some(p => p.wavenumber === assignment.wavenumber))
           note.group = rule.structural_groups[index];
         const group = rule.assigned_groups?.[index] || rule.compatible_assignment?.[index];
@@ -1055,6 +1073,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   const carbonylPeaks = peaks.filter(p => spectrum !== "ir" || !irDemotions(p, tol).carbonyl);
   hasAcidEnvelope ??= bandMatches(peaks, 2950, 3050, tol).some(p => p.relative >= 0.6);
   let contour = false;
+  const coupledCarbonyls = new Set();
   const carbonyl = new Set(), amidePartners = new Set(), amideNH = new Set(), chelatedPairs = [];
   for (const category of ["carbonyl_type", "carbonyl_below_1700"]) {
     for (const rule of KB.structural_diagnostics[category]?.rules || []) {
@@ -1063,7 +1082,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones, widths, assigned);
       if (!matched) continue;
       if (rule.chelated_oh) chelatedPairs.push([matched[2][0].wavenumber, matched[1][0].wavenumber]);
-      matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => carbonyl.add(p.wavenumber));
+      matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => {
+        carbonyl.add(p.wavenumber);
+        if (rule.carbonyl_bands > 1) coupledCarbonyls.add(p.wavenumber);
+      });
       contour ||= rule.contour;
       if (rule.amide_pair) {
         matched[1].forEach(p => amidePartners.add(p.wavenumber));
@@ -1088,6 +1110,47 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     const match = ruleMatches(rule, peaks, tol, undefined, undefined, widths, assigned);
     if (match) for (const peak of match[rule.terminal_index ?? 0]) terminalBands.add(peak.wavenumber);
   }
+  // Multi-band carbonyl evidence. Keep other carbonyls available.
+  const explained = new Set(coupledCarbonyls);
+  let coupledRing = null;
+  if (spectrum === "ir" && trace) {
+    const patterns = KB.trace_patterns;
+    const matchTrace = rule => ruleMatches(rule, carbonylPeaks, Math.min(tol, 8), undefined, undefined, widths, assigned);
+    const acyl = matchTrace(patterns.aryl_acyl);
+    if (acyl && ![0,5].some(i => coupledCarbonyls.has(acyl[i][0].wavenumber))) {
+      const [main, , , , ring, side] = acyl.map(group => group[0]);
+      const spacing = main.wavenumber - side.wavenumber;
+      if (spacing >= 15 && spacing <= 70 && side.relative < main.relative &&
+          Math.abs(2 * ring.wavenumber - side.wavenumber) <= 25) {
+        record("acyl environment", patterns.aryl_acyl, acyl);
+        coupledRing = ring.wavenumber;
+        explained.add(side.wavenumber);
+        carbonyl.add(main.wavenumber);
+      }
+    }
+    if (!hasAcidEnvelope) {
+      for (const rule of patterns.conjugated_esters) {
+        const bands = matchTrace(rule);
+        if (!bands || explained.has(bands[0][0].wavenumber)) continue;
+        if (bands[1][0].wavenumber - bands[2][0].wavenumber < 35) continue;
+        record("carbonyl_type", rule, bands);
+        explained.add(bands[0][0].wavenumber);
+        carbonyl.add(bands[0][0].wavenumber);
+        if (rule.structural_groups[3] === "cc_stretch") {
+          const alkene = bands[3][0].wavenumber;
+          explained.add(alkene);
+          carbonyl.delete(alkene);
+        }
+      }
+    }
+    const amide = matchTrace(patterns.overlapping_amide);
+    if (amide && !amidePartners.size && !terminalBands.size) {
+      record("carbonyl_type", patterns.overlapping_amide, amide);
+      explained.add(amide[0][0].wavenumber);
+      carbonyl.add(amide[0][0].wavenumber);
+      for (const [band] of amide.slice(1, 3)) amideNH.add(band.wavenumber);
+    }
+  }
   const occupiedXH = new Set([...terminalBands, ...amideNH]);
   for (const [category, block] of Object.entries(KB.structural_diagnostics)) {
     for (const rule of block.rules) {
@@ -1097,6 +1160,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       let available = ["nitrogen_oxygen", "carboxylate_nitro", "amine_type", "alkene_substitution"].includes(category)
         ? peaks.filter(p => !amidePartners.has(p.wavenumber)) : peaks;
       if (["carbonyl_type", "carbonyl_below_1700"].includes(category)) available = carbonylPeaks;
+      if (rule.fallback_carbonyl && explained.size) available = available.filter(p => !explained.has(p.wavenumber));
       if (spectrum !== "ir" && rule.demote_ir) continue;
       if (rule.check_alcohol_conflicts && occupiedXH.size) available = available.filter(p => !occupiedXH.has(p.wavenumber));
       if (category === "nitrogen_oxygen" && rule.nitro_class) {
@@ -1114,6 +1178,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       }
       if (category === "aromatic_substitution") {
         if (!ringSupported) continue;
+        if (matched[0][0].wavenumber === coupledRing) {
+          add("ring mode overlap", "The ring vibration may couple to the carbonyl. Check the substitution pattern independently.", "advisory");
+          continue;
+        }
         aromaticPatterns.push({rule, matched});
       } else if (rule.alkene_pattern) {
         const witness = matched[1][0].wavenumber;
@@ -1198,7 +1266,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       "Two bands in 3150-3500 cm^-1 (" + xh.map(a => wnText(a.wavenumber)).join(", ") +
       " cm^-1) form the doublet of a primary -NH2 group: the two N-H bonds give a " +
       "symmetric and an antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
-  } else if (xh.length >= 2) {
+  } else if (xh.length >= 2 && !amideNH.size) {
     add('3300 cm^-1 band shape', 'A split X-H contour alone does not establish a primary -NH2 doublet; check the NH2 scissoring band (Mayo Ch. 6 V.E).', 'advisory');
   } else if (xh.length === 1) {
     const band = xh[0];
@@ -1610,7 +1678,7 @@ function stretchWindow(x, y) {
       count++; minT = Math.min(minT, y[index]); maxT = Math.max(maxT, y[index]);
     }
   }
-  const scale = maxY > 2 ? 100 : 1;
+  const scale = y.percentT || maxY > 2 ? 100 : 1;
   minT /= scale; maxT /= scale;
   const declared = y.declaredOrientation === 'transmittance';
   const covered = declared && low <= 1630 && high >= 1680 && count >= 3 && minT >= 0;
@@ -1647,7 +1715,7 @@ function clippedTransmittanceSpans(x, y) {
   if (y.declaredOrientation !== 'transmittance' || !y.length) return [];
   let maxY = -Infinity;
   for (let i = 0; i < y.length; i++) maxY = Math.max(maxY, y[i]);
-  const scale = maxY > 2 ? 100 : 1;
+  const scale = y.percentT || maxY > 2 ? 100 : 1;
   if (maxY / scale <= MIN_TRANSMITTANCE) return [];
   const pairs = Array.from({length: x.length}, (_, i) => [x[i], y[i] / scale]).sort((a, b) => a[0] - b[0]);
   const spans = [];
@@ -1746,3 +1814,183 @@ function ramanNotes(peaks) {
   }
   return [...notes.values()];
 }
+
+/* Comparison of processed IR spectra. Pure functions shared by the plot,
+   the review table and the CSV export. All axes run from high to low. */
+const IRCompare = (() => {
+  const median = xs => quantile(xs.slice().sort((a,b) => a-b), .5);
+
+  function trace(result, rawY, normalize = true) {
+    const x = result.spectrumX, y = result.spectrumY;
+    if (rawY.reflectance || rawY.dispersion || result.orientation !== "absorbance")
+      throw new Error("Use absorption spectra for comparison. Enable Auto %T → Absorbance for transmission files. Reflectance and dispersion require separate treatment.");
+    let min = Infinity, max = -Infinity;
+    const steps = [];
+    for (let i = 0; i < x.length; i++) {
+      if (i && !(x[i-1] > x[i])) throw new Error("Comparison requires distinct wavenumbers. Check duplicate rows.");
+      if (i) steps.push(x[i-1] - x[i]);
+      min = Math.min(min, y[i]); max = Math.max(max, y[i]);
+    }
+    if (!steps.length || !(max > min)) throw new Error("No measurable signal span for comparison.");
+    const step = median(steps), gaps = new Set();
+    for (let i = 0; i < steps.length; i++) if (steps[i] > 5*step) gaps.add(i);
+    const bands = new Map(result.assignments.map(a => [a.wavenumber, a]));
+    const peaks = result.peaks.map(p => {
+      const a = bands.get(p.wavenumber);
+      const evidence = (a?.structureNotes || []).map(n => n.group).filter(Boolean);
+      const groups = evidence.length ? evidence :
+        (a?.candidates || []).filter(c => !c.broad).map(c => c.groupId);
+      const coupled = a?.structureNotes?.find(n => n.coupled)?.coupled;
+      return {wn:p.wavenumber, width:a?.shape?.width, groups, coupled, weak:p.aboveNoise === false,
+        step:Math.max(steps[p.index-1] || step, steps[p.index] || step)};
+    }).sort((a,b) => b.wn-a.wn);
+    return {x, y:normalize ? y.map(v => (v-min)/(max-min)) : y, gaps, step, peaks,
+      resolution:rawY.resolution > 0 ? rawY.resolution : 0,
+      clipped:result.findings.some(f => f.topic === "transmission clipping")};
+  }
+
+  // Lower bound on a descending axis. Interpolate only between adjacent samples.
+  function sample(t, wn) {
+    let i = 0, j = t.x.length;
+    while (i < j) {
+      const k = (i+j) >> 1;
+      if (t.x[k] > wn) i = k+1; else j = k;
+    }
+    if (t.x[i] === wn) return t.y[i];
+    if (!i || i === t.x.length || t.gaps.has(i-1)) return null;
+    const w = (wn-t.x[i])/(t.x[i-1]-t.x[i]);
+    return t.y[i]*(1-w) + t.y[i-1]*w;
+  }
+
+  function difference(a, b) {
+    const x = [], y = [], gaps = new Set();
+    let i = 0, j = 0, pending = false;
+    // Merge both grids, so swapping the pair negates the same difference.
+    while (i < a.x.length && j < b.x.length) {
+      const wn = Math.max(a.x[i], b.x[j]);
+      const u = sample(a, wn), v = sample(b, wn);
+      if (u !== null && v !== null) {
+        if (pending && x.length) gaps.add(x.length-1);
+        x.push(wn); y.push(v-u);
+        pending = false;
+      } else pending = true;
+      if (wn === a.x[i]) { pending ||= a.gaps.has(i); i++; }
+      if (wn === b.x[j]) { pending ||= b.gaps.has(j); j++; }
+    }
+    return {x, y, gaps};
+  }
+
+  // Maximum total similarity over ordered, one-to-one pairs. A peak may
+  // remain unmatched on either side. A match never realigns the data.
+  function pair(a, b, window, floor) {
+    const A = a.peaks, B = b.peaks, n = A.length, m = B.length;
+    const dp = Array.from({length:n+1}, () => new Float64Array(m+1));
+    const cost = A.map(p => B.map(q => {
+      const d = Math.abs(p.wn-q.wn);
+      if (d > window || sample(b,p.wn) === null || sample(a,q.wn) === null) return 0;
+      const shared = p.groups.some(g => q.groups.includes(g));
+      const ratio = p.width && q.width ? Math.min(p.width,q.width)/Math.max(p.width,q.width) : 1;
+      return 1 - .95*d/window + (shared ? .13 : 0) + .07*ratio;
+    }));
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+      dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1], dp[i-1][j-1] + cost[i-1][j-1]);
+    }
+    let i = n, j = m;
+    const rows = [];
+    while (i || j) {
+      if (i && dp[i][j] === dp[i-1][j]) {
+        const ref = A[--i];
+        rows.push({ref, status:sample(b,ref.wn) === null ? "uncovered" : "ref only"});
+      } else if (j && dp[i][j] === dp[i][j-1]) {
+        const target = B[--j];
+        rows.push({target, status:sample(a,target.wn) === null ? "uncovered" : "target only"});
+      } else {
+        const ref = A[--i], target = B[--j], score = cost[i][j];
+        const delta = target.wn-ref.wn;
+        const rival = s => s > 0 && s >= score - .12;
+        const ambiguous = cost[i].some((s,k) => k !== j && rival(s)) ||
+          cost.some((r,k) => k !== i && rival(r[j]));
+        const threshold = Math.max(floor, a.resolution, b.resolution, ref.step, target.step);
+        const shared = ref.groups.filter(g => target.groups.includes(g));
+        const conflict = !shared.length && ref.groups.length && target.groups.length;
+        const status = ambiguous ? "ambiguous" : ref.weak || target.weak ? "weak" :
+          (conflict || ref.coupled || target.coupled) && Math.abs(delta) >= threshold ? "check mode" :
+          Math.abs(delta) < threshold ? "within limit" : delta < 0 ? "red" : "blue";
+        rows.push({ref, target, delta, threshold, status, shared});
+      }
+    }
+    return rows.sort((r,s) => (s.ref || s.target).wn-(r.ref || r.target).wn);
+  }
+
+  function mode(row) {
+    if (!row.shared) return "";
+    const has = (...ids) => ids.some(id => row.shared.includes(id));
+    const w = [row.ref.wn, row.target.wn];
+    const inRange = (l,h) => w.every(v => v >= l && v <= h);
+    if (has("amide_I")) return "Amide I";
+    if (has("carbonyl") || inRange(1680,1820)) return "C=O region";
+    if (has("oh_stretch","nh_stretch") || inRange(3150,3700)) return "O–H / N–H region";
+    if (has("nitrile") || inRange(2210,2260)) return "C≡N region";
+    if (has("cc_stretch","arom_ring")) return "C=C / ring";
+    if (has("ester_co")) return "Ester C–O";
+    if (inRange(2800,3120)) return "C–H region";
+    return inRange(400,1500) ? "Fingerprint" : "Unassigned";
+  }
+
+  function explain(row, common, coupled) {
+    const red = row.status === "red";
+    switch (row.status) {
+      case "uncovered": return "Outside shared coverage or inside a data gap.";
+      case "target only": case "ref only": return "No partner within the matching criteria. Check overlap, signal level and thresholds before inferring a new or lost band.";
+      case "ambiguous": return "Competing partners. Resolve overlapping peaks or narrow the search window.";
+      case "weak": return "Weak feature. Check a replicate before interpreting the displacement.";
+      case "check mode": return (row.ref.coupled || row.target.coupled || "The assignments differ") +
+        ". Confirm the same vibration in both samples before interpreting Δ.";
+      case "within limit": return "Below the screening threshold. No resolved shift claimed.";
+    }
+    if (common) return "Several separated bands move together. Check the wavenumber calibration with a standard before assigning a chemical cause.";
+    const scale = row.ref.width && row.target.width ? row.target.width/row.ref.width : null;
+    switch (row.mode) {
+      case "O–H / N–H region":
+        return (red ? "For O–H or N–H, stronger hydrogen bonding can lower the stretching force constant." :
+          "Weaker hydrogen bonding or a larger free X–H fraction could raise the stretching frequency.") +
+          (scale > 1.2 ? " The wider envelope may reflect a distribution of bonding environments." :
+           scale && scale < .8 ? " A narrower band may reflect a more uniform environment." : "") +
+          (coupled ? " A C=O band shifts in the same direction. Test association by dilution or heating." : " Check water, concentration and temperature.");
+      case "Amide I": case "C=O region":
+        return (red ? "If C=O, conjugation or H bonding to oxygen can lower effective bond order." :
+          "If C=O, less conjugation, weaker H bonding or greater ring strain can raise its frequency.") +
+          (coupled ? " A parallel X–H shift supports testing H bonding by dilution." : " Compare chemical class, solvent and coordination.") +
+          (row.mode === "Amide I" ? " Check amide coupling and secondary structure where relevant." : "");
+      case "C≡N region": return "For a nitrile, local electric fields, coordination or solvation can alter the stretching frequency. Check for overlapping triple bonds.";
+      case "C=C / ring": return "Conjugation and substituent effects can change bond order and ring-mode coupling. Check the other ring bands.";
+      case "C–H region": return "Check packing, conformation and the relative contributions of CH₂ and CH₃ stretches to the envelope.";
+      case "Ester C–O": return "C–O and skeletal vibrations mix. Compare the companion carbonyl and check ester conformation.";
+      default: return "Overlapping components or mode coupling may move the apparent maximum. Confirm the mode with another band or a reference spectrum.";
+    }
+  }
+  function compare(a, b, window = 40, floor = 4) {
+    if (!(window > 0 && floor >= 0)) throw new Error("Invalid comparison settings.");
+    const diff = difference(a,b);
+    if (diff.x.length < 2 || diff.gaps.size === diff.x.length-1)
+      throw new Error("No continuous shared wavenumber range. Choose another pair.");
+    const rows = pair(a,b,window,floor);
+    rows.forEach(r => { r.mode = mode(r); });
+    const moved = rows.filter(r => ["red","blue"].includes(r.status));
+    const mid = moved.length ? median(moved.map(r => r.delta)) : 0;
+    const cluster = moved.filter(r => Math.abs(r.delta-mid) <= Math.max(1, r.threshold*.5));
+    // Count all pairs, including those without a shared assignment.
+    const paired = rows.filter(r => r.ref && r.target).length;
+    const offset = cluster.length >= 3 && cluster.length >= .65*paired &&
+      Math.abs(cluster[0].ref.wn - cluster.at(-1).ref.wn) >= 500 ? mid : null;
+    const carbonyl = r => ["C=O region","Amide I"].includes(r.mode);
+    const xh = r => r.mode === "O–H / N–H region";
+    for (const r of rows) {
+      const coupled = moved.some(s => s.status === r.status && ((xh(s) && carbonyl(r)) || (carbonyl(s) && xh(r))));
+      r.note = explain(r, offset !== null && cluster.includes(r), coupled);
+    }
+    return {diff, rows, paired, offset, moved:moved.length,
+      limit:Math.max(floor,a.resolution,b.resolution,a.step,b.step)};
+  }
+  return {trace, sample, compare};
+})();

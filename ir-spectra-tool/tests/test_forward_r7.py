@@ -34,10 +34,15 @@ def test_confirmed_alcohols(name):
     assert status('forward/fb_' + name, 'alcohol') == 'found'
 
 
-@pytest.mark.parametrize('name,wanted', [('butanamide', 'found'), ('isobutyramide', 'band'),
+@pytest.mark.parametrize('name,wanted', [('butanamide', 'found'), ('isobutyramide', 'found'),
                                        ('n_ethylacetamide', 'found')])
 def test_amide_controls(name, wanted):
     assert status('forward/fb_' + name, 'amide') == wanted
+    if name == 'isobutyramide':
+        # Both N-H stretches accompany one broad amide I / NH2 bending envelope.
+        result = interpret.analyze(*peakfind.load_spectrum(SAMPLES / 'forward/fb_isobutyramide.dx'))
+        assert any('Primary amide candidate' in f['conclusion'] and f['confidence'] == 'medium'
+                   for f in result['findings'])
 
 
 def peak_verdicts(bands, groups, phase='gas'):

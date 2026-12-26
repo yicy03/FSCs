@@ -4665,6 +4665,7 @@ const KB = {
        1125
       ]
      ],
+     "fallback_carbonyl": true,
      "then": "Ester candidate: carbonyl and two separated C-O regions (Mayo Ch. 7 Table 7.7, Ch. 8 III.C).",
      "competing_carbonyl": [
       1765,
@@ -4684,6 +4685,7 @@ const KB = {
        1735
       ]
      ],
+     "fallback_carbonyl": true,
      "then": "Carbonyl in the ester / ketone overlap (Table 7.7). This band does not distinguish those subtypes.",
      "corroborated": {
       "phase": "gas",
@@ -4751,6 +4753,7 @@ const KB = {
       ]
      ],
      "min_relative": 0.2,
+     "fallback_carbonyl": true,
      "then": "Possible aliphatic open-chain ketone (Table 7.7). A carboxylic group shares this carbonyl window and is told apart by its other bands, so this reading is not offered when that signature is present (Mayo Ch. 6 IV.B, Ch. 7 Table 7.7).",
      "exclude_signature": {
       "name": "the carboxylic acid dimer",
@@ -4791,6 +4794,7 @@ const KB = {
        1735
       ]
      ],
+     "fallback_carbonyl": true,
      "then": "Possible aldehyde (Table 7.7)",
      "corroborated": {
       "bands": [
@@ -4932,6 +4936,7 @@ const KB = {
       ]
      ],
      "min_relative": 0.2,
+     "fallback_carbonyl": true,
      "then": "Possible tertiary amide, C=O with no Amide II (Ch. 8 I.A)",
      "no_olefin_oop": true
     },
@@ -5061,6 +5066,7 @@ const KB = {
       0.08
      ],
      "confidence": "medium",
+     "fallback_carbonyl": true,
      "then": "Ester candidate: assigned carbonyl and acyl C-O with a weaker, separated alkoxy C-O band above the measured noise (Mayo Ch. 7 Table 7.7; Ch. 8 III.C).",
      "competing_carbonyl": [
       1765,
@@ -5724,6 +5730,7 @@ const KB = {
      ],
      "min_relative": 0.5,
      "no_olefin_oop": true,
+     "fallback_carbonyl": true,
      "then": "Possible amide carbonyl: a strong C=O well below 1700 cm^-1 (1630-1690) with no olefin out-of-plane bend present (Mayo Ch. 8; Ning Ex. 5.1)."
     },
     {
@@ -6741,6 +6748,227 @@ const KB = {
   ]
  },
  "trace_patterns": {
+  "conjugated_esters": [
+   {
+    "bands": [
+     [
+      1720,
+      1735
+     ],
+     [
+      1190,
+      1300
+     ],
+     [
+      1000,
+      1180
+     ],
+     [
+      1570,
+      1610
+     ],
+     [
+      1480,
+      1510
+     ]
+    ],
+    "min_relative": 0.45,
+    "partner_min_relative": [
+     0.3,
+     0.2,
+     0.12,
+     0.08
+    ],
+    "require_above_noise": true,
+    "confidence": "medium",
+    "structural_groups": {
+     "0": "carbonyl",
+     "1": "ester_co",
+     "2": "ester_co",
+     "3": "arom_ring",
+     "4": "arom_ring"
+    },
+    "then": "Aromatic ester candidate. Two C-O regions and ring stretches support an aryl-conjugated carbonyl (Pavia et al., Fig. 2.50).",
+    "assigned_groups": {
+     "0": "carbonyl",
+     "3": "arom_ring",
+     "4": "arom_ring"
+    }
+   },
+   {
+    "bands": [
+     [
+      1720,
+      1735
+     ],
+     [
+      1190,
+      1300
+     ],
+     [
+      1000,
+      1180
+     ],
+     [
+      1625,
+      1650
+     ],
+     [
+      925,
+      955
+     ]
+    ],
+    "min_relative": 0.45,
+    "partner_min_relative": [
+     0.3,
+     0.2,
+     0.16,
+     0.12
+    ],
+    "require_above_noise": true,
+    "confidence": "medium",
+    "structural_groups": {
+     "0": "carbonyl",
+     "1": "ester_co",
+     "2": "ester_co",
+     "3": "cc_stretch",
+     "4": "oop_vinyl_terminal"
+    },
+    "then": "Unsaturated ester candidate. A separate C=C stretch and terminal =CH2 wag support a conjugated methacrylate-like environment (Pavia et al., Fig. 2.48).",
+    "assigned_groups": {
+     "0": "carbonyl",
+     "3": "cc_stretch",
+     "4": "oop_vinyl_terminal"
+    }
+   }
+  ],
+  "overlapping_amide": {
+   "coupled_modes": {
+    "0": "Unresolved amide I and NH2 bending"
+   },
+   "bands": [
+    [
+     1640,
+     1690
+    ],
+    [
+     3300,
+     3450
+    ],
+    [
+     3150,
+     3250
+    ],
+    [
+     1350,
+     1450
+    ]
+   ],
+   "min_relative": 0.45,
+   "partner_min_relative": [
+    0.2,
+    0.2,
+    0.12
+   ],
+   "require_above_noise": true,
+   "confidence": "medium",
+   "structural_groups": {
+    "0": "amide_I",
+    "1": "nh_stretch",
+    "2": "nh_stretch"
+   },
+   "then": "Primary amide candidate. Two N-H stretches accompany a broad amide I envelope and a band in the C-N region. NH2 bending can overlap amide I (Pavia et al., section 2.14F).",
+   "assigned_groups": {
+    "0": "amide_I",
+    "1": "nh_stretch",
+    "2": "nh_stretch"
+   },
+   "band_shapes": {
+    "0": [
+     "broad"
+    ],
+    "1": [
+     "blunt",
+     "broad"
+    ],
+    "2": [
+     "blunt",
+     "broad"
+    ]
+   },
+   "exclude_significant": [
+    [
+     1710,
+     1855,
+     0.4
+    ]
+   ]
+  },
+  "aryl_acyl": {
+   "coupled_modes": {
+    "0": "Possible Fermi doublet",
+    "4": "Possible overtone partner",
+    "5": "Possible Fermi doublet"
+   },
+   "bands": [
+    [
+     1760,
+     1780
+    ],
+    [
+     3010,
+     3110
+    ],
+    [
+     1570,
+     1610
+    ],
+    [
+     550,
+     730
+    ],
+    [
+     800,
+     900
+    ],
+    [
+     1700,
+     1755
+    ]
+   ],
+   "min_relative": 0.45,
+   "partner_min_relative": [
+    0.04,
+    0.12,
+    0.2,
+    0.25,
+    0.15
+   ],
+   "require_above_noise": true,
+   "confidence": "low",
+   "structural_groups": {
+    "0": "carbonyl",
+    "1": "ch_sp2",
+    "2": "arom_ring"
+   },
+   "then": "Aromatic acyl chloride is plausible. The lower component lies near twice an aryl vibration and may reflect Fermi resonance. Ring bending overlaps C-Cl. Verify chlorine independently and check for another carbonyl (Pavia et al., Fig. 2.56).",
+   "assigned_groups": {
+    "0": "carbonyl",
+    "2": "arom_ring"
+   },
+   "exclude_significant": [
+    [
+     1805,
+     1875,
+     0.3
+    ],
+    [
+     1035,
+     1060,
+     0.15
+    ]
+   ]
+  },
   "saturated_ketone": {
    "strong_band": [
     [
@@ -7041,6 +7269,10 @@ const KB = {
     [
      "carbonyl type",
      "acid halide"
+    ],
+    [
+     "acyl environment",
+     "aromatic acyl chloride is plausible"
     ]
    ],
    "unconfirmed_status": "indeterminate",
@@ -7108,6 +7340,10 @@ const KB = {
     [
      "alkene substitution",
      "wag"
+    ],
+    [
+     "carbonyl type",
+     "unsaturated ester candidate"
     ]
    ],
    "needs": "An olefinic C=C with independent substitution evidence. Conjugation can lower the stretch; symmetry can make it very weak in IR. The cis wag near 690 is not diagnostic on its own (Mayo Ch. 3 II-III; Ch. 12, Fig. 12.31).",

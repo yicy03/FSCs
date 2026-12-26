@@ -111,6 +111,13 @@ Drag an IR spectrum onto the page (add a Raman spectrum as a second file). The
 page shows the plotted spectrum with detected peaks, the structural findings,
 and a band-by-band assignment table.
 
+For multi-spectrum IR work open the standalone
+[IR-Interpretation.html](../IR-Interpretation.html) and select **Compare IR files**.
+See the [comparison guide](README.quickstart.html.md#compare-ir-spectra)
+for the sign convention, interpolation rules, matching limits, examples
+and interpretation of shifts. Run `python3 -m pytest -q tests/test_ir_comparison.py`
+with Node.js installed to check the comparison engine on synthetic traces.
+
 ### Verify against the books
 
 ```bash

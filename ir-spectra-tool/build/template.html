@@ -154,6 +154,24 @@
     .wrap { padding: 12px 10px 50px; }
     .card { padding: 12px; }
   }
+  .pair select { max-width: min(250px, 52vw); }
+  #inspectWrap select { max-width: 60vw; }
+  #legend { gap: 8px; }
+  .layer { display:flex; align-items:center; padding:3px 6px; border:1px solid var(--line); border-radius:8px; max-width:100%; }
+  .layer label { overflow-wrap:anywhere; font-weight:600; }
+  .layer button, #shiftTable button { color:var(--thu); background:transparent; font-size:13px; letter-spacing:0; padding:4px; }
+  .layer button { padding:1px 5px; font-size:18px; }
+  #shiftTable button:hover, .layer button:hover { background:var(--thu-pale); }
+  #overlay { cursor:crosshair; touch-action:pan-y; }
+  #pairSummary { font-weight:650; color:var(--thu); font-size:14px; margin-bottom:6px; }
+  .shift-scroll { overflow:auto; max-height:380px; margin:14px 0; }
+  #shiftTable { min-width:770px; font-variant-numeric:tabular-nums; }
+  #shiftTable th { position:sticky; top:0; background:#f7f4fa; }
+  #shiftTable td:nth-child(-n+4) { white-space:nowrap; }
+  #shiftTable td:last-child { width:40%; line-height:1.45; }
+  #shiftTable .blue { color:#1360ae; font-weight:bold; }
+  #shiftTable .red { color:#b03627; font-weight:bold; }
+  #compareTools summary { cursor:pointer; color:var(--thu); }
 </style>
 </head>
 <body>
@@ -183,6 +201,9 @@
       <label>structural-rule tolerance
         <input type="number" id="tol" value="6" min="1" max="30"> cm⁻¹
       </label>
+      <input id="irBatch" type="file" multiple>
+      <button id="openIR">Compare IR files</button>
+      <button id="compareDemo" class="ghost">Comparison demo</button>
       <button id="demo">load a demo spectrum</button>
       <button class="ghost" id="reset">reset</button>
     </div>
@@ -215,16 +236,59 @@
     <div class="err" id="err"></div>
   </div>
 
+  <div class="card" id="compareTools" hidden>
+    <h2>IR comparison</h2>
+    <div class="row pair">
+      <label>Reference <select id="refSample"></select></label>
+      <button class="ghost" id="swapPair">⇄ Swap</button>
+      <label>Target <select id="targetSample"></select></label>
+      <button id="appendIR" class="ghost">+ Add IR</button>
+    </div>
+    <div class="row" id="legend"></div>
+    <div class="row">
+      <label>View <select id="plotMode"><option value="overlay">Overlay</option>
+        <option value="stack">Stacked</option><option value="diff">Difference · target − reference</option></select></label>
+      <label>Scale <select id="plotScale"><option value="unit">0–1 per trace</option><option value="raw">Processed absorbance</option></select></label>
+      <label>Region <select id="plotRange"><option value="">Full range</option><option value="2700,3800">X–H stretches</option>
+        <option value="1500,1850">Double bonds</option><option value="500,1500">Fingerprint</option>
+        <option value="custom" disabled>Custom</option></select></label>
+      <button class="ghost" id="resetPlot">Fit view</button>
+    </div>
+    <div class="err" id="plotError" role="alert"></div>
+    <div class="chart-box" id="plotWrap"><canvas id="overlay" aria-label="IR comparison, descending wavenumbers"></canvas></div>
+    <div class="chart-note" id="plotReadout"></div>
+    <div class="chart-note">Scroll to zoom · drag to pan · double-click to reset · click a peak pair below to focus. Difference uses the two selected spectra only.</div>
+    <div class="row">
+      <label>Match within ± <input id="matchWindow" type="number" min="1" max="200" value="40"> cm⁻¹</label>
+      <label>Flag shifts ≥ <input id="shiftFloor" type="number" min="0.1" max="100" step="0.1" value="4"> cm⁻¹</label>
+      <label>Show <select id="rowFilter"><option value="all">All peaks</option><option value="moved">Red / blue shifts</option>
+        <option value="review">Needs review</option></select></label>
+      <button id="savePairs">Export shift CSV</button>
+    </div>
+    <p id="pairSummary" aria-live="polite"></p>
+    <div class="chart-note" id="pairCaution"></div>
+    <div class="shift-scroll"><table id="shiftTable">
+      <thead><tr><th>Reference → target<br>cm⁻¹</th><th>Δ cm⁻¹</th><th>Screen</th>
+      <th>FWHM<br>cm⁻¹</th><th>Possible mode</th><th>Physical interpretation &amp; checks</th></tr></thead>
+      <tbody id="shiftRows"></tbody>
+    </table></div>
+    <details class="chart-note"><summary>How to interpret shifts and difference spectra</summary>
+      <p>Δ = target − reference. A negative value is a red shift. The local oscillator approximation gives ν̃ ∝ √(k/μ).
+      At fixed reduced mass, a smaller effective force constant lowers the frequency. Isotope substitution changes μ.
+      Coupled modes and changes in overlapping intensities can move an apparent maximum.</p>
+      <p>Peaks are paired once, in order, using proximity, width and shared assignments. The screening limit is at least the larger local sampling step and declared resolution.
+      Check comparable samples, phase, temperature, calibration and replicate precision. Different molecules may have different vibrations in the same region.</p>
+      <p>The difference uses linear interpolation over common data only. Positive means higher target signal at that wavenumber.
+      A shift can give positive and negative lobes. Independent scaling can alter apparent heights. Avoid quantitative conclusions from scaled traces.</p>
+    </details>
+  </div>
+
   <div class="card hidden" id="chartCard">
+    <div id="inspectWrap" hidden><label>Inspect IR spectrum <select id="sampleSelect"></select></label></div>
     <h2 id="chartTitle">Absorbance spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
     <div class="chart-note" id="chartNote"></div>
-    <div id="compareTools" hidden>
-      <label>Inspect IR spectrum <select id="sampleSelect"></select></label>
-      <h3>IR comparison · each trace scaled to 0–1</h3>
-      <div class="chart-box"><canvas id="overlay" aria-label="IR spectra overlaid on a common wavenumber axis"></canvas></div>
-      <div id="legend"></div><div class="chart-note">Wavenumber in cm⁻¹. Compare positions and shapes; each trace has its own intensity scale.</div>
-    </div>
+
   </div>
 
   <div class="card hidden" id="expectCard">
@@ -363,17 +427,24 @@
     drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
   });
   drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
-  fileInput.onchange = function (e) { handleFiles(e.target.files); };
+  fileInput.onchange = function (e) { handleFiles(e.target.files); e.target.value = ""; };
 
   let loadVersion = 0;
   let series = [];
   let reviews = new Map();
   const colors = ["#6d28a5", "#087e83", "#ba492e", "#2c65a2", "#a77b0e", "#775675"];
-  async function handleFiles(list) {
+  let appendBatch = false;
+  $("openIR").onclick = () => { appendBatch = false; $("irBatch").click(); };
+  $("appendIR").onclick = () => { appendBatch = true; $("irBatch").click(); };
+  $("irBatch").onchange = e => {
+    handleFiles(e.target.files,true,appendBatch);
+    e.target.value = "";
+  };
+  async function handleFiles(list, irOnly = false, append = false) {
     const files = Array.from(list);
     if (!files.length) return;
     const ticket = ++loadVersion;
-    const compare = $("secondRole").value === "ir";
+    const compare = irOnly || $("secondRole").value === "ir";
     if (!compare && files.length > 2) {
       $("err").textContent = "For three or more IR spectra select ‘compare IR spectra’, then open the files again.";
       return;
@@ -383,17 +454,14 @@
       // Install a new batch only after every selected file parses successfully.
       const loaded = await Promise.all(files.map(async file => {
         const raw = parseSpectrum(await file.text(), file.name);
-        if (raw.x.length < 3) throw new Error(file.name + ": at least three data points are required.");
+        if (raw.x.length < 3 || raw.x[0] === raw.x.at(-1)) throw new Error(file.name + ": need at least three data points and a nonzero wavenumber range.");
         return {file, raw, reviews: new Map()};
       }));
       if (ticket !== loadVersion) return;
-      series = compare ? loaded : loaded.slice(0, 1);
-      state.raman = compare || !loaded[1] ? null : loaded[1].file;
-      state.rawRam = state.raman ? loaded[1].raw : null;
-      $("sampleSelect").replaceChildren(...series.map((item, i) => new Option(item.file.name, i)));
-      $("compareTools").hidden = series.length < 2;
-      $("demoNote").style.display = "none";
-      selectSample(0);
+      const items = append ? series.concat(loaded) : compare ? loaded : loaded.slice(0,1);
+      if (items.length > 1) for (const item of loaded) traceFor(item);
+      if (append) installSeries(items,null,+$("refSample").value,items.length-1,+$("sampleSelect").value);
+      else installSeries(items,compare ? null : loaded[1]);
     } catch (e) {
       if (ticket === loadVersion) $("err").textContent = e.message;
     }
@@ -411,40 +479,313 @@
     for (const value of values) { lo = Math.min(lo, value); hi = Math.max(hi, value); }
     return [lo, hi];
   }
-  function drawComparison() {
-    if (series.length < 2) return;
-    const traces = series.map(item => preprocessSpectrum(item.raw.x, item.raw.y, getOpts()));
-    const bounds = traces.map(trace => limits(trace.x));
-    const lo = Math.min(...bounds.map(r => r[0])), hi = Math.max(...bounds.map(r => r[1]));
-    const canvas = $("overlay"), ctx = canvas.getContext("2d");
-    const w = canvas.clientWidth, h = canvas.clientHeight, scale = window.devicePixelRatio || 1;
-    canvas.width = w * scale; canvas.height = h * scale;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    const X = x => 45 + (hi - x) * (w - 60) / (hi - lo || 1);
-    const Y = y => h - 32 - y * (h - 48);
-    ctx.fillStyle = "#555"; ctx.strokeStyle = "#aaa"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(45, 12); ctx.lineTo(45, h-32); ctx.lineTo(w-15, h-32); ctx.stroke();
-    ctx.font = "11px sans-serif"; ctx.fillText("1.0", 17, 18); ctx.fillText("0", 24, h-30);
-    for (let i = 0; i <= 5; i++) {
-      const value = hi - (hi - lo) * i / 5;
-      ctx.fillText(Math.round(value), X(value) - 12, h - 15);
+  const canvas = $("overlay");
+  let pairResult = null, viewport = null, pan = null;
+  const palette = i => colors[i % colors.length];
+  const title = i => (i+1) + " · " + series[i].file.name;
+  const fmt = v => Number.isFinite(v) ? v.toFixed(1) : "—";
+  const shifted = r => r.status === "red" || r.status === "blue";
+  const bounded = id => {
+    const input = $(id);
+    const v = Math.min(+input.max, Math.max(+input.min, Number(input.value || input.defaultValue)));
+    input.value = v;
+    return v;
+  };
+
+  // Each sample keeps its own annotations. Changes to preprocessing or
+  // interpretation settings invalidate the processed result, zoom does not.
+  function resultFor(item) {
+    const opts = getOpts(), tol = parseFloat($("tol").value) || 6;
+    const key = JSON.stringify([tol,opts]);
+    if (key !== item.key) {
+      item.result = analyzeSpectrum(item.raw.x,item.raw.y,"ir",tol,null,opts);
+      item.key = key;
+      item.trace = null;
     }
-    traces.forEach((trace, i) => {
-      const [min, max] = limits(trace.y);
-      ctx.beginPath(); ctx.strokeStyle = colors[i % colors.length]; ctx.lineWidth = 1.3;
-      trace.x.forEach((x, j) => {
-        const intensity = (trace.y[j] - min) / (max - min || 1);
-        if (j === 0) ctx.moveTo(X(x), Y(intensity)); else ctx.lineTo(X(x), Y(intensity));
-      });
-      ctx.stroke();
-    });
-    $("legend").replaceChildren(...series.map((item, i) => {
-      const label = document.createElement("span");
-      label.style.color = colors[i % colors.length];
-      label.textContent = "━ " + item.file.name + "  ";
-      return label;
+    return item.result;
+  }
+  function traceFor(item) {
+    const r = resultFor(item), scale = $("plotScale").value;
+    if (!item.trace || item.scale !== scale) {
+      item.trace = IRCompare.trace(r,item.raw.y,scale === "unit");
+      item.scale = scale;
+    }
+    return item.trace;
+  }
+  function clearComparison() {
+    pairResult = viewport = pan = null;
+    $("compareTools").hidden = $("inspectWrap").hidden = true;
+    $("legend").replaceChildren();
+    $("shiftRows").replaceChildren();
+  }
+  function installSeries(items, raman, ref=0, target=1, inspect=0) {
+    clearComparison();
+    series = items;
+    state.raman = raman?.file || null;
+    state.rawRam = raman?.raw || null;
+    $("demoNote").style.display = "none";
+    for (const id of ["sampleSelect","refSample","targetSample"])
+      $(id).replaceChildren(...series.map((_,i) => new Option(title(i),i)));
+    $("sampleSelect").value = inspect;
+    $("refSample").value = ref;
+    $("targetSample").value = target;
+    $("compareTools").hidden = $("inspectWrap").hidden = items.length < 2;
+    $("rowFilter").value = "all";
+    selectSample(inspect);
+  }
+  function updateLayers(a,b) {
+    $("legend").replaceChildren(...series.map((item,i) => {
+      const box = document.createElement("div"), label = document.createElement("label");
+      const visible = document.createElement("input"), remove = document.createElement("button");
+      box.className = "layer";
+      label.style.color = palette(i);
+      visible.type = "checkbox";
+      if (i === a || i === b) item.hide = false;
+      visible.checked = !item.hide;
+      visible.disabled = i === a || i === b || $("plotMode").value === "diff";
+      visible.onchange = () => { item.hide = !visible.checked; drawComparison(); };
+      label.append(visible, document.createTextNode(title(i) + (i === a ? " · ref" : i === b ? " · target" : "")));
+      remove.type = "button";
+      remove.textContent = "×"; remove.title = "Remove " + title(i);
+      remove.onclick = () => {
+        ++loadVersion;
+        const remaining = series.filter(s => s !== item);
+        const ref = Math.max(0,remaining.indexOf(series[a]));
+        let target = remaining.indexOf(series[b]);
+        if (target === -1 || target === ref) target = ref === 0 ? 1 : 0;
+        const inspected = remaining.indexOf(series[+$("sampleSelect").value]);
+        installSeries(remaining,null,ref,target,inspected < 0 ? ref : inspected);
+      };
+      box.append(label, remove);
+      return box;
     }));
   }
+  function drawComparison() {
+    if (series.length < 2) return;
+    const a = +$("refSample").value, b = +$("targetSample").value;
+    const mode = $("plotMode").value;
+    updateLayers(a,b);
+    const windowSize = bounded("matchWindow"), floor = bounded("shiftFloor");
+    pairResult = null;
+    $("plotError").textContent = $("plotReadout").textContent = "";
+    $("pairSummary").textContent = $("pairCaution").textContent = "";
+    $("shiftRows").replaceChildren();
+    $("savePairs").disabled = $("plotWrap").hidden = true;
+    try {
+      const layers = [];
+      for (const [i,item] of series.entries()) {
+        if (item.hide || (mode === "diff" && i !== a && i !== b)) continue;
+        try { layers.push({t:traceFor(item), color:palette(i), i}); }
+        catch (err) { throw new Error(title(i) + " · " + err.message); }
+      }
+      const ref = series[a].trace, target = series[b].trace;
+      const data = IRCompare.compare(ref,target,windowSize,floor);
+      const plots = mode === "diff" ? [{t:data.diff,color:"#6d2883"}] : layers;
+      const lo = Math.min(...plots.map(l => l.t.x.at(-1))), hi = Math.max(...plots.map(l => l.t.x[0]));
+      if (viewport && (viewport[0] < lo || viewport[1] > hi)) viewport = null;
+      pairResult = {...data,lo,hi,plots,mode,a,b,windowSize,floor};
+      $("savePairs").disabled = !data.rows.length;
+      $("plotWrap").hidden = false;
+      $("pairSummary").textContent = data.moved + " flagged shifts · " + data.paired +
+        " candidate pairs · Δ = target − reference · typical threshold ≥ " + fmt(data.limit) + " cm⁻¹";
+      const caution = ["Match frequency alone cannot establish the same mode. Verify assignments, sample conditions and calibration."];
+      if (data.offset !== null) caution.unshift("Possible common axis offset (" + fmt(data.offset) + " cm⁻¹). No correction applied.");
+      if (ref.clipped || target.clipped) caution.unshift("Clipped transmission can distort peaks. Check the original traces.");
+      if (layers.some(l => !series[l.i].raw.y.declaredOrientation)) caution.push("Some intensity directions are inferred from the data. Check axis units.");
+      if (ref.gaps.size || target.gaps.size) caution.push("Large data gaps excluded from subtraction.");
+      $("pairCaution").textContent = caution.join(" ");
+      renderPairs();
+      renderPlot();
+    } catch (error) {
+      $("plotError").textContent = error.message;
+    }
+  }
+
+  function renderPairs() {
+    if (!pairResult) return;
+    const filter = $("rowFilter").value;
+    const rows = pairResult.rows.filter(r => filter === "all" ||
+      (filter === "moved" ? shifted(r) : !shifted(r) && r.status !== "within limit"));
+    const body = $("shiftRows");
+    body.replaceChildren(...rows.map(r => {
+      const tr = document.createElement("tr"), link = document.createElement("button");
+      link.textContent = fmt(r.ref?.wn) + " → " + fmt(r.target?.wn);
+      link.onclick = () => {
+        const x = (r.ref || r.target).wn, y = (r.target || r.ref).wn;
+        const margin = Math.max(35, r.ref?.width || 0, r.target?.width || 0);
+        setView(Math.min(x,y)-margin,Math.max(x,y)+margin);
+      };
+      tr.insertCell().append(link);
+      const delta = tr.insertCell();
+      delta.textContent = (r.delta > 0 ? "+" : "") + fmt(r.delta);
+      if (shifted(r)) delta.className = r.status;
+      tr.insertCell().textContent = r.status;
+      tr.insertCell().textContent = fmt(r.ref?.width) + " → " + fmt(r.target?.width);
+      tr.insertCell().textContent = r.mode || "—";
+      tr.insertCell().textContent = r.note;
+      return tr;
+    }));
+    if (!rows.length) {
+      const td = body.insertRow().insertCell();
+      td.colSpan = 6; td.textContent = "No peaks for this selection.";
+    }
+    body.parentElement.parentElement.scrollTop = 0;
+  }
+  $("rowFilter").onchange = renderPairs;
+  $("savePairs").onclick = () => {
+    if (!pairResult) return;
+    const {a,b,rows,offset,windowSize,floor} = pairResult;
+    const opts = getOpts();
+    saveCSV("ir-shifts.csv", [["reference","target","ref_cm-1","target_cm-1","target_minus_ref_cm-1",
+      "screen","local_limit_cm-1","ref_FWHM_cm-1","target_FWHM_cm-1","possible_mode","interpretation",
+      "common_offset_cm-1","match_window_cm-1","requested_limit_cm-1","plot_scale","prominence_pct",
+      "auto_abs","baseline","atr","rule_tolerance","pair_notes"],
+      ...rows.map(r => [title(a),title(b),r.ref?.wn,r.target?.wn,
+        r.delta == null ? null : Number(r.delta.toFixed(6)),r.status,r.threshold,r.ref?.width,r.target?.width,r.mode,r.note,
+        offset,windowSize,floor,$("plotScale").value,opts.prominence_percent,opts.auto_abs,opts.baseline,opts.atr,
+        Number($("tol").value),$("pairCaution").textContent])]);
+  };
+  for (const id of ["refSample","targetSample","plotMode","plotScale","matchWindow","shiftFloor"])
+    $(id).onchange = () => {
+      const a = $("refSample"), b = $("targetSample");
+      if (a.value === b.value && pairResult) {
+        if (id === "refSample") b.value = pairResult.a;
+        else a.value = pairResult.b;
+      }
+      if (a.value === b.value) (id === "refSample" ? b : a).value = a.value === "0" ? 1 : 0;
+      if (id === "plotMode") viewport = null;
+      drawComparison();
+    };
+  $("swapPair").onclick = () => {
+    const a = $("refSample"), b = $("targetSample");
+    [a.value,b.value] = [b.value,a.value];
+    drawComparison();
+  };
+
+  function setView(lo,hi) {
+    if (!pairResult) return;
+    const p = pairResult;
+    if (hi <= p.lo || lo >= p.hi) {
+      $("plotRange").value = viewport ? "custom" : "";
+      $("plotReadout").textContent = "This region is outside the displayed spectra.";
+      return;
+    }
+    const width = Math.min(p.hi-p.lo,Math.max(10,hi-lo));
+    lo = Math.max(p.lo,Math.min(lo,p.hi-width));
+    viewport = width >= p.hi-p.lo ? null : [lo,lo+width];
+    renderPlot();
+  }
+  function renderPlot() {
+    if (!pairResult) return;
+    const {plots,mode,lo,hi,rows} = pairResult;
+    const [left,right] = viewport || [lo,hi];
+    $("plotRange").value = viewport ? "custom" : "";
+    const span = right-left, stacked = mode === "stack", diff = mode === "diff";
+    $("plotWrap").style.height = (stacked ? Math.min(1600,Math.max(340,plots.length*118)) : 340) + "px";
+    const w = canvas.clientWidth, h = canvas.clientHeight, scale = window.devicePixelRatio || 1;
+    const W = w-76, H = h-51, count = stacked ? plots.length : 1;
+    if (W <= 0 || H <= 0) return;
+    canvas.width = w*scale; canvas.height = h*scale;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(scale,0,0,scale,0,0);
+    const X = x => 54+(right-x)*W/span;
+    let min = 0, max = 0;
+    for (const {t} of plots) {
+      const [low,high] = limits(t.y);
+      min = Math.min(min,low); max = Math.max(max,high);
+    }
+    if (diff) { max = Math.max(max,-min,1e-6); min = -max; }
+    const Y = (y,i=0) => 18+H*((stacked ? i : 0)+.91-.86*(y-min)/(max-min || 1))/count;
+    ctx.font = "11px system-ui";
+    const ticks = Math.max(2,Math.floor(W/94));
+    ctx.textAlign = "center";
+    for (let i=0; i<=ticks; i++) {
+      const x = right-span*i/ticks;
+      ctx.fillStyle = "#ede9f1"; ctx.fillRect(X(x),14,1,H+4);
+      ctx.fillStyle = "#625e6a"; ctx.fillText(x.toFixed(span<30 ? 1 : 0),X(x),h-16);
+    }
+    ctx.textAlign = "right";
+    for (let i=0; i<count; i++) {
+      ctx.fillStyle = "#cec4d6"; ctx.fillRect(54,Y(0,i),W,1);
+      ctx.fillStyle = "#625e6a";
+      for (const v of [max,min]) ctx.fillText(Number(v.toPrecision(3)).toString(),48,Y(v,i)+4);
+      if (stacked) {
+        ctx.fillStyle = plots[i].color;
+        ctx.fillText("#"+(plots[i].i+1),48,Y((max+min)/2,i));
+      }
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(54,10,W,H+12); ctx.clip();
+    if (!stacked) for (const r of rows.filter(shifted)) {
+      ctx.fillStyle = r.delta<0 ? "#c0392b16" : "#176ac91a";
+      ctx.fillRect(X(r.ref.wn),14,X(r.target.wn)-X(r.ref.wn),H);
+    }
+    plots.forEach(({t,color},i) => {
+      ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
+      let pen = false;
+      for (let k=0; k<t.x.length; k++) {
+        if (k+1<t.x.length && t.x[k+1]>right) continue;
+        if (k && t.x[k-1]<left) break;
+        const x = X(t.x[k]), y = Y(t.y[k],i);
+        if (!pen || t.gaps.has(k-1)) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        pen = true;
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
+    $("plotReadout").textContent = fmt(right) + " – " + fmt(left) + " cm⁻¹ · " +
+      (diff ? "Target − reference · " : "") +
+      ($("plotScale").value === "unit" ? "Each spectrum scaled independently to 0–1" : "Processed absorbance") +
+      (stacked ? "" : " · Shaded intervals mark candidate red and blue shifts");
+  }
+  const fit = () => { viewport = null; renderPlot(); };
+  $("plotRange").onchange = function() {
+    const range = this.value;
+    if (!range) return fit();
+    setView(...range.split(",").map(Number));
+    if (viewport && viewport.join(",") === range) this.value = range;
+  };
+  $("resetPlot").onclick = canvas.ondblclick = fit;
+  canvas.addEventListener("wheel", e => {
+    if (!pairResult) return;
+    e.preventDefault();
+    const [lo,hi] = viewport || [pairResult.lo,pairResult.hi];
+    const f = Math.max(0,Math.min(1,(e.offsetX-54)/(canvas.clientWidth-76)));
+    const x = hi-f*(hi-lo), scale = e.deltaY>0 ? 1.25 : .8;
+    setView(x+(lo-x)*scale,x+(hi-x)*scale);
+  },{passive:false});
+  canvas.onpointerdown = e => {
+    if (!viewport) return;
+    canvas.setPointerCapture(e.pointerId);
+    pan = {x:e.clientX,lo:viewport[0],hi:viewport[1]};
+  };
+  canvas.onpointermove = e => {
+    if (!pan) return;
+    const d = (e.clientX-pan.x)*(pan.hi-pan.lo)/(canvas.clientWidth-76);
+    setView(pan.lo+d,pan.hi+d);
+  };
+  canvas.onpointerup = canvas.onlostpointercapture = canvas.onpointercancel = () => { pan = null; };
+
+  $("compareDemo").onclick = () => {
+    ++loadVersion;
+    $("err").textContent = "";
+    const simulated = ["Reference","Intermediate","Target"].map((label,i) => {
+      const x = [], y = [];
+      y.declaredOrientation = "absorbance";
+      for (let wn=4000; wn>=500; wn-=2) {
+        const band = (center,width) => Math.exp(-.5*((wn-center)/width)**2);
+        x.push(wn);
+        y.push(.7*band(3400-i*18,44+i*12) + band(1726-i*7,10) +
+          .32*band(2930,14) + .25*band(1450,9) + .48*band(1180,14) + .25*band(780,13));
+      }
+      return {file:{name:"Simulated " + label},raw:{x,y,yUnits:"Absorbance"},reviews:new Map()};
+    });
+    $("plotMode").value = "overlay";
+    $("matchWindow").value = $("matchWindow").defaultValue;
+    $("shiftFloor").value = $("shiftFloor").defaultValue;
+    installSeries(simulated,null,0,2);
+    $("demoNote").style.display = "";
+    $("demoNote").textContent = "Simulated spectra for testing. X–H moves by −36 cm⁻¹ and broadens. The carbonyl moves by −14 cm⁻¹. Four bands stay fixed.";
+  };
 
   function showReview() {
     const box = $("reviewBand");
@@ -477,6 +818,9 @@
         $("tol").value,opts.prominence_percent,opts.auto_abs,opts.baseline,opts.atr,opts.organometallic,
         primary.map(c=>c.vibration || "").join(" | "), alternatives.map(c=>c.vibration || "").join(" | ")]);
     }
+    saveCSV(state.ir.name + ".peaks.csv",rows);
+  }
+  function saveCSV(filename, rows) {
     function csvCell(value) {
       let s = String(value ?? "");
       if (typeof value === "string" && /^[=+@\-\t\r]/.test(s)) s = "'" + s;
@@ -485,7 +829,7 @@
     const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a");
-    link.href = url; link.download = state.ir.name + ".peaks.csv"; link.click();
+    link.href = url; link.download = filename; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   $("exportPeaks").onclick = exportPeaks;
@@ -496,7 +840,9 @@
     state.rawIr = ir; state.rawRam = ram;
     try {
       var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol, null, {...opts, prominence_percent: 0}) : null;
-      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
+      const inspected = series.find(item => item.raw === ir);
+      state.result = !ram && inspected ? resultFor(inspected) :
+        analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
       if (ramRes) state.result.raman = ramRes;
     } catch (e) {
       $("err").textContent = "analysis failed: " + e.message;
@@ -644,6 +990,9 @@
           "</div>";
       }
       var p = '<tr><td class="wn">' + a.wavenumber.toFixed(1) + "</td><td class=\"cand\">";
+      const roles = [...new Set(a.structureNotes.map(n => n.group).filter(Boolean))];
+      if (roles.length) p += '<div class="meta"><b>Band pattern</b> · ' + roles.map(id =>
+        textHtml(KB.groups.find(g => g.id === id)?.name || id)).join(" / ") + '</div>';
       if (prim.length) {
         p += prim.map(cell).join("") + shape;
       } else {
@@ -698,13 +1047,13 @@
   }
 
   $("reset").onclick = function () {
-    ++loadVersion; series = []; reviews = new Map(); $("compareTools").hidden = true;
+    ++loadVersion; series = []; reviews = new Map(); clearComparison();
     state.ir = state.raman = state.result = null;
     state.rawIr = state.rawRam = null;
     $("files").textContent = ""; $("err").textContent = "";
     $("demoNote").style.display = "none";
     fileInput.value = "";
-    ["chartCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
+    ["chartCard", "expectCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
       $(id).classList.add("hidden");
     });
   };
@@ -746,7 +1095,7 @@
       }
       xs.push(w); ys.push(v);
     }
-    ++loadVersion; series = []; reviews = new Map(); $("compareTools").hidden = true;
+    ++loadVersion; series = []; reviews = new Map(); clearComparison();
     $("err").textContent = "";
     state.ir = { name: "demo: 1-hexene" };
     state.raman = null;
@@ -796,7 +1145,7 @@
   renderReference();
 
   window.addEventListener("resize", function () {
-    if (state.result) drawComparison();
+    if (state.result) renderPlot();
     if (state.result) drawChart({ x: state.result.spectrumX, y: state.result.spectrumY },
                                state.result.peaks);
   });

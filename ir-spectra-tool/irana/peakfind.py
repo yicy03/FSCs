@@ -55,6 +55,7 @@ def _read_jcamp(path):
     raw.dispersion = y.dispersion
     raw.reflectance = y.reflectance
     raw.declared_orientation = y.declared_orientation
+    raw.percent_t = y.percent_t
     return np.asarray(x, float), raw
 
 
@@ -69,14 +70,20 @@ def _numbers(line):
 
 def _read_delimited(path):
     rows = []
+    unit = ""
     with open(path, encoding="utf-8", errors="replace") as source:
         for line in source:
             values = _numbers(line)
             if len(values) >= 2:
                 rows.append(values[:2])
+            elif not rows:
+                parts = re.split(r"[,;\t]", line.lstrip("\ufeff").strip())
+                if len(parts) >= 2 and re.match(r'^"?(?:wave[ _-]?number|wn|cm-1)\b', parts[0].replace("_", " "), re.I):
+                    unit = re.sub(r'[" _-]', "", parts[1].lower())
     if not rows:
         raise ValueError("no two-column numeric data found in %s" % path)
-    return np.asarray(rows).T
+    x, y = np.asarray(rows).T
+    return x, y, unit
 
 
 def load_spectrum(path):
@@ -92,11 +99,21 @@ def load_spectrum(path):
         if b"##XY" in head or b"##XYDATA" in head or b"##TITLE" in head:
             return _read_jcamp(path)
         else:
-            x, y = _read_delimited(path)
+            x, y, unit = _read_delimited(path)
     if len(x) == 0:
         raise ValueError("empty spectrum: %s" % path)
     order = np.argsort(-x, kind="stable")
-    return x[order], y[order]
+    raw = y[order].view(_RawIntensities)
+    if unit in ("transmittance", "transmission", "%t", "%transmission", "%transmittance",
+                "transmittancepercent", "transmittance(%)", "transmittance%"):
+        raw.declared_orientation = "transmittance"
+        raw.percent_t = "%" in unit or "percent" in unit
+    elif unit in ("absorbance", "abs", "reflectance"):
+        raw.declared_orientation = "absorbance"
+        raw.reflectance = unit == "reflectance"
+    elif unit == "dispersionindex":
+        raw.dispersion = True
+    return x[order], raw
 
 
 # ---------------------------------------------------------------- orientation

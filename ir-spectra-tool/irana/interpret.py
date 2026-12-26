@@ -889,6 +889,9 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             if assignment["wavenumber"] in wns:
                 note = {"then": conclusion, "bands": wns}
                 for index, witnesses in enumerate(matched):
+                    coupled = rule.get("coupled_modes", {}).get(str(index))
+                    if coupled and any(p["wavenumber"] == assignment["wavenumber"] for p in witnesses):
+                        note["coupled"] = coupled
                     structural = rule.get('structural_groups', {}).get(str(index))
                     if structural and any(p['wavenumber'] == assignment['wavenumber'] for p in witnesses):
                         note['group'] = structural
@@ -926,6 +929,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
     amide_partners = set()
     amide_nh = set()
     chelated_pairs = set()
+    coupled_carbonyls = set()
     if acid_envelope is None:
         # Peak lists have no continuum. Require a separate strong maximum near 3000.
         acid_envelope = any(p["relative"] >= 0.6 for p in _band_matches(peaks, 2950, 3050, tol))
@@ -943,6 +947,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                     chelated_pairs.add((matched[2][0]['wavenumber'], matched[1][0]['wavenumber']))
                 for group in matched[:rule.get("carbonyl_bands", 1)]:
                     carbonyl.update(p["wavenumber"] for p in group)
+                    if rule.get("carbonyl_bands", 1) > 1:
+                        coupled_carbonyls.update(p["wavenumber"] for p in group)
                 contour |= rule.get("contour", False)
                 if rule.get("amide_pair"):
                     amide_partners.update(p["wavenumber"] for p in matched[1])
@@ -968,6 +974,50 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
         ok, matched = _rule_matches(rule, peaks, tol, widths=widths, assigned=assigned)
         if ok:
             terminal_bands.update(p['wavenumber'] for p in matched[rule.get('terminal_index', 0)])
+    # Prefer corroborated environments over single-window guesses for
+    # the same band. A companion near twice a ring vibration may be mixed
+    # with a carbonyl by Fermi resonance (Pavia, section 2.14G).
+    # A coupled anhydride doublet owns both bands, including its lower component.
+    explained = coupled_carbonyls.copy()
+    coupled_ring = None
+    if spectrum == "ir" and trace is not None:
+        def match_trace(rule):
+            ok, bands = _rule_matches(rule, carbonyl_peaks, min(tol, 8), widths=widths, assigned=assigned)
+            return bands if ok else None
+
+        patterns = kb.KB["trace_patterns"]
+        rule = patterns["aryl_acyl"]
+        bands = match_trace(rule)
+        if bands and not any(bands[i][0]["wavenumber"] in coupled_carbonyls for i in (0, 5)):
+            main, _, _, _, ring, side = [group[0] for group in bands]
+            spacing = main["wavenumber"] - side["wavenumber"]
+            if (15 <= spacing <= 70 and side["relative"] < main["relative"]
+                    and abs(2 * ring["wavenumber"] - side["wavenumber"]) <= 25):
+                record("acyl environment", rule, bands)
+                coupled_ring = ring["wavenumber"]
+                explained.add(side["wavenumber"])
+                carbonyl.add(main["wavenumber"])
+        if not acid_envelope:
+            for rule in patterns["conjugated_esters"]:
+                bands = match_trace(rule)
+                if not bands or bands[0][0]["wavenumber"] in explained:
+                    continue
+                if bands[1][0]["wavenumber"] - bands[2][0]["wavenumber"] < 35:
+                    continue
+                record("carbonyl_type", rule, bands)
+                explained.add(bands[0][0]["wavenumber"])
+                carbonyl.add(bands[0][0]["wavenumber"])
+                if rule["structural_groups"]["3"] == "cc_stretch":
+                    alkene = bands[3][0]["wavenumber"]
+                    explained.add(alkene)
+                    carbonyl.discard(alkene)
+        rule = patterns["overlapping_amide"]
+        bands = match_trace(rule)
+        if bands and not amide_partners and not terminal_bands:
+            record("carbonyl_type", rule, bands)
+            explained.add(bands[0][0]["wavenumber"])
+            carbonyl.add(bands[0][0]["wavenumber"])
+            amide_nh.update(group[0]["wavenumber"] for group in bands[1:3])
     occupied_xh = terminal_bands | amide_nh
     for category, block in kb.DIAG.items():
         for rule in block["rules"]:
@@ -981,6 +1031,8 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                 p for p in peaks if p["wavenumber"] not in amide_partners]
             if category in carbonyl_categories:
                 available = carbonyl_peaks
+                if rule.get("fallback_carbonyl") and explained:
+                    available = [p for p in available if p["wavenumber"] not in explained]
             if rule.get("demote_ir") and spectrum != "ir":
                 continue
             if rule.get('check_alcohol_conflicts') and occupied_xh:
@@ -1003,6 +1055,9 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
                 continue
             if category == "aromatic_substitution":
                 if not ring_supported:
+                    continue
+                if coupled_ring is not None and matched[0][0]["wavenumber"] == coupled_ring:
+                    add("ring mode overlap", "The ring vibration may couple to the carbonyl. Check the substitution pattern independently.", "advisory")
                     continue
                 aromatic_patterns.append((rule, matched))
             elif rule.get("alkene_pattern"):
@@ -1091,7 +1146,7 @@ def infer_structure(peaks, assignments=None, tol=8.0, spectrum="ir", opts=None,
             "primary -NH2 group: the two N-H bonds give a symmetric and an "
             "antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1)."
             % ", ".join(_wn_text(a["wavenumber"]) for a in xh), "medium")
-    elif len(xh) >= 2:
+    elif len(xh) >= 2 and not amide_nh:
         add('3300 cm^-1 band shape', 'A split X-H contour alone does not establish a primary -NH2 doublet; check the NH2 scissoring band (Mayo Ch. 6 V.E).', 'advisory')
     elif len(xh) == 1:
         band = xh[0]
@@ -1720,7 +1775,7 @@ def _stretch_transmission(x, y):
     trace = np.asarray(y)[(axis >= 1630) & (axis <= 1680)]
     if not len(trace):
         return None
-    scale = 100 if np.max(y) > 2 else 1
+    scale = 100 if getattr(y, "percent_t", False) or np.max(y) > 2 else 1
     low, high = trace.min() / scale, trace.max() / scale
     covered = axis.min() <= 1630 and axis.max() >= 1680 and len(trace) >= 3
     return _TransmissionWindow(low, high, covered and 0 <= low <= high <= prep.MIN_TRANSMITTANCE,
@@ -1772,7 +1827,7 @@ def _clipped_transmittance_spans(x, y):
     vals = np.asarray(y, float)
     if not len(vals):
         return []
-    scale = 100.0 if np.max(vals) > 2 else 1.0
+    scale = 100.0 if getattr(y, "percent_t", False) or np.max(vals) > 2 else 1.0
     norm = vals / scale
     if np.max(norm) <= prep.MIN_TRANSMITTANCE:
         return []

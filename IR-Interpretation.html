@@ -154,6 +154,24 @@
     .wrap { padding: 12px 10px 50px; }
     .card { padding: 12px; }
   }
+  .pair select { max-width: min(250px, 52vw); }
+  #inspectWrap select { max-width: 60vw; }
+  #legend { gap: 8px; }
+  .layer { display:flex; align-items:center; padding:3px 6px; border:1px solid var(--line); border-radius:8px; max-width:100%; }
+  .layer label { overflow-wrap:anywhere; font-weight:600; }
+  .layer button, #shiftTable button { color:var(--thu); background:transparent; font-size:13px; letter-spacing:0; padding:4px; }
+  .layer button { padding:1px 5px; font-size:18px; }
+  #shiftTable button:hover, .layer button:hover { background:var(--thu-pale); }
+  #overlay { cursor:crosshair; touch-action:pan-y; }
+  #pairSummary { font-weight:650; color:var(--thu); font-size:14px; margin-bottom:6px; }
+  .shift-scroll { overflow:auto; max-height:380px; margin:14px 0; }
+  #shiftTable { min-width:770px; font-variant-numeric:tabular-nums; }
+  #shiftTable th { position:sticky; top:0; background:#f7f4fa; }
+  #shiftTable td:nth-child(-n+4) { white-space:nowrap; }
+  #shiftTable td:last-child { width:40%; line-height:1.45; }
+  #shiftTable .blue { color:#1360ae; font-weight:bold; }
+  #shiftTable .red { color:#b03627; font-weight:bold; }
+  #compareTools summary { cursor:pointer; color:var(--thu); }
 </style>
 </head>
 <body>
@@ -183,6 +201,9 @@
       <label>structural-rule tolerance
         <input type="number" id="tol" value="6" min="1" max="30"> cm⁻¹
       </label>
+      <input id="irBatch" type="file" multiple>
+      <button id="openIR">Compare IR files</button>
+      <button id="compareDemo" class="ghost">Comparison demo</button>
       <button id="demo">load a demo spectrum</button>
       <button class="ghost" id="reset">reset</button>
     </div>
@@ -215,16 +236,59 @@
     <div class="err" id="err"></div>
   </div>
 
+  <div class="card" id="compareTools" hidden>
+    <h2>IR comparison</h2>
+    <div class="row pair">
+      <label>Reference <select id="refSample"></select></label>
+      <button class="ghost" id="swapPair">⇄ Swap</button>
+      <label>Target <select id="targetSample"></select></label>
+      <button id="appendIR" class="ghost">+ Add IR</button>
+    </div>
+    <div class="row" id="legend"></div>
+    <div class="row">
+      <label>View <select id="plotMode"><option value="overlay">Overlay</option>
+        <option value="stack">Stacked</option><option value="diff">Difference · target − reference</option></select></label>
+      <label>Scale <select id="plotScale"><option value="unit">0–1 per trace</option><option value="raw">Processed absorbance</option></select></label>
+      <label>Region <select id="plotRange"><option value="">Full range</option><option value="2700,3800">X–H stretches</option>
+        <option value="1500,1850">Double bonds</option><option value="500,1500">Fingerprint</option>
+        <option value="custom" disabled>Custom</option></select></label>
+      <button class="ghost" id="resetPlot">Fit view</button>
+    </div>
+    <div class="err" id="plotError" role="alert"></div>
+    <div class="chart-box" id="plotWrap"><canvas id="overlay" aria-label="IR comparison, descending wavenumbers"></canvas></div>
+    <div class="chart-note" id="plotReadout"></div>
+    <div class="chart-note">Scroll to zoom · drag to pan · double-click to reset · click a peak pair below to focus. Difference uses the two selected spectra only.</div>
+    <div class="row">
+      <label>Match within ± <input id="matchWindow" type="number" min="1" max="200" value="40"> cm⁻¹</label>
+      <label>Flag shifts ≥ <input id="shiftFloor" type="number" min="0.1" max="100" step="0.1" value="4"> cm⁻¹</label>
+      <label>Show <select id="rowFilter"><option value="all">All peaks</option><option value="moved">Red / blue shifts</option>
+        <option value="review">Needs review</option></select></label>
+      <button id="savePairs">Export shift CSV</button>
+    </div>
+    <p id="pairSummary" aria-live="polite"></p>
+    <div class="chart-note" id="pairCaution"></div>
+    <div class="shift-scroll"><table id="shiftTable">
+      <thead><tr><th>Reference → target<br>cm⁻¹</th><th>Δ cm⁻¹</th><th>Screen</th>
+      <th>FWHM<br>cm⁻¹</th><th>Possible mode</th><th>Physical interpretation &amp; checks</th></tr></thead>
+      <tbody id="shiftRows"></tbody>
+    </table></div>
+    <details class="chart-note"><summary>How to interpret shifts and difference spectra</summary>
+      <p>Δ = target − reference. A negative value is a red shift. The local oscillator approximation gives ν̃ ∝ √(k/μ).
+      At fixed reduced mass, a smaller effective force constant lowers the frequency. Isotope substitution changes μ.
+      Coupled modes and changes in overlapping intensities can move an apparent maximum.</p>
+      <p>Peaks are paired once, in order, using proximity, width and shared assignments. The screening limit is at least the larger local sampling step and declared resolution.
+      Check comparable samples, phase, temperature, calibration and replicate precision. Different molecules may have different vibrations in the same region.</p>
+      <p>The difference uses linear interpolation over common data only. Positive means higher target signal at that wavenumber.
+      A shift can give positive and negative lobes. Independent scaling can alter apparent heights. Avoid quantitative conclusions from scaled traces.</p>
+    </details>
+  </div>
+
   <div class="card hidden" id="chartCard">
+    <div id="inspectWrap" hidden><label>Inspect IR spectrum <select id="sampleSelect"></select></label></div>
     <h2 id="chartTitle">Absorbance spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
     <div class="chart-note" id="chartNote"></div>
-    <div id="compareTools" hidden>
-      <label>Inspect IR spectrum <select id="sampleSelect"></select></label>
-      <h3>IR comparison · each trace scaled to 0–1</h3>
-      <div class="chart-box"><canvas id="overlay" aria-label="IR spectra overlaid on a common wavenumber axis"></canvas></div>
-      <div id="legend"></div><div class="chart-note">Wavenumber in cm⁻¹. Compare positions and shapes; each trace has its own intensity scale.</div>
-    </div>
+
   </div>
 
   <div class="card hidden" id="expectCard">
@@ -4941,6 +5005,7 @@ const KB = {
        1125
       ]
      ],
+     "fallback_carbonyl": true,
      "then": "Ester candidate: carbonyl and two separated C-O regions (Mayo Ch. 7 Table 7.7, Ch. 8 III.C).",
      "competing_carbonyl": [
       1765,
@@ -4960,6 +5025,7 @@ const KB = {
        1735
       ]
      ],
+     "fallback_carbonyl": true,
      "then": "Carbonyl in the ester / ketone overlap (Table 7.7). This band does not distinguish those subtypes.",
      "corroborated": {
       "phase": "gas",
@@ -5027,6 +5093,7 @@ const KB = {
       ]
      ],
      "min_relative": 0.2,
+     "fallback_carbonyl": true,
      "then": "Possible aliphatic open-chain ketone (Table 7.7). A carboxylic group shares this carbonyl window and is told apart by its other bands, so this reading is not offered when that signature is present (Mayo Ch. 6 IV.B, Ch. 7 Table 7.7).",
      "exclude_signature": {
       "name": "the carboxylic acid dimer",
@@ -5067,6 +5134,7 @@ const KB = {
        1735
       ]
      ],
+     "fallback_carbonyl": true,
      "then": "Possible aldehyde (Table 7.7)",
      "corroborated": {
       "bands": [
@@ -5208,6 +5276,7 @@ const KB = {
       ]
      ],
      "min_relative": 0.2,
+     "fallback_carbonyl": true,
      "then": "Possible tertiary amide, C=O with no Amide II (Ch. 8 I.A)",
      "no_olefin_oop": true
     },
@@ -5337,6 +5406,7 @@ const KB = {
       0.08
      ],
      "confidence": "medium",
+     "fallback_carbonyl": true,
      "then": "Ester candidate: assigned carbonyl and acyl C-O with a weaker, separated alkoxy C-O band above the measured noise (Mayo Ch. 7 Table 7.7; Ch. 8 III.C).",
      "competing_carbonyl": [
       1765,
@@ -6000,6 +6070,7 @@ const KB = {
      ],
      "min_relative": 0.5,
      "no_olefin_oop": true,
+     "fallback_carbonyl": true,
      "then": "Possible amide carbonyl: a strong C=O well below 1700 cm^-1 (1630-1690) with no olefin out-of-plane bend present (Mayo Ch. 8; Ning Ex. 5.1)."
     },
     {
@@ -7017,6 +7088,227 @@ const KB = {
   ]
  },
  "trace_patterns": {
+  "conjugated_esters": [
+   {
+    "bands": [
+     [
+      1720,
+      1735
+     ],
+     [
+      1190,
+      1300
+     ],
+     [
+      1000,
+      1180
+     ],
+     [
+      1570,
+      1610
+     ],
+     [
+      1480,
+      1510
+     ]
+    ],
+    "min_relative": 0.45,
+    "partner_min_relative": [
+     0.3,
+     0.2,
+     0.12,
+     0.08
+    ],
+    "require_above_noise": true,
+    "confidence": "medium",
+    "structural_groups": {
+     "0": "carbonyl",
+     "1": "ester_co",
+     "2": "ester_co",
+     "3": "arom_ring",
+     "4": "arom_ring"
+    },
+    "then": "Aromatic ester candidate. Two C-O regions and ring stretches support an aryl-conjugated carbonyl (Pavia et al., Fig. 2.50).",
+    "assigned_groups": {
+     "0": "carbonyl",
+     "3": "arom_ring",
+     "4": "arom_ring"
+    }
+   },
+   {
+    "bands": [
+     [
+      1720,
+      1735
+     ],
+     [
+      1190,
+      1300
+     ],
+     [
+      1000,
+      1180
+     ],
+     [
+      1625,
+      1650
+     ],
+     [
+      925,
+      955
+     ]
+    ],
+    "min_relative": 0.45,
+    "partner_min_relative": [
+     0.3,
+     0.2,
+     0.16,
+     0.12
+    ],
+    "require_above_noise": true,
+    "confidence": "medium",
+    "structural_groups": {
+     "0": "carbonyl",
+     "1": "ester_co",
+     "2": "ester_co",
+     "3": "cc_stretch",
+     "4": "oop_vinyl_terminal"
+    },
+    "then": "Unsaturated ester candidate. A separate C=C stretch and terminal =CH2 wag support a conjugated methacrylate-like environment (Pavia et al., Fig. 2.48).",
+    "assigned_groups": {
+     "0": "carbonyl",
+     "3": "cc_stretch",
+     "4": "oop_vinyl_terminal"
+    }
+   }
+  ],
+  "overlapping_amide": {
+   "coupled_modes": {
+    "0": "Unresolved amide I and NH2 bending"
+   },
+   "bands": [
+    [
+     1640,
+     1690
+    ],
+    [
+     3300,
+     3450
+    ],
+    [
+     3150,
+     3250
+    ],
+    [
+     1350,
+     1450
+    ]
+   ],
+   "min_relative": 0.45,
+   "partner_min_relative": [
+    0.2,
+    0.2,
+    0.12
+   ],
+   "require_above_noise": true,
+   "confidence": "medium",
+   "structural_groups": {
+    "0": "amide_I",
+    "1": "nh_stretch",
+    "2": "nh_stretch"
+   },
+   "then": "Primary amide candidate. Two N-H stretches accompany a broad amide I envelope and a band in the C-N region. NH2 bending can overlap amide I (Pavia et al., section 2.14F).",
+   "assigned_groups": {
+    "0": "amide_I",
+    "1": "nh_stretch",
+    "2": "nh_stretch"
+   },
+   "band_shapes": {
+    "0": [
+     "broad"
+    ],
+    "1": [
+     "blunt",
+     "broad"
+    ],
+    "2": [
+     "blunt",
+     "broad"
+    ]
+   },
+   "exclude_significant": [
+    [
+     1710,
+     1855,
+     0.4
+    ]
+   ]
+  },
+  "aryl_acyl": {
+   "coupled_modes": {
+    "0": "Possible Fermi doublet",
+    "4": "Possible overtone partner",
+    "5": "Possible Fermi doublet"
+   },
+   "bands": [
+    [
+     1760,
+     1780
+    ],
+    [
+     3010,
+     3110
+    ],
+    [
+     1570,
+     1610
+    ],
+    [
+     550,
+     730
+    ],
+    [
+     800,
+     900
+    ],
+    [
+     1700,
+     1755
+    ]
+   ],
+   "min_relative": 0.45,
+   "partner_min_relative": [
+    0.04,
+    0.12,
+    0.2,
+    0.25,
+    0.15
+   ],
+   "require_above_noise": true,
+   "confidence": "low",
+   "structural_groups": {
+    "0": "carbonyl",
+    "1": "ch_sp2",
+    "2": "arom_ring"
+   },
+   "then": "Aromatic acyl chloride is plausible. The lower component lies near twice an aryl vibration and may reflect Fermi resonance. Ring bending overlaps C-Cl. Verify chlorine independently and check for another carbonyl (Pavia et al., Fig. 2.56).",
+   "assigned_groups": {
+    "0": "carbonyl",
+    "2": "arom_ring"
+   },
+   "exclude_significant": [
+    [
+     1805,
+     1875,
+     0.3
+    ],
+    [
+     1035,
+     1060,
+     0.15
+    ]
+   ]
+  },
   "saturated_ketone": {
    "strong_band": [
     [
@@ -7317,6 +7609,10 @@ const KB = {
     [
      "carbonyl type",
      "acid halide"
+    ],
+    [
+     "acyl environment",
+     "aromatic acyl chloride is plausible"
     ]
    ],
    "unconfirmed_status": "indeterminate",
@@ -7384,6 +7680,10 @@ const KB = {
     [
      "alkene substitution",
      "wag"
+    ],
+    [
+     "carbonyl type",
+     "unsaturated ester candidate"
     ]
    ],
    "needs": "An olefinic C=C with independent substitution evidence. Conjugation can lower the stretch; symmetry can make it very weak in IR. The cis wag near 690 is not diagnostic on its own (Mayo Ch. 3 II-III; Ch. 12, Fig. 12.31).",
@@ -11259,9 +11559,14 @@ function parseSpectrum(text, fileName) {
   if (isJcamp) return parseJcamp(text, fileName);
 
   const xs = [], ys = [];
+  let yUnits = "";
   for (const line of text.split(/\r?\n/)) {
     const row = line.trim();
     if (!row) continue;
+    if (!xs.length && /^"?(?:wave[ -]?number|wn|cm-1)\b/i.test(row.replace(/_/g, " "))) {
+      const header = row.split(/[,;\t]/);
+      if (header[1]) yUnits = header[1].trim().replace(/"/g, "");
+    }
     const parts = row.split(/[,;\s]+/).filter(Boolean);
     if (parts.length < 2) continue;
     if (!parts.every(token => number.test(token) && Number.isFinite(Number(token)))) continue;
@@ -11271,7 +11576,17 @@ function parseSpectrum(text, fileName) {
   }
   if (!xs.length) throw new Error("no numeric data found in " + (fileName || "the file"));
   const idx = xs.map((v, i) => i).sort((a, b) => xs[b] - xs[a]);
-  return { x: idx.map(i => xs[i]), y: idx.map(i => ys[i]) };
+  const y = idx.map(i => ys[i]);
+  const unit = yUnits.toLowerCase().replace(/[ _-]/g, "");
+  if (["transmittance","transmission","%t","%transmission","%transmittance",
+       "transmittancepercent","transmittance(%)","transmittance%"].includes(unit)) {
+    y.declaredOrientation = "transmittance";
+    y.percentT = unit.includes("%") || unit.includes("percent");
+  } else if (["absorbance","abs","reflectance"].includes(unit)) {
+    y.declaredOrientation = "absorbance";
+    y.reflectance = unit === "reflectance";
+  } else if (unit === "dispersionindex") y.dispersion = true;
+  return { x: idx.map(i => xs[i]), y, yUnits };
 }
 
 /* A JCAMP-DX reader that follows the FORMAT, not a subset of it.
@@ -11421,7 +11736,8 @@ function parseJcamp(text, fileName) {
   y.resolution = xunits === '1/CM' ? num('RESOLUTION') : null;
   const label = (head.YLABEL || "").split("$$")[0].trim().toLowerCase();
   // Mayo Ch. 1 IX.A.1: “log10(1/T) = A = εcl”; low T means high A.
-  if (unit === "transmittance" || (!unit && label === "% transmission"))
+  y.percentT = (unit || label).startsWith("%");
+  if (["transmittance","transmission","%t","% t","% transmission","% transmittance"].includes(unit || label))
     y.declaredOrientation = "transmittance";
   else if (["absorbance", "(micromol/mol)-1m-1 (base 10)", "reflectance"].includes(unit))
     y.declaredOrientation = "absorbance";
@@ -11917,7 +12233,7 @@ function preprocessSpectrum(x, y, opts = {}) {
   }
   /* 1. transmittance -> absorbance (Wartewig 10.3) */
   if (orientation === "transmittance" && (opts.auto_abs ?? true)) {
-    procY = toAbsorbance(procY);
+    procY = toAbsorbance(procY, y.percentT ? 100 : undefined);
     orientation = "absorbance";
     notes.push("converted %T to absorbance (A = -log10 T, Wartewig Sec. 10.3)");
   }
@@ -12268,6 +12584,8 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     for (const assignment of assignments || []) if (wns.includes(assignment.wavenumber)) {
       const note = {then: conclusion, bands: wns};
       for (const [index, witnesses] of matched.entries()) {
+        if (rule.coupled_modes?.[index] && witnesses.some(p => p.wavenumber === assignment.wavenumber))
+          note.coupled = rule.coupled_modes[index];
         if (rule.structural_groups?.[index] && witnesses.some(p => p.wavenumber === assignment.wavenumber))
           note.group = rule.structural_groups[index];
         const group = rule.assigned_groups?.[index] || rule.compatible_assignment?.[index];
@@ -12299,6 +12617,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
   const carbonylPeaks = peaks.filter(p => spectrum !== "ir" || !irDemotions(p, tol).carbonyl);
   hasAcidEnvelope ??= bandMatches(peaks, 2950, 3050, tol).some(p => p.relative >= 0.6);
   let contour = false;
+  const coupledCarbonyls = new Set();
   const carbonyl = new Set(), amidePartners = new Set(), amideNH = new Set(), chelatedPairs = [];
   for (const category of ["carbonyl_type", "carbonyl_below_1700"]) {
     for (const rule of KB.structural_diagnostics[category]?.rules || []) {
@@ -12307,7 +12626,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       const matched = ruleMatches(rule, carbonylPeaks, tol, new Set(), overtones, widths, assigned);
       if (!matched) continue;
       if (rule.chelated_oh) chelatedPairs.push([matched[2][0].wavenumber, matched[1][0].wavenumber]);
-      matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => carbonyl.add(p.wavenumber));
+      matched.slice(0, rule.carbonyl_bands || 1).flat().forEach(p => {
+        carbonyl.add(p.wavenumber);
+        if (rule.carbonyl_bands > 1) coupledCarbonyls.add(p.wavenumber);
+      });
       contour ||= rule.contour;
       if (rule.amide_pair) {
         matched[1].forEach(p => amidePartners.add(p.wavenumber));
@@ -12332,6 +12654,47 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
     const match = ruleMatches(rule, peaks, tol, undefined, undefined, widths, assigned);
     if (match) for (const peak of match[rule.terminal_index ?? 0]) terminalBands.add(peak.wavenumber);
   }
+  // Multi-band carbonyl evidence. Keep other carbonyls available.
+  const explained = new Set(coupledCarbonyls);
+  let coupledRing = null;
+  if (spectrum === "ir" && trace) {
+    const patterns = KB.trace_patterns;
+    const matchTrace = rule => ruleMatches(rule, carbonylPeaks, Math.min(tol, 8), undefined, undefined, widths, assigned);
+    const acyl = matchTrace(patterns.aryl_acyl);
+    if (acyl && ![0,5].some(i => coupledCarbonyls.has(acyl[i][0].wavenumber))) {
+      const [main, , , , ring, side] = acyl.map(group => group[0]);
+      const spacing = main.wavenumber - side.wavenumber;
+      if (spacing >= 15 && spacing <= 70 && side.relative < main.relative &&
+          Math.abs(2 * ring.wavenumber - side.wavenumber) <= 25) {
+        record("acyl environment", patterns.aryl_acyl, acyl);
+        coupledRing = ring.wavenumber;
+        explained.add(side.wavenumber);
+        carbonyl.add(main.wavenumber);
+      }
+    }
+    if (!hasAcidEnvelope) {
+      for (const rule of patterns.conjugated_esters) {
+        const bands = matchTrace(rule);
+        if (!bands || explained.has(bands[0][0].wavenumber)) continue;
+        if (bands[1][0].wavenumber - bands[2][0].wavenumber < 35) continue;
+        record("carbonyl_type", rule, bands);
+        explained.add(bands[0][0].wavenumber);
+        carbonyl.add(bands[0][0].wavenumber);
+        if (rule.structural_groups[3] === "cc_stretch") {
+          const alkene = bands[3][0].wavenumber;
+          explained.add(alkene);
+          carbonyl.delete(alkene);
+        }
+      }
+    }
+    const amide = matchTrace(patterns.overlapping_amide);
+    if (amide && !amidePartners.size && !terminalBands.size) {
+      record("carbonyl_type", patterns.overlapping_amide, amide);
+      explained.add(amide[0][0].wavenumber);
+      carbonyl.add(amide[0][0].wavenumber);
+      for (const [band] of amide.slice(1, 3)) amideNH.add(band.wavenumber);
+    }
+  }
   const occupiedXH = new Set([...terminalBands, ...amideNH]);
   for (const [category, block] of Object.entries(KB.structural_diagnostics)) {
     for (const rule of block.rules) {
@@ -12341,6 +12704,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       let available = ["nitrogen_oxygen", "carboxylate_nitro", "amine_type", "alkene_substitution"].includes(category)
         ? peaks.filter(p => !amidePartners.has(p.wavenumber)) : peaks;
       if (["carbonyl_type", "carbonyl_below_1700"].includes(category)) available = carbonylPeaks;
+      if (rule.fallback_carbonyl && explained.size) available = available.filter(p => !explained.has(p.wavenumber));
       if (spectrum !== "ir" && rule.demote_ir) continue;
       if (rule.check_alcohol_conflicts && occupiedXH.size) available = available.filter(p => !occupiedXH.has(p.wavenumber));
       if (category === "nitrogen_oxygen" && rule.nitro_class) {
@@ -12358,6 +12722,10 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       }
       if (category === "aromatic_substitution") {
         if (!ringSupported) continue;
+        if (matched[0][0].wavenumber === coupledRing) {
+          add("ring mode overlap", "The ring vibration may couple to the carbonyl. Check the substitution pattern independently.", "advisory");
+          continue;
+        }
         aromaticPatterns.push({rule, matched});
       } else if (rule.alkene_pattern) {
         const witness = matched[1][0].wavenumber;
@@ -12442,7 +12810,7 @@ function inferStructure(peaks, assignments, tol = 8, spectrum = "ir", opts = {},
       "Two bands in 3150-3500 cm^-1 (" + xh.map(a => wnText(a.wavenumber)).join(", ") +
       " cm^-1) form the doublet of a primary -NH2 group: the two N-H bonds give a " +
       "symmetric and an antisymmetric stretch (Ning Ch. 5.5.1.1, Ch. 5.4.1.1).", "medium");
-  } else if (xh.length >= 2) {
+  } else if (xh.length >= 2 && !amideNH.size) {
     add('3300 cm^-1 band shape', 'A split X-H contour alone does not establish a primary -NH2 doublet; check the NH2 scissoring band (Mayo Ch. 6 V.E).', 'advisory');
   } else if (xh.length === 1) {
     const band = xh[0];
@@ -12854,7 +13222,7 @@ function stretchWindow(x, y) {
       count++; minT = Math.min(minT, y[index]); maxT = Math.max(maxT, y[index]);
     }
   }
-  const scale = maxY > 2 ? 100 : 1;
+  const scale = y.percentT || maxY > 2 ? 100 : 1;
   minT /= scale; maxT /= scale;
   const declared = y.declaredOrientation === 'transmittance';
   const covered = declared && low <= 1630 && high >= 1680 && count >= 3 && minT >= 0;
@@ -12891,7 +13259,7 @@ function clippedTransmittanceSpans(x, y) {
   if (y.declaredOrientation !== 'transmittance' || !y.length) return [];
   let maxY = -Infinity;
   for (let i = 0; i < y.length; i++) maxY = Math.max(maxY, y[i]);
-  const scale = maxY > 2 ? 100 : 1;
+  const scale = y.percentT || maxY > 2 ? 100 : 1;
   if (maxY / scale <= MIN_TRANSMITTANCE) return [];
   const pairs = Array.from({length: x.length}, (_, i) => [x[i], y[i] / scale]).sort((a, b) => a[0] - b[0]);
   const spans = [];
@@ -12991,6 +13359,186 @@ function ramanNotes(peaks) {
   return [...notes.values()];
 }
 
+/* Comparison of processed IR spectra. Pure functions shared by the plot,
+   the review table and the CSV export. All axes run from high to low. */
+const IRCompare = (() => {
+  const median = xs => quantile(xs.slice().sort((a,b) => a-b), .5);
+
+  function trace(result, rawY, normalize = true) {
+    const x = result.spectrumX, y = result.spectrumY;
+    if (rawY.reflectance || rawY.dispersion || result.orientation !== "absorbance")
+      throw new Error("Use absorption spectra for comparison. Enable Auto %T → Absorbance for transmission files. Reflectance and dispersion require separate treatment.");
+    let min = Infinity, max = -Infinity;
+    const steps = [];
+    for (let i = 0; i < x.length; i++) {
+      if (i && !(x[i-1] > x[i])) throw new Error("Comparison requires distinct wavenumbers. Check duplicate rows.");
+      if (i) steps.push(x[i-1] - x[i]);
+      min = Math.min(min, y[i]); max = Math.max(max, y[i]);
+    }
+    if (!steps.length || !(max > min)) throw new Error("No measurable signal span for comparison.");
+    const step = median(steps), gaps = new Set();
+    for (let i = 0; i < steps.length; i++) if (steps[i] > 5*step) gaps.add(i);
+    const bands = new Map(result.assignments.map(a => [a.wavenumber, a]));
+    const peaks = result.peaks.map(p => {
+      const a = bands.get(p.wavenumber);
+      const evidence = (a?.structureNotes || []).map(n => n.group).filter(Boolean);
+      const groups = evidence.length ? evidence :
+        (a?.candidates || []).filter(c => !c.broad).map(c => c.groupId);
+      const coupled = a?.structureNotes?.find(n => n.coupled)?.coupled;
+      return {wn:p.wavenumber, width:a?.shape?.width, groups, coupled, weak:p.aboveNoise === false,
+        step:Math.max(steps[p.index-1] || step, steps[p.index] || step)};
+    }).sort((a,b) => b.wn-a.wn);
+    return {x, y:normalize ? y.map(v => (v-min)/(max-min)) : y, gaps, step, peaks,
+      resolution:rawY.resolution > 0 ? rawY.resolution : 0,
+      clipped:result.findings.some(f => f.topic === "transmission clipping")};
+  }
+
+  // Lower bound on a descending axis. Interpolate only between adjacent samples.
+  function sample(t, wn) {
+    let i = 0, j = t.x.length;
+    while (i < j) {
+      const k = (i+j) >> 1;
+      if (t.x[k] > wn) i = k+1; else j = k;
+    }
+    if (t.x[i] === wn) return t.y[i];
+    if (!i || i === t.x.length || t.gaps.has(i-1)) return null;
+    const w = (wn-t.x[i])/(t.x[i-1]-t.x[i]);
+    return t.y[i]*(1-w) + t.y[i-1]*w;
+  }
+
+  function difference(a, b) {
+    const x = [], y = [], gaps = new Set();
+    let i = 0, j = 0, pending = false;
+    // Merge both grids, so swapping the pair negates the same difference.
+    while (i < a.x.length && j < b.x.length) {
+      const wn = Math.max(a.x[i], b.x[j]);
+      const u = sample(a, wn), v = sample(b, wn);
+      if (u !== null && v !== null) {
+        if (pending && x.length) gaps.add(x.length-1);
+        x.push(wn); y.push(v-u);
+        pending = false;
+      } else pending = true;
+      if (wn === a.x[i]) { pending ||= a.gaps.has(i); i++; }
+      if (wn === b.x[j]) { pending ||= b.gaps.has(j); j++; }
+    }
+    return {x, y, gaps};
+  }
+
+  // Maximum total similarity over ordered, one-to-one pairs. A peak may
+  // remain unmatched on either side. A match never realigns the data.
+  function pair(a, b, window, floor) {
+    const A = a.peaks, B = b.peaks, n = A.length, m = B.length;
+    const dp = Array.from({length:n+1}, () => new Float64Array(m+1));
+    const cost = A.map(p => B.map(q => {
+      const d = Math.abs(p.wn-q.wn);
+      if (d > window || sample(b,p.wn) === null || sample(a,q.wn) === null) return 0;
+      const shared = p.groups.some(g => q.groups.includes(g));
+      const ratio = p.width && q.width ? Math.min(p.width,q.width)/Math.max(p.width,q.width) : 1;
+      return 1 - .95*d/window + (shared ? .13 : 0) + .07*ratio;
+    }));
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+      dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1], dp[i-1][j-1] + cost[i-1][j-1]);
+    }
+    let i = n, j = m;
+    const rows = [];
+    while (i || j) {
+      if (i && dp[i][j] === dp[i-1][j]) {
+        const ref = A[--i];
+        rows.push({ref, status:sample(b,ref.wn) === null ? "uncovered" : "ref only"});
+      } else if (j && dp[i][j] === dp[i][j-1]) {
+        const target = B[--j];
+        rows.push({target, status:sample(a,target.wn) === null ? "uncovered" : "target only"});
+      } else {
+        const ref = A[--i], target = B[--j], score = cost[i][j];
+        const delta = target.wn-ref.wn;
+        const rival = s => s > 0 && s >= score - .12;
+        const ambiguous = cost[i].some((s,k) => k !== j && rival(s)) ||
+          cost.some((r,k) => k !== i && rival(r[j]));
+        const threshold = Math.max(floor, a.resolution, b.resolution, ref.step, target.step);
+        const shared = ref.groups.filter(g => target.groups.includes(g));
+        const conflict = !shared.length && ref.groups.length && target.groups.length;
+        const status = ambiguous ? "ambiguous" : ref.weak || target.weak ? "weak" :
+          (conflict || ref.coupled || target.coupled) && Math.abs(delta) >= threshold ? "check mode" :
+          Math.abs(delta) < threshold ? "within limit" : delta < 0 ? "red" : "blue";
+        rows.push({ref, target, delta, threshold, status, shared});
+      }
+    }
+    return rows.sort((r,s) => (s.ref || s.target).wn-(r.ref || r.target).wn);
+  }
+
+  function mode(row) {
+    if (!row.shared) return "";
+    const has = (...ids) => ids.some(id => row.shared.includes(id));
+    const w = [row.ref.wn, row.target.wn];
+    const inRange = (l,h) => w.every(v => v >= l && v <= h);
+    if (has("amide_I")) return "Amide I";
+    if (has("carbonyl") || inRange(1680,1820)) return "C=O region";
+    if (has("oh_stretch","nh_stretch") || inRange(3150,3700)) return "O–H / N–H region";
+    if (has("nitrile") || inRange(2210,2260)) return "C≡N region";
+    if (has("cc_stretch","arom_ring")) return "C=C / ring";
+    if (has("ester_co")) return "Ester C–O";
+    if (inRange(2800,3120)) return "C–H region";
+    return inRange(400,1500) ? "Fingerprint" : "Unassigned";
+  }
+
+  function explain(row, common, coupled) {
+    const red = row.status === "red";
+    switch (row.status) {
+      case "uncovered": return "Outside shared coverage or inside a data gap.";
+      case "target only": case "ref only": return "No partner within the matching criteria. Check overlap, signal level and thresholds before inferring a new or lost band.";
+      case "ambiguous": return "Competing partners. Resolve overlapping peaks or narrow the search window.";
+      case "weak": return "Weak feature. Check a replicate before interpreting the displacement.";
+      case "check mode": return (row.ref.coupled || row.target.coupled || "The assignments differ") +
+        ". Confirm the same vibration in both samples before interpreting Δ.";
+      case "within limit": return "Below the screening threshold. No resolved shift claimed.";
+    }
+    if (common) return "Several separated bands move together. Check the wavenumber calibration with a standard before assigning a chemical cause.";
+    const scale = row.ref.width && row.target.width ? row.target.width/row.ref.width : null;
+    switch (row.mode) {
+      case "O–H / N–H region":
+        return (red ? "For O–H or N–H, stronger hydrogen bonding can lower the stretching force constant." :
+          "Weaker hydrogen bonding or a larger free X–H fraction could raise the stretching frequency.") +
+          (scale > 1.2 ? " The wider envelope may reflect a distribution of bonding environments." :
+           scale && scale < .8 ? " A narrower band may reflect a more uniform environment." : "") +
+          (coupled ? " A C=O band shifts in the same direction. Test association by dilution or heating." : " Check water, concentration and temperature.");
+      case "Amide I": case "C=O region":
+        return (red ? "If C=O, conjugation or H bonding to oxygen can lower effective bond order." :
+          "If C=O, less conjugation, weaker H bonding or greater ring strain can raise its frequency.") +
+          (coupled ? " A parallel X–H shift supports testing H bonding by dilution." : " Compare chemical class, solvent and coordination.") +
+          (row.mode === "Amide I" ? " Check amide coupling and secondary structure where relevant." : "");
+      case "C≡N region": return "For a nitrile, local electric fields, coordination or solvation can alter the stretching frequency. Check for overlapping triple bonds.";
+      case "C=C / ring": return "Conjugation and substituent effects can change bond order and ring-mode coupling. Check the other ring bands.";
+      case "C–H region": return "Check packing, conformation and the relative contributions of CH₂ and CH₃ stretches to the envelope.";
+      case "Ester C–O": return "C–O and skeletal vibrations mix. Compare the companion carbonyl and check ester conformation.";
+      default: return "Overlapping components or mode coupling may move the apparent maximum. Confirm the mode with another band or a reference spectrum.";
+    }
+  }
+  function compare(a, b, window = 40, floor = 4) {
+    if (!(window > 0 && floor >= 0)) throw new Error("Invalid comparison settings.");
+    const diff = difference(a,b);
+    if (diff.x.length < 2 || diff.gaps.size === diff.x.length-1)
+      throw new Error("No continuous shared wavenumber range. Choose another pair.");
+    const rows = pair(a,b,window,floor);
+    rows.forEach(r => { r.mode = mode(r); });
+    const moved = rows.filter(r => ["red","blue"].includes(r.status));
+    const mid = moved.length ? median(moved.map(r => r.delta)) : 0;
+    const cluster = moved.filter(r => Math.abs(r.delta-mid) <= Math.max(1, r.threshold*.5));
+    // Count all pairs, including those without a shared assignment.
+    const paired = rows.filter(r => r.ref && r.target).length;
+    const offset = cluster.length >= 3 && cluster.length >= .65*paired &&
+      Math.abs(cluster[0].ref.wn - cluster.at(-1).ref.wn) >= 500 ? mid : null;
+    const carbonyl = r => ["C=O region","Amide I"].includes(r.mode);
+    const xh = r => r.mode === "O–H / N–H region";
+    for (const r of rows) {
+      const coupled = moved.some(s => s.status === r.status && ((xh(s) && carbonyl(r)) || (carbonyl(s) && xh(r))));
+      r.note = explain(r, offset !== null && cluster.includes(r), coupled);
+    }
+    return {diff, rows, paired, offset, moved:moved.length,
+      limit:Math.max(floor,a.resolution,b.resolution,a.step,b.step)};
+  }
+  return {trace, sample, compare};
+})();
+
 </script>
 <script>
 /* =====================================================================
@@ -13076,17 +13624,24 @@ function ramanNotes(peaks) {
     drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
   });
   drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer.files); });
-  fileInput.onchange = function (e) { handleFiles(e.target.files); };
+  fileInput.onchange = function (e) { handleFiles(e.target.files); e.target.value = ""; };
 
   let loadVersion = 0;
   let series = [];
   let reviews = new Map();
   const colors = ["#6d28a5", "#087e83", "#ba492e", "#2c65a2", "#a77b0e", "#775675"];
-  async function handleFiles(list) {
+  let appendBatch = false;
+  $("openIR").onclick = () => { appendBatch = false; $("irBatch").click(); };
+  $("appendIR").onclick = () => { appendBatch = true; $("irBatch").click(); };
+  $("irBatch").onchange = e => {
+    handleFiles(e.target.files,true,appendBatch);
+    e.target.value = "";
+  };
+  async function handleFiles(list, irOnly = false, append = false) {
     const files = Array.from(list);
     if (!files.length) return;
     const ticket = ++loadVersion;
-    const compare = $("secondRole").value === "ir";
+    const compare = irOnly || $("secondRole").value === "ir";
     if (!compare && files.length > 2) {
       $("err").textContent = "For three or more IR spectra select ‘compare IR spectra’, then open the files again.";
       return;
@@ -13096,17 +13651,14 @@ function ramanNotes(peaks) {
       // Install a new batch only after every selected file parses successfully.
       const loaded = await Promise.all(files.map(async file => {
         const raw = parseSpectrum(await file.text(), file.name);
-        if (raw.x.length < 3) throw new Error(file.name + ": at least three data points are required.");
+        if (raw.x.length < 3 || raw.x[0] === raw.x.at(-1)) throw new Error(file.name + ": need at least three data points and a nonzero wavenumber range.");
         return {file, raw, reviews: new Map()};
       }));
       if (ticket !== loadVersion) return;
-      series = compare ? loaded : loaded.slice(0, 1);
-      state.raman = compare || !loaded[1] ? null : loaded[1].file;
-      state.rawRam = state.raman ? loaded[1].raw : null;
-      $("sampleSelect").replaceChildren(...series.map((item, i) => new Option(item.file.name, i)));
-      $("compareTools").hidden = series.length < 2;
-      $("demoNote").style.display = "none";
-      selectSample(0);
+      const items = append ? series.concat(loaded) : compare ? loaded : loaded.slice(0,1);
+      if (items.length > 1) for (const item of loaded) traceFor(item);
+      if (append) installSeries(items,null,+$("refSample").value,items.length-1,+$("sampleSelect").value);
+      else installSeries(items,compare ? null : loaded[1]);
     } catch (e) {
       if (ticket === loadVersion) $("err").textContent = e.message;
     }
@@ -13124,40 +13676,313 @@ function ramanNotes(peaks) {
     for (const value of values) { lo = Math.min(lo, value); hi = Math.max(hi, value); }
     return [lo, hi];
   }
-  function drawComparison() {
-    if (series.length < 2) return;
-    const traces = series.map(item => preprocessSpectrum(item.raw.x, item.raw.y, getOpts()));
-    const bounds = traces.map(trace => limits(trace.x));
-    const lo = Math.min(...bounds.map(r => r[0])), hi = Math.max(...bounds.map(r => r[1]));
-    const canvas = $("overlay"), ctx = canvas.getContext("2d");
-    const w = canvas.clientWidth, h = canvas.clientHeight, scale = window.devicePixelRatio || 1;
-    canvas.width = w * scale; canvas.height = h * scale;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    const X = x => 45 + (hi - x) * (w - 60) / (hi - lo || 1);
-    const Y = y => h - 32 - y * (h - 48);
-    ctx.fillStyle = "#555"; ctx.strokeStyle = "#aaa"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(45, 12); ctx.lineTo(45, h-32); ctx.lineTo(w-15, h-32); ctx.stroke();
-    ctx.font = "11px sans-serif"; ctx.fillText("1.0", 17, 18); ctx.fillText("0", 24, h-30);
-    for (let i = 0; i <= 5; i++) {
-      const value = hi - (hi - lo) * i / 5;
-      ctx.fillText(Math.round(value), X(value) - 12, h - 15);
+  const canvas = $("overlay");
+  let pairResult = null, viewport = null, pan = null;
+  const palette = i => colors[i % colors.length];
+  const title = i => (i+1) + " · " + series[i].file.name;
+  const fmt = v => Number.isFinite(v) ? v.toFixed(1) : "—";
+  const shifted = r => r.status === "red" || r.status === "blue";
+  const bounded = id => {
+    const input = $(id);
+    const v = Math.min(+input.max, Math.max(+input.min, Number(input.value || input.defaultValue)));
+    input.value = v;
+    return v;
+  };
+
+  // Each sample keeps its own annotations. Changes to preprocessing or
+  // interpretation settings invalidate the processed result, zoom does not.
+  function resultFor(item) {
+    const opts = getOpts(), tol = parseFloat($("tol").value) || 6;
+    const key = JSON.stringify([tol,opts]);
+    if (key !== item.key) {
+      item.result = analyzeSpectrum(item.raw.x,item.raw.y,"ir",tol,null,opts);
+      item.key = key;
+      item.trace = null;
     }
-    traces.forEach((trace, i) => {
-      const [min, max] = limits(trace.y);
-      ctx.beginPath(); ctx.strokeStyle = colors[i % colors.length]; ctx.lineWidth = 1.3;
-      trace.x.forEach((x, j) => {
-        const intensity = (trace.y[j] - min) / (max - min || 1);
-        if (j === 0) ctx.moveTo(X(x), Y(intensity)); else ctx.lineTo(X(x), Y(intensity));
-      });
-      ctx.stroke();
-    });
-    $("legend").replaceChildren(...series.map((item, i) => {
-      const label = document.createElement("span");
-      label.style.color = colors[i % colors.length];
-      label.textContent = "━ " + item.file.name + "  ";
-      return label;
+    return item.result;
+  }
+  function traceFor(item) {
+    const r = resultFor(item), scale = $("plotScale").value;
+    if (!item.trace || item.scale !== scale) {
+      item.trace = IRCompare.trace(r,item.raw.y,scale === "unit");
+      item.scale = scale;
+    }
+    return item.trace;
+  }
+  function clearComparison() {
+    pairResult = viewport = pan = null;
+    $("compareTools").hidden = $("inspectWrap").hidden = true;
+    $("legend").replaceChildren();
+    $("shiftRows").replaceChildren();
+  }
+  function installSeries(items, raman, ref=0, target=1, inspect=0) {
+    clearComparison();
+    series = items;
+    state.raman = raman?.file || null;
+    state.rawRam = raman?.raw || null;
+    $("demoNote").style.display = "none";
+    for (const id of ["sampleSelect","refSample","targetSample"])
+      $(id).replaceChildren(...series.map((_,i) => new Option(title(i),i)));
+    $("sampleSelect").value = inspect;
+    $("refSample").value = ref;
+    $("targetSample").value = target;
+    $("compareTools").hidden = $("inspectWrap").hidden = items.length < 2;
+    $("rowFilter").value = "all";
+    selectSample(inspect);
+  }
+  function updateLayers(a,b) {
+    $("legend").replaceChildren(...series.map((item,i) => {
+      const box = document.createElement("div"), label = document.createElement("label");
+      const visible = document.createElement("input"), remove = document.createElement("button");
+      box.className = "layer";
+      label.style.color = palette(i);
+      visible.type = "checkbox";
+      if (i === a || i === b) item.hide = false;
+      visible.checked = !item.hide;
+      visible.disabled = i === a || i === b || $("plotMode").value === "diff";
+      visible.onchange = () => { item.hide = !visible.checked; drawComparison(); };
+      label.append(visible, document.createTextNode(title(i) + (i === a ? " · ref" : i === b ? " · target" : "")));
+      remove.type = "button";
+      remove.textContent = "×"; remove.title = "Remove " + title(i);
+      remove.onclick = () => {
+        ++loadVersion;
+        const remaining = series.filter(s => s !== item);
+        const ref = Math.max(0,remaining.indexOf(series[a]));
+        let target = remaining.indexOf(series[b]);
+        if (target === -1 || target === ref) target = ref === 0 ? 1 : 0;
+        const inspected = remaining.indexOf(series[+$("sampleSelect").value]);
+        installSeries(remaining,null,ref,target,inspected < 0 ? ref : inspected);
+      };
+      box.append(label, remove);
+      return box;
     }));
   }
+  function drawComparison() {
+    if (series.length < 2) return;
+    const a = +$("refSample").value, b = +$("targetSample").value;
+    const mode = $("plotMode").value;
+    updateLayers(a,b);
+    const windowSize = bounded("matchWindow"), floor = bounded("shiftFloor");
+    pairResult = null;
+    $("plotError").textContent = $("plotReadout").textContent = "";
+    $("pairSummary").textContent = $("pairCaution").textContent = "";
+    $("shiftRows").replaceChildren();
+    $("savePairs").disabled = $("plotWrap").hidden = true;
+    try {
+      const layers = [];
+      for (const [i,item] of series.entries()) {
+        if (item.hide || (mode === "diff" && i !== a && i !== b)) continue;
+        try { layers.push({t:traceFor(item), color:palette(i), i}); }
+        catch (err) { throw new Error(title(i) + " · " + err.message); }
+      }
+      const ref = series[a].trace, target = series[b].trace;
+      const data = IRCompare.compare(ref,target,windowSize,floor);
+      const plots = mode === "diff" ? [{t:data.diff,color:"#6d2883"}] : layers;
+      const lo = Math.min(...plots.map(l => l.t.x.at(-1))), hi = Math.max(...plots.map(l => l.t.x[0]));
+      if (viewport && (viewport[0] < lo || viewport[1] > hi)) viewport = null;
+      pairResult = {...data,lo,hi,plots,mode,a,b,windowSize,floor};
+      $("savePairs").disabled = !data.rows.length;
+      $("plotWrap").hidden = false;
+      $("pairSummary").textContent = data.moved + " flagged shifts · " + data.paired +
+        " candidate pairs · Δ = target − reference · typical threshold ≥ " + fmt(data.limit) + " cm⁻¹";
+      const caution = ["Match frequency alone cannot establish the same mode. Verify assignments, sample conditions and calibration."];
+      if (data.offset !== null) caution.unshift("Possible common axis offset (" + fmt(data.offset) + " cm⁻¹). No correction applied.");
+      if (ref.clipped || target.clipped) caution.unshift("Clipped transmission can distort peaks. Check the original traces.");
+      if (layers.some(l => !series[l.i].raw.y.declaredOrientation)) caution.push("Some intensity directions are inferred from the data. Check axis units.");
+      if (ref.gaps.size || target.gaps.size) caution.push("Large data gaps excluded from subtraction.");
+      $("pairCaution").textContent = caution.join(" ");
+      renderPairs();
+      renderPlot();
+    } catch (error) {
+      $("plotError").textContent = error.message;
+    }
+  }
+
+  function renderPairs() {
+    if (!pairResult) return;
+    const filter = $("rowFilter").value;
+    const rows = pairResult.rows.filter(r => filter === "all" ||
+      (filter === "moved" ? shifted(r) : !shifted(r) && r.status !== "within limit"));
+    const body = $("shiftRows");
+    body.replaceChildren(...rows.map(r => {
+      const tr = document.createElement("tr"), link = document.createElement("button");
+      link.textContent = fmt(r.ref?.wn) + " → " + fmt(r.target?.wn);
+      link.onclick = () => {
+        const x = (r.ref || r.target).wn, y = (r.target || r.ref).wn;
+        const margin = Math.max(35, r.ref?.width || 0, r.target?.width || 0);
+        setView(Math.min(x,y)-margin,Math.max(x,y)+margin);
+      };
+      tr.insertCell().append(link);
+      const delta = tr.insertCell();
+      delta.textContent = (r.delta > 0 ? "+" : "") + fmt(r.delta);
+      if (shifted(r)) delta.className = r.status;
+      tr.insertCell().textContent = r.status;
+      tr.insertCell().textContent = fmt(r.ref?.width) + " → " + fmt(r.target?.width);
+      tr.insertCell().textContent = r.mode || "—";
+      tr.insertCell().textContent = r.note;
+      return tr;
+    }));
+    if (!rows.length) {
+      const td = body.insertRow().insertCell();
+      td.colSpan = 6; td.textContent = "No peaks for this selection.";
+    }
+    body.parentElement.parentElement.scrollTop = 0;
+  }
+  $("rowFilter").onchange = renderPairs;
+  $("savePairs").onclick = () => {
+    if (!pairResult) return;
+    const {a,b,rows,offset,windowSize,floor} = pairResult;
+    const opts = getOpts();
+    saveCSV("ir-shifts.csv", [["reference","target","ref_cm-1","target_cm-1","target_minus_ref_cm-1",
+      "screen","local_limit_cm-1","ref_FWHM_cm-1","target_FWHM_cm-1","possible_mode","interpretation",
+      "common_offset_cm-1","match_window_cm-1","requested_limit_cm-1","plot_scale","prominence_pct",
+      "auto_abs","baseline","atr","rule_tolerance","pair_notes"],
+      ...rows.map(r => [title(a),title(b),r.ref?.wn,r.target?.wn,
+        r.delta == null ? null : Number(r.delta.toFixed(6)),r.status,r.threshold,r.ref?.width,r.target?.width,r.mode,r.note,
+        offset,windowSize,floor,$("plotScale").value,opts.prominence_percent,opts.auto_abs,opts.baseline,opts.atr,
+        Number($("tol").value),$("pairCaution").textContent])]);
+  };
+  for (const id of ["refSample","targetSample","plotMode","plotScale","matchWindow","shiftFloor"])
+    $(id).onchange = () => {
+      const a = $("refSample"), b = $("targetSample");
+      if (a.value === b.value && pairResult) {
+        if (id === "refSample") b.value = pairResult.a;
+        else a.value = pairResult.b;
+      }
+      if (a.value === b.value) (id === "refSample" ? b : a).value = a.value === "0" ? 1 : 0;
+      if (id === "plotMode") viewport = null;
+      drawComparison();
+    };
+  $("swapPair").onclick = () => {
+    const a = $("refSample"), b = $("targetSample");
+    [a.value,b.value] = [b.value,a.value];
+    drawComparison();
+  };
+
+  function setView(lo,hi) {
+    if (!pairResult) return;
+    const p = pairResult;
+    if (hi <= p.lo || lo >= p.hi) {
+      $("plotRange").value = viewport ? "custom" : "";
+      $("plotReadout").textContent = "This region is outside the displayed spectra.";
+      return;
+    }
+    const width = Math.min(p.hi-p.lo,Math.max(10,hi-lo));
+    lo = Math.max(p.lo,Math.min(lo,p.hi-width));
+    viewport = width >= p.hi-p.lo ? null : [lo,lo+width];
+    renderPlot();
+  }
+  function renderPlot() {
+    if (!pairResult) return;
+    const {plots,mode,lo,hi,rows} = pairResult;
+    const [left,right] = viewport || [lo,hi];
+    $("plotRange").value = viewport ? "custom" : "";
+    const span = right-left, stacked = mode === "stack", diff = mode === "diff";
+    $("plotWrap").style.height = (stacked ? Math.min(1600,Math.max(340,plots.length*118)) : 340) + "px";
+    const w = canvas.clientWidth, h = canvas.clientHeight, scale = window.devicePixelRatio || 1;
+    const W = w-76, H = h-51, count = stacked ? plots.length : 1;
+    if (W <= 0 || H <= 0) return;
+    canvas.width = w*scale; canvas.height = h*scale;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(scale,0,0,scale,0,0);
+    const X = x => 54+(right-x)*W/span;
+    let min = 0, max = 0;
+    for (const {t} of plots) {
+      const [low,high] = limits(t.y);
+      min = Math.min(min,low); max = Math.max(max,high);
+    }
+    if (diff) { max = Math.max(max,-min,1e-6); min = -max; }
+    const Y = (y,i=0) => 18+H*((stacked ? i : 0)+.91-.86*(y-min)/(max-min || 1))/count;
+    ctx.font = "11px system-ui";
+    const ticks = Math.max(2,Math.floor(W/94));
+    ctx.textAlign = "center";
+    for (let i=0; i<=ticks; i++) {
+      const x = right-span*i/ticks;
+      ctx.fillStyle = "#ede9f1"; ctx.fillRect(X(x),14,1,H+4);
+      ctx.fillStyle = "#625e6a"; ctx.fillText(x.toFixed(span<30 ? 1 : 0),X(x),h-16);
+    }
+    ctx.textAlign = "right";
+    for (let i=0; i<count; i++) {
+      ctx.fillStyle = "#cec4d6"; ctx.fillRect(54,Y(0,i),W,1);
+      ctx.fillStyle = "#625e6a";
+      for (const v of [max,min]) ctx.fillText(Number(v.toPrecision(3)).toString(),48,Y(v,i)+4);
+      if (stacked) {
+        ctx.fillStyle = plots[i].color;
+        ctx.fillText("#"+(plots[i].i+1),48,Y((max+min)/2,i));
+      }
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(54,10,W,H+12); ctx.clip();
+    if (!stacked) for (const r of rows.filter(shifted)) {
+      ctx.fillStyle = r.delta<0 ? "#c0392b16" : "#176ac91a";
+      ctx.fillRect(X(r.ref.wn),14,X(r.target.wn)-X(r.ref.wn),H);
+    }
+    plots.forEach(({t,color},i) => {
+      ctx.beginPath(); ctx.lineWidth = 1.5; ctx.strokeStyle = color;
+      let pen = false;
+      for (let k=0; k<t.x.length; k++) {
+        if (k+1<t.x.length && t.x[k+1]>right) continue;
+        if (k && t.x[k-1]<left) break;
+        const x = X(t.x[k]), y = Y(t.y[k],i);
+        if (!pen || t.gaps.has(k-1)) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        pen = true;
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
+    $("plotReadout").textContent = fmt(right) + " – " + fmt(left) + " cm⁻¹ · " +
+      (diff ? "Target − reference · " : "") +
+      ($("plotScale").value === "unit" ? "Each spectrum scaled independently to 0–1" : "Processed absorbance") +
+      (stacked ? "" : " · Shaded intervals mark candidate red and blue shifts");
+  }
+  const fit = () => { viewport = null; renderPlot(); };
+  $("plotRange").onchange = function() {
+    const range = this.value;
+    if (!range) return fit();
+    setView(...range.split(",").map(Number));
+    if (viewport && viewport.join(",") === range) this.value = range;
+  };
+  $("resetPlot").onclick = canvas.ondblclick = fit;
+  canvas.addEventListener("wheel", e => {
+    if (!pairResult) return;
+    e.preventDefault();
+    const [lo,hi] = viewport || [pairResult.lo,pairResult.hi];
+    const f = Math.max(0,Math.min(1,(e.offsetX-54)/(canvas.clientWidth-76)));
+    const x = hi-f*(hi-lo), scale = e.deltaY>0 ? 1.25 : .8;
+    setView(x+(lo-x)*scale,x+(hi-x)*scale);
+  },{passive:false});
+  canvas.onpointerdown = e => {
+    if (!viewport) return;
+    canvas.setPointerCapture(e.pointerId);
+    pan = {x:e.clientX,lo:viewport[0],hi:viewport[1]};
+  };
+  canvas.onpointermove = e => {
+    if (!pan) return;
+    const d = (e.clientX-pan.x)*(pan.hi-pan.lo)/(canvas.clientWidth-76);
+    setView(pan.lo+d,pan.hi+d);
+  };
+  canvas.onpointerup = canvas.onlostpointercapture = canvas.onpointercancel = () => { pan = null; };
+
+  $("compareDemo").onclick = () => {
+    ++loadVersion;
+    $("err").textContent = "";
+    const simulated = ["Reference","Intermediate","Target"].map((label,i) => {
+      const x = [], y = [];
+      y.declaredOrientation = "absorbance";
+      for (let wn=4000; wn>=500; wn-=2) {
+        const band = (center,width) => Math.exp(-.5*((wn-center)/width)**2);
+        x.push(wn);
+        y.push(.7*band(3400-i*18,44+i*12) + band(1726-i*7,10) +
+          .32*band(2930,14) + .25*band(1450,9) + .48*band(1180,14) + .25*band(780,13));
+      }
+      return {file:{name:"Simulated " + label},raw:{x,y,yUnits:"Absorbance"},reviews:new Map()};
+    });
+    $("plotMode").value = "overlay";
+    $("matchWindow").value = $("matchWindow").defaultValue;
+    $("shiftFloor").value = $("shiftFloor").defaultValue;
+    installSeries(simulated,null,0,2);
+    $("demoNote").style.display = "";
+    $("demoNote").textContent = "Simulated spectra for testing. X–H moves by −36 cm⁻¹ and broadens. The carbonyl moves by −14 cm⁻¹. Four bands stay fixed.";
+  };
 
   function showReview() {
     const box = $("reviewBand");
@@ -13190,6 +14015,9 @@ function ramanNotes(peaks) {
         $("tol").value,opts.prominence_percent,opts.auto_abs,opts.baseline,opts.atr,opts.organometallic,
         primary.map(c=>c.vibration || "").join(" | "), alternatives.map(c=>c.vibration || "").join(" | ")]);
     }
+    saveCSV(state.ir.name + ".peaks.csv",rows);
+  }
+  function saveCSV(filename, rows) {
     function csvCell(value) {
       let s = String(value ?? "");
       if (typeof value === "string" && /^[=+@\-\t\r]/.test(s)) s = "'" + s;
@@ -13198,7 +14026,7 @@ function ramanNotes(peaks) {
     const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a");
-    link.href = url; link.download = state.ir.name + ".peaks.csv"; link.click();
+    link.href = url; link.download = filename; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   $("exportPeaks").onclick = exportPeaks;
@@ -13209,7 +14037,9 @@ function ramanNotes(peaks) {
     state.rawIr = ir; state.rawRam = ram;
     try {
       var ramRes = ram ? analyzeSpectrum(ram.x, ram.y, "raman", tol, null, {...opts, prominence_percent: 0}) : null;
-      state.result = analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
+      const inspected = series.find(item => item.raw === ir);
+      state.result = !ram && inspected ? resultFor(inspected) :
+        analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
       if (ramRes) state.result.raman = ramRes;
     } catch (e) {
       $("err").textContent = "analysis failed: " + e.message;
@@ -13357,6 +14187,9 @@ function ramanNotes(peaks) {
           "</div>";
       }
       var p = '<tr><td class="wn">' + a.wavenumber.toFixed(1) + "</td><td class=\"cand\">";
+      const roles = [...new Set(a.structureNotes.map(n => n.group).filter(Boolean))];
+      if (roles.length) p += '<div class="meta"><b>Band pattern</b> · ' + roles.map(id =>
+        textHtml(KB.groups.find(g => g.id === id)?.name || id)).join(" / ") + '</div>';
       if (prim.length) {
         p += prim.map(cell).join("") + shape;
       } else {
@@ -13411,13 +14244,13 @@ function ramanNotes(peaks) {
   }
 
   $("reset").onclick = function () {
-    ++loadVersion; series = []; reviews = new Map(); $("compareTools").hidden = true;
+    ++loadVersion; series = []; reviews = new Map(); clearComparison();
     state.ir = state.raman = state.result = null;
     state.rawIr = state.rawRam = null;
     $("files").textContent = ""; $("err").textContent = "";
     $("demoNote").style.display = "none";
     fileInput.value = "";
-    ["chartCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
+    ["chartCard", "expectCard", "findCard", "assignCard", "walkCard"].forEach(function (id) {
       $(id).classList.add("hidden");
     });
   };
@@ -13459,7 +14292,7 @@ function ramanNotes(peaks) {
       }
       xs.push(w); ys.push(v);
     }
-    ++loadVersion; series = []; reviews = new Map(); $("compareTools").hidden = true;
+    ++loadVersion; series = []; reviews = new Map(); clearComparison();
     $("err").textContent = "";
     state.ir = { name: "demo: 1-hexene" };
     state.raman = null;
@@ -13509,7 +14342,7 @@ function ramanNotes(peaks) {
   renderReference();
 
   window.addEventListener("resize", function () {
-    if (state.result) drawComparison();
+    if (state.result) renderPlot();
     if (state.result) drawChart({ x: state.result.spectrumX, y: state.result.spectrumY },
                                state.result.peaks);
   });

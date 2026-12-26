@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "tests/samples/nist"
 BASELINE = {
     "urea": "3a1fceff876a37ac88f280adc94f600e5c446b99fde92594d43e5a3e2d56f05c",
-    "acetonitrile": "ede01c2984a5596bbbf8d6c04d81607c83a529a56bf50e67312b25a886bcbb65",
+    # The earlier snapshot included a false high-confidence sp2/sp3 C-H finding.
+    "acetonitrile": "796c19de3d48f3ad4400bd6ddae26ece901387cf6afed0f7f13737ceef8a8b70",
 }
 AMIDE_WINDOWS = ["1135-1165", "1200-1300", "1310-1340", "1620-1650",
                  "1620-1700", "1630-1700", "3200-3300", "3310-3420"]
@@ -50,6 +51,8 @@ class ServerExpectTests(unittest.TestCase):
         for name, digest in BASELINE.items():
             with self.subTest(name=name):
                 raw = self.upload(name)
+                if name == "acetonitrile":
+                    self.assertNotIn("hybridisation", [f["topic"] for f in json.loads(raw)["findings"]])
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), digest)
                 self.assertEqual(json.loads(raw)["expected_check"], [])
                 self.assertEqual(self.upload(name, ""), raw)

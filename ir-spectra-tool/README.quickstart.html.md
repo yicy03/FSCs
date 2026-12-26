@@ -12,9 +12,9 @@ interface are all inlined. No server, no build step, no network access, and no
 data ever leaves the page.
 
 Drop an IR spectrum on the page, or press **load a demo spectrum** to try it
-immediately. For a batch of IR files, set **second file is** to **compare
-IR spectra** before loading them. The overlay scales each curve independently.
-Use the sample selector for individual spectra and peak assignments.
+immediately. Select **Compare IR files** for an IR batch, or try the three
+simulated traces in **Comparison demo**. The second-file selector still
+controls the original drop area, including the paired IR/Raman workflow.
 
 Under **Review peak**, select a band and save your annotation. Export the
 peak CSV before closing the page to retain notes, candidates, sources, band
@@ -22,12 +22,56 @@ widths, input units and processing settings. Use **Minimum IR peak prominence**
 to filter weak peaks by a percentage of the processed signal span. The CLI
 accepts the same value through `--prominence-percent`.
 
+## Compare IR spectra
+
+1. Choose a reference and a target. Swap them to reverse the sign of Δ.
+   **+ Add IR** keeps existing annotations. Select **Inspect IR spectrum**
+   to review one trace independently of the comparison pair.
+2. Overlay or stack the visible traces. Use the region menu, scroll to zoom,
+   drag to pan or click a pair in the table. Double-click to fit the data.
+   The difference view subtracts the reference from the target. The two
+   processed curves are interpolated linearly on the union of their grids
+   inside shared coverage. Gaps larger than five median grid steps break the
+   lines. The tool leaves the wavenumber axes unchanged.
+3. The default 0–1 scale uses each full trace's minimum and maximum.
+   Choose **Processed absorbance** for subtraction on a common scale.
+   Compare raw heights only if path length, concentration, technique and
+   processing are comparable. Check the original trace for clipping.
+4. **Match within** limits the candidate separation (default ±40 cm⁻¹).
+   Pairing preserves peak order and uses distance, shape width and shared
+   assignments. Each maximum is used once. Matches with close competitors,
+   weak peaks and conflicting mode assignments need review. A missing
+   partner can result from overlap, coverage or a detection threshold.
+5. **Flag shifts** sets the minimum magnitude (default 4 cm⁻¹). The local
+   limit also accounts for sampling steps and declared resolution.
+   These are screening heuristics. Estimate uncertainty with repeat scans
+   and a calibration standard. **Export shift CSV** includes all rows
+   for the pair, both positions and FWHMs, Δ, limits, flags and hypotheses.
+
+### Reading a shift
+
+For a comparable vibration, Δ = target − reference. At fixed reduced mass,
+a weaker effective restoring force lowers the frequency. A red-shifted,
+broader X–H envelope together with a red-shifted carbonyl suggests a test
+for hydrogen bonding by dilution or changing temperature. Conjugation,
+coordination, ring strain, mode coupling and isotope substitution can also
+affect positions. If separated bands move by about the same amount, check
+calibration first. A change between different compounds does not establish
+a perturbation to one molecular vibration. See the
+[hydrogen-bond examples](https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Chemistry_of_the_Main_Group_Elements_%28Barron%29/02%3A_Hydrogen/2.07%3A_The_Hydrogen_Bond)
+and [carbonyl comparison](https://openstax.org/books/organic-chemistry/pages/21-10-spectroscopy-of-carboxylic-acid-derivatives).
+
 ## Input formats
 
 * JCAMP-DX  (`.dx`, `.jdx`)
 * two-column CSV or whitespace-delimited text (wavenumber, intensity)
 
-Absorbance and %T conventions are detected automatically. A Raman spectrum of
+For delimited data, prefer explicit headers such as
+`wavenumber_cm-1,transmittance_percent` or `Wavenumber,Absorbance`.
+The tool estimates direction when no recognized header is present. Check
+the result for unusual or truncated spectra. Comparison needs absorbance
+or transmission converted to absorbance. Reflectance and dispersion are
+excluded. A Raman spectrum of
 the same sample may be added as a second file; the tool then cross-checks the
 two effects against each other.
 

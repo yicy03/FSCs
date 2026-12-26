@@ -85,12 +85,11 @@ class Intensities(list):
 def _declared_orientation(head):
     # Mayo Ch. 1 IX.A.1: “log10(1/T) = A = εcl”; low T means high A.
     unit = head.get("YUNITS", "").partition("$$")[0].strip().lower()
-    if unit == "transmittance":
+    if (unit or head.get("YLABEL", "").partition("$$")[0].strip().lower()) in (
+            "transmittance", "transmission", "%t", "% t", "% transmission", "% transmittance"):
         return "transmittance"
     if unit in ("absorbance", "(micromol/mol)-1m-1 (base 10)", "reflectance"):
         return "absorbance"
-    if not unit and head.get("YLABEL", "").partition("$$")[0].strip().lower() == "% transmission":
-        return "transmittance"
     return None
 
 
@@ -253,6 +252,8 @@ def read_jcamp_text(path):
     values.phase = "gas" if re.match(r"(?:gas|vapou?r)\b", head.get("STATE", ""), re.I) else None
     values.resolution = _float(head, "RESOLUTION") if xunits == "1/CM" else None
     unit = head.get("YUNITS", "").partition("$$")[0].strip().lower()
+    label = head.get("YLABEL", "").partition("$$")[0].strip().lower()
+    values.percent_t = (unit or label).startswith("%")
     values.dispersion = unit == 'dispersion index'
     values.reflectance = unit == 'reflectance'
     values.declared_orientation = _declared_orientation(head)

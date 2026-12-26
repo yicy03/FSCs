@@ -134,6 +134,7 @@ def preprocess(x, y, opts=None):
     """
     opts = opts or {}
     orientation = detect_orientation(y, x)
+    percent_t = getattr(y, "percent_t", False)
     dispersion = getattr(y, "dispersion", False)
     reflectance = getattr(y, 'reflectance', False)
     x = np.asarray(x, float)
@@ -153,7 +154,7 @@ def preprocess(x, y, opts=None):
 
     # 1. transmittance -> absorbance (Wartewig Sec. 10.3)
     if orientation == "transmittance" and opts.get("auto_abs", True):
-        y = to_absorbance(y)
+        y = to_absorbance(y, scale=100 if percent_t else None)
         orientation = "absorbance"
         notes.append("converted %T to absorbance (A = -log10 T, Wartewig Sec. 10.3)")
 
