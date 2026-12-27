@@ -3,7 +3,11 @@
 let chinese=document.documentElement.lang==="zh-CN";
 const L=(en,cn)=>chinese?cn:en;
 const dictionary={
-  "IR-Interpretation":"红外光谱解析",
+  "IR & Raman Interpretation":"IR 和 Raman 解析工具",
+  "Infrared spectroscopy":"红外光谱解析","Raman spectroscopy":"拉曼光谱解析",
+  "Functional groups, structural evidence and paired Raman":"官能团、结构证据与配对拉曼谱",
+  "Vibrational modes, thin films and peak shifts":"振动模式、薄膜材料与峰位偏移",
+  "Choose a method to start. Your data stay in this browser tab.":"请选择解析方式。导入数据保存在当前浏览器标签页内。",
   "Infrared & Raman Spectrum Interpreter":"红外与拉曼光谱解析工具",
   "Tsinghua University, Solar Energy Conversion and Storage Lab":"清华大学 · 太阳能转换与储存实验室",
   "Spectrum input":"导入谱图","Drop an IR spectrum here":"点击选择或拖入红外谱图",
@@ -93,7 +97,7 @@ function localize(root,remember=false) {
 function changeLanguage(cn) {
   chinese=cn;
   document.documentElement.lang=cn?"zh-CN":"en";
-  document.title=L("IR-Interpretation — Infrared & Raman Spectrum Interpreter","红外与拉曼光谱解析 · IR-Interpretation");
+  document.title=tr("IR & Raman Interpretation");
   for (const {node,original,translated} of staticCopy) node.data=cn?translated:original;
   $("langCN").classList.toggle("ghost",!cn);
   $("langEN").classList.toggle("ghost",cn);

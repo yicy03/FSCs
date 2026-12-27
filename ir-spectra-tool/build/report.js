@@ -191,7 +191,7 @@ function analysisReport({records, pair, comparisonError, options, tolerance, gen
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
     <title>${text(title)}</title><style>${reportStyle}</style></head><body>
-    <header><div class="brand"><span>IR-INTERPRETATION　 /　 ${scope}</span><time>${text(generated)}</time></div>
+    <header><div class="brand"><span>IR &amp; RAMAN　 /　 IR　 /　 ${scope}</span><time>${text(generated)}</time></div>
       <h1>${text(title)}</h1>${cfg.analyst?note(L("Analyst","分析人")+" · "+cfg.analyst):""}</header>
     ${records.some(r=>r.item.demo)?warning(L("Includes simulated spectra for demonstration. Do not cite them as experimental results.","含模拟示例谱图，不可作为实测结果引用。")):""}
     ${cfg.notes?`<aside class="notes">${tag(L("Analyst notes and conditions","分析备注与实验条件"))}<br>${text(cfg.notes)}</aside>`:""}
@@ -201,6 +201,6 @@ function analysisReport({records, pair, comparisonError, options, tolerance, gen
     ${note(L("Check processing details for each spectrum. Assignments, structural hypotheses and mechanisms need experimental verification. Confidence labels describe rule support, not probabilities.",
       "各谱的实际处理步骤见单谱记录。谱带归属、结构推断与位移机制需要实验验证。置信度表示规则支持程度。详细判据及文献保留英文原文。"))}
     ${comparison()}${records.map(spectrum).join("")}
-    <footer><b>IR-Interpretation</b><span>${L("Generated locally · Wavenumbers in cm⁻¹","本地生成 · 波数单位 cm⁻¹")}</span></footer>
+    <footer><b>IR &amp; Raman Interpretation</b><span>${L("Generated locally · Wavenumbers in cm⁻¹","本地生成 · 波数单位 cm⁻¹")}</span></footer>
     </body></html>`;
 }

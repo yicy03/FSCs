@@ -26,8 +26,8 @@ Search by technique, tool or parameter and bookmark frequently used tools in you
 | [GIWAXS 解析台 — 中文版](https://yicy03.github.io/FSCs/GIWAXS-Interpretation.html) | 查看二维散射图，自定义色标，进行径向积分、方位角分析和多环带取向对比，导出分析报告与投稿图。[离线文件](GIWAXS-Interpretation.html) · v1.5.4 |
 | [PL–EL Studio — English](https://yicy03.github.io/FSCs/PL-EL-Interpretation-EN.html) | Analyze steady-state PL, TRPL, EL and PLQY. Compare spectra, explore possible causes of signal changes, and export reports and publication figures. [Offline file](PL-EL-Interpretation-EN.html) · v1.6.3 |
 | [PL-EL 解析工具 — 中文版](https://yicy03.github.io/FSCs/PL-EL-Interpretation.html) | 分析稳态 PL、TRPL、EL 和 PLQY，支持多谱图对比、信号变化原因分析、报告与投稿图导出。[离线文件](PL-EL-Interpretation.html) · v1.6.3 |
-| [IR Interpretation — English](IR-Interpretation-EN.html) | Offline IR and Raman analysis, multi-spectrum comparison, peak-shift interpretation, printable [analysis reports](IR-Interpretation-EN.README.md#analysis-reports) and publication figures in SVG, PDF, TIFF and PNG. See the [guide](IR-Interpretation-EN.README.md). |
-| [红外光谱解析 — 中文版](IR-Interpretation.html) | 离线红外与拉曼谱解析、多谱对比、位移分析、[图文报告导出](IR-Interpretation.README.md#导出分析报告)与期刊作图。支持矢量图和高分辨率位图。见[使用说明](IR-Interpretation.README.md)。 |
+| [IR & Raman Interpretation — English](IR-Raman-Interpretation-EN.html) | Independent IR and Raman workspaces, thin-film mode screening, peak-shift interpretation, printable [analysis reports](IR-Interpretation-EN.README.md#analysis-reports) and publication figures in SVG, PDF, TIFF and PNG. See the [guide](IR-Interpretation-EN.README.md). |
+| [IR 和 Raman 解析工具 — 中文版](IR-Raman-Interpretation.html) | 独立红外与拉曼工作区、薄膜振动模式筛查、多谱对比、峰位偏移分析、[图文报告导出](IR-Interpretation.README.md#导出分析报告)与期刊作图。支持矢量图和高分辨率位图。见[使用说明](IR-Interpretation.README.md)。 |
 | [XPS Interpretation — English](XPS-Interpretation-EN.html) | Offline XPS workbench for peak attribution, constrained fitting, spectrum comparison, evidence-graded reports and [publication figures](xps-figures/README.md) in PDF, SVG, PNG and TIFF. See [methods, limits and validation](XPS-Interpretation-EN.README.md). |
 | [XPS 解析台 — 中文版](XPS-Interpretation.html) | 离线解析光电子能谱，支持峰位归属、约束拟合、多谱图对比、图文报告与[期刊制图](xps-figures/README.md)（PDF、SVG、PNG、TIFF）。见[使用与验证说明](XPS-Interpretation.README.md)。 |
 | [NMR Interpretation — English](NMR-Interpretation-EN.html) | Offline ¹H/¹³C/DEPT/2D NMR workbench with JCAMP-DX/CSV import, baseline & shift referencing, Fulmer impurity screening, qNMR, 2D structure sketcher & predictor, and multi-spectrum mechanistic diff. See [notes & validation](NMR-Interpretation-EN.README.md). |
@@ -46,7 +46,7 @@ Search by technique, tool or parameter and bookmark frequently used tools in you
 | [built-in-field.html](built-in-field.html) | Built-in field |
 | [light2e.html](light2e.html) | Photon energy |
 
-## IR-Interpretation source
+## IR & Raman Interpretation source
 
 Both standalone IR editions share the engine and figure code in `ir-spectra-tool/`:
 

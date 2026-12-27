@@ -1,10 +1,22 @@
-# 红外与拉曼光谱解析
+# IR 和 Raman 解析工具
 
-[中文版](https://yicy03.github.io/FSCs/IR-Interpretation.html) · [English](https://yicy03.github.io/FSCs/IR-Interpretation-EN.html) · [英文说明](IR-Interpretation-EN.README.md)
+[中文版](https://yicy03.github.io/FSCs/IR-Raman-Interpretation.html) · [English](https://yicy03.github.io/FSCs/IR-Raman-Interpretation-EN.html) · [英文说明](IR-Interpretation-EN.README.md)
 
 下载任一 HTML 即可在本地浏览器中打开。两版使用同一个解析引擎、知识库和绘图模块。切换语言会保留数据、当前选谱及批注。中文界面保留英文版的详细判据、文献和部分原始提示，便于逐项核对。导入文件在本地处理。
 
-## 导入与核对
+打开后选择 **IR** 或 **Raman**。两区的样品、设置与批注彼此独立，切换时保留。旧版链接仍提供相同的双入口离线工具。
+
+## Raman 拉曼光谱
+
+1. 选择 **硅峰移示例** 或 **薄膜示例**，也可以拖入一张或多张实测谱。每个 CSV、TXT、TSV、DAT 文件两列，分别为拉曼位移（cm⁻¹）与强度，支持带 XYDATA 的 JCAMP-DX。仅支持非负斯托克斯位移。散射波长为 nm 时先选波长模式，输入激发波长。换算采用 10⁷ × (1/λ激发 − 1/λ散射)，两者均为 nm。不同激发波长分批追加。
+2. 选择材料库。书中覆盖晶硅与非晶硅、黄铜矿与合金、Te 和 CdTe、MoS₂、GaAs 中的 N 等示例。也可选择少量明确标为拉曼活性的分子模式，或只寻峰。建议先用同一仪器上的标准样品核对。141 cm⁻¹ 附近的 Te 与 CdTe 峰可能重叠。
+3. 设定突出度下限、参考容差和已知分辨率。AsLS 可选，按采样序号拟合荧光背景，应核对处理前后的宽峰。峰位来自实测极大点，宽度按局部半突出度计算。最多保留突出度最高的 150 个峰。不自动拆分肩峰。孤立尖刺、平顶和弱信号需要复测。
+4. 选参照谱和目标谱，查看叠加、层叠、差谱及峰位偏移。Δ = 目标峰位 − 参照峰位，负值表示红移。有效阈值取设置下限、两谱局部步长及已知分辨率的最大值。标称值差异只用于参考。宽度、激光功率、升温、应力、合金组成和振动模式都需复核。共同偏移仅提示校准，不自动对齐。
+5. 点击峰位查看局部。峰表可写批注，切换选谱会保留。导出峰表、配峰 CSV、图文报告及期刊图。报告默认使用全谱。**硅薄膜计算** 使用独立输入，式 14.9 要求经分峰积分的面积和经验系数 γ，式 14.10 仅适用于应力几何及标定已确认的晶硅。请勿把自动配对结果直接当成应力或晶相比例。
+
+参考 J. Álvarez-García、V. Izquierdo-Roca 和 A. Pérez-Rodríguez，*Advanced Characterization Techniques for Thin Film Solar Cells*（2011），第 14 章。实验条件见第 370–373 页，物相与合金见第 373–380 页，限域、硅晶相与应力见第 381–383 页。寻峰、配对及阈值为本工具的算法选择。
+
+## IR 导入与核对
 
 - 单谱可拖入 JCAMP-DX（.dx、.jdx）或双列文本与 CSV。横轴为波数，单位 cm⁻¹。建议在 CSV 标题行明确标注 `Wavenumber,Absorbance` 或 `wavenumber_cm-1,transmittance_percent`。没有明确单位时请检查信号方向。
 - 同一样品的拉曼数据可作为第二个文件导入。导入两张或更多红外谱时请用 **导入多张红外谱**，或先将第二个文件的用途改为多谱对比。
@@ -48,3 +60,4 @@
 
 安装 pytest 和 Node.js 后，运行 `python3 -m pytest -q tests/test_publication_plot.py` 可验证图幅、坐标、图例、峰标注、缺口及双语构建。
 运行 `python3 -m pytest -q tests/test_analysis_report.py` 可检查报告、谱对方向、批注保留、文本转义和双语打包。
+运行 `python3 -m pytest -q tests/test_raman.py` 可复核拉曼换算、寻峰、重叠归属、位移、硅薄膜计算与打包。

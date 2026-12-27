@@ -1,4 +1,4 @@
-# IR-Interpretation
+# IR & Raman Interpretation
 
 Infrared and Raman spectrum interpreter — a single self-contained HTML file.
 
@@ -6,12 +6,49 @@ Tsinghua University, Solar Energy Conversion and Storage Lab
 
 ## Use
 
-Open [IR-Interpretation-EN.html](https://yicy03.github.io/FSCs/IR-Interpretation-EN.html)
-in any modern browser. [IR-Interpretation.html](https://yicy03.github.io/FSCs/IR-Interpretation.html)
+Open [IR-Raman-Interpretation-EN.html](https://yicy03.github.io/FSCs/IR-Raman-Interpretation-EN.html)
+in any modern browser. [IR-Raman-Interpretation.html](https://yicy03.github.io/FSCs/IR-Raman-Interpretation.html)
 opens in Chinese. Switch languages on the page to keep your files and annotations. That is the whole
 installation: the knowledge base, the analysis engine, the chart and the
 interface are all inlined. No server, no build step, no network access, and no
 data ever leaves the page.
+
+Choose **IR** or **Raman**. Each workspace retains its own data and notes in
+this tab. The old IR download links serve identical copies of the new builds.
+
+## Raman workspace
+
+1. Try **Si shift demo** or **Thin-film demo**. To use measurements, import
+   one or more two-column CSV, TXT, TSV, DAT files or JCAMP-DX with XYDATA.
+   Use nonnegative Stokes shifts (cm⁻¹) and intensity. For scattered wavelength
+   select nm and enter the excitation wavelength before loading files. The
+   conversion is 10⁷ × (1/λ_exc − 1/λ_scat) with both wavelengths in nm.
+   Append measurements from different lasers separately.
+2. Select thin-film PV examples, a specific family, a limited set of molecular
+   Raman modes or peak detection alone. Nominal positions are screening aids.
+   Check companion lines, especially the shared Te and CdTe line near 141 cm⁻¹.
+3. Set prominence, reference tolerance and instrument resolution. Optional
+   AsLS background correction uses sample indices. Check broad bands with
+   correction on and off. Maxima are sampled positions, widths are measured
+   at half prominence. The 150 most prominent peaks are retained. Overlapping
+   shoulders are not deconvolved. Verify spikes, flat tops and weak peaks.
+4. Select reference and target. Δ = target − reference, with red shifts negative.
+   The screening threshold includes both local sampling steps, specified
+   resolutions and the selected floor. Check mode identity, temperature,
+   power, composition, calibration and disorder. No automatic alignment.
+5. Click a peak to zoom. Notes are kept until removal or reset. Export CSV,
+   publication figures or printable offline reports. The separate silicon
+   calculations require integrated components and calibrated γ (Eq. 14.9)
+   or a strain-free reference and appropriate stress geometry (Eq. 14.10).
+   Neither calculation runs on automatically paired peaks.
+
+Source for thin-film examples and interpretation: J. Álvarez-García,
+V. Izquierdo-Roca and A. Pérez-Rodríguez, *Advanced Characterization Techniques
+for Thin Film Solar Cells* (2011), Ch. 14, pp. 365–383. The detection and
+matching heuristics are implementation choices. Run `python3 -m pytest -q
+tests/test_raman.py` from the source directory with Node.js available.
+
+## IR workspace
 
 Drop an IR spectrum on the page, or press **load a demo spectrum** to try it
 immediately. Select **Compare IR files** for an IR batch, or try the three

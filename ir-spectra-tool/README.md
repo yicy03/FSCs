@@ -111,9 +111,9 @@ Drag an IR spectrum onto the page (add a Raman spectrum as a second file). The
 page shows the plotted spectrum with detected peaks, the structural findings,
 and a band-by-band assignment table.
 
-For multi-spectrum IR work open the standalone
-[English](../IR-Interpretation-EN.html) or [Chinese](../IR-Interpretation.html)
-edition. Select **Compare IR files** for a batch and **Publication figure**
+For independent IR and Raman workflows open the standalone
+[English](../IR-Raman-Interpretation-EN.html) or [Chinese](../IR-Raman-Interpretation.html)
+edition. Choose **Raman** for [Stokes spectra, thin-film modes and peak shifts](README.quickstart.html.md#raman-workspace). In **IR**, select **Compare IR files** for a batch and **Publication figure**
 for editable SVG and PDF or high-resolution PNG and TIFF. See the
 [figure guide](README.quickstart.html.md#publication-figures) and the
 shared sources in [build/figures](build/figures/).

@@ -11,6 +11,8 @@ const figures = (() => {
   };
   let sources=[], current=null, cfg=null, edited=null, busy=false, revision=0, theme="ocean";
   const overrides=new WeakMap();
+  let ramanView=null;
+  const pairIndices=()=>ramanView?[ramanView.a,ramanView.b]:[+$("refSample").value,+$("targetSample").value];
   const select=(key,dict,initial)=>`<select id="fg${key}">${Object.entries(dict).map(([v,t])=>
     `<option value="${v}"${initial===v?" selected":""}>${E(t)}</option>`).join("")}</select>`;
   const field=(label,control,wide=false)=>`<label class="${wide?"fg-full":""}">${label}${control}</label>`;
@@ -35,19 +37,20 @@ const figures = (() => {
       marks:new Map(),modeCache:new Map()};
   }
   function init(mode) {
-    const m=series.length>1, demo={file:state.ir,raw:state.rawIr,reviews,demo:true};
-    const inspected=series.findIndex(s=>s.raw===state.rawIr);
+    const pool=ramanView?.items || (series.length?series:[{file:state.ir,raw:state.rawIr,reviews,demo:true}]);
+    const m=pool.length>1;
+    const inspected=ramanView?.current ?? series.findIndex(s=>s.raw===state.rawIr);
     const active="s"+Math.max(inspected,0);
-    const pool=series.length ? series : [demo];
-    sources=pool.map((t,i)=>newSource(t,i,"s"+i,t.raw===state.rawIr ? state.result : null));
-    if (state.result.raman) sources.push(newSource({file:state.raman,raw:state.rawRam},0,"raman",state.result.raman));
-    const modes={single:L("Single IR","单谱 IR")};
+    sources=pool.map((t,i)=>newSource(t,i,"s"+i,ramanView?t.result:t.raw===state.rawIr?state.result:null));
+    if (!ramanView && state.result.raman) sources.push(newSource({file:state.raman,raw:state.rawRam},0,"raman",state.result.raman));
+    const modes={single:ramanView?L("Single Raman","单谱 Raman"):L("Single IR","单谱 IR")};
     if (m) Object.assign(modes,{overlay:L("Overlay","多谱叠加"),stack:L("Stacked","多谱层叠"),diff:L("Difference","差谱")});
-    if (state.result.raman) modes.raman=L("Raman","拉曼光谱");
-    const scale=mode==="single"?"processed":$("plotScale").value==="unit"?"unit":"processed";
+    if (!ramanView && state.result.raman) modes.raman=L("Raman","拉曼光谱");
+    const scale=ramanView?(ramanView.unit?"unit":"processed"):
+      mode!=="single" && $("plotScale").value==="unit"?"unit":"processed";
     const preset=mode==="stack" && pool.length>2?"N2":"N1";
     const [width,height]=presets[preset];
-    const hasView=m && !!viewport;
+    const hasView=ramanView?!!ramanView.view:m && !!viewport;
     const presetNames={N1:L("Nature · 1 column","Nature · 单栏")+" · 89 mm",N2:L("Nature · 2 columns","Nature · 双栏")+" · 183 mm",
       S1:L("Science · 1 column","Science · 单栏")+" · 57 mm",S2:L("Science · 2 columns","Science · 双栏")+" · 121 mm",
       S3:L("Science · 3 columns","Science · 三栏")+" · 184 mm",custom:L("Custom dimensions","自定义尺寸")};
@@ -79,15 +82,16 @@ const figures = (() => {
           field(L("Palette","配色"),select("Palette",{ocean:L("Journal","期刊配色"),safe:L("Colorblind-friendly","色觉友好"),ink:L("Monochrome · line styles","黑白 · 线型区分")},theme),true)+
           '<div id="fgTraces" class="fg-full"></div>',true)}
         ${group(L("Axes & range","坐标轴与范围"),
-          field(L("Wavenumber range (cm⁻¹)","波数区间 (cm⁻¹)"),select("Region",{
+          field(ramanView?L("Raman shift (cm⁻¹)","拉曼位移 (cm⁻¹)"):L("Wavenumber range (cm⁻¹)","波数区间 (cm⁻¹)"),select("Region",{
             full:L("Full range","全谱"),...(hasView?{view:L("Comparison zoom","当前对比视窗")}:{ }),
+            ...(ramanView?{"100,350":L("Chalcopyrites","黄铜矿"),"400,600":L("Silicon","硅")}:{
             "2700,3800":L("X–H stretches","X–H 伸缩"),"1500,1850":L("Double bonds","双键区"),
-            "500,1500":L("Fingerprint","指纹区"),custom:L("Custom range","自定义范围")},hasView&&mode!=="single"?"view":"full"),true)+
+            "500,1500":L("Fingerprint","指纹区")}),custom:L("Custom range","自定义范围")},hasView&&(ramanView||mode!=="single")?"view":"full"),true)+
           field(L("Low","低波数"),input("Lo","",-1e6,1e6))+field(L("High","高波数"),input("Hi","",-1e6,1e6))+
           field(L("Y min · blank = auto","Y 下限 · 留空自动"),input("MinY","",-1e10,1e10))+
           field(L("Y max · blank = auto","Y 上限 · 留空自动"),input("MaxY","",-1e10,1e10))+
           field(L("X title","横轴标题"),str("XLabel","Wavenumber (cm⁻¹)"),true)+field(L("Y title","纵轴标题"),str("YLabel"),true)+
-          check("Reverse",L("Descending X","波数降序"),true)+check("Frame",L("Box frame","外边框"),true)+
+          check("Reverse",L("Descending X","波数降序"),!ramanView)+check("Frame",L("Box frame","外边框"),true)+
           check("Ticks",L("Y tick labels","纵轴刻度"),true)+check("Grid",L("Grid","网格")),true)}
         <div id="fgMarkGroup">${group(L("Peak labels","峰标注"),
           check("Annotate",L("Show peaks","标注峰位"))+field(L("Max labels","最多标注"),input("Count",5,1,30,1))+
@@ -107,7 +111,7 @@ const figures = (() => {
       $f(id).setAttribute("aria-label",txt);
     edited=newSource({raw:{},file:{name:"Difference"}},0,"diff",null);
     if (m) {
-      const a=+$("refSample").value,b=+$("targetSample").value;
+      const [a,b]=pairIndices();
       edited.name=sources[b].name+" − "+sources[a].name;
       $f("DiffLabel").textContent=L("Target minus reference · ","目标谱减参照谱 · ")+edited.name;
     }
@@ -133,6 +137,7 @@ const figures = (() => {
     return members().filter(t=>!["stack","overlay"].includes(value("Mode")) || t.visible);
   }
   function signal(s,scale) {
+    if (s.item.ramanStandalone) return Raman.signal(s.item,scale);
     if (s.modeCache.has(scale)) return s.modeCache.get(scale);
     if (!s.result) s.result=resultFor(s.item);
     const raw=s.item.raw, r=s.result;
@@ -164,15 +169,19 @@ const figures = (() => {
   function dataset() {
     const scale=value("Scale"), selected=activeSources();
     if (value("Mode")==="diff") {
-      const [a,b]=["refSample","targetSample"].map(id=>sources[+$(id).value]);
+      const [a,b]=pairIndices().map(i=>sources[i]);
       if (!edited.modeCache.has(scale)) {
         const pair=[a,b].map(s=>{
+          if (ramanView) return Raman.trace(s.item,scale==="unit");
           if (!s.result) s.result=resultFor(s.item);
           return IRCompare.trace(s.result,s.item.raw.y,scale==="unit");
         });
-        edited.modeCache.set(scale,IRCompare.compare(...pair).diff);
+        const d=IRCompare.difference(...pair);
+        if (d.x.length<2 || d.gaps.size===d.x.length-1) throw Error(L("No continuous shared interval.","两张谱没有连续的共同区间。"));
+        edited.modeCache.set(scale,d);
       }
-      return [{...edited,...edited.modeCache.get(scale),unit:scale==="unit"?"Δ normalized absorbance":"Δ absorbance",peaks:[]}];
+      const unit=ramanView?(scale==="unit"?"Δ normalized intensity":"Δ intensity (a.u.)"):(scale==="unit"?"Δ normalized absorbance":"Δ absorbance");
+      return [{...edited,...edited.modeCache.get(scale),unit,peaks:[]}];
     }
     const rows=selected.map(s=>({...s,...signal(s,scale)}));
     if (new Set(rows.map(t=>t.unit)).size>1) throw Error(L("Mixed units. Choose processed absorbance or one trace.","信号单位不一致，请改用处理后吸光度或单谱。"));
@@ -192,7 +201,7 @@ const figures = (() => {
   function updateRegion(data) {
     const region=value("Region");
     if (region==="custom" || !data.length) return;
-    const bounds=region==="view" ? viewport : region==="full"
+    const bounds=region==="view" ? (ramanView?ramanView.view:viewport) : region==="full"
       ? [Math.min(...data.map(t=>t.x.at(-1))),Math.max(...data.map(t=>t.x[0]))] : region.split(",").map(Number);
     $f("Lo").value=bounds[0]; $f("Hi").value=bounds[1];
   }
@@ -222,7 +231,7 @@ const figures = (() => {
       $f("Trace").replaceChildren(...data.map(t=>new Option(t.name,t.id)));
       if (data.some(t=>t.id===old)) $f("Trace").value=old;
       if (resetAxes) {
-        $f("XLabel").value=mode==="raman"?"Raman shift (cm⁻¹)":"Wavenumber (cm⁻¹)";
+        $f("XLabel").value=ramanView||mode==="raman"?"Raman shift (cm⁻¹)":"Wavenumber (cm⁻¹)";
         $f("YLabel").value=data[0].unit;
         $f("MinY").value=$f("MaxY").value="";
       }
@@ -287,7 +296,7 @@ const figures = (() => {
     $f("Print").hidden=true;
     $f("Dpi").hidden=!["png","tiff"].includes(value("Format"));
     try {
-      const data=dataset(), mode=value("Mode"), scale=value("Scale"), opts=getOpts();
+      const data=dataset(), mode=value("Mode"), scale=value("Scale"), opts=ramanView?.options||getOpts();
       const diff=mode==="diff", original=scale==="original";
       for (const t of data) {
         t.name=t.name.trim();
@@ -295,10 +304,11 @@ const figures = (() => {
         const auto=value("MarkMode")==="auto";
         t.marks=t.peaks.filter(p=>auto?p.aboveNoise!==false:t.marks.get(p.index)?.enabled)
           .sort((a,b)=>b.prominence-a.prominence)
-          .map(p=>({index:p.index,wn:p.wavenumber,label:auto?String(Math.round(p.wavenumber)):t.marks.get(p.index).text.trim()}))
+          .map(p=>({index:p.index,wn:p.wavenumber,label:auto?
+            ramanView?(p.flat?"~":"")+p.wavenumber.toFixed(1):String(Math.round(p.wavenumber)):t.marks.get(p.index).text.trim()}))
           .filter(p=>p.label);
       }
-      const used=diff?["refSample","targetSample"].map(id=>sources[+$(id).value]):data;
+      const used=diff?pairIndices().map(i=>sources[i]):data;
       const demo=used.some(t=>t.item.demo);
       const description=[demo?"SIMULATED":"",mode,scale,
         diff?"target minus reference, shared coverage":"",
@@ -309,7 +319,7 @@ const figures = (() => {
         panel:value("Panel"),legend:value("Legend"),annotate:!diff && on("Annotate"),trace:value("Trace"),count:number("Count"),
         trough:data.find(s=>s.id===value("Trace"))?.trough,description};
       const result=IRFigure.render(data,cfg,L,measure);
-      current={...result,data,config:cfg,base:(demo?"demo-":"")+"IR-"+mode+"-"+cfg.width+"mm"};
+      current={...result,data,config:cfg,base:(demo?"demo-":"")+(ramanView?"Raman-":"IR-")+mode+"-"+cfg.width+"mm"};
       $f("Preview").style.setProperty("--fg-ratio",String(cfg.width/cfg.height));
       $f("Preview").innerHTML=result.svg;
       $f("Preview").firstChild.style.maxWidth=(cfg.width/cfg.height*530)+"px";
@@ -322,8 +332,10 @@ const figures = (() => {
       if (!original && opts.baseline) notes.push(L("Baseline correction enabled.","已开启基线校正。"));
       if (!original && opts.atr) notes.push(L("ATR correction enabled.","已开启 ATR 校正。"));
       if (cfg.annotate) notes.push(result.marks+L(" labels shown."," 个可见峰标注。"));
+      if (ramanView && cfg.annotate && data.some(t=>t.peaks.some(p=>p.flat)))
+        notes.push(L("~ indicates a flat top. Check for saturation.","~ 表示平顶峰，请检查饱和。"));
       if (demo) result.warnings.unshift(L("Simulated data for demonstration only.","当前含模拟数据，仅供演示。"));
-      if (used.some(s=>s.id!=="raman"&&!s.item.raw.y.declaredOrientation && !s.item.demo))
+      if (!ramanView && used.some(s=>s.id!=="raman"&&!s.item.raw.y.declaredOrientation && !s.item.demo))
         result.warnings.push(L("Signal type inferred. Verify the Y title and units.","信号类型由曲线推断，请核对纵轴名称和单位。"));
       if (used.some(s=>s.result.findings.some(f=>f.topic==="transmission clipping")))
         result.warnings.push(L("Transmission clipping detected. Check raw peaks.","检测到透过率截断，请核查原始峰形。"));
@@ -335,7 +347,7 @@ const figures = (() => {
   function exportCSV() {
     if (!current) return;
     const {config:c,data,base}=current;
-    const rows=[["curve","wavenumber_cm-1","signal","signal_unit","segment","plot_description"]];
+    const rows=[["curve",ramanView||value("Mode")==="raman"?"raman_shift_cm-1":"wavenumber_cm-1","signal","signal_unit","segment","plot_description"]];
     for (const t of data) {
       let segment=1, first=true;
       for (let i=0;i<t.x.length;i++) {
@@ -356,7 +368,7 @@ const figures = (() => {
     dlg.close();
     window.addEventListener("afterprint",()=>{
       print.replaceChildren(); document.body.classList.remove("print-figure");
-      if (!dlg.open && state.result) dlg.showModal();
+      if (!dlg.open && (ramanView||state.result)) dlg.showModal();
     },{once:true});
     window.print();
   }
@@ -384,6 +396,7 @@ const figures = (() => {
   }
   function open(compare) {
     if (!state.result) return;
+    ramanView=null;
     dlg.showModal();
     init(compare && series.length>1 ? $("plotMode").value : "single");
   }
@@ -394,5 +407,10 @@ const figures = (() => {
   function reportSignal(item,result,raman=false) {
     return signal({item,result,id:raman?"raman":"ir",modeCache:new Map()},"processed");
   }
-  return {open,measure,reportSignal};
+  function openRaman(view) {
+    ramanView=view;
+    dlg.showModal();
+    init(view.mode);
+  }
+  return {open,openRaman,measure,reportSignal};
 })();

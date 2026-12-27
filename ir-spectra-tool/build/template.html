@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IR-Interpretation — Infrared &amp; Raman Spectrum Interpreter</title>
+<title>IR &amp; Raman Interpretation</title>
 <style>
   :root {
     --thu: #660874;
@@ -174,6 +174,7 @@
   #compareTools summary { cursor:pointer; color:var(--thu); }
 /*__IRANA_FIGURE_CSS__*/
 /*__IRANA_REPORT_CSS__*/
+/*__RAMAN_CSS__*/
 </style>
 </head>
 <body>
@@ -183,11 +184,21 @@
     <button id="langCN" lang="zh-CN">中文</button><button id="langEN" lang="en">English</button>
   </div>
   <div class="header">
-    <h1 class="ts-name">IR-Interpretation</h1>
-    <div class="sub-title">Infrared &amp; Raman Spectrum Interpreter</div>
+    <h1 class="ts-name">IR &amp; Raman Interpretation</h1>
     <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
   </div>
 
+  <nav id="methodPicker" class="pick-method">
+    <button id="chooseIR" aria-controls="irWorkspace" aria-pressed="false">
+      <strong>IR</strong><span>Infrared spectroscopy</span><small>Functional groups, structural evidence and paired Raman</small>
+    </button>
+    <button id="chooseRa" aria-controls="raWorkspace" aria-pressed="false">
+      <strong>Raman</strong><span>Raman spectroscopy</span><small>Vibrational modes, thin films and peak shifts</small>
+    </button>
+  </nav>
+  <p id="methodIntro">Choose a method to start. Your data stay in this browser tab.</p>
+  <div id="raWorkspace" hidden></div>
+  <div id="irWorkspace" hidden>
   <div class="card">
     <div class="make-figure">
       <button id="makeFigure" disabled>Publication figure</button>
@@ -351,6 +362,7 @@
     sources: Mayo, Miller &amp; Hannah (2004) &middot; Ning (2011) &middot;
     Chukanov et al. &middot; Lin-Vien et al. (1991) &middot; Thompson (2018).<br>
     Runs entirely in your browser — no data leaves this page.
+  </div>
   </div>
 </div>
 
@@ -1189,12 +1201,13 @@
     $("refTable").innerHTML = html + "</tbody></table>";
   }
   localize(document.querySelector(".wrap"),true);
-  $("langCN").onclick=()=>changeLanguage(true);
-  $("langEN").onclick=()=>changeLanguage(false);
+  $("langCN").onclick=()=>{changeLanguage(true);ramanDesk.translate();};
+  $("langEN").onclick=()=>{changeLanguage(false);ramanDesk.translate();};
   changeLanguage(chinese);
 
 /*__IRANA_FIGURE__*/
 /*__IRANA_REPORT__*/
+/*__RAMAN_JS__*/
 
   window.addEventListener("resize", function () {
     if (state.result) renderPlot();

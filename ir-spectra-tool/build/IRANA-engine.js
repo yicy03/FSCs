@@ -1992,5 +1992,5 @@ const IRCompare = (() => {
     return {diff, rows, paired, offset, moved:moved.length,
       limit:Math.max(floor,a.resolution,b.resolution,a.step,b.step)};
   }
-  return {trace, sample, compare};
+  return {trace, sample, compare, pair, difference};
 })();

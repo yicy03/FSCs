@@ -35,6 +35,9 @@ def figure_assets():
         with open(os.path.join(FIGURES, name), "rb") as fh:
             fonts.append(base64.b64encode(fh.read()).decode("ascii"))
     return {
+        "/*__RAMAN_CSS__*/": read(os.path.join(ASSETS, "raman.css")),
+        "/*__RAMAN_JS__*/": "\n".join(read(os.path.join(ASSETS, name)) for name in
+                                     ("raman.js", "raman-ui.js")),
         "/*__IRANA_FIGURE_CSS__*/": asset("figure.css"),
         "/*__IRANA_REPORT_CSS__*/": read(os.path.join(ASSETS, "report.css")),
         "/*__IRANA_REPORT__*/": "\n".join((
@@ -86,11 +89,16 @@ def main():
 
     languages = [args.lang or "zh-CN"] if args.out or args.lang else ["zh-CN", "en"]
     for language in languages:
-        name = "IR-Interpretation" + ("-EN" if language == "en" else "") + ".html"
+        name = "IR-Raman-Interpretation" + ("-EN" if language == "en" else "") + ".html"
         out = args.out or os.path.join(os.path.dirname(HERE), name)
         page = html.replace('<html lang="en">', '<html lang="' + language + '">', 1)
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(page)
+        if not args.out:
+            # Preserve existing links and offline downloads without a network redirect.
+            legacy = os.path.join(os.path.dirname(HERE), name.replace("IR-Raman-", "IR-"))
+            with open(legacy, "w", encoding="utf-8") as fh:
+                fh.write(page)
         print("wrote %s (%.1f KB)" % (out, os.path.getsize(out) / 1024.0))
 
 

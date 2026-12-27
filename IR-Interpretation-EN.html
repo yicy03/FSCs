@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IR-Interpretation — Infrared &amp; Raman Spectrum Interpreter</title>
+<title>IR &amp; Raman Interpretation</title>
 <style>
   :root {
     --thu: #660874;
@@ -270,6 +270,62 @@
   #reportDialog form{border-right:0;border-bottom:1px solid var(--line)}
 }
 
+#methodPicker{display:flex;gap:14px;margin:12px auto 18px;justify-content:center}
+#methodPicker button{text-align:left;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 16px;
+  border:1px solid #d8c8df;box-shadow:0 3px 10px #48116308;background:white;color:var(--thu);padding:12px 22px;flex:1;max-width:525px}
+#methodPicker button strong{font-family:Georgia,serif;grid-row:1/3;font-size:22px}
+#methodPicker button span{font-size:15px}
+#methodPicker button small{font-size:12px;color:#5d6373;line-height:1.4;font-weight:400;margin-top:4px}
+#methodPicker.pick-method{margin:6vh auto 24px}
+#methodPicker.pick-method button{display:flex;flex-direction:column;padding:36px 16px;gap:7px;text-align:center;border-radius:15px}
+#methodPicker.pick-method strong{font-size:36px}
+#methodPicker button:hover,#methodPicker [aria-pressed=true]{border-color:var(--thu);background:#fbf5fe;box-shadow:inset 0 -3px var(--thu)}
+#methodPicker #chooseRa{color:#006761}
+#methodPicker #chooseRa:hover,#methodPicker #chooseRa[aria-pressed=true]{border-color:#007873;background:#f2fbf9;box-shadow:inset 0 -3px #007873}
+#methodIntro{text-align:center;color:#616979;font-size:14px}
+#raWorkspace{--thu:#006761;--thu-light:#509b97;--thu-mid:#005450;--thu-pale:#e8f6f4;--shadow:0 5px 18px #0367600d}
+#raWorkspace button{font-size:13px;letter-spacing:0;padding:8px 13px}
+#raWorkspace button:disabled{opacity:.5;cursor:default}
+#raWorkspace .drop{display:block;width:100%;font-weight:400;padding:20px}
+#raWorkspace .drop b{font-size:15px;display:block;margin-bottom:5px}
+#raWorkspace select{max-width:260px}
+#raWorkspace .row label{color:#475461;flex-wrap:wrap;gap:5px}
+#raWorkspace .row{gap:9px 14px}
+#raWorkspace input[type=number]{width:78px}
+#raWorkspace input[type=checkbox]{accent-color:#006761}
+#raWorkspace .ra-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+#raWorkspace h2,#raWorkspace h3{margin:0;text-transform:none;font-size:16px;letter-spacing:.15px;color:#15433f}
+#raWorkspace h3{margin-top:18px;font-size:14px}
+#raWorkspace .ra-help,#raWorkspace details,#raWorkspace .ra-meta{font-size:12.5px;color:#515f6a;margin:10px 0}
+#raWorkspace .ra-meta{padding:10px 13px;background:#f3f7f7;line-height:1.7;border-radius:8px;overflow-wrap:anywhere}
+#raWorkspace .ra-bad{font-size:13px;color:#9c3709;margin-top:8px;overflow-wrap:anywhere}
+#raWorkspace .ra-bad:empty{display:none}
+#raWorkspace summary{color:#006761;font-weight:650;cursor:pointer}
+#raWorkspace svg{width:100%;height:auto;display:block}
+#raWorkspace .ra-chart{max-width:930px;margin:10px auto}
+#raWorkspace .ra-grid{max-height:480px;overflow:auto;margin-top:10px}
+#raWorkspace table{width:100%;font-size:12.5px;border-collapse:collapse;line-height:1.55;font-variant-numeric:tabular-nums}
+#raWorkspace th{position:sticky;top:0;color:#285854;background:#eaf4f3;white-space:nowrap}
+#raWorkspace td,#raWorkspace th{padding:8px;text-align:left;border-bottom:1px solid #e4eaee}
+#raWorkspace td{min-width:65px;vertical-align:top;overflow-wrap:anywhere}
+#raWorkspace td:last-child{min-width:172px}
+#raPairs td:nth-child(5){min-width:115px;white-space:nowrap}
+#raPairs td:nth-child(6){min-width:115px}
+#raWorkspace .ra-head h2{overflow-wrap:anywhere;max-width:100%}
+#raWorkspace small{color:#566774;font-size:12px}
+#raWorkspace .ra-note{min-width:145px;width:100%;border:1px solid #c9d9dc;border-radius:6px;padding:7px;font:inherit}
+#raWorkspace .ra-link{background:transparent;padding:0;color:#006761;text-decoration:underline}
+#raWorkspace .red{color:#a83925} #raWorkspace .blue{color:#1c5f9e}
+#raWorkspace .ra-warn{color:#914214}
+#raWorkspace .ra-sep{border-top:1px solid #dce6e6;margin-top:18px;padding-top:5px}
+#raWorkspace [hidden],#irWorkspace[hidden],#raWorkspace[hidden]{display:none!important}
+@media(max-width:700px){
+  #methodPicker{gap:7px} #methodPicker button{display:flex;flex-direction:column;padding:10px 5px;text-align:center}
+  #methodPicker:not(.pick-method) small{display:none} #methodPicker.pick-method strong{font-size:26px}
+  #methodPicker button span{font-size:13px} #methodPicker.pick-method button{padding:20px 8px}
+  #raWorkspace .card{padding:12px} #raWorkspace select{max-width:190px}
+}
+
 </style>
 </head>
 <body>
@@ -279,11 +335,21 @@
     <button id="langCN" lang="zh-CN">中文</button><button id="langEN" lang="en">English</button>
   </div>
   <div class="header">
-    <h1 class="ts-name">IR-Interpretation</h1>
-    <div class="sub-title">Infrared &amp; Raman Spectrum Interpreter</div>
+    <h1 class="ts-name">IR &amp; Raman Interpretation</h1>
     <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
   </div>
 
+  <nav id="methodPicker" class="pick-method">
+    <button id="chooseIR" aria-controls="irWorkspace" aria-pressed="false">
+      <strong>IR</strong><span>Infrared spectroscopy</span><small>Functional groups, structural evidence and paired Raman</small>
+    </button>
+    <button id="chooseRa" aria-controls="raWorkspace" aria-pressed="false">
+      <strong>Raman</strong><span>Raman spectroscopy</span><small>Vibrational modes, thin films and peak shifts</small>
+    </button>
+  </nav>
+  <p id="methodIntro">Choose a method to start. Your data stay in this browser tab.</p>
+  <div id="raWorkspace" hidden></div>
+  <div id="irWorkspace" hidden>
   <div class="card">
     <div class="make-figure">
       <button id="makeFigure" disabled>Publication figure</button>
@@ -447,6 +513,7 @@
     sources: Mayo, Miller &amp; Hannah (2004) &middot; Ning (2011) &middot;
     Chukanov et al. &middot; Lin-Vien et al. (1991) &middot; Thompson (2018).<br>
     Runs entirely in your browser — no data leaves this page.
+  </div>
   </div>
 </div>
 
@@ -13652,7 +13719,7 @@ const IRCompare = (() => {
     return {diff, rows, paired, offset, moved:moved.length,
       limit:Math.max(floor,a.resolution,b.resolution,a.step,b.step)};
   }
-  return {trace, sample, compare};
+  return {trace, sample, compare, pair, difference};
 })();
 
 </script>
@@ -13671,7 +13738,11 @@ const IRCompare = (() => {
 let chinese=document.documentElement.lang==="zh-CN";
 const L=(en,cn)=>chinese?cn:en;
 const dictionary={
-  "IR-Interpretation":"红外光谱解析",
+  "IR & Raman Interpretation":"IR 和 Raman 解析工具",
+  "Infrared spectroscopy":"红外光谱解析","Raman spectroscopy":"拉曼光谱解析",
+  "Functional groups, structural evidence and paired Raman":"官能团、结构证据与配对拉曼谱",
+  "Vibrational modes, thin films and peak shifts":"振动模式、薄膜材料与峰位偏移",
+  "Choose a method to start. Your data stay in this browser tab.":"请选择解析方式。导入数据保存在当前浏览器标签页内。",
   "Infrared & Raman Spectrum Interpreter":"红外与拉曼光谱解析工具",
   "Tsinghua University, Solar Energy Conversion and Storage Lab":"清华大学 · 太阳能转换与储存实验室",
   "Spectrum input":"导入谱图","Drop an IR spectrum here":"点击选择或拖入红外谱图",
@@ -13761,7 +13832,7 @@ function localize(root,remember=false) {
 function changeLanguage(cn) {
   chinese=cn;
   document.documentElement.lang=cn?"zh-CN":"en";
-  document.title=L("IR-Interpretation — Infrared & Raman Spectrum Interpreter","红外与拉曼光谱解析 · IR-Interpretation");
+  document.title=tr("IR & Raman Interpretation");
   for (const {node,original,translated} of staticCopy) node.data=cn?translated:original;
   $("langCN").classList.toggle("ghost",!cn);
   $("langEN").classList.toggle("ghost",cn);
@@ -14619,8 +14690,8 @@ function shiftNoteCN(r) {
     $("refTable").innerHTML = html + "</tbody></table>";
   }
   localize(document.querySelector(".wrap"),true);
-  $("langCN").onclick=()=>changeLanguage(true);
-  $("langEN").onclick=()=>changeLanguage(false);
+  $("langCN").onclick=()=>{changeLanguage(true);ramanDesk.translate();};
+  $("langEN").onclick=()=>{changeLanguage(false);ramanDesk.translate();};
   changeLanguage(chinese);
 
 /*
@@ -15307,6 +15378,8 @@ const figures = (() => {
   };
   let sources=[], current=null, cfg=null, edited=null, busy=false, revision=0, theme="ocean";
   const overrides=new WeakMap();
+  let ramanView=null;
+  const pairIndices=()=>ramanView?[ramanView.a,ramanView.b]:[+$("refSample").value,+$("targetSample").value];
   const select=(key,dict,initial)=>`<select id="fg${key}">${Object.entries(dict).map(([v,t])=>
     `<option value="${v}"${initial===v?" selected":""}>${E(t)}</option>`).join("")}</select>`;
   const field=(label,control,wide=false)=>`<label class="${wide?"fg-full":""}">${label}${control}</label>`;
@@ -15331,19 +15404,20 @@ const figures = (() => {
       marks:new Map(),modeCache:new Map()};
   }
   function init(mode) {
-    const m=series.length>1, demo={file:state.ir,raw:state.rawIr,reviews,demo:true};
-    const inspected=series.findIndex(s=>s.raw===state.rawIr);
+    const pool=ramanView?.items || (series.length?series:[{file:state.ir,raw:state.rawIr,reviews,demo:true}]);
+    const m=pool.length>1;
+    const inspected=ramanView?.current ?? series.findIndex(s=>s.raw===state.rawIr);
     const active="s"+Math.max(inspected,0);
-    const pool=series.length ? series : [demo];
-    sources=pool.map((t,i)=>newSource(t,i,"s"+i,t.raw===state.rawIr ? state.result : null));
-    if (state.result.raman) sources.push(newSource({file:state.raman,raw:state.rawRam},0,"raman",state.result.raman));
-    const modes={single:L("Single IR","单谱 IR")};
+    sources=pool.map((t,i)=>newSource(t,i,"s"+i,ramanView?t.result:t.raw===state.rawIr?state.result:null));
+    if (!ramanView && state.result.raman) sources.push(newSource({file:state.raman,raw:state.rawRam},0,"raman",state.result.raman));
+    const modes={single:ramanView?L("Single Raman","单谱 Raman"):L("Single IR","单谱 IR")};
     if (m) Object.assign(modes,{overlay:L("Overlay","多谱叠加"),stack:L("Stacked","多谱层叠"),diff:L("Difference","差谱")});
-    if (state.result.raman) modes.raman=L("Raman","拉曼光谱");
-    const scale=mode==="single"?"processed":$("plotScale").value==="unit"?"unit":"processed";
+    if (!ramanView && state.result.raman) modes.raman=L("Raman","拉曼光谱");
+    const scale=ramanView?(ramanView.unit?"unit":"processed"):
+      mode!=="single" && $("plotScale").value==="unit"?"unit":"processed";
     const preset=mode==="stack" && pool.length>2?"N2":"N1";
     const [width,height]=presets[preset];
-    const hasView=m && !!viewport;
+    const hasView=ramanView?!!ramanView.view:m && !!viewport;
     const presetNames={N1:L("Nature · 1 column","Nature · 单栏")+" · 89 mm",N2:L("Nature · 2 columns","Nature · 双栏")+" · 183 mm",
       S1:L("Science · 1 column","Science · 单栏")+" · 57 mm",S2:L("Science · 2 columns","Science · 双栏")+" · 121 mm",
       S3:L("Science · 3 columns","Science · 三栏")+" · 184 mm",custom:L("Custom dimensions","自定义尺寸")};
@@ -15375,15 +15449,16 @@ const figures = (() => {
           field(L("Palette","配色"),select("Palette",{ocean:L("Journal","期刊配色"),safe:L("Colorblind-friendly","色觉友好"),ink:L("Monochrome · line styles","黑白 · 线型区分")},theme),true)+
           '<div id="fgTraces" class="fg-full"></div>',true)}
         ${group(L("Axes & range","坐标轴与范围"),
-          field(L("Wavenumber range (cm⁻¹)","波数区间 (cm⁻¹)"),select("Region",{
+          field(ramanView?L("Raman shift (cm⁻¹)","拉曼位移 (cm⁻¹)"):L("Wavenumber range (cm⁻¹)","波数区间 (cm⁻¹)"),select("Region",{
             full:L("Full range","全谱"),...(hasView?{view:L("Comparison zoom","当前对比视窗")}:{ }),
+            ...(ramanView?{"100,350":L("Chalcopyrites","黄铜矿"),"400,600":L("Silicon","硅")}:{
             "2700,3800":L("X–H stretches","X–H 伸缩"),"1500,1850":L("Double bonds","双键区"),
-            "500,1500":L("Fingerprint","指纹区"),custom:L("Custom range","自定义范围")},hasView&&mode!=="single"?"view":"full"),true)+
+            "500,1500":L("Fingerprint","指纹区")}),custom:L("Custom range","自定义范围")},hasView&&(ramanView||mode!=="single")?"view":"full"),true)+
           field(L("Low","低波数"),input("Lo","",-1e6,1e6))+field(L("High","高波数"),input("Hi","",-1e6,1e6))+
           field(L("Y min · blank = auto","Y 下限 · 留空自动"),input("MinY","",-1e10,1e10))+
           field(L("Y max · blank = auto","Y 上限 · 留空自动"),input("MaxY","",-1e10,1e10))+
           field(L("X title","横轴标题"),str("XLabel","Wavenumber (cm⁻¹)"),true)+field(L("Y title","纵轴标题"),str("YLabel"),true)+
-          check("Reverse",L("Descending X","波数降序"),true)+check("Frame",L("Box frame","外边框"),true)+
+          check("Reverse",L("Descending X","波数降序"),!ramanView)+check("Frame",L("Box frame","外边框"),true)+
           check("Ticks",L("Y tick labels","纵轴刻度"),true)+check("Grid",L("Grid","网格")),true)}
         <div id="fgMarkGroup">${group(L("Peak labels","峰标注"),
           check("Annotate",L("Show peaks","标注峰位"))+field(L("Max labels","最多标注"),input("Count",5,1,30,1))+
@@ -15403,7 +15478,7 @@ const figures = (() => {
       $f(id).setAttribute("aria-label",txt);
     edited=newSource({raw:{},file:{name:"Difference"}},0,"diff",null);
     if (m) {
-      const a=+$("refSample").value,b=+$("targetSample").value;
+      const [a,b]=pairIndices();
       edited.name=sources[b].name+" − "+sources[a].name;
       $f("DiffLabel").textContent=L("Target minus reference · ","目标谱减参照谱 · ")+edited.name;
     }
@@ -15429,6 +15504,7 @@ const figures = (() => {
     return members().filter(t=>!["stack","overlay"].includes(value("Mode")) || t.visible);
   }
   function signal(s,scale) {
+    if (s.item.ramanStandalone) return Raman.signal(s.item,scale);
     if (s.modeCache.has(scale)) return s.modeCache.get(scale);
     if (!s.result) s.result=resultFor(s.item);
     const raw=s.item.raw, r=s.result;
@@ -15460,15 +15536,19 @@ const figures = (() => {
   function dataset() {
     const scale=value("Scale"), selected=activeSources();
     if (value("Mode")==="diff") {
-      const [a,b]=["refSample","targetSample"].map(id=>sources[+$(id).value]);
+      const [a,b]=pairIndices().map(i=>sources[i]);
       if (!edited.modeCache.has(scale)) {
         const pair=[a,b].map(s=>{
+          if (ramanView) return Raman.trace(s.item,scale==="unit");
           if (!s.result) s.result=resultFor(s.item);
           return IRCompare.trace(s.result,s.item.raw.y,scale==="unit");
         });
-        edited.modeCache.set(scale,IRCompare.compare(...pair).diff);
+        const d=IRCompare.difference(...pair);
+        if (d.x.length<2 || d.gaps.size===d.x.length-1) throw Error(L("No continuous shared interval.","两张谱没有连续的共同区间。"));
+        edited.modeCache.set(scale,d);
       }
-      return [{...edited,...edited.modeCache.get(scale),unit:scale==="unit"?"Δ normalized absorbance":"Δ absorbance",peaks:[]}];
+      const unit=ramanView?(scale==="unit"?"Δ normalized intensity":"Δ intensity (a.u.)"):(scale==="unit"?"Δ normalized absorbance":"Δ absorbance");
+      return [{...edited,...edited.modeCache.get(scale),unit,peaks:[]}];
     }
     const rows=selected.map(s=>({...s,...signal(s,scale)}));
     if (new Set(rows.map(t=>t.unit)).size>1) throw Error(L("Mixed units. Choose processed absorbance or one trace.","信号单位不一致，请改用处理后吸光度或单谱。"));
@@ -15488,7 +15568,7 @@ const figures = (() => {
   function updateRegion(data) {
     const region=value("Region");
     if (region==="custom" || !data.length) return;
-    const bounds=region==="view" ? viewport : region==="full"
+    const bounds=region==="view" ? (ramanView?ramanView.view:viewport) : region==="full"
       ? [Math.min(...data.map(t=>t.x.at(-1))),Math.max(...data.map(t=>t.x[0]))] : region.split(",").map(Number);
     $f("Lo").value=bounds[0]; $f("Hi").value=bounds[1];
   }
@@ -15518,7 +15598,7 @@ const figures = (() => {
       $f("Trace").replaceChildren(...data.map(t=>new Option(t.name,t.id)));
       if (data.some(t=>t.id===old)) $f("Trace").value=old;
       if (resetAxes) {
-        $f("XLabel").value=mode==="raman"?"Raman shift (cm⁻¹)":"Wavenumber (cm⁻¹)";
+        $f("XLabel").value=ramanView||mode==="raman"?"Raman shift (cm⁻¹)":"Wavenumber (cm⁻¹)";
         $f("YLabel").value=data[0].unit;
         $f("MinY").value=$f("MaxY").value="";
       }
@@ -15583,7 +15663,7 @@ const figures = (() => {
     $f("Print").hidden=true;
     $f("Dpi").hidden=!["png","tiff"].includes(value("Format"));
     try {
-      const data=dataset(), mode=value("Mode"), scale=value("Scale"), opts=getOpts();
+      const data=dataset(), mode=value("Mode"), scale=value("Scale"), opts=ramanView?.options||getOpts();
       const diff=mode==="diff", original=scale==="original";
       for (const t of data) {
         t.name=t.name.trim();
@@ -15591,10 +15671,11 @@ const figures = (() => {
         const auto=value("MarkMode")==="auto";
         t.marks=t.peaks.filter(p=>auto?p.aboveNoise!==false:t.marks.get(p.index)?.enabled)
           .sort((a,b)=>b.prominence-a.prominence)
-          .map(p=>({index:p.index,wn:p.wavenumber,label:auto?String(Math.round(p.wavenumber)):t.marks.get(p.index).text.trim()}))
+          .map(p=>({index:p.index,wn:p.wavenumber,label:auto?
+            ramanView?(p.flat?"~":"")+p.wavenumber.toFixed(1):String(Math.round(p.wavenumber)):t.marks.get(p.index).text.trim()}))
           .filter(p=>p.label);
       }
-      const used=diff?["refSample","targetSample"].map(id=>sources[+$(id).value]):data;
+      const used=diff?pairIndices().map(i=>sources[i]):data;
       const demo=used.some(t=>t.item.demo);
       const description=[demo?"SIMULATED":"",mode,scale,
         diff?"target minus reference, shared coverage":"",
@@ -15605,7 +15686,7 @@ const figures = (() => {
         panel:value("Panel"),legend:value("Legend"),annotate:!diff && on("Annotate"),trace:value("Trace"),count:number("Count"),
         trough:data.find(s=>s.id===value("Trace"))?.trough,description};
       const result=IRFigure.render(data,cfg,L,measure);
-      current={...result,data,config:cfg,base:(demo?"demo-":"")+"IR-"+mode+"-"+cfg.width+"mm"};
+      current={...result,data,config:cfg,base:(demo?"demo-":"")+(ramanView?"Raman-":"IR-")+mode+"-"+cfg.width+"mm"};
       $f("Preview").style.setProperty("--fg-ratio",String(cfg.width/cfg.height));
       $f("Preview").innerHTML=result.svg;
       $f("Preview").firstChild.style.maxWidth=(cfg.width/cfg.height*530)+"px";
@@ -15618,8 +15699,10 @@ const figures = (() => {
       if (!original && opts.baseline) notes.push(L("Baseline correction enabled.","已开启基线校正。"));
       if (!original && opts.atr) notes.push(L("ATR correction enabled.","已开启 ATR 校正。"));
       if (cfg.annotate) notes.push(result.marks+L(" labels shown."," 个可见峰标注。"));
+      if (ramanView && cfg.annotate && data.some(t=>t.peaks.some(p=>p.flat)))
+        notes.push(L("~ indicates a flat top. Check for saturation.","~ 表示平顶峰，请检查饱和。"));
       if (demo) result.warnings.unshift(L("Simulated data for demonstration only.","当前含模拟数据，仅供演示。"));
-      if (used.some(s=>s.id!=="raman"&&!s.item.raw.y.declaredOrientation && !s.item.demo))
+      if (!ramanView && used.some(s=>s.id!=="raman"&&!s.item.raw.y.declaredOrientation && !s.item.demo))
         result.warnings.push(L("Signal type inferred. Verify the Y title and units.","信号类型由曲线推断，请核对纵轴名称和单位。"));
       if (used.some(s=>s.result.findings.some(f=>f.topic==="transmission clipping")))
         result.warnings.push(L("Transmission clipping detected. Check raw peaks.","检测到透过率截断，请核查原始峰形。"));
@@ -15631,7 +15714,7 @@ const figures = (() => {
   function exportCSV() {
     if (!current) return;
     const {config:c,data,base}=current;
-    const rows=[["curve","wavenumber_cm-1","signal","signal_unit","segment","plot_description"]];
+    const rows=[["curve",ramanView||value("Mode")==="raman"?"raman_shift_cm-1":"wavenumber_cm-1","signal","signal_unit","segment","plot_description"]];
     for (const t of data) {
       let segment=1, first=true;
       for (let i=0;i<t.x.length;i++) {
@@ -15652,7 +15735,7 @@ const figures = (() => {
     dlg.close();
     window.addEventListener("afterprint",()=>{
       print.replaceChildren(); document.body.classList.remove("print-figure");
-      if (!dlg.open && state.result) dlg.showModal();
+      if (!dlg.open && (ramanView||state.result)) dlg.showModal();
     },{once:true});
     window.print();
   }
@@ -15680,6 +15763,7 @@ const figures = (() => {
   }
   function open(compare) {
     if (!state.result) return;
+    ramanView=null;
     dlg.showModal();
     init(compare && series.length>1 ? $("plotMode").value : "single");
   }
@@ -15690,7 +15774,12 @@ const figures = (() => {
   function reportSignal(item,result,raman=false) {
     return signal({item,result,id:raman?"raman":"ir",modeCache:new Map()},"processed");
   }
-  return {open,measure,reportSignal};
+  function openRaman(view) {
+    ramanView=view;
+    dlg.showModal();
+    init(view.mode);
+  }
+  return {open,openRaman,measure,reportSignal};
 })();
 
 const reportStyle = "/* This style travels with the standalone HTML. */\n*{box-sizing:border-box}\nhtml{background:#ececf2}\nbody{margin:18px auto;max-width:210mm;padding:14mm 16mm;background:white;color:#1c2434;\n  font:10pt/1.55 Arial,\"PingFang SC\",\"Microsoft YaHei\",sans-serif;overflow-wrap:anywhere}\nheader{border-top:4px solid #66216e;padding-top:10px}\n.brand,footer{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}\n.brand{color:#66216e;font-weight:700;font-size:9pt;letter-spacing:1px}\ntime,small,.muted,figcaption,footer{font-size:8.6pt;color:#525e72;font-weight:400;letter-spacing:0}\nh1,h2,h3,p,figure{margin:0}\nh1{font-size:21pt;line-height:1.22;margin:12px 0 6px}\nh2{font-size:15pt;line-height:1.35;border-bottom:1.4px solid #b9afc5;padding:6px 0;margin-top:18px}\nh2 b{color:#66216e;margin-right:9px}\nh3{font-size:10.5pt;color:#4c285d;margin-top:15px}\np,figure{margin-top:6px}\nstrong,.blue{color:#12567c}\n.red,.warn{color:#993615}\naside{background:#f5f5fa;border-left:3px solid #6e568b;padding:7px 11px;margin:9px 0;white-space:pre-wrap}\naside.warn{border-color:#b9571e;background:#fff7ee}\n.notes{border-color:#15736e}\ntable{margin:7px 0 12px;border-collapse:collapse;width:100%;\n  font-size:9pt;line-height:1.45;font-variant-numeric:tabular-nums}\ntd,th{padding:5px 6px;vertical-align:top;text-align:left;border-bottom:1px solid #dfe3eb}\nth{color:#35354b;background:#eff0f6;border-top:1px solid #a5acba}\ntd:first-child{font-weight:600}\ntd div+div{margin-top:3px}\n.tag{color:#116760;font-weight:bold}\nsvg{display:block;max-width:100%;width:100%;height:auto}\nfigcaption{margin:4px 0 8px;text-align:center}\nfooter{border-top:1px solid #b9afc5;margin-top:22px;padding-top:8px}\n@media screen and (max-width:795px){\n  body{margin:0;padding:4vw}\n  .scroll{overflow-x:auto}\n  table{min-width:520px}\n  h1{font-size:18pt}\n}\n@page{size:A4 portrait;margin:15mm 16mm}\n@media print{\n  html,body{margin:0;max-width:none;padding:0;background:white}\n  section+article,article+article{break-before:page}\n  header,h2,h3,thead,.intro{break-after:avoid}\n  tr,figure,.finding,aside,footer{break-inside:avoid}\n  thead{display:table-header-group}\n  p{orphans:2;widows:2}\n  th,aside{print-color-adjust:exact;-webkit-print-color-adjust:exact}\n}\n";
@@ -15887,7 +15976,7 @@ function analysisReport({records, pair, comparisonError, options, tolerance, gen
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
     <title>${text(title)}</title><style>${reportStyle}</style></head><body>
-    <header><div class="brand"><span>IR-INTERPRETATION　 /　 ${scope}</span><time>${text(generated)}</time></div>
+    <header><div class="brand"><span>IR &amp; RAMAN　 /　 IR　 /　 ${scope}</span><time>${text(generated)}</time></div>
       <h1>${text(title)}</h1>${cfg.analyst?note(L("Analyst","分析人")+" · "+cfg.analyst):""}</header>
     ${records.some(r=>r.item.demo)?warning(L("Includes simulated spectra for demonstration. Do not cite them as experimental results.","含模拟示例谱图，不可作为实测结果引用。")):""}
     ${cfg.notes?`<aside class="notes">${tag(L("Analyst notes and conditions","分析备注与实验条件"))}<br>${text(cfg.notes)}</aside>`:""}
@@ -15897,7 +15986,7 @@ function analysisReport({records, pair, comparisonError, options, tolerance, gen
     ${note(L("Check processing details for each spectrum. Assignments, structural hypotheses and mechanisms need experimental verification. Confidence labels describe rule support, not probabilities.",
       "各谱的实际处理步骤见单谱记录。谱带归属、结构推断与位移机制需要实验验证。置信度表示规则支持程度。详细判据及文献保留英文原文。"))}
     ${comparison()}${records.map(spectrum).join("")}
-    <footer><b>IR-Interpretation</b><span>${L("Generated locally · Wavenumbers in cm⁻¹","本地生成 · 波数单位 cm⁻¹")}</span></footer>
+    <footer><b>IR &amp; Raman Interpretation</b><span>${L("Generated locally · Wavenumbers in cm⁻¹","本地生成 · 波数单位 cm⁻¹")}</span></footer>
     </body></html>`;
 }
 
@@ -15921,20 +16010,20 @@ const reports=(()=>{
     if (dialog.open) dialog.close();
     dialog.replaceChildren();
   }
-  function open(scope) {
-    if (!state.result) return;
+  function open(scope,ra=null) {
+    if (!ra && !state.result) return;
     reset();
-    const items=series.length?series:[{file:state.ir,raw:state.rawIr,reviews,demo:true}];
-    const current=items.findIndex(item=>item.raw===state.rawIr);
+    const items=ra?.items || (series.length?series:[{file:state.ir,raw:state.rawIr,reviews,demo:true}]);
+    const current=ra?.current ?? items.findIndex(item=>item.raw===state.rawIr);
     const multiple=items.length>1;
-    const pair=multiple?pairResult:null;
-    const scopes={single:L("Current IR only","仅当前红外谱")};
+    const pair=multiple?(ra?ra.pair:pairResult):null;
+    const scopes={single:ra?L("Current Raman only","仅当前拉曼谱"):L("Current IR only","仅当前红外谱")};
     if (multiple) scopes.pair=L("Reference and target only","仅参照谱和目标谱");
     if (multiple) scopes.all=L("Whole batch, including hidden traces","整批谱图，含隐藏曲线");
     if (!scopes[scope]) scope=multiple?"all":"single";
-    const pending=$("reviewText").value.trim()!==(reviews.get(Number($("reviewBand").value))||"");
+    const pending=ra?false:$("reviewText").value.trim()!==(reviews.get(Number($("reviewBand").value))||"");
     const now=new Date(), generated=now.toLocaleString(L("en-GB","zh-CN"),{timeZoneName:"short"});
-    const filename="IR-report-"+[now.getFullYear(),now.getMonth()+1,now.getDate()].map(v=>String(v).padStart(2,"0")).join("-");
+    const filename=(ra?"Raman":"IR")+"-report-"+[now.getFullYear(),now.getMonth()+1,now.getDate()].map(v=>String(v).padStart(2,"0")).join("-");
     dialog.innerHTML=`<header><b id="reportHeading">${tr("Analysis report")}</b>
         ${button("reportPrint",L("Print / Save PDF","打印 / 存 PDF"),true)}
         ${button("reportSave",L("Download HTML report","下载 HTML 报告"),true)}
@@ -15943,13 +16032,13 @@ const reports=(()=>{
         <label>${L("Report scope","报告范围")}<select id="repScope">${Object.entries(scopes).map(([v,s])=>
           `<option value="${v}"${scope===v?" selected":""}>${s}</option>`).join("")}</select></label>
         <p id="repSelection"></p>
-        <label>${L("Report title","报告标题")}<input type="text" id="repTitle" maxlength="140" placeholder="${L("IR analysis report","红外光谱分析报告")}"></label>
+        <label>${L("Report title","报告标题")}<input type="text" id="repTitle" maxlength="140" placeholder="${ra?L("Raman analysis report","拉曼光谱分析报告"):L("IR analysis report","红外光谱分析报告")}"></label>
         <label>${L("Analyst","分析人")}<input type="text" id="repAnalyst" maxlength="90" autocomplete="off"></label>
         <label>${L("Notes and conditions","分析备注与实验条件")}<textarea id="repNotes" rows="4" maxlength="4000" placeholder="${L("Sample preparation, temperature, instrument…","制样方法、温度、仪器参数等…")}"></textarea></label>
         <fieldset>${check("Charts",L("Include vector spectra","包含矢量谱图"),true)}
         ${check("Compact",L("Top 10 peaks and all annotated peaks","仅保留相对峰高前十及已批注峰"))}
-        ${check("Alternatives",L("Include alternative assignments","包含其他可能归属"))}
-        ${check("Regions",L("Include regional overview","包含分区概览"))}
+        ${ra?"":check("Alternatives",L("Include alternative assignments","包含其他可能归属"))}
+        ${ra?"":check("Regions",L("Include regional overview","包含分区概览"))}
         <div id="repIncludePair">${check("Compare",L("Include selected pair comparison","包含指定谱对的对比分析"),true)}</div>
         <div id="repPair">${check("ShiftsOnly",L("Only flagged shifts in pair table","配峰表仅列候选位移"))}</div></fieldset>
         ${pending?`<p class="warn">${L("A peak annotation is unsaved and excluded. Save the annotation on the main page first.","有一条峰批注尚未保存，未计入报告。如需导出，请先返回主页面保存批注。")}</p>`:""}
@@ -15961,7 +16050,7 @@ const reports=(()=>{
     const byIndex=new Map();
     function record(i) {
       if (byIndex.has(i)) return byIndex.get(i);
-      const item=items[i], result=i===current?state.result:resultFor(item);
+      const item=items[i], result=ra?item.result:i===current?state.result:resultFor(item);
       const r={index:i,item,result,raman:result.raman?{file:state.raman,raw:state.rawRam}:null};
       byIndex.set(i,r);
       return r;
@@ -15969,24 +16058,25 @@ const reports=(()=>{
     function preview() {
       const version=revision;
       const cfg={scope:value("Scope"),title:value("Title"),analyst:value("Analyst"),notes:value("Notes"),
-        charts:checked("Charts"),regions:checked("Regions"),alternatives:checked("Alternatives"),
+        charts:checked("Charts"),regions:!ra&&checked("Regions"),alternatives:!ra&&checked("Alternatives"),
         compact:checked("Compact"),shiftsOnly:checked("ShiftsOnly")};
       const compare=cfg.scope==="pair" || cfg.scope==="all" && checked("Compare");
       // A failed comparison must never silently expand a pair export to all samples.
       const indices=cfg.scope==="all"?items.map((_,i)=>i):compare?
-        [+$("refSample").value,+$("targetSample").value]:[current];
+        (ra?[ra.a,ra.b]:[+$("refSample").value,+$("targetSample").value]):[current];
       $("repIncludePair").hidden=cfg.scope!=="all" || !pair;
       $("repPair").hidden=!compare || !pair;
-      $("repSelection").textContent=indices.length+L(indices.length===1?" IR spectrum":" IR spectra"," 张红外谱")+
-        (compare && pair?L(" · Only this pair is compared. "," · 仅分析此谱对的位移。")+title(pair.a)+" → "+title(pair.b):
+      const sample=i=>(i+1)+" · "+items[i].file.name;
+      $("repSelection").textContent=indices.length+L(indices.length===1?" spectrum":" spectra"," 张谱图")+
+        (compare && pair?L(" · Only this pair is compared. "," · 仅分析此谱对的位移。")+sample(pair.a)+" → "+sample(pair.b):
         cfg.scope==="single"?" · "+items[current].file.name:L(" · No pair comparison"," · 不含谱对分析"));
       try {
         const records=indices.map(record);
-        const snapshot={records,generated,options:getOpts(),tolerance:parseFloat($("tol").value)||6,
+        const snapshot=ra?null:{records,generated,options:getOpts(),tolerance:parseFloat($("tol").value)||6,
           comparisonError:compare&&!pair?$("plotError").textContent || L("Choose a valid pair.","请选择有效谱对。"):"",
           pair:compare&&pair?{ref:record(pair.a),target:record(pair.b),data:pair,
             unit:$("plotScale").value==="unit",caution:$("pairCaution").textContent}:null};
-        const html=analysisReport(snapshot,cfg);
+        const html=ra?ra.report(records,compare,cfg,generated):analysisReport(snapshot,cfg);
         frame.onload=()=>{
           if (version!==revision || !frame.contentDocument?.querySelector("footer")) return;
           $("reportPrint").disabled=false;
@@ -16034,7 +16124,647 @@ const reports=(()=>{
   $("reportBtn").onclick=()=>open("all");
   $("reportCompare").onclick=()=>open("pair");
   $("reportSingle").onclick=()=>open("single");
-  return {reset};
+  return {reset,open};
+})();
+
+/* Positive Stokes spectra. Keep the same descending storage order as IRCompare,
+   but render Raman axes in increasing order. No IR preprocessing or IR rules. */
+const Raman=(()=>{
+  const citation="J. Álvarez-García, V. Izquierdo-Roca & A. Pérez-Rodríguez, Advanced Characterization Techniques for Thin Film Solar Cells (2011), Ch. 14, pp. 365–383.";
+  const families=()=>({pv:L("Thin-film PV · all candidates","薄膜光伏 · 全部候选"),
+    si:L("Silicon","硅薄膜"),cis:L("Chalcopyrites and alloys","黄铜矿及其合金"),te:"CdTe / Te",mo:"MoS₂",ga:"GaAs:N",
+    mol:L("Selected molecular modes","部分分子振动"),none:L("Peaks only","仅寻峰")});
+  // Numbers are examples in chapter 14, not universal fingerprints. Intervals
+  // below are alloy end members, not tolerance bands or composition fits.
+  const library=()=>[
+    ["si","cSi",520,"c-Si / μc-Si",381,L("Check a possible crystalline Si substrate.","需排除晶硅衬底贡献。")],
+    ["si","aSi",480,"a-Si",381,L("Look for a broad band. A narrow line alone is insufficient.","应为宽带，单一窄峰不足以支持非晶硅。")],
+    ["cis","ovc",153,"CuIn₃Se₅ · OVC",375,L("Look for a low-side shoulder of CuInSe₂. Unresolved shoulders may not be detected.","核对 CuInSe₂ 低频侧的有序空位相肩峰，未分辨肩峰可能漏检。")],
+    ["cis","se",173,"CuInSe₂ · A₁",375,L("Check secondary phases and alloying.","核对二次相与合金化。")],
+    ["cis","gse",183,"CuGaSe₂ · A₁",378,""],
+    ["cis","s",290,"CuInS₂ · A₁",374,""],
+    ["cis","gs",310,"CuGaS₂ · A₁",378,""],
+    ["te","teE",123,"Te · E",376,L("Check the companion near 141 cm⁻¹.","核对 141 cm⁻¹ 附近伴峰。")],
+    ["te","teA",141,"Te · A₁",376,L("Overlaps CdTe TO. Check Te E near 123.","与 CdTe TO 重叠，核对 123 附近的 Te E。")],
+    ["te","cdTO",141,"CdTe · TO",376,L("Overlaps Te A₁. Check CdTe LO near 167.","与 Te A₁ 重叠，核对 167 附近的 CdTe LO。")],
+    ["te","cdLO",167,"CdTe · LO",376,L("Check the shared line near 141 cm⁻¹.","核对 141 cm⁻¹ 附近的重叠峰。")],
+    ["mo","mo1",380,"MoS₂ · 1",376,L("Check the pair near 380 and 410.","核对 380 和 410 附近的双峰。")],
+    ["mo","mo2",410,"MoS₂ · 2",376,L("Check the pair near 380 and 410.","核对 380 和 410 附近的双峰。")],
+    ["ga","nGa",475,"GaAs:N · LVM",377,L("Requires a GaAs host and independent evidence for N.","需明确 GaAs 基体并独立核对氮元素。")]
+  ].map(([family,id,wn,name,page,caution])=>({family,id,wn,name,source:"Ch. 14.5 · p. "+page,caution}));
+  const num=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):"—";
+  const signed=v=>Number.isFinite(v)?(v>0?"+":"")+num(v):"—";
+  const unit="Raman intensity (a.u.)";
+  function parse(input,name,axis="shift",laser=null) {
+    const source=input.replace(/^\uFEFF/,""), dx=/\.(dx|jdx|jcm)$/i.test(name)||/^##XYDATA=/mi.test(source);
+    const first=source.split(/\r?\n/).slice(0,40);
+    const header=key=>(source.match(new RegExp("^##"+key+"\\s*=\\s*([^\\r\\n$]+)","im"))?.[1]||"").trim();
+    const labels=first.filter(line=>/shift|wave|intens|counts|拉曼|强度|波长|nm\b|cm[-⁻^]|%T|transmit|absorb/i.test(line) &&
+      !/^\s*[+-]?\d|laser|excitation|激发|激光/i.test(line));
+    const xunit=dx?header("XUNITS"):labels.map(s=>s.replace(/^#\s*/,"").split(/[,;\t]/)[0]).join(" ");
+    if (/absorbance|%(\s*)T\b|transmit|reflectance|infrared|透过率|吸光度/i.test(dx?[header("YUNITS"),header("YLABEL"),header("DATA TYPE")].join(" "):labels.join(" ")))
+      throw Error(L("Expected Raman intensity, not an IR signal.","请输入拉曼强度，检测到红外信号单位。"));
+    const nm=/\bnm\b|nanomet|波长|wavelength/i.test(xunit), shift=/cm\s*[-⁻^]|1\/cm|raman\s*shift|拉曼位移/i.test(xunit);
+    if ((dx && xunit && !nm && !shift) || /micro|[µμ]m|\bum\b|eV\b|THz\b|pixel/i.test(xunit) ||
+        (nm && axis!=="nm") || (shift && axis==="nm"))
+      throw Error(L("Check the axis. Choose Raman shift in cm⁻¹ or scattered wavelength in nm.","请核对输入横轴。仅支持拉曼位移 cm⁻¹ 或散射波长 nm。"));
+    if (axis==="nm" && !(Number.isFinite(laser) && laser>0)) throw Error(L("Enter the excitation wavelength in nm.","请填写激发波长（nm）。"));
+    let raw;
+    if (dx) {
+      // The shared IR reader automatically inverts a WAVELENGTH label as µm.
+      raw=parseSpectrum(source.replace(/^\s*##XUNITS\s*=.*$/im,"##XUNITS=1/CM"),name);
+      if (axis==="nm") raw.y.resolution=null;
+    } else {
+      const rows=[];
+      for (const line of source.split(/\r?\n/)) {
+        const s=line.trim().replaceAll('"',"");
+        if (!s || /^[#%]/.test(s)) continue;
+        if (!/^[+-]?(?:\d|\.\d)/.test(s) && !rows.length && !/^(?:[,;]|nan\b|inf)/i.test(s)) continue;
+        const parts=s.split(/[,;]/.test(s)?/\s*[,;]\s*/:/\s+/);
+        if (parts.length!==2 || parts.some(v=>!v || !Number.isFinite(Number(v)) || !/^[+.\deE-]+$/.test(v)))
+          throw Error(L("Use exactly two numeric columns per file. Check missing or extra values.","每个文件须为两列数字，请检查缺失值和多余列。"));
+        rows.push(parts.join(","));
+      }
+      raw=parseSpectrum(rows.join("\n"),name);
+    }
+    if (axis==="nm") raw.x=raw.x.map(v=>v>0?1e7*(1/laser-1/v):NaN);
+    if (raw.x.length<5 || raw.x.some((v,i)=>!Number.isFinite(v)||v<0||(i>0 && raw.x[i-1]<=v))||raw.y.some(v=>!Number.isFinite(v)))
+      throw Error(L("Need ≥5 distinct, nonnegative Stokes shifts with finite intensities. Check the laser and duplicates.","需要至少 5 个不重复的非负斯托克斯位移和有效强度。请核对激光波长及重复数据。"));
+    return {...raw,yUnits:raw.yUnits||"Intensity (a.u.)",axis,laser:axis==="nm"?laser:null,declared:!!(nm||shift)};
+  }
+
+  // Asymmetric least squares on a contiguous segment. Banded LDLᵀ for
+  // W + λ D₂ᵀD₂, with a second difference on the sample index. O(n) per pass.
+  function baseline(y) {
+    const n=y.length, k=1e5;
+    if(n<5) return y.map(()=>0);
+    const d=new Float64Array(n),l=new Float64Array(n),m=new Float64Array(n);
+    const z=new Float64Array(n),w=new Float64Array(n).fill(1);
+    for (let pass=0;pass<10;pass++) {
+      for (let i=0;i<n;i++) {
+        const a=(i===0||i===n-1?1:i===1||i===n-2?5:6)*k+w[i];
+        const b=(i===1||i===n-1?-2:-4)*k;
+        if(i>1) m[i]=k/d[i-2];
+        if(i) l[i]=(b-(i>1?k*l[i-1]:0))/d[i-1];
+        d[i]=a-(i?l[i]*l[i]*d[i-1]:0)-m[i]*k;
+        z[i]=w[i]*y[i]-(i?l[i]*z[i-1]:0)-(i>1?m[i]*z[i-2]:0);
+      }
+      for (let i=n-1;i>=0;i--) {
+        z[i]=z[i]/d[i]-(i+1<n?l[i+1]*z[i+1]:0)-(i+2<n?m[i+2]*z[i+2]:0);
+        w[i]=y[i]>z[i] ? .01 : .99;
+      }
+    }
+    return z;
+  }
+  function detect(x,raw,opts) {
+    const gaps=IRFigure.gapsFor(x), y=raw.slice(), segments=[];
+    let start=0;
+    for (const end of [...gaps,x.length-1]) {
+      if (opts.baseline) {
+        const base=baseline(raw.slice(start,end+1));
+        for (let j=start;j<=end;j++) y[j]-=base[j-start];
+      }
+      segments.push([start,end]);
+      start=end+1;
+    }
+    const [bottom,top]=limits(y), span=top-bottom;
+    if (!Number.isFinite(span)) throw Error(L("Invalid intensity range.","信号范围无效。"));
+    const peaks=[], min=Math.max(1e-9*Math.max(Math.abs(top),Math.abs(bottom)),span*opts.prom/100);
+    if (span<=Math.max(...limits(raw).map(Math.abs))*1e-8) return {y,gaps,peaks};
+    for (const [lo,hi] of segments) {
+      const noise=estimateNoise(y.slice(lo,hi+1)), floor=Math.max(min,4*noise);
+      for(let i=lo+1;i<hi;i++) {
+        if(y[i]<=y[i-1]) continue;
+        let end=i;
+        while(end<hi && y[end+1]===y[i]) end++;
+        if(end===hi || y[end+1]>y[i]) {i=end; continue;}
+        const index=Math.floor((i+end)/2), h=y[i];
+        // Prominence bases and half-prominence crossings never bridge gaps.
+        function base(j,dir) {
+          let low=h;
+          for(;j>=lo && j<=hi && y[j]<=h;j+=dir) low=Math.min(low,y[j]);
+          return low;
+        }
+        const prominence=h-Math.max(base(i-1,-1),base(end+1,1));
+        if(prominence>=floor && prominence>0) {
+          const half=h-prominence/2;
+          function cross(j,dir) {
+            while(j>=lo && j<=hi && y[j]>half) j+=dir;
+            if(j<lo||j>hi) return null;
+            return x[j]+(x[j-dir]-x[j])*(half-y[j])/(y[j-dir]-y[j]);
+          }
+          const left=cross(i,-1),right=cross(end,1),wn=x[index];
+          const width=left===null||right===null?null:left-right;
+          const step=Math.max(x[index-1]-wn,wn-x[index+1]);
+          const spike=width!==null && width<1.6*step;
+          peaks.push({index,wavenumber:wn,intensity:h,relative:(h-bottom)/span,prominence,width,step,
+            // Flat maxima can be visible and label-worthy while their exact
+            // position remains unsuitable for quantitative peak tracking.
+            aboveNoise:prominence>=8*noise&&!spike,spike,flat:end!==i});
+        }
+        i=end;
+      }
+    }
+    const truncated=peaks.length>150;
+    if (truncated) {peaks.sort((a,b)=>b.prominence-a.prominence);peaks.length=150;}
+    peaks.sort((a,b)=>a.index-b.index);
+    return {y,gaps,peaks,truncated};
+  }
+
+  function analyze(raw,opts) {
+    const {x}=raw, {y,gaps,peaks,truncated}=detect(x,raw.y,opts);
+    const lib=library().filter(e=>opts.family==="pv" || opts.family===e.family);
+    const resolution=Math.max(opts.resolution,raw.y.resolution||0);
+    const notes=[];
+    if (raw.axis==="nm") notes.push(L("Converted from nm, laser ","由散射波长换算，激光 ")+raw.laser+" nm");
+    if (!raw.declared) notes.push(L("Axis unit selected manually. Verify input.","横轴单位由用户选择，请核对。"));
+    if (opts.baseline) notes.push(L("AsLS baseline · index spacing","AsLS 基线 · 按采样序号")+" · λ 10⁵, p 0.01");
+    if (gaps.size) notes.push(L("Large gaps excluded","已跳过大采样缺口"));
+    if (truncated) notes.push(L("Limited to 150 most prominent peaks","仅保留突出度最高的 150 个峰"));
+    for (const p of peaks) {
+      const wn=p.wavenumber;
+      p.candidates=lib.filter(z=>Math.abs(z.wn-wn)<=opts.tol)
+        .map(z=>({...z,delta:wn-z.wn})).sort((a,b)=>Math.abs(a.delta)-Math.abs(b.delta));
+      if (opts.family==="mol") {
+        // Restrict molecular matches to groups with explicit Raman evidence.
+        const ids=new Set();
+        for (const {group:g} of lookup(wn,"raman",peaks.map(t=>t.wavenumber))) {
+          if (!(g.raman_mode||g.spectrum==="raman") || ids.has(g.id)) continue;
+          ids.add(g.id);
+          p.candidates.push({id:g.id,name:tr(g.name),source:"Mayo · Ch. 12",family:"mol"});
+        }
+      }
+      if (["pv","cis"].includes(opts.family)) {
+        for (const [low,high,id,name] of [[173,183,"cigs","Cu(In,Ga)Se₂"],[290,310,"cigss","Cu(In,Ga)S₂"]]) {
+          if (wn>=low && wn<=high) p.candidates.push({name:name+" · A₁",id,family:"cis",source:"p. 378",
+            caution:L("Within end-member interval. Composition needs calibration.","落在端元区间，定量组分需要标定。")});
+        }
+      }
+      p.quality=p.spike?L("Under-sampled or isolated spike","采样不足或孤立尖刺"):
+        p.flat?L("Flat top. Check saturation.","平顶，检查饱和"):!p.aboveNoise?L("Weak","弱峰"):
+        !Number.isFinite(p.width)?L("Width unavailable","峰宽不可用"):
+        resolution && p.width<resolution?L("Narrower than resolution","窄于分辨率"):"";
+      p.groups=p.candidates.map(c=>c.id);
+    }
+    const insights=[];
+    const has=id=>peaks.some(p=>!p.quality && p.groups.includes(id));
+    if (has("teA") || has("cdTO")) insights.push(L("141 cm⁻¹ is shared by Te A₁ and CdTe TO. Check 123 (Te) and 167 (CdTe LO).",
+      "141 cm⁻¹ 可来自 Te A₁ 或 CdTe TO，请核对 123（Te）与 167（CdTe LO）附近的峰。")+" · p. 376");
+    if (has("mo1") && has("mo2") && peaks.some(a=>!a.quality && a.groups.includes("mo1") && peaks.some(b=>b!==a&&!b.quality&&b.groups.includes("mo2"))))
+      insights.push(L("Two bands are consistent with MoS₂. Check the Mo back contact and sample depth.",
+        "双峰与 MoS₂ 相符，请结合钼背接触和取样深度复核。")+" · p. 376");
+    if (has("se")||has("s")||has("cigs")||has("cigss"))
+      insights.push(L("Ga substitution can shift A₁ between end members. In CuIn(S,Se)₂ check distinct Se-like and S-like modes before tracking.",
+        "Ga 取代可使 A₁ 在端元频率之间移动。CuIn(S,Se)₂ 需区分类 Se 与类 S 两支模式再追踪。")+" · pp. 378–379");
+    if (has("cSi")||has("aSi")) insights.push(L("Check for a crystalline Si substrate near 520 and a broad amorphous contribution near 480. Peak heights do not measure phase fractions.",
+      "核对 520 附近的晶硅衬底与 480 附近的非晶宽带。相分数不能直接用峰高计算。")+" · pp. 381–382");
+    if (peaks.some(p=>p.quality)) insights.push(L("Check weak, flat or unresolved peaks with a repeat scan. Isolated spikes may be artifacts.",
+      "请复测弱峰、平顶峰及分辨不足的窄峰，孤立尖刺可能是伪峰。"));
+    if (!peaks.length) insights.push(L("No peak passed the prominence and noise criteria. Check coverage, background and sampling.","没有通过突出度和噪声阈值的峰，请核对区间、背景和采样。"));
+    return {spectrumX:x,spectrumY:y,gaps,peaks,n_peaks:peaks.length,prepNotes:notes,insights,resolution,findings:[]};
+  }
+  function signal(item,scale="processed") {
+    const r=item.result, x=r.spectrumX;
+    let y=scale==="original"?item.raw.y:r.spectrumY;
+    if (scale==="unit") {
+      const [lo,hi]=limits(y);
+      if (!(hi>lo)) throw Error(L("Constant trace cannot be normalized.","恒定信号无法归一化。"));
+      y=y.map(v=>(v-lo)/(hi-lo));
+    }
+    return {x,y,unit:scale==="unit"?"Normalized intensity":unit,gaps:r.gaps,trough:false,
+      peaks:scale==="original"&&item.originalPeaks?item.originalPeaks:r.peaks};
+  }
+  function trace(item,normalized) {
+    const t=signal(item,normalized?"unit":"processed");
+    return {...t,resolution:item.result.resolution,step:quantile(steps(t.x),.5),
+      peaks:t.peaks.map(p=>({...p,wn:p.wavenumber,weak:!!p.quality}))};
+  }
+  function explain(r,common) {
+    const guard={
+      "uncovered":L("Outside common coverage or across a gap.","超出共同覆盖区间或位于采样缺口。"),
+      "weak":L("Low confidence or under-resolved. Repeat the scan.","信号弱、平顶或分辨不足，需复测。"),
+      "ambiguous":L("Multiple plausible matches. Narrow the window.","配对存在歧义，请缩小窗口并复核。"),
+      "check mode":L("Candidate modes conflict or overlap. Check phases and companion peaks.","候选模式冲突或重叠，先核对物相和伴峰。"),
+      "within limit":L("Below the local screening limit.","未达到局部筛查阈值。"),
+      "ref only":L("No target match. Check overlap, sensitivity and background.","目标谱未配对，先检查重叠、灵敏度与背景。"),
+      "target only":L("No reference match. Check the matching window and background.","参照谱未配对，先检查匹配窗口和背景。")
+    };
+    if(guard[r.status]) return guard[r.status];
+    if(common) return L("Similar offset across several lines. Verify the calibration standard first.","多个峰近似同步偏移，请先用标准样品核对波数校准。");
+    const red=r.delta<0, ids=r.shared;
+    const parts=[];
+    if(!ids.length) parts.push(L("Position match only. Verify the same vibration.","仅按位置配对，需核实振动模式相同。"));
+    if(ids.some(id=>["se","s","gse","gs","cigs","cigss"].includes(id)))
+      parts.push(L("Check alloy composition, local order and stress. Compare other A₁ modes and an independent composition measurement.","检查合金组分、局域有序度与应力，结合其他 A₁ 模式及独立成分测量。"));
+    else if(ids.includes("cSi")) parts.push(red?
+      L("Si softening may reflect tension, local heating or confinement. Repeat at lower power and check asymmetry.","晶硅软化可能与拉应力、局部升温或声子限域有关。降低功率复测并检查不对称展宽。"):
+      L("Check compression, temperature and the strain-free Si reference.","检查压应力、温度及无应力晶硅参考。"));
+    else parts.push(red?
+      L("Mode softening may reflect heating, tensile strain or a lower effective force constant. Repeat at lower power.","振动软化可能来自升温、拉伸应变或有效力常数降低，可降低激光功率复测。"):
+      L("Mode hardening may reflect compression, cooling or stronger restoring forces. Check geometry and composition.","振动硬化可能来自压缩、降温或回复力增大，请核对测量几何与组成。"));
+    if(r.target.width && r.ref.width && r.target.width>1.15*r.ref.width)
+      parts.push(L("Broader line. Check resolution, overlap, disorder and confinement.","伴随展宽，应排查分辨率差异、峰重叠、无序及限域。"));
+    return parts.join(" ");
+  }
+  function compare(a,b,opts) {
+    const diff=IRCompare.difference(a,b);
+    if (diff.x.length<2 || diff.gaps.size===diff.x.length-1) throw Error(L("No continuous shared interval.","两张谱没有连续的共同区间。"));
+    const rows=IRCompare.pair(a,b,opts.windowSize,opts.floor);
+    for(const r of rows) {
+      const shared=r.shared||[];
+      if (r.ref && r.target && !["ambiguous","weak"].includes(r.status) &&
+          ((r.ref.groups.length && r.target.groups.length && !shared.length) ||
+          (shared.includes("teA") && shared.includes("cdTO")) ||
+          (shared.includes("aSi") && shared.includes("nGa")))) r.status="check mode";
+      r.mode=(r.ref||r.target).candidates.filter(c=>shared.includes(c.id)).map(c=>c.name).join(" / ") || "—";
+    }
+    const moved=rows.filter(shifted), paired=rows.filter(r=>r.ref&&r.target).length;
+    const mid=moved.length?quantile(moved.map(r=>r.delta).sort((a,b)=>a-b),.5):0;
+    const similar=moved.filter(r=>Math.abs(r.delta-mid)<=Math.max(.15,r.threshold*.5));
+    const offset=similar.length>=3 && similar.length>=paired*.65 && similar[0].ref.wn-similar.at(-1).ref.wn>=100?mid:null;
+    for(const r of rows) r.note=explain(r,offset!==null&&similar.includes(r));
+    const caution=(offset!==null?L("Possible common offset ","可能整体偏移 ")+signed(offset)+" cm⁻¹. ":"")+
+      L("Δ = target − reference. No automatic alignment. Verify mode identity, laser power, temperature and calibration. Thresholds include local sampling and any specified resolution.",
+        "Δ = 目标 − 参照，未自动对齐。请核对振动模式、激光功率、温度和仪器校准。阈值考虑局部采样与已填分辨率。");
+    return {diff,rows,paired,moved:moved.length,offset,caution,windowSize:opts.windowSize,floor:opts.floor};
+  }
+  function stress(delta) {
+    if(!Number.isFinite(delta)) throw Error(L("Enter a measured shift.","请输入实测峰位差。"));
+    return -434*delta;
+  }
+  function fraction(ic,ia,gamma) {
+    if(![ic,ia,gamma].every(Number.isFinite)||ic<0||ia<0||gamma<=0||!(ic+ia>0))
+      throw Error(L("Enter nonnegative integrated areas with a positive sum and γ > 0.","积分面积须非负且总和为正，γ 须为正。"));
+    return ic/(ic+gamma*ia);
+  }
+  return {citation,families,library,parse,analyze,signal,trace,compare,stress,fraction,num,signed,unit};
+})();
+
+const ramanDesk=(()=>{
+  const desk=$("raWorkspace"), E=IRFigure.escape, R=Raman, {num,signed}=R;
+  const el=id=>$("ra"+id), val=id=>el(id).value;
+  const btn=(id,label,ghost=true)=>`<button id="ra${id}" class="${ghost?"ghost":""}">${label}</button>`;
+  const select=(id,dict,selected,caption)=>`<label>${caption}<select id="ra${id}">${Object.entries(dict).map(([k,v])=>
+    `<option value="${k}" ${selected===k?"selected":""}>${E(v)}</option>`).join("")}</select></label>`;
+  const input=(id,label,v,min,max,step="any")=>`<label>${label}<input type="number" id="ra${id}" value="${v}" min="${min}" max="${max}" step="${step}"></label>`;
+  const check=(id,label,on=false)=>`<label><input id="ra${id}" type="checkbox" ${on?"checked":""}>${label}</label>`;
+  const small=s=>`<small>${E(s)}</small>`;
+  const chartModes=()=>({single:L("Single","单谱"),overlay:L("Overlay","叠加"),stack:L("Stacked","层叠"),diff:L("Difference","差谱")});
+  const range=x=>num(x.at(-1),1)+"–"+num(x[0],1)+" cm⁻¹";
+  let items=[],current=0,a=0,b=1,pair=null,error="",view=null,ticket=0,opts,serial=0;
+  function settings() {
+    return {family:val("Family"),baseline:el("Base").checked,prom:+val("Prom"),tol:+val("Tol"),
+      resolution:+val("Resolution"),windowSize:+val("Window"),floor:+val("Floor")};
+  }
+  function setup() {
+    desk.innerHTML=`<div class="card">
+      <div class="ra-head"><h2>${L("Raman spectra","拉曼光谱")}</h2><div>
+        ${btn("Figure",tr("Publication figure"),false)} ${btn("Report",tr("Analysis report"))}</div></div>
+      <div class="row">${select("Axis",{shift:L("Raman shift (cm⁻¹)","拉曼位移 (cm⁻¹)"),nm:L("Scattered wavelength (nm)","散射波长 (nm)")},"shift",L("Next import","下次导入横轴"))}
+        <span id="raExcite" hidden>${input("Laser",L("Excitation (nm)","激发波长 (nm)"),"",1,100000)}</span>
+        ${btn("Demo",L("Si shift demo","硅峰移示例"))} ${btn("Film",L("Thin-film demo","薄膜示例"))} ${btn("Reset",tr("reset"))}</div>
+      <p class="ra-help">${L("Use separate files with two columns each. Supply positive Stokes shifts or the scattered wavelengths, and intensity. Choose axis before import.",
+        "每张谱一个文件，两列分别为非负斯托克斯位移或散射波长、拉曼强度。请在导入前选择横轴。")}</p>
+      <input id="raFiles" type="file" multiple accept=".csv,.tsv,.txt,.dat,.dx,.jdx,.jcm">
+      <button id="raDrop" class="drop"><b>${L("Choose or drop one or more Raman spectra","选择或拖入一张或多张拉曼谱")}</b>CSV · TXT · TSV · DAT · JCAMP-DX</button>
+      <div id="raError" class="ra-bad" role="alert"></div>
+      <div class="row" id="raSettings">${select("Family",R.families(),"pv",L("Reference library","参考库"))}
+        ${input("Tol",L("Match ± cm⁻¹","参考容差 ± cm⁻¹"),3,0,12)}
+        ${input("Prom",L("Prominence floor (%)","突出度下限 (%)"),1,0,100)}
+        ${input("Resolution",L("Resolution (cm⁻¹)","分辨率 (cm⁻¹)"),0,0,100)}
+        ${check("Base",L("AsLS fluorescence baseline","AsLS 荧光基线校正"))}</div>
+      <div class="ra-help">${L("0 for unknown resolution. Peak widths use local half prominence. With fluorescent backgrounds compare both baseline settings before interpreting broad bands.",
+        "分辨率未知可填 0。峰宽按局部半突出度计算。荧光背景较强时，请对照校正前后的宽带。")}</div>
+    </div>
+    <div class="card" id="raData" hidden>
+      <div class="ra-head"><h2>${L("Spectra and peak shifts","谱图与峰位偏移")}</h2><div>${btn("Add",L("Add spectra","追加谱图"))} ${btn("Remove",L("Remove current","移除当前谱"))}</div></div>
+      <div class="row">${select("Inspect",{},null,L("Inspect","当前谱"))} ${select("Mode",chartModes(),"single",L("View","视图"))}
+        ${check("Unit",L("Normalize each to 0–1","逐谱归一化 0–1"),true)}
+        ${btn("Fit",L("Full range","恢复全谱"))}</div>
+      <div id="raPairOpts" class="row">
+        ${select("A",{},null,tr("Reference"))} ${btn("Swap",L("⇄ Swap","⇄ 互换"))} ${select("B",{},null,tr("Target"))}
+        ${input("Window",L("Pair ± cm⁻¹","配对 ± cm⁻¹"),12,.01,200)}
+        ${input("Floor",L("Flag ≥ cm⁻¹","位移阈值 ≥ cm⁻¹"),1,.01,100)}
+      </div>
+      <div id="raChart" class="ra-chart"></div>
+      <div id="raLegend" class="ra-help"></div>
+      <div id="raPairBox">
+        <div id="raInfo" class="ra-meta"></div>
+        <div class="row">${check("Flagged",L("Only flagged shifts","仅候选位移"))} ${btn("SaveShifts",tr("Export shift CSV"))} ${btn("PairReport",tr("Comparison report"))}</div>
+        <div id="raPairs" class="ra-grid"></div>
+      </div>
+    </div>
+    <div class="card" id="raSample" hidden>
+      <div class="ra-head"><h2 id="raName"></h2><div>${btn("SavePeaks",tr("Export peak CSV"))} ${btn("SingleReport",tr("Sample report"))}</div></div>
+      <div class="ra-meta" id="raMeta"></div>
+      <div class="ra-help">${L("Select a position to zoom. Annotations are kept in this tab until removal or reset. Reference differences are observed minus nominal values, not evidence of a change between samples.",
+        "点击峰位放大。批注自动保存在当前标签页，移除或重置将清除。参考差值为实测减标称值，不能据此认定样品间位移。")}</div>
+      <div class="ra-grid" id="raPeaks"></div><div class="ra-help" id="raUnmatched"></div>
+    </div>
+    <div class="card">
+      <details><summary>${L("Silicon calculations · calibrated inputs only","硅薄膜计算 · 需独立标定")}</summary>
+      <h3>${L("Stress in crystalline Si","晶硅应力")} · Eq. 14.10</h3>
+      <p>${L("Use only for a validated crystal orientation and uniaxial or biaxial geometry. Supply a strain-free reference measured under identical conditions. Tension positive. Local heating of 20 K may mimic about 210 MPa. No automatic temperature correction.",
+        "仅用于方向及单轴或双轴应力模型适用的晶硅。请提供同条件下无应力参考，拉应力为正。局部升温 20 K 可造成约 210 MPa 表观偏差，未自动温度校正。")}</p>
+      <div class="row">${input("Si0",L("Reference (cm⁻¹)","无应力参考 (cm⁻¹)"),"",500,540)} ${input("Si1",L("Measured (cm⁻¹)","实测 (cm⁻¹)"),"",500,540)}
+        <output id="raStress"></output></div>
+      <h3>${L("Crystalline fraction of Si","硅晶相比例")} · Eq. 14.9</h3>
+      <p>${L("Enter independently separated, baseline-corrected integrated areas and a calibrated scattering factor. Never substitute peak heights.",
+        "输入独立分峰、扣除基线后的积分面积和已标定的散射系数。不能用峰高代替面积。")}</p>
+      <div class="row">${input("Ic","Ic · ~520","",0,1e20)} ${input("Ia","Ia · ~480","",0,1e20)} ${input("Gamma","γ","",0,1e9)}
+        <output id="raFraction"></output></div>
+      <p>${L("These manual calculations are independent of automatic assignments. Record validated results in the report notes.","独立手动计算，不计入自动归属。经核实后可填入报告备注。")}</p></details>
+      <details><summary>${L("Raman reference and method","拉曼参考与方法")}</summary>
+      <p>${L("Compare measured standards first. Frequency alone cannot identify a phase. Power, resonance, sampling depth, polarization, orientation and temperature can change the spectrum. Loss of order can broaden bands. A width change alone cannot quantify crystallinity.",
+        "请优先比较同条件标准谱。单凭峰位不能确认物相。功率、共振、采样深度、偏振、取向和温度都会影响光谱。无序可能引起展宽，仅凭峰宽变化无法定量结晶度。")}</p>
+      <p>${L("AsLS uses λ = 10⁵, asymmetry 0.01, ten iterations on sample indices in each segment. Strongly irregular grids can bias the baseline. Positions are observed sample maxima. No peak fitting or gap filling. Molecular mode references are limited to explicit Raman entries in the existing Mayo library.",
+        "AsLS 按各段采样序号拟合，λ = 10⁵，非对称参数 0.01，迭代 10 次。非均匀采样可能影响基线。峰位取实测极大点，不做分峰拟合或跨缺口补点。分子模式仅查现有 Mayo 库中的拉曼条目。")}</p>
+      ${table(["cm⁻¹",L("Mode","模式"),L("Source","来源"),L("Check","核对")],R.library().map(c=>[c.wn,E(c.name),c.source,E(c.caution)]))}</details>
+      <div class="ra-help">${R.citation}<br>${tr("Runs entirely in your browser — no data leaves this page.")}</div>
+    </div>`;
+    bind();
+  }
+  function table(heads,rows) {
+    return rows.length?`<div class="scroll"><table><thead><tr>${heads.map(h=>"<th>"+E(h)+"</th>").join("")}</tr></thead>
+    <tbody>${rows.map(row=>"<tr>"+row.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")}</tbody></table></div>`:
+      `<p class="muted">${L("No entries for this selection.","当前条件下无记录。")}</p>`;
+  }
+  function compute(item) {
+    item.result=R.analyze(item.raw,opts);
+    item.originalPeaks=opts.baseline?R.analyze(item.raw,{...opts,baseline:false}).peaks:null;
+  }
+  function newItem(file,raw,demo=false) {return {file,raw,demo,ramanStandalone:true,reviews:new Map()};}
+  function demo(film) {
+    ++ticket;
+    el("Axis").value="shift";
+    el("Laser").value="";
+    el("Excite").hidden=true;
+    el("Unit").checked=true;
+    el("Base").checked=false;
+    for (const [id,value] of Object.entries({Family:film?"pv":"si",Prom:1,Resolution:.5,Floor:1,Tol:3,Window:12})) el(id).value=value;
+    const files=[0,1].map(i=>{
+      const x=[],y=[];
+      for(let t=0;t<=1600;t++) {
+        const wn=(film?480:600)-t*(film ? .25 : .15);
+        const peak=(c,w)=>Math.exp(-.5*((wn-c)/w)**2);
+        x.push(wn);
+        y.push(30+(film?720*peak(290-3*i,3)+310*peak(380,2)+465*peak(410,2):
+          1000*peak(520.05-2.1*i,1.6+i*.65)+210*peak(480,15)));
+      }
+      return newItem({name:(film?"CuInS2-MoS2":"Si")+" · "+(i?"B":"A")},{x,y,yUnits:"a.u.",declared:true,axis:"shift"},true);
+    });
+    install(files);
+  }
+  async function load(list,append) {
+    const files=Array.from(list);
+    if(!files.length) return;
+    const version=++ticket,axis=val("Axis"),laser=+val("Laser");
+    el("Error").textContent=L("Reading…","正在读取…");
+    try {
+      const added=await Promise.all(files.map(async file=>{
+        try {return newItem(file,R.parse(await file.text(),file.name,axis,laser));}
+        catch(e){throw Error(file.name+" · "+e.message);}
+      }));
+      if(version===ticket) install(append?items.concat(added):added,append);
+    } catch(e) {if(version===ticket) el("Error").textContent=e.message;}
+  }
+  function install(next,append=false) {
+    opts=settings();
+    next.forEach(compute);
+    items=next; current=append?current:0; a=append?a:0; b=append?items.length-1:1;
+    el("Error").textContent=""; view=null;
+    el("Mode").value=items.length>1?"overlay":"single";
+    el("Flagged").checked=false;
+    reports.reset();
+    refresh();
+  }
+
+  function plot(ids,mode,normalized,bounds=null,print=false) {
+    const diff=mode==="diff",single=mode==="single",stacked=mode==="stack";
+    const colors=IRFigure.colors.ocean;
+    const data=diff?[{...pair.diff,name:"Δ",unit:normalized?"Δ normalized intensity":"Δ intensity (a.u.)",peaks:[]}]:
+      ids.map(i=>({...R.signal(items[i],normalized?"unit":"processed"),name:"S"+(i+1)}));
+    data.forEach((t,j)=>{
+      t.color=colors[j%colors.length]; t.dash=j%2?"dash":"solid"; t.id="r"+j;
+      t.marks=t.peaks.filter(p=>p.aboveNoise).sort((p,q)=>q.prominence-p.prominence)
+        .map(p=>({wn:p.wavenumber,label:(p.flat?"~":"")+num(p.wavenumber,1),index:p.index}));
+    });
+    const [lo,hi]=bounds||[Math.min(...data.map(t=>t.x.at(-1))),Math.max(...data.map(t=>t.x[0]))];
+    const config={width:print?174:215,height:stacked?Math.max(85,35*data.length):print?68:82,font:print?8.5:10,
+      lo,hi,weight:1,reverse:false,style:"custom",diff,stacked,legend:data.length>1?"top":"none",frame:true,
+      grid:false,yTicks:true,annotate:single,count:8,trace:"r0",xlabel:"Raman shift (cm⁻¹)",ylabel:data[0].unit,
+      description:chartModes()[mode]+" · "+data[0].unit};
+    return IRFigure.render(data,config,L,figures.measure,++serial).svg;
+  }
+  const name=i=>"S"+(i+1)+" · "+items[i].file.name;
+  const flag=r=>shifted(r)?`<b class="${r.status}">${tr(r.status)}</b>`:E(tr(r.status));
+  const position=(x,print)=>print||!Number.isFinite(x)?num(x):`<button class="ra-link" data-at="${x}">${num(x)}</button>`;
+  const hint=item=>[range(item.raw.x),item.raw.x.length+L(" points"," 个采样点"),item.result.n_peaks+L(" peaks"," 个峰"),
+    item.demo?L("SIMULATED","模拟数据"):"",item.result.resolution?L("Resolution ","分辨率 ")+item.result.resolution+" cm⁻¹":"",
+    ...item.result.prepNotes].filter(Boolean).join(" · ");
+  function peaks(item,print=false,compact=false) {
+    const {peaks}=item.result, notes=item.reviews;
+    const strong=new Set([...peaks].sort((p,q)=>q.relative-p.relative).slice(0,10));
+    const rows=peaks.filter(p=>!compact||strong.has(p)||notes.has(p.wavenumber)).map(p=>{
+      const candidates=p.candidates.map(c=>`<div><b>${E(c.name)}</b> ${c.wn?" · "+c.wn+" ("+signed(c.delta)+")":""}
+        ${small(c.source)}${c.caution?"<br>"+small(c.caution):""}</div>`);
+      const label=notes.get(p.wavenumber)||"";
+      return [position(p.wavenumber,print),num(p.intensity,3),num(p.relative,3),num(p.width),
+        (p.quality?`<div class="ra-warn">${E(p.quality)}</div>`:"")+(candidates.join("")||"—"),
+        print?E(label):`<input class="ra-note" data-wn="${p.wavenumber}" maxlength="400" value="${E(label)}" aria-label="${tr("Analyst annotation")} ${num(p.wavenumber)}">`];
+    });
+    return table(["cm⁻¹",L("Signal","强度"),L("Relative","相对峰高"),L("Width","峰宽"),
+      L("Candidates · nominal (Δ cm⁻¹)","候选 · 标称值（差值 cm⁻¹）"),tr("Analyst annotation")],rows);
+  }
+  function unmatched(item) {
+    const seen=new Set(item.result.peaks.map(p=>p.wavenumber));
+    const missing=[...item.reviews].filter(([wn])=>!seen.has(wn));
+    return missing.length?L("Notes at previously detected peaks · ","当前未检出峰的原批注 · ")+missing.map(([wn,v])=>num(wn)+" · "+v).join(" / "):"";
+  }
+  function summary() {
+    return name(a)+" → "+name(b)+" · "+pair.paired+L(" pairs"," 对匹配峰")+" · "+pair.moved+
+      L(" flagged shifts. "," 处候选位移。")+pair.caution;
+  }
+  function shifts(print=false,only=false) {
+    if(!pair) return "";
+    const rows=pair.rows.filter(r=>!only||shifted(r)).map(r=>[position(r.ref?.wn,print),position(r.target?.wn,print),
+      signed(r.delta),num(r.threshold),num(r.ref?.width)+" → "+num(r.target?.width),flag(r)+"<br>"+small(r.mode),E(r.note)]);
+    return table([tr("Reference"),tr("Target"),"Δ",L("Limit","阈值"),L("Width","峰宽"),L("Screen / mode","判定与模式"),
+      L("Possible mechanism and checks","可能机制与复核")],rows);
+  }
+  function draw() {
+    if(!items.length) return;
+    const mode=val("Mode"), ids=mode==="single"?[current]:mode==="diff"?[a,b]:items.map((_,i)=>i);
+    try {
+      if(mode==="diff"&&!pair) throw Error(error);
+      el("Chart").innerHTML=plot(ids,mode,el("Unit").checked,view);
+      el("Legend").textContent=(mode==="diff"?"S"+(b+1)+" − S"+(a+1)+" · ":"")+ids.map(name).join("　")+
+        (ids.some(i=>items[i].demo)?L(" · Simulated data included"," · 含模拟数据"):"")+
+        (el("Unit").checked?L(" · Normalized independently, unsuitable for quantitative intensity comparisons."," · 各谱独立归一化，不能定量比较强度。"):"");
+    } catch(e) {el("Chart").textContent=e.message;el("Legend").textContent="";}
+  }
+  function refresh() {
+    const multi=items.length>1;
+    el("Data").hidden=el("Sample").hidden=el("Report").disabled=el("Figure").disabled=!items.length;
+    el("PairOpts").hidden=el("PairBox").hidden=!multi;
+    el("Mode").disabled=!multi;
+    pair=null;error="";
+    if(!items.length) {
+      for(const id of ["Chart","Pairs","Name","Peaks","Unmatched","Meta","Legend","Info","A","B","Inspect"]) el(id).replaceChildren();
+      return;
+    }
+    for (const [id,v] of [["Inspect",current],["A",a],["B",b]]) {
+      el(id).replaceChildren(...items.map((_,i)=>new Option(name(i),i)));
+      el(id).value=v;
+    }
+    if (multi) {
+      try {
+        const unit=el("Unit").checked;
+        pair={...R.compare(R.trace(items[a],unit),R.trace(items[b],unit),opts),a,b};
+      } catch(e){error=e.message;}
+      el("Info").textContent=pair?summary()+" "+L("All positions, limits and widths in cm⁻¹.","位置、阈值和峰宽单位均为 cm⁻¹。"):error;
+      el("Pairs").innerHTML=shifts(false,el("Flagged").checked);
+      el("SaveShifts").disabled=!pair?.rows.length;
+    }
+    const item=items[current];
+    el("Name").textContent=name(current);
+    el("Meta").innerHTML=[hint(item),...item.result.insights].map(s=>E(s)).join("<br>");
+    el("Peaks").innerHTML=peaks(item);
+    el("Unmatched").textContent=unmatched(item);
+    draw();
+  }
+  function exportPeaks() {
+    const item=items[current], r=item.result;
+    const rows=[["raman_file","shift_cm-1","processed_intensity","relative_height","prominence","half_prominence_width_cm-1",
+      "candidates_and_nominal_offsets_cm-1","quality","note","baseline_asls","resolution_cm-1","excitation_nm","simulated"]];
+    for(const p of r.peaks) rows.push([item.file.name,p.wavenumber,p.intensity,p.relative,p.prominence,p.width,
+      p.candidates.map(c=>c.name+(c.wn?" "+c.wn+" ("+signed(c.delta)+")":"")+" · "+c.source).join(" / "),
+      p.quality,item.reviews.get(p.wavenumber),opts.baseline,r.resolution,item.raw.laser||"",!!item.demo]);
+    for (const [wn,v] of item.reviews) if (!r.peaks.some(p=>p.wavenumber===wn)) rows.push([item.file.name,wn,"","","","","","not detected",v,opts.baseline,r.resolution,item.raw.laser||"",!!item.demo]);
+    saveCSV("Raman-S"+(current+1)+"-peaks.csv",rows);
+  }
+  function exportShifts() {
+    if(!pair) return;
+    saveCSV("Raman-shifts.csv",[["reference","target","ref_cm-1","target_cm-1","target_minus_ref_cm-1","threshold_cm-1",
+      "ref_width_cm-1","target_width_cm-1","status","shared_candidates","interpretation","window_cm-1","minimum_cm-1","baseline_asls","caution","includes_simulation"],
+      ...pair.rows.map(r=>[name(a),name(b),r.ref?.wn,r.target?.wn,r.delta,r.threshold,r.ref?.width,r.target?.width,r.status,r.mode,r.note,
+        opts.windowSize,opts.floor,opts.baseline,pair.caution,!!(items[a].demo||items[b].demo)])]);
+  }
+  function report(records,compare,cfg,generated) {
+    const title=cfg.title||L("Raman analysis report","拉曼光谱分析报告");
+    const normalized=el("Unit").checked;
+    const caption=normalized?L("Independently normalized 0–1. Do not quantify from relative heights.","逐谱归一化 0–1，不适合定量比较。"):
+      L("Processed intensity","处理后强度");
+    function chart(indices,mode,label) {
+      if(!cfg.charts) return "";
+      try {return `<figure>${plot(indices,mode,mode!=="single"&&normalized,null,true)}<figcaption>${E(label)}</figcaption></figure>`;}
+      catch(e) {return `<aside class="warn">${E(e.message)}</aside>`;}
+    }
+    const comparison=!compare?"":!pair?`<aside class="warn">${E(error)}</aside>`:
+      `<section><h2>${tr("Comparison report")}</h2><p>${E(summary())}</p>
+      <p>${L("Window ±","匹配窗口 ±")}${opts.windowSize} cm⁻¹ · ${L("Minimum limit","位移下限")} ${opts.floor} cm⁻¹ · ${caption}</p>
+      ${chart([a,b],"overlay",tr("Overlay"))}${chart([a,b],"diff","S"+(b+1)+" − S"+(a+1)+" · "+L("Common coverage","共同区间"))}
+      <h3>${L("Peak shifts and possible mechanisms","峰位偏移与可能机制")} · cm⁻¹</h3>
+      ${cfg.shiftsOnly?small(L("Flagged shifts only","仅列候选位移")):""}${shifts(true,cfg.shiftsOnly)}</section>`;
+    return `<!doctype html><html lang="${L("en","zh-CN")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+      <title>${E(title)}</title><style>${reportStyle}</style></head><body>
+      <header><div class="brand">IR &amp; RAMAN　/　RAMAN <time>${E(generated)}</time></div><h1>${E(title)}</h1>
+      ${cfg.analyst?E(L("Analyst · ","分析人 · ")+cfg.analyst):""}</header>
+      ${records.some(r=>r.item.demo)?`<aside class="warn">${L("Includes simulated data for demonstration only.","含模拟谱，仅用于演示。")}</aside>`:""}
+      ${cfg.notes?`<aside class="notes">${E(cfg.notes)}</aside>`:""}
+      <h3>${L("Method","方法")}</h3><p>${R.families()[opts.family]} · ±${opts.tol} cm⁻¹ · ${L("Prominence","峰突出度")} ≥ ${opts.prom}% · AsLS ${opts.baseline?L("on","开"):L("off","关")}</p>
+      <p class="muted">${L("Observed maxima. Width at half prominence in cm⁻¹. Nominal offsets are not inter-sample changes. Check phase identity, laser heating, resolution and calibration before assigning causes.",
+        "报告使用实测极大值，峰宽按半突出度计算，单位 cm⁻¹。标称差值不代表样品间变化。分析原因前请核对物相、激光加热、分辨率和校准。")}</p>
+      ${comparison}
+      ${records.map(({item,index})=>`<article><h2>${E(name(index))}</h2><p>${E(hint(item))}</p>
+        ${chart([index],"single",name(index))}${item.result.insights.map(s=>"<p>"+E(s)+"</p>").join("")}
+        <h3>${L("Peaks and candidate assignments","谱峰与候选归属")}</h3>
+        ${cfg.compact?small(L("Top 10 by relative height plus annotated peaks","相对峰高前十及已批注峰")):""}
+        ${peaks(item,true,cfg.compact)}<p>${E(unmatched(item))}</p></article>`).join("")}
+      <footer>${E(opts.family==="mol"?"Mayo, Miller & Hannah (2004), Ch. 12 · "+R.citation:R.citation)}</footer></body></html>`;
+  }
+
+  function bind() {
+    let append=false;
+    el("Drop").onclick=()=>{append=false;el("Files").click();};
+    el("Add").onclick=()=>{append=true;el("Files").click();};
+    el("Files").onchange=e=>{load(e.target.files,append);e.target.value="";};
+    el("Drop").ondragover=e=>{e.preventDefault();e.currentTarget.classList.add("over");};
+    el("Drop").ondragleave=e=>e.currentTarget.classList.remove("over");
+    el("Drop").ondrop=e=>{e.preventDefault();e.currentTarget.classList.remove("over");load(e.dataTransfer.files,false);};
+    el("Axis").onchange=()=>el("Excite").hidden=val("Axis")!=="nm";
+    el("Demo").onclick=()=>demo(false);
+    el("Film").onclick=()=>demo(true);
+    el("Remove").onclick=()=>{++ticket;install(items.filter((_,i)=>i!==current));};
+    el("Reset").onclick=()=>{++ticket;setup();install([]);};
+    el("Fit").onclick=()=>{view=null;draw();};
+    el("SavePeaks").onclick=exportPeaks;
+    el("SaveShifts").onclick=exportShifts;
+    const snapshot=()=>({items,current,a,b,pair,options:opts,view,mode:val("Mode"),unit:el("Unit").checked,report});
+    el("Figure").onclick=()=>figures.openRaman(snapshot());
+    for(const [id,scope] of [["Report","all"],["PairReport","pair"],["SingleReport","single"]])
+      el(id).onclick=()=>reports.open(scope,snapshot());
+    el("Swap").onclick=()=>{[a,b]=[b,a];view=null;refresh();};
+    el("Flagged").onchange=()=>el("Pairs").innerHTML=shifts(false,el("Flagged").checked);
+    for(const id of ["A","B","Mode","Inspect","Unit","Family","Tol","Prom","Resolution","Base","Window","Floor"]) {
+      el(id).onchange=()=>{
+        const field=el(id);
+        if(field.type==="number" && (!field.value||!field.validity.valid)) field.value=field.defaultValue;
+        current=+val("Inspect");a=+val("A");b=items.length>1?+val("B"):1;
+        if(a===b) {if(id==="A") b=a?0:1;else a=b?0:1;}
+        opts=settings();
+        if(["Base","Prom","Family","Tol","Resolution"].includes(id)) items.forEach(compute);
+        view=null;refresh();
+      };
+    }
+    el("Peaks").oninput=e=>{
+      if(e.target.dataset.wn===undefined) return;
+      const notes=items[current].reviews,wn=+e.target.dataset.wn,note=e.target.value.trim();
+      if(note) notes.set(wn,note);else notes.delete(wn);
+    };
+    for(const id of ["Pairs","Peaks"]) el(id).onclick=e=>{
+      const v=e.target.dataset.at;
+      if(v===undefined) return;
+      el("Mode").value=id==="Pairs"?"overlay":"single";
+      const margin=id==="Pairs"?Math.max(20,opts.windowSize*2):25;
+      view=[Math.max(0,+v-margin),+v+margin];
+      draw();el("Chart").scrollIntoView?.({behavior:"smooth",block:"center"});
+    };
+    function calculate() {
+      for(const [id,fields,fn] of [
+        ["Stress",["Si0","Si1"],()=> "σ = −434 Δω = "+num(R.stress(+val("Si1")-val("Si0")),1)+" MPa"],
+        ["Fraction",["Ic","Ia","Gamma"],()=> "Ic / (Ic + γ Ia) = "+num(100*R.fraction(+val("Ic"),+val("Ia"),+val("Gamma")))+"%"]
+      ]) {
+        try {el(id).textContent=fields.every(k=>val(k)&&el(k).validity.valid)?fn():"";}
+        catch(e){el(id).textContent=e.message;}
+      }
+    }
+    for(const id of ["Si0","Si1","Ic","Ia","Gamma"]) el(id).oninput=calculate;
+  }
+  function choose(ra) {
+    $("methodIntro").hidden=true;
+    $("methodPicker").classList.remove("pick-method");
+    $("chooseRa").setAttribute("aria-pressed",ra);
+    $("chooseIR").setAttribute("aria-pressed",!ra);
+    $("irWorkspace").hidden=ra;
+    desk.hidden=!ra;
+    if (ra) draw();
+    else if (state.result) {
+      renderPlot();drawChart({x:state.result.spectrumX,y:state.result.spectrumY},state.result.peaks);
+    }
+  }
+  function translate() {
+    const fields=Array.from(desk.querySelectorAll("select,input[id]:not([type=file])")).map(e=>[e.id,e.value,e.checked]);
+    setup();
+    for(const [id,value,checked] of fields){$(id).value=value;$(id).checked=checked;}
+    el("Axis").onchange(); el("Si0").oninput();
+    items.forEach(compute);refresh();
+  }
+  $("chooseIR").onclick=()=>choose(false);
+  $("chooseRa").onclick=()=>choose(true);
+  setup();opts=settings();refresh();
+  return {translate};
 })();
 
 
