@@ -74,8 +74,8 @@ def check_js_syntax(code, label):
 def verify_final_html_scripts(html, label):
     """Re-extract EVERY <script> block from the final HTML artifact and syntax-check via node --check."""
     blocks = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, flags=re.IGNORECASE)
-    if len(blocks) != len(EXPECTED_MODULES) + 1:
-        raise RuntimeError(f"{label}: expected {len(EXPECTED_MODULES) + 1} <script> blocks, found {len(blocks)}")
+    if len(blocks) != len(EXPECTED_MODULES) + 2:
+        raise RuntimeError(f"{label}: expected {len(EXPECTED_MODULES) + 2} <script> blocks, found {len(blocks)}")
     for idx, blk in enumerate(blocks):
         check_js_syntax(blk, f"{label}:script[{idx}]")
 
@@ -137,6 +137,10 @@ def build_edition(template_file, out_file, english=False):
         raise RuntimeError("Uninlined CSS link found!")
     if 'src="js/' in html:
         raise RuntimeError("Uninlined JS script found!")
+
+    from runpy import run_path
+    embed = run_path(os.path.join(os.path.dirname(ROOT), "measurement-guides", "build.py"))["embed"]
+    html = embed(html, "NMR-Interpretation", "en" if english else "zh")
 
     # 4. Post-build verification of EVERY <script> block in the final generated HTML
     verify_final_html_scripts(html, out_file)

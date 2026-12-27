@@ -21,8 +21,9 @@ for tag, file in [("STYLE", "style.css"), ("LIBRARY", "library.js"), ("ENGINE", 
 # Inline the shared plate renderer, SVG/PDF fonts and high-resolution encoders.
 from runpy import run_path
 page = run_path(str(root.parent / "xps-figures" / "assemble.py"))["assemble"](page, 'zh')
+page = run_path(str(root.parent / "measurement-guides" / "build.py"))["embed"](page, "XPS-Interpretation", "zh")
 blocks = findall(r"<script>([\s\S]*?)</script>", page)
-assert len(blocks) == 3
+assert len(blocks) == 4
 run(["node", "--check"], input="\n".join(blocks), text=True, check=True)
 dest.write_text(page, encoding="utf-8")
 print(dest, dest.stat().st_size, "bytes")

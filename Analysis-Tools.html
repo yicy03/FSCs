@@ -155,6 +155,10 @@ footer .i{width:14px;height:14px}
  html[lang=en] #filters button{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.grid .links{gap:8px;position:static}
+.grid .chart{max-width:calc(100% - 253px)}
+.guide-link{font-weight:650;color:var(--accent)}
+@media(max-width:380px){.grid .chart{max-width:calc(100% - 239px)}}
 </style>
 </head>
 <body>
@@ -338,7 +342,7 @@ function render(){
  cards.innerHTML=ds.map(d=>{
   const eng=english&&d.bilingual;
   return `<article class="card" data-id="${d.id}"><h2>${d.title}</h2><p>${english?d.en:d.zh}</p>
-  <div class="links">${startLink(d,eng,true)}${d.bilingual?startLink(d,!eng,false):''}</div>
+  <div class="links">${startLink(d,eng,true)}${d.bilingual?startLink(d,!eng,false):''}<a class="alt guide-link" target="_blank" rel="noopener noreferrer" href="${base+d.file+(eng?'-EN':'')+'.html#guide'}" aria-label="${d.title} · ${tr('测试导读','Measurement guide')}">${tr('测试导读','Guide')}</a></div>
   <button type="button" class="save" data-key="${d.id}">${icon('save')}</button>${thumbs[d.id]}</article>`
  }).join('');
  cards.querySelectorAll('.save').forEach((b,i)=>setSave(b,ds[i]));

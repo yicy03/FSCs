@@ -5049,4 +5049,217 @@ $('reportBtn').onclick=openStudioReport;$('pvBtn').onclick=()=>PV.menu();
 comparePanel('PL');
 })();
 </script>
+<!-- FSCs measurement guide -->
+<script>
+(()=>{
+"use strict";
+const [tool,initial,db,css]=["PL · EL", "en", {"en": [["Measurement guide", "Back to tool", "How it works", "Sample requirements", "What it measures best", "Limits of interpretation", "How to check", "Illustration · No measured data", "Pause", "Play", "Replay", "Animation progress", "Select a method"], [["pl", "Steady-state PL", "Did sample treatment shift, broaden or quench emission?", "Continuous light creates electron–hole pairs. Some recombine radiatively, and a spectrometer records emitted intensity versus wavelength.", "Compare peak position, width, integrated intensity and low-energy shoulders. Check for band-edge changes, light-induced segregation or nonuniform emission.", "Use films, partial stacks or optically accessible cells. Match absorbed photon flux, spot, temperature and collection geometry. Subtract background and correct detector response.", "Thickness, outcoupling, reabsorption and carrier transfer all affect brightness. PL quenching alone cannot distinguish efficient extraction from nonradiative loss.", "Compare bare and contacted films under matched conditions. Combine PLQY, TRPL and device voltage measurements.", "Optical excitation", "Emission intensity", "Wavelength", "Absorber"], ["trpl", "TRPL", "How quickly does emission decay after a light pulse?", "A short pulse creates carriers. Detection times build a luminescence decay. The instrument response broadens the earliest features.", "Compare normalized decays, effective decay times over defined intervals and changes with treatment or excitation density.", "Record pulse fluence, repetition rate, detection band, background and instrument response. Allow adequate separation between successive decays.", "Trap filling, bimolecular recombination, diffusion and interfacial transfer can overlap. Two fitted decay constants do not identify two distinct trap lifetimes.", "Vary fluence, inspect the instrument response and residuals, then compare PLQY or steady-state emission.", "Pulsed excitation", "Emission decay", "Delay time", "Short pulse"], ["el", "Electroluminescence", "Does emission energy change under electrical injection?", "Forward bias injects electrons and holes from opposite contacts. Radiative recombination produces photons that can leave through the optical window.", "Compare peak position, width, low-energy emission and integrated signal at matched current density. Contrast EL with PL to probe injection-dependent changes.", "Use a contacted, optically accessible device with stable injection. Record actual current density, temperature, detector response and collection geometry.", "A relative spectrum cannot yield absolute EL efficiency or a nonradiative voltage loss. Heating and optical cavities can both modify spectral shape.", "Measure a current series while monitoring temperature. Calibrate total emitted photon flux and injected charge for absolute efficiency.", "Forward injection", "Electroluminescence", "Wavelength", "Recombination"], ["plqy", "PLQY", "What fraction of absorbed photons results in external light emission?", "An integrating sphere collects escaping light. Use the excitation photon deficit between blank and sample to estimate absorbed photons. Divide emitted photon count by absorbed photon count.", "Measure external photoluminescence quantum yield under defined excitation to compare passivation, transport layers and illumination levels.", "Provide a compatible film or solution and a matching blank. Record excitation wavelength, photon flux, sphere geometry and calibrated spectral response.", "Weak absorption magnifies subtraction errors. Reabsorption, outcoupling and parasitic absorption affect external yield, which cannot directly establish internal radiative efficiency or cell efficiency.", "Check dark spectra, blank subtraction and photon conversion. Repeat across excitation levels and compare TRPL and open-circuit voltage.", "Integrating sphere", "Excitation and emission", "Wavelength", "Sample"]]]}, ":host{all:initial;color-scheme:light}\n*{box-sizing:border-box}\ndialog{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;background:#f7f6fa;color:#22233c;font:15px/1.65 system-ui,-apple-system,\"PingFang SC\",sans-serif;text-align:left;letter-spacing:normal}\ndialog::backdrop{background:#f7f6fa}\nmain,header>div{width:min(1110px,92%);margin:auto}\nheader{background:white;border-top:4px solid #661573;border-bottom:1px solid #e6e1eb}\nheader>div,nav,.bar,footer{display:flex;align-items:center;gap:9px}\nheader>div{min-height:71px;justify-content:space-between;gap:18px}\nb{color:#581960;font-size:19px}\nsmall{color:#74597a;display:block;font:14px/1.4 Georgia,serif}\nbutton{font:inherit;line-height:1.45;font-weight:600;font-size:14px;border:1px solid #ddd8e6;border-radius:9px;background:white;padding:8px 14px;color:#504460;cursor:pointer}\nbutton:hover{border-color:#8c4fa1;background:#f8efff}\nbutton:focus-visible,input:focus-visible{outline:3px solid #ad7cce;outline-offset:3px}\nbutton[aria-pressed=true]{background:#651771;border-color:#651771;color:white}\n#back{flex:none;color:#62156e}\nnav{flex-wrap:wrap;margin:25px 0 16px}\nh1{font-size:clamp(23px,2.2vw,32px);line-height:1.32;margin:0 0 21px;letter-spacing:-.02em;text-wrap:balance}\n.grid,.pair{display:grid;grid-template-columns:1.13fr 1fr;gap:18px}\n.grid{align-items:stretch}\nfigure{margin:0;background:#17233d;color:#fff;border-radius:17px;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;padding:15px 16px 12px}\nsvg{width:100%;display:block}\n.bar{padding-top:11px;border-top:1px solid #34425f}\n.bar button{color:white;background:#293855;border:0;padding:6px 10px;font-size:13px}\n.bar button:hover{background:#425473}\ninput{min-width:26px;flex:1;width:0;accent-color:#70e2d1;cursor:pointer}\nfigcaption{color:#c7d2e6;font-size:12px;margin-top:7px;text-align:center}\narticle,footer{padding:19px 23px;background:white;border:1px solid #e7e2ed;border-radius:16px}\narticle{display:flex;flex-direction:column;justify-content:center}\nh2{font-size:17px;margin:0 0 4px;color:#651771;line-height:1.5}\np{margin:0}\np+h2{border-top:1px solid #ece8ef;margin-top:17px;padding-top:16px}\n.pair{margin:18px 0;grid-template-columns:1fr 1fr}\n.pair article{justify-content:flex-start}\n.best{background:#eaf8f5;border-color:#cce8e1}\n.best h2{color:#056c60}\n.limit{background:#fff6e8;border-color:#f2dfbe}\n.limit h2{color:#915006}\nfooter{margin-bottom:34px;gap:19px;padding:15px 23px}\nfooter h2{margin:0;flex:none}\n@media(max-width:820px){\n.grid,.pair{grid-template-columns:1fr;gap:12px}\n.pair{margin:12px 0}\nheader>div{padding:10px 0;gap:8px}\nsmall{font-size:12px}\nb{font-size:16px}\nbutton{font-size:13px;padding:7px 10px}\nnav{gap:6px;margin:17px 0}\narticle,footer{padding:15px}\nfooter{display:block}\nfigure{padding:12px 8px}\n}\n@media(max-width:515px){\nsvg{max-height:465px}\nheader{position:sticky;top:0;z-index:1}\nheader b{font-size:15px}\nfigure{padding:12px 4px}\n.bar{margin:0 8px}\nheader small{max-width:225px}\nheader>div{width:94%}\n}\n"];
+// All coordinates are schematic. Drive every motion from the same SVG clock.
+function scene(row){
+  const [id,,,,,,,,source,signal,axis,note]=row;
+  const mint='#64e4d2', gold='#ffc676', violet='#c7afff', pale='#b2c3db';
+  const line=(d,c=pale,w=2,more='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${more}/>`;
+  const box=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/>`;
+  const label=(x,y,s,c=pale,n=14)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${n}">${s}</text>`;
+  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const move=(d,c=gold,time=1.5,r=4)=>`<circle r="${r}" fill="${c}"><animateMotion path="${d}" dur="${time}s" repeatCount="indefinite"/></circle>`;
+  const ray=(d,c=gold)=>line(d,c,1.7,'opacity=".57"')+move(d,c);
+  const trace=(d,c=mint)=>line(d,c,3,'opacity=".55"')+
+    `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" pathLength="1" stroke-dasharray="1 1"><animate attributeName="stroke-dashoffset" values="1;0" dur="6s" repeatCount="indefinite"/></path>`+move(d,c,6,5);
+  const pulse=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4" stroke="${c}" fill="none" stroke-width="2"><animate attributeName="r" values="4;29" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.5s" repeatCount="indefinite"/></circle>`;
+  const wave=(x,y,n,period,a,decay=0)=>Array.from({length:n+1},(_,i)=>`${i?'L':'M'}${x+i} ${(y+Math.sin(i*6.283/period)*a*Math.exp(-i*decay)).toFixed(1)}`).join('');
+  const peaks=(list)=>'M301 183 '+list.map(([x,h,w])=>`L${x-w} 183 C${x-3} 183 ${x-w*.48} ${183-h} ${x} ${183-h} S${x+3} 183 ${x+w} 183`).join(' ')+' L524 183';
+  const film=box(48,145,174,13,'#647597')+box(48,133,174,10,mint);
+  let art='', plot='';
+  if(['jv','jvt','eqe','eqet','joint','jointt'].includes(id)){
+    const dual=['jvt','eqet','jointt'].includes(id);
+    const check=id.startsWith('joint');
+    const wires=line('M69 96 H35 V169 H235 V141 H205',pale);
+    art=wires+box(60,93,150,8,'#98adcd')+box(60,103,150,dual?14:32,'#288980')+
+        (dual?box(60,118,150,3,gold)+box(60,122,150,13,'#7461b1'):'')+box(60,137,150,9,'#98adcd')+
+        move('M69 96 H35 V169 H235 V141 H205',mint,3)+dot(135,169,19,'#354765')+label(135,174,check?'Jsc':'A','#fff',15);
+    for(const x of [90,135,180]) art+=ray(`M${x-24} 48 L${x} ${dual&&x>100?130:109}`,x===90?gold:id.startsWith('eqe')?violet:gold);
+    if(id.startsWith('jv')){
+      plot=trace(dual?'M301 63 C430 63 458 68 476 91 S497 151 520 190':'M301 63 C440 63 465 65 487 96 Q504 120 520 190');
+      art+=label(196,185,'V →',gold);
+    }else if(check){
+      plot=line('M300 81 H524',pale,2,'stroke-dasharray="5 5"')+label(498,check&&dual?56:74,'Jsc')+
+        trace(dual?'M301 189 C355 189 360 68 442 68 H524':'M301 189 C367 189 394 84 495 84 H524');
+      if(dual)plot+=trace('M301 189 H363 C437 189 454 85 524 85',gold);
+    }else{
+      plot=trace(dual?'M301 186 C322 70 346 60 368 63 S405 73 426 185 H524':'M301 186 C325 73 333 63 367 61 S449 60 462 66 S479 178 524 186');
+      if(dual)plot+=trace('M301 189 H363 C410 182 410 75 448 75 S490 86 501 154 L524 186',gold);
+    }
+    if(dual&&!id.startsWith('jv')){
+      const en=dialog.lang==='en';
+      plot+=label(check?414:352,52,en?'Top':'\u9876\u7ed3',mint,13)+label(475,131,en?'Bottom':'\u5e95\u7ed3',gold,13);
+    }
+  }else if(['xrd','gix','edxrd'].includes(id)){
+    const y=id==='gix'?120:56;
+    art=film+line('M48 164 H222 M48 177 H222','#7183a4',3)+ray(`M23 ${y} L132 132`)+ray('M132 132 L228 56',mint)+box(215,43,34,10,mint);
+    if(id==='edxrd')art+=ray('M22 66 L126 132',violet)+ray('M22 76 L120 132',mint);
+    if(id==='xrd')art+=line('M23 70 L132 146 L228 70',violet,1.5)+label(136,75,'2d sin θ = nλ');
+    plot=trace(peaks(id==='gix'?[[355,84,16],[436,116,13],[503,41,10]]:[[339,47,12],[393,124,12],[451,65,15],[497,34,11]]));
+  }else if(['gi','az'].includes(id)){
+    art=box(30,43,210,150,'#243755');
+    for(const r of [42,76,96])art+=line(`M${135-r} 175 a${r} ${r} 0 0 1 ${r*2} 0`,r===76?mint:'#627ca2',r===76?6:3);
+    art+=line('M86 117 Q134 80 184 117',gold,6)+dot(135,175,8,'#101c36');
+    if(id==='gi')art+='<path d="M135 175 L174 71 L218 93 Z" fill="#ffd69b" opacity=".19"/>'+ray('M135 175 L198 85',gold);
+    else art+=move('M59 175 A76 76 0 0 1 211 175',gold,3,7);
+    plot=trace(id==='az'?'M301 177 C369 176 370 61 412 61 S465 177 524 177':peaks([[360,42,16],[423,124,15],[482,68,14]]));
+  }else if(['pl','trpl','el','plqy'].includes(id)){
+    const sphere=id==='plqy';
+    art=sphere?line('M62 119 a73 73 0 1 0 146 0 a73 73 0 1 0 -146 0',pale,5)+box(110,121,50,9,mint):film;
+    if(id==='el')art+=ray('M40 110 H135',mint)+ray('M230 110 H135',violet)+label(39,95,'e⁻',mint)+label(231,95,'h⁺',violet);
+    else art+=ray('M24 56 L135 118',violet);
+    if(id==='trpl')art+=line('M24 86 H43 V47 H49 V86 H76',violet);
+    art+=pulse(135,117,gold)+ray(sphere?'M135 117 L164 54 L64 130 L160 187 L207 106':'M135 117 Q145 101 157 105 T179 92 T200 80 T221 65');
+    plot=trace(id==='trpl'?'M301 182 L307 52 C318 147 363 178 524 184':peaks(sphere?[[337,128,11],[448,72,55]]:[[416,125,89]]),gold);
+  }else if(['survey','core'].includes(id)){
+    art=film+ray('M25 49 L120 131',violet)+label(83,56,'hν',violet)+ray('M120 131 L190 63',mint)+label(174,111,'e⁻',mint,18)+line('M177 51 L205 80 M185 43 L213 72',pale,6)+pulse(120,132,mint);
+    plot=trace(peaks(id==='core'?[[374,79,30],[448,129,34]]:[[330,45,7],[356,90,12],[398,36,16],[422,20,8],[460,125,12],[505,54,9]]));
+  }else if(['ir','raman'].includes(id)){
+    const ir=id==='ir';
+    art=ray(wave(14,120,88,22,9),gold)+line('M110 120 H171',pale,5)+dot(110,120,16,mint)+
+      `<circle cy="120" r="19" fill="${violet}"><animate attributeName="cx" values="158;181;158" dur=".75s" repeatCount="indefinite"/></circle>`+
+      (ir?ray(wave(196,120,62,22,4)): `<g transform="rotate(-48 165 114)">${ray(wave(187,114,86,31,10),mint)}</g>`);
+    plot=trace(peaks(ir?[[351,55,37],[435,118,17],[462,58,9],[492,75,14]]:[[344,54,10],[397,121,11],[437,73,9],[477,41,10]]));
+  }else if(id==='nmr2'){
+    art=line('M30 166 H51 V70 H60 V166 H114 V70 H123 V166 H152')+trace(wave(152,137,94,17,35,.024),gold)+label(88,106,'t₁')+label(201,85,'t₂');
+    plot=line('M317 62 L514 182',pale,1,'stroke-dasharray="5 5"')+label(318,54,'F₁');
+    for(const [x,y] of [[349,82],[467,154],[349,154],[467,82]])plot+=dot(x,y,7,mint)+pulse(x,y,mint);
+  }else if(id==='qnmr'){
+    art=box(47,62,52,122,'#584865')+box(144,62,69,122,'#285762')+trace('M25 180 H50 Q66 180 73 102 Q80 180 99 180 H145 Q171 180 178 66 Q185 180 213 180 H246')+label(73,86,'A',gold)+label(179,54,'B',mint);
+    plot=trace(peaks([[357,75,23],[456,114,31]]))+trace('M301 165 H336 C359 165 355 125 377 125 H426 C457 125 452 62 487 62 H524',gold);
+  }else{
+    art=line('M20 167 H38 V64 H47 V167 H67',gold,3)+trace(wave(67,119,179,23,64,.018))+label(196,78,'FID');
+    plot=trace(peaks([[342,68,8],[363,35,7],[418,125,9],[436,85,8],[491,54,12]]));
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 240" role="img" aria-label="${source} · ${signal}" stroke-linejoin="round" stroke-linecap="round">
+    ${label(135,26,source,'#fff',15)}${art}${label(135,220,note)}
+    <g id="profile">${label(411,26,signal,'#fff',15)}
+    ${line('M302 78 H525 M302 116 H525 M302 154 H525','#32425c',1)}
+    ${line('M300 46 V190 H528',pale,1.5)}${plot}
+    ${label(411,220,axis)}</g></svg>`;
+}
+
+const host=document.createElement('div');
+host.id='fscs-guide-root';
+document.body.append(host);
+const root=host.attachShadow({mode:'open'});
+root.innerHTML=`<style>${css}</style><dialog aria-labelledby="name">
+<header><div><div><b id="name"></b><small>Tsinghua University, Solar Energy Conversion and Storage Lab</small></div>
+<button id="back" autofocus></button></div></header>
+<main><nav></nav><h1 aria-live="polite"></h1><div class="grid">
+<figure><div id="drawing"></div><div class="bar"><button id="toggle"></button>
+<input type="range" value="0" min="0" max="600" step="1"><button id="replay"></button></div><figcaption></figcaption></figure>
+<article><h2></h2><p></p><h2></h2><p></p></article></div>
+<div class="pair"><article class="best"><h2></h2><p></p></article>
+<article class="limit"><h2></h2><p></p></article></div>
+<footer><h2></h2><p></p></footer></main></dialog>`;
+const get=s=>root.querySelector(s), dialog=get('dialog'), slider=get('input'), toggle=get('#toggle');
+const narrow=matchMedia('(max-width: 515px)');
+function arrange(){
+  if(!svg)return;
+  svg.setAttribute('viewBox',narrow.matches?'-18 0 306 478':'0 0 550 240');
+  get('#profile').setAttribute('transform',narrow.matches?'translate(-276 238)':'translate(0 0)');
+}
+narrow.addEventListener?.('change',arrange);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let labels, rows, selected=0, svg, playing, frame;
+const launchers=[];
+function addLauncher(parent,after){
+  if(!parent)return;
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='fscs-guide';
+  b.setAttribute('aria-haspopup','dialog');
+  b.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;cursor:pointer;width:auto;min-height:33px;height:auto;padding:6px 11px;color:#661773;background:#f8f1fc;border:1px solid #dbc5e6;border-radius:8px;font:600 13px/1.45 system-ui,sans-serif';
+  if(after){
+    b.style.margin='7px auto';
+    parent.after(b);
+  }else parent.prepend(b);
+  b.addEventListener('click',openGuide);
+  launchers.push(b);
+}
+addLauncher(document.querySelector('.header-actions,header .actions,.language-bar'));
+addLauncher(document.querySelector('.welcome #startTitle'),true);
+
+function localize(){
+  const language=document.documentElement.lang.startsWith('en')?'en':'zh';
+  [labels,rows]=db[language]||db[initial];
+  dialog.lang=db[language]?language:initial;
+  launchers.forEach(b=>b.textContent='▷  '+labels[0]);
+  get('#name').textContent=tool+' · '+labels[0];
+  get('#back').textContent='← '+labels[1];
+  get('nav').setAttribute('aria-label',labels[12]);
+  get('nav').replaceChildren(...rows.map((row,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=row[1];
+    btn.onclick=()=>render(i);
+    return btn;
+  }));
+  root.querySelectorAll('h2').forEach((h,i)=>h.textContent=labels[i+2]);
+  get('figcaption').textContent=labels[7];
+  get('#replay').textContent='↻ '+labels[10];
+  slider.setAttribute('aria-label',labels[11]);
+  if(dialog.open)render(selected);
+}
+function update(){
+  slider.value=Math.floor(svg.getCurrentTime()*100)%600;
+  frame=requestAnimationFrame(update);
+}
+function play(value){
+  playing=value;
+  cancelAnimationFrame(frame);
+  toggle.textContent=value?'Ⅱ '+labels[8]:'▷ '+labels[9];
+  if(value&&dialog.open&&!document.hidden){
+    svg.unpauseAnimations();
+    update();
+  }else svg?.pauseAnimations();
+}
+function render(index){
+  selected=index;
+  const row=rows[index];
+  root.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  get('h1').textContent=row[2];
+  root.querySelectorAll('p').forEach((p,i)=>p.textContent=row[[3,5,4,6,7][i]]);
+  get('#drawing').innerHTML=scene(row);
+  svg=get('svg');
+  arrange();
+  svg.setCurrentTime(0);
+  slider.value=0;
+  play(playing??!reduce.matches);
+}
+function openGuide(){
+  if(dialog.open)return;
+  if(reduce.matches)playing=false;
+  dialog.showModal();
+  dialog.scrollTop=0;
+  render(selected);
+}
+toggle.onclick=()=>play(!playing);
+slider.oninput=()=>{play(false);svg.setCurrentTime(Number(slider.value)/100)};
+get('#replay').onclick=()=>{svg.setCurrentTime(0);play(true)};
+get('#back').onclick=()=>dialog.close();
+dialog.addEventListener('keydown',e=>e.stopPropagation());
+dialog.onclose=()=>{
+  if(dialog.open)return;
+  cancelAnimationFrame(frame);
+  svg?.pauseAnimations();
+  if(location.hash==='#guide'){
+    try{history.replaceState(history.state,'',location.href.split('#')[0])}
+    catch{location.hash=''}
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(dialog.open)play(playing)});
+reduce.addEventListener?.('change',()=>{if(reduce.matches&&dialog.open)play(false)});
+localize();
+if(Object.keys(db).length>1)new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+window.addEventListener('hashchange',()=>{if(location.hash==='#guide')openGuide()});
+if(location.hash==='#guide')openGuide();
+
+})();
+</script>
+<!-- /FSCs measurement guide -->
 </body></html>

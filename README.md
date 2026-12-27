@@ -8,6 +8,10 @@ Solar cells
 
 Search by technique, tool or parameter and bookmark frequently used tools in your browser.
 
+9 套工具均可通过「测试导读」查看原理动画、样品要求、适用问题和解读边界。可在工具网址末尾加 `#guide` 直达，例如 [PL 与 EL 测试导读](https://yicy03.github.io/FSCs/PL-EL-Interpretation.html#guide)。
+
+All nine tools include an animated measurement guide with sample requirements, strengths and limitations. Append `#guide` to any tool URL to open its guide directly, as in the [PL and EL guide](https://yicy03.github.io/FSCs/PL-EL-Interpretation-EN.html#guide). [Guide sources and build instructions](measurement-guides/README.md).
+
 ## Interactive tools
 
 | Tool | What it does |

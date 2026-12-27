@@ -91,7 +91,10 @@ def main():
     for language in languages:
         name = "IR-Raman-Interpretation" + ("-EN" if language == "en" else "") + ".html"
         out = args.out or os.path.join(os.path.dirname(HERE), name)
+        from runpy import run_path
+        embed = run_path(os.path.join(os.path.dirname(HERE), "measurement-guides", "build.py"))["embed"]
         page = html.replace('<html lang="en">', '<html lang="' + language + '">', 1)
+        page = embed(page, "IR-Raman-Interpretation", "en" if language == "en" else "zh")
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(page)
         if not args.out:
