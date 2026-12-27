@@ -8,7 +8,8 @@ Solar cells
 |---|---|
 | [Electrochemistry Virtual Lab — English](https://yicy03.github.io/FSCs/electrochemistry/index-EN.html) | Fabricate and test lithium-ion batteries, aqueous zinc batteries, supercapacitors and PEM fuel cells. Compare curves and export reports. See the [guide and files](electrochemistry/). |
 | [电化学虚拟实验室 — 中文版](https://yicy03.github.io/FSCs/electrochemistry/index.html) | 锂离子电池、水系锌电池、超级电容器和燃料电池的制备与测试，支持曲线对比与实验报告导出。见[使用说明及文件](electrochemistry/)。 |
-| [EQE 解析台 — 中文版](EQE-Interpretation.html) | 离线绘制太阳能电池 EQE 曲线，计算 AM1.5G 积分电流，核对 J–V 实测值，分析带边和差谱。支持 SVG、PDF、PNG 和 TIFF 导出。见[使用说明](EQE-Interpretation.README.md)和[数据模板](DEMO_EQE_template.csv)。 |
+| [EQE Studio — English](https://yicy03.github.io/FSCs/EQE-Interpretation-EN.html) | Analyze single-junction and two-terminal tandem cells, compare individual subcells against a reference, and export publication figures. [Offline file](EQE-Interpretation-EN.html) · [Guide and templates](EQE-Interpretation-EN.README.md) |
+| [EQE 解析台 — 中文版](https://yicy03.github.io/FSCs/EQE-Interpretation.html) | 单结与两端叠层电池 EQE 分析，支持电流匹配、单结与顶底电池对照、带边和差谱分析及投稿图导出。[离线文件](EQE-Interpretation.html) · [使用说明与模板](EQE-Interpretation.README.md) |
 | [IR Interpretation — English](IR-Interpretation-EN.html) | Offline IR and Raman analysis, multi-spectrum comparison, peak-shift interpretation and publication figures in SVG, PDF, TIFF and PNG. See the [guide](IR-Interpretation-EN.README.md). |
 | [红外光谱解析 — 中文版](IR-Interpretation.html) | 离线红外与拉曼谱解析、多谱对比、位移分析与期刊作图。支持矢量图和高分辨率位图。见[使用说明](IR-Interpretation.README.md)。 |
 | [XPS Interpretation — English](XPS-Interpretation-EN.html) | Offline XPS workbench for peak attribution, constrained fitting, spectrum comparison, evidence-graded reports and [publication figures](xps-figures/README.md) in PDF, SVG, PNG and TIFF. See [methods, limits and validation](XPS-Interpretation-EN.README.md). |
