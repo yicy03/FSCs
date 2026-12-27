@@ -2,6 +2,12 @@
 
 Solar cells
 
+**[数据解析工具导航](https://yicy03.github.io/FSCs/Analysis-Tools.html?lang=zh) · [Analysis tools](https://yicy03.github.io/FSCs/Analysis-Tools.html?lang=en)**
+
+按测试方法、工具名称或参数搜索，收藏常用的光伏性能、结构表征和光谱分析工具。
+
+Search by technique, tool or parameter and bookmark frequently used tools in your browser.
+
 ## Interactive tools
 
 | Tool | What it does |
