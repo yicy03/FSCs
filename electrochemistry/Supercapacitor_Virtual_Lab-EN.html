@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#590965"><title>Supercapacitor Virtual Lab | Tsinghua University, Solar Energy Conversion and Storage Lab</title>
+<!-- Interface adapted from https://github.com/yicy03/FSCs/blob/main/perovskite_solar_cell_virtual_lab.html
+MIT License
+
+Copyright (c) 2026 yicy03
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>*{box-sizing:border-box}
+:root{--p:#660874;--ink:#182136;--mut:#546379;--line:#e1e5ed;--tint:#f8f3fb;--green:#04775f;--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:#f7f5f9;color:var(--ink);font:14px/1.58 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,h4,p{margin:0}h1{font-size:18px}h2{font-size:22px;line-height:1.45}h3{font-size:16px;display:flex;align-items:center;gap:8px;line-height:1.5}h4{font-size:14px}h3 svg{color:var(--p)}p,.mut{color:var(--mut)}small{font-size:12px}strong,b{font-weight:650}a{color:var(--p)}button,select,input,textarea{font:inherit;color:inherit;accent-color:var(--p)}button,select,textarea,input[type=number]{border-radius:9px;border:1px solid var(--line);background:white;padding:8px 13px;font-size:13px;font-weight:550}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.16s;line-height:1.5;white-space:nowrap}
+button:enabled:hover{filter:brightness(.96);border-color:#b789c5}button:active:enabled{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #c283ee;outline-offset:2px}
+svg{display:block;flex:none;max-width:100%}.flex,.spread,.row,.tools,.brand,.steps,.nav{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.row{flex-wrap:wrap}.gap{gap:6px}.wrap,main{width:min(100% - 48px,1232px);margin:auto}
+header{background:linear-gradient(100deg,#3b0644,#690978 52%,#4a0e5c);color:white;box-shadow:0 2px 7px #31104722;position:sticky;top:0;z-index:4}
+.bar{min-height:72px;padding-block:11px}.logo{display:grid;place-items:center;width:41px;height:41px;border-radius:12px;background:linear-gradient(140deg,#ffc935,#ff8216 46%,#ec3847);box-shadow:inset 0 1px 2px #fff7}
+.status{font-size:11.5px;color:#edcef3;display:flex;gap:10px;align-items:center}.status span{color:#88f5c7;display:flex;align-items:center;gap:6px}.status span:before,.dot:before{content:"";display:inline-block;width:6px;height:6px;border-radius:10px;background:currentColor}
+.tools{gap:8px}.tools button,.switch{background:#27143580;border-color:#ffffff3d;color:#fbf6ff;padding:7px 11px;font-size:12.5px}.switch{background:#ffffff12;padding:3px 8px;font-size:11.5px;border-radius:6px}
+.tools .book{background:#8833be}.tools .reset{color:#ffdce6;background:#79174499;border-color:#e9789f70}.tools .free{background:#087a67}
+.rail{background:#300637ed;border-top:1px solid #914e9438}.steps{padding:11px 1px;gap:9px;overflow:auto;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}.steps button{flex:1;padding:7px 9px;gap:8px;background:#ffffff0f;border-color:#ffffff19;color:#efe5f2;border-radius:8px;font-size:13px}.steps button:disabled{opacity:1;color:#c2aecb}
+.steps i,.num{font:600 11px var(--mono);display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffffff21;color:inherit;flex:none}.steps .on{background:#8a1e98;border-color:#d996ed;box-shadow:0 0 0 2px #d990eb22;color:white}.steps .on i{background:white;color:var(--p)}.steps .done{background:#085a51;color:#c6ffec;border-color:#138272}
+main{flex:1;margin:20px auto 30px}.card{border:1px solid var(--line);background:white;box-shadow:0 2px 4px #26204d04,0 1px 2px #26204d05;border-radius:16px;padding:21px;min-width:0}
+.intro{margin-bottom:18px;padding:18px 23px}.intro p{font-size:13px;margin-top:3px}.badges{display:flex;gap:8px;margin-bottom:6px;align-items:center;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:5px;color:var(--mut);background:#f1f4f8;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:550}.pill.purple,.soft{color:var(--p);background:#f5eafa;border-color:#eddbf3}.pill.ok,.good{background:#e4f8f0;color:var(--green)}.dot:before{margin-right:2px}
+.primary,.primary:enabled:hover{background:var(--p);color:white;border-color:var(--p)}.primary:enabled:hover{background:#80128f}.secondary{background:#f1f4f8;border-color:transparent}.nav button{font-size:14px;padding:10px 16px}.primary:disabled{opacity:.47}.full{width:100%;padding:11px;font-size:14px}.text{color:var(--p);padding:3px;border:0;background:none}.danger{background:#bc2653;color:white}
+.cols{display:grid;grid-template-columns:minmax(0,1.19fr) minmax(0,1fr);gap:18px;align-items:start}.col{display:grid;gap:18px;min-width:0}.two,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.mt{margin-top:17px}.mb{margin-bottom:16px}.sep{border-top:1px solid #e9ebf2;padding-top:18px;margin-top:19px}
+.option{position:relative;text-align:left;white-space:normal;padding:13px 12px;gap:11px;justify-content:flex-start;border:1.5px solid #dce1ea;border-radius:12px;min-height:88px}
+.option.sel{background:#fcf7ff;border-color:#8b2699;box-shadow:inset 0 0 0 .7px #8b2699}.option b{display:block;font-size:15px}.option small{display:block;font-size:12px;font-weight:450;color:var(--mut);margin-top:3px}.option .radio{position:absolute;top:10px;right:10px;border:1px solid #d1d7e2;width:16px;height:16px;border-radius:50%;display:grid;place-items:center}.sel .radio{color:white;background:var(--p);border-color:var(--p)}.option>svg{width:54px;height:54px}
+.range{display:block;font-size:13px;font-weight:550}.range output{color:var(--p);font:600 13px var(--mono)}input[type=range]{width:100%;height:18px;cursor:pointer;margin:10px 0 0;appearance:none;background:transparent}input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--p) var(--v),#e7e6ed var(--v));border-radius:10px}input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:var(--p);border:2px solid white;margin-top:-5px;border-radius:50%;box-shadow:0 0 0 1px #781483,0 1px 4px #56056866}input[type=range]::-moz-range-track{height:5px;background:#e7e6ed}input[type=range]::-moz-range-thumb{background:var(--p);border-radius:50%}
+.limits{color:#778298;font:11px/1.5 var(--mono)}.metrics{background:#f8f6fb;border:1px solid #ede8f2;border-radius:11px;display:flex;padding:12px 2px}.metric{text-align:center;flex:1;min-width:0;padding:0 6px}.metric+.metric{border-left:1px solid #e3ddea}.metric small{display:block;color:var(--mut)}.metric b{font:650 18px/1.7 var(--mono);color:var(--p)}.metric span{font:12px var(--mono);color:var(--p);margin-left:4px}
+.check{display:flex;align-items:center;cursor:pointer;gap:10px;padding:5px 0;font-size:13px;color:#354159}.check input{width:17px;height:17px;margin:0;flex:none}.check:has(:checked){color:#06745d}.counter{font:600 12px var(--mono);color:var(--mut)}.checks{margin:10px 0 13px}
+.segment{background:#f1f2f7;border-radius:9px;padding:3px;display:inline-flex;gap:2px}.segment button{padding:4px 12px;background:transparent;color:#657086;border:0;font-size:12px;border-radius:6px}.segment .sel{color:var(--p);background:white;box-shadow:0 1px 4px #1c204421}
+.scene{border-radius:12px;background:radial-gradient(ellipse at center,#fff9,transparent),linear-gradient(#ccc4e523 1px,transparent 1px),linear-gradient(90deg,#ccc4e523 1px,transparent 1px),linear-gradient(145deg,#fbfaff,#f4f6fc);background-size:auto,22px 22px,22px 22px,auto;border:1px solid #e8e8f2;overflow:hidden}
+.scene svg{width:100%}.scene text,.chart text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}.note,.hint{padding:13px 15px;border-radius:10px;font-size:13px;color:#53415d;background:var(--tint)}.note b,.hint b{color:var(--p)}.note p,.hint p{font-size:13px;margin-top:4px;line-height:1.75}.hint{background:#fffaee;color:#875811}.hint b{color:#965105}
+.eq{font:550 14px/1.65 var(--mono);padding:10px 12px;color:var(--p);background:#f7f4fa;border-radius:9px;overflow-wrap:anywhere}
+footer{border-top:1px solid #e5ddec;background:#f3eff8;text-align:center;font-size:12px;padding:14px;color:#657086}footer button{background:none;border:0;color:var(--p);font-size:12px;padding:2px 8px}
+.list{display:grid;gap:9px}.list button{white-space:normal;text-align:left;justify-content:flex-start;padding:11px 14px;gap:11px}.num{width:23px;height:23px;background:#eeeaf4;color:var(--p);font-size:12px}.placed{display:flex;align-items:center;gap:12px;background:#f9fafc;border:1px dashed #dfe3ec;border-radius:10px;padding:11px;color:#667086;font-size:13px}.placed.ok{background:#effaf6;border:1px solid #c9eae0;color:#086553}.placed.ok .num{background:#139878;color:white}.warn{color:#a5520a}.led{background:linear-gradient(155deg,#0e1b26,#162b39);border-radius:10px;color:#89f4d1;font:600 25px/1.5 var(--mono);padding:13px 18px;text-align:right}.led small{float:left;color:#b2c2cb;font-size:12px;line-height:36px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid #e7eaf1}th{background:#f6f7fb;color:#56637a;font-weight:550}td:last-child,th:last-child{text-align:right}.mono{font-family:var(--mono)}.scroll{overflow:auto}.chart{position:relative;cursor:crosshair;touch-action:pan-y}.chart svg{width:100%}.read{font:12px/1.7 var(--mono);background:#f5f6fa;padding:9px;text-align:center;border-radius:8px;color:#41506a;min-height:38px}
+dialog{border:0;border-radius:17px;color:var(--ink);padding:22px;box-shadow:0 16px 64px #1c0d3740;width:min(94vw,510px);max-height:92vh}dialog::backdrop{background:#160d2b66;backdrop-filter:blur(2px)}dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:0;width:min(100vw,530px)}.close{padding:6px}.entry{border-left:2px solid #c89bd3;padding:0 0 15px 15px;font-size:13px;overflow-wrap:anywhere}textarea{width:100%;resize:vertical;min-height:90px;font-weight:400}.chosen{border-color:#88329a;background:#faf5ff;color:var(--p)}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#263246;color:white;border-radius:10px;padding:11px 20px;z-index:8;max-width:90vw;width:max-content;pointer-events:none;box-shadow:0 3px 18px #2222;font-size:13px}#toast:empty{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes scan{from{transform:translateX(-90px)}to{transform:translateX(90px)}}.running .spin{animation:spin .47s linear infinite;transform-box:fill-box;transform-origin:center}.running .scan{animation:scan .9s ease-in-out infinite alternate}.running{box-shadow:0 0 0 2px #bf80ca}.mobile{display:none}.wide{grid-template-columns:1.6fr 1fr}
+@media(max-width:1060px){.wrap,main{width:calc(100% - 30px)}.card{padding:16px}.cols,.col{gap:14px}.option>svg{width:37px}.option{padding:10px;gap:7px}.option b{font-size:14px}.tools{gap:5px}.tools button{padding:7px 8px}.two{gap:9px}.steps{gap:6px}.steps button{gap:5px;padding:7px;font-size:12px}.metric span{font-size:10px}}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.wrap,main{max-width:720px}.desktop{display:none!important}.mobile{display:inline-flex}.option>svg{width:52px}.intro{margin-bottom:14px}.nav button{padding:9px 11px}.steps button{padding:7px 12px}.intro p{max-width:420px}.scene>svg{max-height:410px}.tools button{padding:8px}.bar{min-height:63px}.switch{font-size:12px}}
+@media(max-width:650px){.wrap,main{width:calc(100% - 24px)}main{margin:12px auto}.bar,.brand,.brand .flex{gap:7px}.logo{width:33px;height:35px;border-radius:9px}.logo svg{width:22px}h1{font-size:15px}.switch{padding:3px 4px;gap:2px;font-size:11px}.status{font-size:10.5px;gap:6px}.steps{padding:8px 2px}.bar{padding-block:8px}.tools span{display:none}.intro{display:block}.nav{position:fixed;bottom:0;left:0;right:0;background:white;padding:9px 12px calc(9px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 -2px 10px #18182712}.nav button{flex:1}.card{padding:15px;border-radius:13px}h2{font-size:19px}h3{font-size:15px}.intro p{font-size:12px}.option{display:block;padding:9px 10px}.option>svg{width:43px;height:43px;margin-bottom:5px}.option small{font-size:11px}.option b{font-size:13px}.range{font-size:12px}.range output{font-size:12px}.ranges{grid-template-columns:1fr;gap:13px}.metric b{font-size:15px}.metric small{font-size:11px}.metric span{display:block;margin:0}.check{align-items:flex-start}.check input{margin-top:2px}footer{margin-bottom:calc(62px + env(safe-area-inset-bottom))}#toast{bottom:80px}.two{gap:10px}.row{gap:6px}.badge{font-size:11px}.wide .card{padding:12px}.segment button{padding:4px 8px}.scene svg{min-height:210px}.limits{font-size:10px}dialog{padding:16px}td,th{font-size:12px;padding:8px 4px}}
+@media(max-width:380px){.logo{display:none}.switch{font-size:10px}.tools button{padding:6px}.metric{padding:0 2px}}
+
+.homeIntro{padding:11px 0 24px}.homeIntro h2{font-size:26px;margin-bottom:6px}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.lab{display:grid;grid-template-columns:39% 1fr;gap:24px;align-items:stretch;text-decoration:none;color:var(--ink);transition:.2s;padding:20px}.lab:hover{box-shadow:0 4px 20px #580e6810;border-color:#be87c8;transform:translateY(-2px)}.lab .scene{display:grid;align-items:center}.description{display:flex;flex-direction:column;align-items:flex-start;padding:6px 0;min-height:235px}.description .spread{width:100%}.description h2{margin:13px 0 6px}.description p{font-size:14px;line-height:1.8}.methods{font-size:12px;color:#65728a;margin:10px 0 20px}.launch{margin-top:auto;color:white;background:var(--p);display:inline-flex;gap:13px;align-items:center;font-size:13px;border-radius:9px;padding:9px 16px;font-weight:600}
+@media(max-width:1100px){.lab{gap:15px;padding:15px}.description p{font-size:13px}.catalog{gap:14px}}
+@media(max-width:900px){.catalog{grid-template-columns:1fr}.lab .scene svg{max-height:235px}.lab{grid-template-columns:32% 1fr}.initial .col:last-child{display:contents}.initial .col:last-child section:first-child{order:-1}}
+@media(max-width:650px){.lab{grid-template-columns:35% 1fr;padding:11px;gap:12px}.description{padding:0;min-height:208px}.description h2{margin:7px 0 4px;font-size:18px}.description p{font-size:12px;line-height:1.65}.launch{padding:7px 13px}.methods{margin:9px 0 13px;font-size:11px}.homeIntro{padding:5px 0 16px}.homeIntro h2{font-size:21px}.homeIntro p{font-size:13px}.chart text{font-size:19px}.nav button{min-width:40%}.nav{justify-content:space-between}}
+
+
+.picker{display:flex;align-items:center;gap:10px;min-width:0;flex:1;font-size:13px;color:#526078}.picker span{flex:none;font-weight:600}.picker select{min-width:0;width:100%;text-overflow:ellipsis;background:#fbf9fd;color:var(--ink)}
+#answer{width:100%;min-width:0;font:14px var(--mono)}summary{font-weight:600;color:var(--p);cursor:pointer}details p{font-size:13px}.list:has(.picker){grid-template-columns:minmax(0,1fr)}.chart svg text{font-variant-numeric:tabular-nums}
+@media(max-width:650px){.picker{gap:5px}.picker select{font-size:12px;padding:7px}.chart svg text{font-size:17px}.chart svg text[text-anchor=end]{font-size:15px}}
+
+
+/* Institutional signature, shared by the directory and all experiment views. */
+.bar .tools{margin-left:auto}
+.institution{display:inline-block;align-self:flex-start;margin-top:3px;padding:3px 9px;color:#fae9ff;background:#a855f72e;border:1px solid #d8b4fe59;border-radius:6px;font:500 11.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-wrap:balance}
+.credit{color:var(--p);font-weight:650;text-wrap:balance}
+.footsep{margin:0 13px;color:#be98ca}
+@media(max-width:1220px){
+ .bar{flex-wrap:wrap;row-gap:5px}
+ .institution{order:3;flex-basis:100%;margin:0;padding:0;border:0;background:none;color:#f4dbfb}
+ .credit{display:block;margin-bottom:4px}
+ .footsep{display:none}
+}
+@media(max-width:650px){
+ .institution{font-size:11px;line-height:1.35;text-align:center}
+ .bar{row-gap:6px}
+}
+@media(max-width:355px){.institution{font-size:10.5px}}
+
+.language{display:inline-flex;align-items:center;justify-content:center;color:white;text-decoration:none;border:1px solid #ffffff66;border-radius:8px;font-weight:600;min-width:34px;padding:5px;font-size:13px;line-height:1.5}
+.language:hover,.language:focus-visible{background:#ffffff30}
+.range output{white-space:nowrap}
+.range .spread{gap:8px}
+.bar{flex-wrap:wrap}
+html[lang=en] .option,html[lang=en] .metric,html[lang=en] .description,html[lang=en] h1{overflow-wrap:anywhere}
+html[lang=en] .steps button{white-space:nowrap}
+html[lang=en] .steps{overflow-x:auto}
+html[lang=en] .tools{flex-wrap:wrap}
+@media(max-width:650px){html[lang=en] .two{grid-template-columns:1fr}html[lang=en] .brand h1{font-size:16px}}
+
+@media(min-width:901px){
+ .bar:has(.switch){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "credit actions";row-gap:2px}
+ .bar:has(.switch) .brand{grid-area:brand}
+ .bar:has(.switch) .tools{grid-area:actions}
+ .bar:has(.switch) .institution{grid-area:credit;background:none;border:0;margin:0;padding:0 0 0 51px;color:#f4dbfb}
+ .bar:has(.switch) .flex{flex-wrap:wrap;row-gap:3px}
+}
+@media(min-width:901px) and (max-width:1130px){
+ html[lang=en] .tools .desktop{display:none}
+ html[lang=en] .tools .mobile{display:inline-flex}
+ .bar:has(.switch) .institution{padding-left:0}
+}
+html[lang=en] .segment{max-width:100%}
+html[lang=en] .segment button,html[lang=en] button.full{white-space:normal}
+html[lang=en] .placed{overflow-wrap:anywhere}
+@media(max-width:650px){
+ .bar .tools{gap:5px}
+ .brand{max-width:100%}
+ .brand .flex{flex-wrap:wrap;row-gap:3px}
+ html[lang=en] .brand h1{font-size:15px}
+ html[lang=en] .brand .flex{align-items:center}
+ html[lang=en] .bar:has(.switch) .brand{flex:1;min-width:175px}
+ html[lang=en] .bar:has(.switch) .logo{display:none}
+ html[lang=en] .bar:has(.switch) .tools{align-self:center}
+ html[lang=en] .segment button{padding:4px 6px;font-size:11.5px}
+ html[lang=en] .list button{overflow-wrap:anywhere}
+ html[lang=en] .card h3{flex-wrap:wrap}
+}
+
+</style></head><body>
+<header id="top"></header><main id="main"></main><footer><strong class="credit" lang="en">Tsinghua University, Solar Energy Conversion and Storage Lab</strong><span class="footsep" aria-hidden="true">|</span>Electrochemistry Virtual Lab v3 · Simulated data for educational use only.<button onclick="more()">Models and references</button></footer>
+<dialog id="modal"></dialog><div id="toast" role="status"></div><input hidden id="upload" type="file" accept=".json,application/json">
+<script>
+'use strict';
+const firstLab='sc',hub=false;
+// Controls: label, unit, lower limit, upper limit, increment, default, model optimum (optional).
+const labs={
+li:{name:'Lithium-ion Battery',code:'Li-ion',form:'Full coin cell',arch:'Cathode material',opts:[['Lithium iron phosphate','LiFePO₄ · LFP','#13a795'],['NMC','LiNi₀.₆Co₀.₂Mn₀.₂O₂ · NMC622','#9764cd']],
+design:[['Cathode active mass loading','mg/cm²',2,12,.5,6],['Capacity ratio N/P','',.9,1.4,.01,1.1,1.1]],
+safety:['I have put on a lab coat, goggles and suitable gloves.','I have checked ventilation and the precautions for powders and electrolytes.','I have checked for dry assembly conditions and possible shorts between electrodes.'],
+parts:['Positive can','Al collector','Cathode layer','Separator','Graphite anode','Cu collector','Spacer/spring','Negative cap'],
+principle:'During discharge, lithium ions leave graphite and travel through the electrolyte and separator to the positive electrode. Electrons flow there through the external circuit. Charging reverses both flows.',eq:'Anode discharge   LiₓC₆ → C₆ + xLi⁺ + xe⁻',
+stack:['Positive can','Cathode (Al foil facing the positive can)','Separator','Prefabricated graphite anode (Cu foil facing the negative cap)','Spacer/spring'],
+recipe:['Cathode active material','Conductive carbon black','PVDF'],ratio:[90,5,5],solvent:'NMP',foil:'Al foil',mix:[48,40],coat:[80,3],press:[110,25],seal:[65,6],test:[['C-rate','C',.1,3,.1,.5],['Cycle count','cycles',20,500,20,100]],views:['Charge/discharge','Cycling']},
+zn:{name:'Aqueous Zinc Battery',code:'Zn-ion',form:'Aqueous stacked cell',arch:'Mn-based cathode',opts:[['α-MnO₂','Tunnel structure','#5885df'],['δ-MnO₂','Layered structure','#9b71c9']],
+design:[['Cathode active mass loading','mg/cm²',1,8,.5,3],['ZnSO₄ concentration','mol/L',.5,3,.1,2,2]],
+safety:['I have put on a lab coat, goggles and suitable gloves.','I have checked powder handling precautions and located the Mn and Zn waste containers.','I have checked foil edges and separator integrity for short-circuit risks.'],
+parts:['Positive plate','Ti collector','Mn-based cathode','Glass fiber','Zn foil anode','Negative plate'],
+principle:'During discharge, zinc loses electrons and enters solution. The cathode may undergo proton or zinc-ion insertion or conversion reactions, depending on the electrolyte and the MnO₂ structure.',eq:'Anode discharge   Zn → Zn²⁺ + 2e⁻',
+stack:['Positive plate','Mn-based cathode (Ti foil facing the positive plate)','Glass fiber separator','Zn foil anode'],recipe:['Manganese dioxide','Conductive carbon black','CMC'],ratio:[75,15,10],solvent:'Deionized water',foil:'Ti foil',mix:[35,35],coat:[60,4],press:[80,15],seal:[100,2],test:[['Specific current','A/g',.1,2,.1,.2],['Cycle count','cycles',20,500,20,100]],views:['Charge/discharge','Cycling']},
+sc:{name:'Supercapacitor',code:'EDLC',form:'Symmetric double-layer cell',arch:'Porous carbon material',opts:[['Activated carbon','AC · Mostly micropores','#526385'],['Hierarchical porous carbon','HPC · Micro- and mesopores','#168e9d']],
+design:[['Active loading per electrode','mg/cm²',1,10,.5,4],['Na₂SO₄ concentration','mol/L',.2,1.4,.1,1,1]],
+safety:['I have put on a lab coat, goggles and suitable gloves.','I have checked protection for weighing carbon powder and collecting electrolyte.','I have checked terminal insulation and will fully discharge the cell before disassembly.'],
+parts:['Positive plate','Graphite foil','Carbon (+)','Cellulose film','Carbon (−)','Graphite foil','Negative plate'],
+principle:'On charging, anions and cations form double layers along pore walls at the positive and negative electrodes, respectively. The two identical interface capacitances act in series, so the cell capacitance is half that of one electrode.',eq:'Constant-current discharge   C = IΔt / ΔV',
+stack:['Positive plate','Positive carbon electrode (coating facing separator)','Cellulose film','Negative carbon electrode (coating facing separator)'],recipe:['Porous carbon','Conductive carbon black','CMC'],ratio:[85,10,5],solvent:'Deionized water',foil:'Graphite foil',mix:[25,45],coat:[100,3],press:[90,12],seal:[90,3],test:[['Specific current (GCD)','A/g',.5,8,.5,1],['CV scan rate','mV/s',5,200,5,50]],views:['Galvanostatic cycling','Cyclic voltammetry']},
+fc:{name:'Fuel Cell',code:'PEMFC',form:'Single PEM fuel cell',arch:'Proton exchange membrane',opts:[['Thin membrane','PFSA · 25 μm','#349fc4'],['Thick membrane','PFSA · 50 μm','#8471cc']],
+design:[['Active area','cm²',5,25,5,5],['Cathode Pt loading','mg/cm²',.1,.6,.05,.3,.3]],
+safety:['I understand that hydrogen is flammable and gas handling here is simulated.','I have checked the simulated ventilation, hydrogen alarm and emergency shutoff.','I have reviewed gas isolation, leak checks and electrical load protection.'],
+parts:['Anode plate','GDL','Anode catalyst','PEM','Cathode catalyst','GDL','Cathode plate'],
+principle:'Hydrogen splits at the anode catalyst. Protons cross the membrane while electrons deliver power through the external circuit. At the cathode, oxygen combines with protons and electrons to form water.',eq:'Overall reaction   2H₂ + O₂ → 2H₂O',
+stack:['Anode plate','Anode gas diffusion layer','Catalyst-coated membrane (anode facing the anode diffusion layer)','Cathode gas diffusion layer','Cathode plate'],
+recipe:['Pt/C (40% Pt)','Dry ionomer'],ratio:[75,25],solvent:'Water–alcohol mixture',foil:'Cathode side of the PEM',mix:[10,30],coat:[45,4],press:[115,18],seal:[20,15],test:[['Cell temperature','°C',40,85,5,70,70],['Inlet relative humidity','%',30,100,5,80,80]],views:['Polarization','Power density']}}
+function stages(){
+ const electrode=fc?'the cathode catalyst layer':sc?'two carbon electrodes of equal mass':'the cathode';
+ return [
+ ['Design','Cell design and safety checks','Design bench','Select the '+L.arch.toLowerCase()+', adjust cell parameters and complete the safety checks.'],
+ ['Planning','Plan the fabrication sequence','Process planner','Select each operation in order, from the starting materials to electrochemical testing.'],
+ ['Weighing',fc?'Measure catalyst and ionomer':'Electrode formulation and weighing','Analytical balance','Weigh each component on a dry basis. Tare the balance after changing the weighing boat.'],
+ [fc?'Ink dispersion':'Slurry mixing',fc?'Disperse the catalyst ink':'Mix and disperse the electrode slurry','Dispersion station','Add '+L.solvent+', then adjust solids content and dispersion time. Observe the uniformity of the mixture.'],
+ [fc?'Catalyst coating':'Coating',fc?'Coat the membrane with catalyst':'Coat the current collector','Precision coater','Use '+L.foil+' as the substrate for '+electrode+'. Adjust wet thickness and coating speed.'],
+ [fc?'MEA treatment':'Calendering',fc?'Dry and press the catalyst layer':'Dry and calender the electrode','Thermal station',fc?'Use the prefabricated anode. Adjust cathode drying temperature and interfacial compression.':'Adjust drying temperature and compression to balance electrode contact and transport through pores.'],
+ [fc?'Cell assembly':'Assembly',fc?'Assemble the single cell':'Assemble the electrodes and separator',li?'Dry glovebox':'Assembly bench','Place components from top to bottom as shown. Check their orientation and the contact between adjacent layers.'],
+ [fc?'Activation':li?'Formation':'Sealing',fc?'Leak test and activation':'Filling, sealing and '+(li?'formation':'resting'),fc?'Single-cell test station':li?'Glovebox and formation tester':'Sealing station',fc?'Run a simulated leak test and confirm the interlocks before virtual activation.':'Fill with electrolyte, seal the cell and allow it to wet'+(li?', then run low-rate formation.':'.')],
+ [fc?'Polarization':sc?'Capacitance':'Testing',fc?'Polarization and power density':sc?'Galvanostatic charge/discharge and cyclic voltammetry':'Charge/discharge and cycling performance','Electrochemical workstation','Set the test conditions, run the simulation and read the plots. Keep a previous run for comparison to see how fabrication and test conditions affect the results.']
+ ]}
+function controls(){
+ return [L.design,[],[],
+ [['Solids content','wt%',fc?5:15,fc?20:65,1,L.mix[0],L.mix[0]],['Dispersion time','min',5,75,5,L.mix[1],L.mix[1]]],
+ [['Wet thickness','μm',20,180,5,L.coat[0],L.coat[0]],['Coating speed','mm/s',1,10,1,L.coat[1],L.coat[1]]],
+ [['Drying temperature','°C',50,145,5,L.press[0],L.press[0]],[fc?'Compression':'Calender compression','%',5,45,1,L.press[1],L.press[1]]],[],
+ fc?[['Gasket compression','%',10,35,1,20,20],['Activation time','min',5,40,5,15,15]]:[['Electrolyte volume','μL',25,150,5,L.seal[0],L.seal[0]],['Rest time','h',1,12,1,L.seal[1],L.seal[1]]],L.test]
+}
+
+const icons={
+cell:'M4 6h15v12H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM22 10v4M12 8.8 9 12h3l-3 3.3',
+down:'m6 9 6 6 6-6',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',arrow:'M4 12h16m-6-6 6 6-6 6',check:'m5 12 4 4L19 6',close:'M6 6l12 12m0-12L6 18',menu:'M4 6h16M4 12h16M4 18h16',
+book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',save:'M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5',load:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',reset:'M3 4v6h6M4 9a9 9 0 1 1 0 7',
+lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',unlock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 14v3',
+layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',sliders:'M4 7h10m4 0h2M4 17h2m4 0h10M18 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM10 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+shield:'m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6',cube:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',bulb:'M9 18c0-5-4-5-4-9a7 7 0 1 1 14 0c0 4-4 4-4 9zM10 22h4',
+flask:'M9 3h6m-5 0v7L3 20q0 1 1 1h16q1 0 1-1l-7-10V3M7 15h10',chart:'M3 3v18h18M6 15l4-5 4 2 6-8',play:'m6 4 13 8-13 8z',pin:'M19 10q0 5-7 12-7-7-7-12a7 7 0 1 1 14 0ZM14 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',record:'M6 4H4v17h16V4h-3M8 3h8v4H8zM8 12h8M8 16h5',zap:'M14 2 4 14h7l-1 8 10-13h-7z'}
+const ico=(k,w=17)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>'
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+function material(id,j){
+ const l=labs[id],c=l.opts[j][2],uid='s'+id+j;
+ let b='<defs>'+[c,'#c2c9da','#ea6444','#446082'].map((col,i)=>'<radialGradient id="'+uid+i+'" cx=".32" cy=".23" r=".82"><stop stop-color="white"/><stop offset=".34" stop-color="'+col+'"/><stop offset=".85" stop-color="'+col+'"/><stop offset="1" stop-color="#212c51"/></radialGradient>').join('')+'</defs>'
+ if(id==='fc'||(id==='zn'&&j))b+=seq(j?4:2,i=>'<path d="M4 39l31-15 25 9-30 17L4 39v4l26 12 30-17v-5" fill="'+c+'" stroke="#28426b" stroke-width=".7" transform="translate(0 '+(-i*6)+')"/>')
+ else if(id==='sc')b+=seq(58,i=>'<circle cx="'+(31+Math.sqrt(i)*3.15*Math.cos(2.4*i))+'" cy="'+(32+Math.sqrt(i)*3.1*Math.sin(2.4*i))+'" r="5.4" fill="url(#'+uid+'0)"/>')
+ else{
+ let pt=(x,y,z)=>[8+x*15+y*8,21-x*6+y*7+z*14]
+ for(let z=0;z<3;z++)for(let y=0;y<3;y++)for(let x=0;x<3;x++){
+ let p=pt(x,y,z);for(let [a,d,e] of [[1,0,0],[0,1,0],[0,0,1]])if(x+a<3&&y+d<3&&z+e<3)b+='<path d="M'+p+'L'+pt(x+a,y+d,z+e)+'" stroke="#79849b" stroke-width="2.1"/>'}
+ for(let y=0;y<3;y++)for(let z=0;z<3;z++)for(let x=0;x<3;x++){let [a,d]=pt(x,y,z),k=(x+y+z)%2?(j?2:1):0;b+='<circle cx="'+a+'" cy="'+d+'" r="'+(k?3.5:5.8)+'" fill="url(#'+uid+k+')" stroke="#26395740" stroke-width=".6"/>'}}
+ return '<svg viewBox="0 0 64 66" aria-hidden="true">'+b+'</svg>'
+}
+function defs(){
+ let palettes={silver:['#607184','#c8d5e3','#f8fbff','#a8b7c9','#e9f1fa','#91a0b3','#536177'],rim:['#263448','#99a6b9','#e3eaf2','#637084','#a9b9cd','#475367','#192638'],copper:['#8b3617','#ef9254','#ffe0aa','#ce612c','#ffb977','#a04525'],cyan:['#068879','#51cab6','#138b8c'],blue:['#325790','#7fa8fe','#3857a4'],violet:['#573681','#b398df','#7655b1'],dark:['#182536','#556576','#253042'],paper:['#b1ceee','#f7fcff','#bbd9ef'],gold:['#96612b','#f7d384','#cc8d43']}
+ return '<defs>'+Object.entries(palettes).map(([k,a])=>'<linearGradient id="'+k+'" x2="1" y2="'+(k==='rim'?0:.38)+'">'+a.map((c,i)=>'<stop offset="'+i/(a.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>').join('')+
+ '<pattern id="mesh" width="6" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L6 4M6 0L0 4" stroke="#507d9b" stroke-width=".5" opacity=".45"/></pattern><pattern id="grain" width="13" height="9" patternUnits="userSpaceOnUse">'+seq(18,i=>'<circle cx="'+i*7.29%13+'" cy="'+i*i*5.13%9+'" r="'+(.4+i%5*.2)+'" fill="'+(i%2?'#fff':'#10132b')+'" opacity=".24"/>')+'</pattern><filter id="blur" x="-50%" width="200%" y="-100%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs>'
+}
+const fill=c=>'fill="url(#'+c+')"'
+function layer(i,y,col,h,r,round){
+ const edge=col==='silver'?'rim':col,top=col==='silver'||col==='copper',paper=col==='paper',plate=fc&&(i===0||i===6)
+ let a='<g transform="translate(262 '+y+')">',u=round?22:43
+ if(round){
+ const e=(rx,ry,cy,style)=>'<ellipse rx="'+rx+'" ry="'+ry+'" cy="'+cy+'" '+style+'/>'
+ let cap=i===0||i===L.parts.length-1
+ a+='<path d="M-'+r+' 0a'+r+' '+u+' 0 0 0 '+(2*r)+' 0v'+h+'a'+r+' '+u+' 0 0 1 -'+(2*r)+' 0z" '+fill(edge)+' stroke="#24385588" stroke-width=".9"/>'
+ a+=e(r,u,0,fill(col)+' stroke="'+(paper?'#8caccb':'#40546c')+'" stroke-width="1"')
+ if(cap){a+=e(r-7,u-2,0,fill('rim')+' stroke="white" stroke-width="1.2"')+e(r-12,u-4,0,fill('silver')+' stroke="#5f7085"')+e(r-18,u-6,0,'fill="none" stroke="#fff" opacity=".85"')+'<path d="M-14 0h28'+(i?'':'M0-5v10')+'" stroke="#5e6b7b" stroke-width="3"/>'}
+ else if(li&&i===6){
+  a+=e(74,19,0,fill('rim')+' stroke="#ecf0f9" stroke-width="1.2"')+e(60,15,0,fill('silver'))
+  a+='<path d="M-69 0Q-47 18-25 0T19 0T63 0" stroke="#556477" stroke-width="5" fill="none"/><path d="M-69 -2Q-47 16-25 -2T19 -2T63 -2" stroke="white" stroke-width="1.7" fill="none"/>'
+ }
+ else if(!top)a+=e(r,u,0,fill(paper?'mesh':'grain'))
+ a+='<path d="M-'+(r-2)+' 1a'+(r-2)+' '+u+' 0 0 0 '+(2*r-4)+' 0" stroke="white" opacity=".65" fill="none"/>'
+ }else{
+ const shape='M-'+r+' -6 13 -42 '+r+' 0 -13 38Z'
+ a+='<path d="M-'+r+' -6 -13 38 '+r+' 0v'+h+'L-13 '+(38+h)+' -'+r+' '+(h-6)+'Z" '+fill(edge)+' stroke="#263952" stroke-width=".8"/><path d="M-13 38v'+h+'" stroke="#27374f"/><path d="'+shape+'" '+fill(col)+' stroke="#52647a" stroke-width=".9"/>'
+ if(plate)a+='<g transform="matrix(1 .37 -1.12 .31 5 -36)">'+seq(7,k=>'<path d="M7 '+(6+k*12)+'h80v6H7" fill="none" stroke="#111928" stroke-width="4"/>')+'</g>'
+ else if(!top)a+='<path d="'+shape+'" '+fill(paper?'mesh':'grain')+'/>'
+ else a+='<path d="M-108 -5 14 -36 108 0 -13 32Z" fill="none" stroke="white" opacity=".85"/>'
+ }
+ return a+'</g>'
+}
+function stack(compact=false,count=99){
+ const n=L.parts.length,cols=fc?['dark','rim','gold','paper','cyan','rim','dark']:sc?['silver','rim','dark','paper','dark','rim','silver']:li?['silver','silver',s.opt?'violet':'cyan','paper','dark','copper','silver','silver']:['silver','rim',s.opt?'violet':'blue','paper','silver','silver']
+ let a=defs(),labels='',h=390,space=(li?295:276)/(n-1),ys=[],last=145
+ let sizes=cols.map((c,i)=>i===0||i===n-1?15:c==='paper'?5:c==='silver'||c==='copper'?5:10)
+ cols.forEach((c,i)=>{ys.push(compact?last:(li?40:53)+i*space);last+=sizes[i]+1})
+ let by=ys[n-1]+(li?40:49)
+ a+='<ellipse cx="263" cy="'+by+'" rx="121" ry="13" fill="#243760" opacity=".19" filter="url(#blur)"/>'
+ if(!compact)a+=[157,367].map(x=>'<path d="M'+x+' 40V340" stroke="#8c96b5" stroke-dasharray="4 5" opacity=".6"/>').join('')
+ for(let i=n-1;i>=0;i--){
+ let c=cols[i],y=ys[i],r=(li?[121,103,101,116,105,106,89,119][i]:i===0||i===n-1?131:c==='paper'?125:115),right=i%2===1
+ let missing=i>=count
+ a+='<g data-layer="'+i+'" opacity="'+(missing?.11:1)+'">'+layer(i,y,c,sizes[i],r,li)+'</g>'
+ if(!compact){
+ let x=262+(right?1:-1)*(r-14),yy=y+(li?11:right?4:-2),end=right?414:109
+ labels+='<g opacity="'+(missing?.42:1)+'"><path d="M'+x+' '+yy+'H'+(right?392:131)+'l'+(right?10:-10)+' -10H'+end+'" stroke="#75819b" fill="none" stroke-width="1.3"/><circle cx="'+x+'" cy="'+yy+'" r="3.4" fill="#70237e" stroke="white" stroke-width="1.2"/><text x="'+(right?420:103)+'" y="'+(yy-5)+'" fill="#33415b" text-anchor="'+(right?'start':'end')+'" font-size="14" font-weight="550">'+(i===2&&li?(s.opt?'NMC cathode':'LFP cathode'):L.parts[i])+'</text></g>'
+ }}
+ if(compact)labels+='<text x="262" y="322" text-anchor="middle" font-size="16" font-weight="600" fill="#5a4770">'+L.form+' · Assembled view</text>'
+ return '<svg role="img" aria-label="'+L.parts.join(', ')+'" viewBox="-34 0 592 '+h+'">'+a+labels+'</svg>'
+}
+function machine(i){
+ let stage=s.aux[i],done=s.done[i],col=L.opts[s.opt][2]
+ const box=(x,y,w,h,c='silver',r=5)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" '+(c[0]==='#'?'fill="'+c+'"':fill(c))+' stroke="#384960" stroke-width="1"/>'
+ const disk=(x,y,a,b,c='silver')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" '+fill(c)+' stroke="#526174"/>'
+ let a=defs()+'<ellipse cx="262" cy="235" rx="181" ry="13" fill="#374460" opacity=".22" filter="url(#blur)"/>'+box(104,211,315,22,'rim')+box(97,186,330,38)+box(193,193,138,24,'#122135')+'<text x="262" y="210" fill="#8ff3d1" font-size="13" text-anchor="middle" font-family="monospace">'+(i===2?'0.1 mg':done?'COMPLETE':stage?'READY':'STANDBY')+'</text><circle cx="399" cy="205" r="5" fill="'+(done||stage?'#16ad86':'#ed9b37')+'"/>'
+ if(i===2){
+ a+=box(142,29,240,155,'#dceefa55',2)+box(133,18,258,14)+box(138,32,8,151,'rim')+box(378,32,8,151,'rim')+box(174,165,174,19,'dark')+disk(261,164,87,14)+'<path d="M198 129h128l-19 31h-90Z" fill="#fff" stroke="#96a5be"/>'+disk(262,129,64,8,'paper')
+ if(s.weight)a+='<path d="M210 130Q262 '+(122-Math.log2(1+s.weight)*9)+' 314 130Q261 140 210 130" fill="'+(s.mass.length===L.recipe.length-1?'#f5f3e7':fc||s.mass.length?'#4f5666':col)+'" stroke="#91a0af"/>'
+ }else if(i===3){
+ a+=box(133,34,20,151)+box(123,29,174,20,'rim')+box(255,55,14,108)+box(225,14,74,51,'dark')+seq(4,k=>box(237,21+k*6,50,2,'rim'))+'<path d="M189 83h146l-9 93q-1 8-13 8H211q-11 0-12-8Z" fill="#cee5ef88" stroke="#859eb7" stroke-width="2"/>'
+ if(stage)a+='<path d="M195 116q31-8 67 0t67 0l-5 64H201Z" fill="'+(done?'#3f485a':col)+'" opacity=".8"/>'
+ a+=seq(5,j=>'<path d="M203 '+(100+j*15)+'h'+(j%2?9:18)+'" stroke="#677788"/>')+'<g class="spin">'+box(229,150,66,7,'rim')+box(259,137,6,33,'rim')+'</g>'
+ }else if(i===4){
+ a+=box(117,64,15,121)+box(392,64,15,121)+box(109,56,306,18,'rim')+box(140,169,242,16,'dark')
+ if(stage)a+=box(147,159,230,9,'paper')
+ if(done)a+=box(150,149,224,10,col)+seq(Math.ceil((100-grade(i))/6),k=>box(153+33*k,150,6,8,'paper'))
+ a+='<g class="scan">'+box(231,44,62,48)+box(246,92,32,42,'rim')+box(229,134,66,14)+box(257,59,10,10,col)+'</g>'
+ }else if(i===5){
+ a+=box(145,26,234,15)+box(154,40,15,145,'rim')+box(355,40,15,145,'rim')+box(232,41,60,24)+box(196,63,132,49,'rim',22)+box(196,123,132,49,'rim',22)
+ if(stage)a+=box(108,112,306,11,col)
+ a+='<g class="spin">'+disk(262,87,21,21)+box(259,70,6,34,'rim')+'</g><g class="spin">'+disk(262,148,21,21)+box(259,131,6,34,'rim')+'</g>'
+ }else if(fc){
+ a+=box(182,42,160,143,'dark')+seq(8,k=>box(197+17*k,44,10,138,k%2?'rim':'silver'))+'<path d="M182 77H98v77m244-77h84v77" fill="none" stroke="#3294a5" stroke-width="9"/>'+disk(98,83,34,34,'paper')+disk(426,83,34,34,'paper')+seq(2,j=>'<path d="M'+(98+j*328)+' 83l'+(stage?17:-17)+' -17" stroke="#ac205d" stroke-width="4"/>')
+ }else{
+ a+=box(160,149,204,30,'rim')+disk(262,178,102,10,'rim')+disk(262,149,102,14)+disk(262,149,89,10,done?'silver':stage?'cyan':'paper')
+ a+='<g class="scan">'+box(240,13,44,69,'paper')+box(246,stage?60:24,32,20,'blue')+box(258,82,8,22,'rim')+'</g>'
+ if(stage&&!done)a+='<path d="M262 111q-16 22 0 22t0-22" fill="#3096e5"/>'
+ }
+ return '<svg viewBox="0 0 524 254" role="img" aria-label="'+steps[i][2]+'">'+a+'</svg>'
+}
+
+const precise=(x,d=2)=>x!==0&&Math.abs(x)<10**(1-d)?Number(x.toPrecision(4)).toString():fmt(x,d)
+const fmt=(x,n=2)=>Number(x).toFixed(n), clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b))
+function design(source=s){
+ let [load,r]=source.v[0],o=source.opt,m=load*(li?1.13:sc?2:1),ref=li?[155,178][o]:zn?[230,255][o]:sc?[36,44][o]:0
+ let mass=fc?load*r/.4/.75:m/(L.ratio[0]/100),batch=fc?+(mass*10).toFixed(1):100
+ let values=fc?[['Cathode Pt mass',fmt(load*r),'mg'],['Cathode Pt/C',fmt(load*r/.4),'mg'],['Membrane thickness',o?50:25,'μm']]:sc?[['Total active mass',fmt(m),'mg'],['Reference capacitance',fmt(m*ref/1000,3),'F'],['Voltage window','0–1','V']]:[['Cathode active mass',fmt(m),'mg'],['Reference specific capacity',ref,'mAh/g'],['Design capacity',fmt(m*ref/1000*(li?Math.min(1,r):1),3),'mAh']]
+ let basis=fc?'Prepare enough for 10 cathodes. Pt/C contains 40% Pt by mass. The anode catalyst layer is prefabricated.':sc?'Each electrode has an active area of 1 cm². Specific capacitance uses the total active mass of both electrodes.':'Active area '+(li?'1.13':'1.00')+' cm². Specific capacity uses cathode active mass.'
+ const targets=L.ratio.map(x=>+(batch*x/100).toFixed(1))
+ // The balance rounds each component independently. All downstream masses use that sum.
+ return {values,basis,m,ref,nominal:batch,batch:+fmt(targets.reduce((sum,x)=>sum+x,0),1),targets}
+}
+function recipe(source){
+ const {targets}=design(source)
+ return targets.map((target,i)=>{
+  const measured=source.mass[i]!=null,exact=fc&&!measured&&(source.model??3)>=3
+  const unrounded=source.v[0][0]*source.v[0][1]*10/.4*L.ratio[i]/L.ratio[0]
+  const value=measured?source.mass[i]:exact?unrounded:target
+  return {name:L.recipe[i],target,value,measured,delta:measured?+fmt(value-target,1):0,text:(exact?String(+fmt(value,5)):fmt(value,1))+(measured?' (weighed)':exact?' (theoretical)':' (target)')}
+ })
+}
+function massSummary(source){
+ return recipe(source).map(row=>row.name+' '+row.text).join(', ')
+}
+function grade(i,legacy=false){
+ if(!legacy&&i===0)return 100
+ let d=cfg[i].map((r,k)=>r[6]==null?0:(s.v[i][k]-r[6])/(r[3]-r[2]))
+ if(i===2)return Math.max(60,100-Math.round(design().targets.reduce((a,x,k)=>a+Math.abs((s.mass[k]??x)-x)/x,0)*150))
+ if(i===7&&fc)return Math.round(100-75*d[0]**2-120*Math.min(0,d[1])**2)
+ if(i===7||i===3)d[1]=Math.min(0,d[1])
+ if(!i&&li&&s.v[0][1]<1)return 60
+ return Math.round(Math.max(40,100-d.reduce((a,b)=>a+85*b*b,0)))
+}
+// Continuous empirical losses. Rounded classroom scores are only feedback.
+function quality(){
+ const keys=[2,3,4,5,7]
+ let loss=0
+ let part=keys.map(i=>{
+   const e=cfg[i].map((r,j)=>(s.v[i][j]-r[6])/(r[3]-r[2]))
+   if(i===3||i===7)e[1]=Math.min(0,e[1])
+   if(i===2)loss+=design().targets.reduce((a,t,j)=>a+.6*Math.abs((s.mass[j]??t)/t-1),0)
+   else loss+=.35*(e[0]**2+e[1]**2)
+   return [steps[i][0],grade(i)]
+ })
+ return {q:Math.exp(-loss),part:part.sort((a,b)=>a[1]-b[1])}
+}
+function previousQuality(){
+ const part=[0,2,3,4,5,7].map(i=>[steps[i][0],grade(i,true)])
+ let q=part.reduce((a,[,b])=>a*(.53+.47*b/100),1)
+ return {q,part:part.sort((a,b)=>a[1]-b[1])}
+}
+function scLimit(){
+ const R=(1.25+.08*s.v[0][0]+.48*(1/s.v[0][1]-1))/Math.max(quality().q,.72)
+ const M=design().m/1000, A=s.v[8][0]
+ const [,,min,max,step]=cfg[8][0]
+ let maximum=null
+ for(let n=Math.floor((max-min)/step+1e-9);n>=0;n--){
+  const value=+fmt(min+n*step,8)
+  if(2*value*M*R<1){maximum=value;break}
+ }
+ return {R,drop:2*A*M*R,maximum}
+}
+function runModel(model=3){
+ let legacy=model===1
+ let {q}=legacy?previousQuality():quality(),[a,b]=s.v[8],{m,ref}=design(),o=s.opt,load=s.v[0][0]
+ let res={model,v:s.v.map(z=>z.slice()),opt:o,q,graphs:[],metrics:[],mass:s.mass.slice(),time:stamp(),complete:s.done.slice(0,8).every(Boolean)}
+ const graph=(x,y,lines)=>res.graphs.push({x,y,lines})
+ const curve=(name,n,f)=>({name,pts:Array.from({length:n+1},(_,i)=>f(i/n,i))})
+ let ratio=s.v[0][1]
+ if(fc){
+ let wet=(b-78)/50,T=(a-70)/36,R=(.112+.055*o+.14*Math.max(0,-wet)+.05*T*T)/q
+ let limit=(2.18-.48*Math.max(0,wet)-.26*T*T)*q,ocv=1.01+.012*o-.05*(1-q)-.00085*(a-60)
+ let pt=legacy||(model>=3&&s.mass[0]==null)?ratio:(s.mass[0]??design().targets[0])*.4/(load*10)
+ let B=.041+.007*(.3/pt-1)+.008*T*T
+ let raw=j=>ocv-B*Math.log1p(j/.009)-R*j+.086*Math.log(1-j/limit)
+ let V=j=>Math.max(0,raw(j))
+ let end=limit*.997
+ if(!legacy){
+  let lo=0,hi=limit*(1-1e-10)
+  for(let n=0;n<50;n++){let j=(lo+hi)/2;if(raw(j)>0)lo=j;else hi=j}
+  end=lo
+ }
+ let line=curve('Voltage',legacy?120:240,t=>[end*t,V(end*t)]),power={name:'Power density',pts:line.pts.map(([j,v])=>[j,j*v])}
+ let [jp,peak]=power.pts.reduce((a,b)=>a[1]>b[1]?a:b)
+ graph('Current density (A/cm²)','Voltage (V)',[line]);graph('Current density (A/cm²)','Power density (W/cm²)',[power])
+ res.metrics=[['Open-circuit voltage',fmt(ocv,3),'V'],['Peak power density',fmt(peak,3),'W/cm²'],['Peak power',fmt(peak*load),'W']]
+ res.details=[['Active area',load,'cm²'],['Effective Pt loading',fmt(pt,5),'mg/cm²'],['Current density at peak power',fmt(jp,4),'A/cm²'],['Voltage at peak power',fmt(V(jp),4),'V'],['Activation loss',fmt(B*Math.log1p(jp/.009),4),'V'],['Ohmic loss',fmt(R*jp,4),'V'],['Mass transport loss',fmt(-.086*Math.log(1-jp/limit),4),'V']]
+ res.guide='At peak power, V = open-circuit voltage − activation loss − ohmic loss − mass transport loss. Power density p = jV and cell power P = pA. Hold Pt loading per unit area constant when comparing areas. '+(model===1?'v1 uses the specified loading.':model===2?'In v2, unweighed masses use targets rounded to the balance resolution.':s.mass[0]==null?'Pt/C was left unweighed. The model uses the design loading.':'Loading uses the measured Pt/C mass for ten cathodes. Balance resolution affects the actual loading.')
+ res.explain='Peak power occurs at '+fmt(jp)+' A/cm² and '+fmt(V(jp),3)+' V. Activation losses dominate at low current. Ohmic resistance affects the middle region and mass transport limits high current. Compare the peak position at different humidities.'
+ }else if(sc){
+ let M=m/1000,I=a*M,cap=ref*M*q/(1+.024*a*(o?.65:1)*load/4),R=legacy?(1.25+.08*load)/Math.max(q,.72):scLimit().R,drop=2*I*R
+ if(drop>=1)return {invalid:true,drop}
+ let dt=cap*(1-drop)/I
+ let discharge=curve('Discharge',60,t=>[(1+t)*dt,(1-t)*(1-drop)])
+ graph('Time (s)','Voltage (V)',[curve('Charge',60,t=>[t*dt,drop+t*(1-drop)]),discharge])
+ let speed=b/1000,cc=ref*M*q/(1+speed*.6),tau=cc*R,decay=Math.exp(-1/(speed*tau)),current=t=>1000*speed*cc*(1-2*Math.exp(-t/(speed*tau))/(1+decay))
+ graph('Voltage (V)','Current (mA)',[curve('Forward scan',160,t=>[t,current(t)]),curve('Reverse scan',160,t=>[1-t,-current(t)])])
+ res.metrics=[['Specific capacitance',fmt(cap/M,1),'F/g'],['Series resistance',fmt(R),'Ω'],['Discharge time',precise(dt),'s']]
+ res.details=[['Total active mass',fmt(m,2),'mg'],['Applied current',fmt(I*1000,3),'mA'],['Voltage step at reversal',fmt(drop*1000,4),'mV'],['Net discharge voltage span',precise(1-drop,5),'V'],['Cell capacitance',fmt(cap,5),'F'],['Discharge energy',precise(.5*cap*(1-drop)**2*1000,3),'mJ'],['Effective CV capacitance',fmt(cc,5),'F']]
+ res.guide='The plot shows a steady cycle starting just after the lower voltage reversal. For equal and opposite currents, ΔI = 2I and ESR = ΔU / (2I). C = IΔt / (1 V − ΔU). Divide by total active mass for specific capacitance. GCD and CV use effective capacitances at their respective rates.'
+ res.explain='The voltage drops by '+fmt(drop*1000,1)+' mV at current reversal. Compute ESR from ΔU / (2I). After subtracting this step, IΔt / ΔV gives '+fmt(cap,3)+' F. Normalize by the total active mass of both electrodes. Observe the rounding at the turning points as the CV scan rate rises.'
+ }else{
+ const rate=li?a:a*1000/ref
+ let balance=legacy?1:li?Math.min(1,ratio):1/(1+.13*(ratio-2)**2)
+ let d=ref*balance*q/(1+.034*rate**1.24*(load/(li?6:3))**.7),eff=clamp((li?.997:.988)-.032*(1-q)-.002*rate,.9,.999),ch=d/eff
+ let pol=(li?.035:.055)*Math.sqrt(rate)/q*(legacy?1:li?1+.6*Math.max(0,1.05-ratio):1+.25*(ratio-2)**2),mid=li?(o?3.68:3.3):1.36,sl=li?(o?.62:.12):.28,lower=li?(o?2.8:2.5):.85,upper=li?(o?4.2:3.65):1.9
+ let center=t=>mid+sl*(t-.5)+(zn?.075*Math.tanh((t-.55)*16):0)
+ const v=(t,k)=>{let z=clamp(center(t)+k*pol,lower+.08,upper-.08);return z+(lower-z)*(1-t)**24+(upper-z)*t**22}
+ let cycle=100*Math.exp(-(b-1)*(li?.00032:.0012)*(1+.19*rate+.8*(1-q))*(o?1.18:1)*(legacy?1:li?1+3*Math.max(0,1.05-ratio):1+.25*(ratio-2)**2))
+ graph('Specific capacity (mAh/g)','Voltage (V)',[curve('Charge',100,t=>[ch*t,v(t,1)]),curve('Discharge',100,t=>[d*t,v(1-t,-1)])])
+ graph('Cycle number','Specific discharge capacity (mAh/g)',[curve('Discharge',b-1,(t,i)=>[i+1,d*(cycle/100)**t])])
+ res.metrics=[['Specific discharge capacity',fmt(d,1),'mAh/g'],['Coulombic efficiency',fmt(eff*100),'%'],['Capacity retention',fmt(cycle,1),'%']]
+ // Integrate on the same capacity grid as the plotted and exported branches.
+ const integrate=line=>line.pts.slice(1).reduce((total,[x,y],i)=>{
+  const [x0,y0]=line.pts[i];return total+(x-x0)*(y+y0)/2
+ },0)
+ const [charge,discharge]=res.graphs[0].lines.map(integrate)
+ const va=discharge/d,vc=charge/ch
+ res.details=[['Cathode active mass',fmt(m,3),'mg'],['Test current',fmt(rate*ref*m/1000,4),'mA'],['Voltage window',lower+'–'+upper,'V'],['Specific charge capacity',fmt(ch,3),'mAh/g'],['Discharge capacity',fmt(d*m/1000,4),'mAh'],['Mean charge voltage',fmt(vc,4),'V'],['Mean discharge voltage',fmt(va,4),'V'],['Charge energy',fmt(charge*m/1000,6),'mWh'],['Discharge energy',fmt(discharge*m/1000,6),'mWh'],['Energy efficiency',fmt(100*discharge/charge,2),'%'],['Cycle '+b+' specific capacity',fmt(d*cycle/100,3),'mAh/g']]
+ if(li)res.details.unshift(['Cathode reference capacity',fmt(m*ref/1000,4),'mAh'],['Anode reference capacity',fmt(m*ref*ratio/1000,4),'mAh'])
+ res.guide=(li?'Current is based on the cathode reference capacity. Design capacity is the smaller of the two electrode reference capacities.':'Multiply specific current by cathode active mass to obtain current. The model increases polarization and fading as concentration deviates from the reference.')+' Coulombic efficiency = discharge capacity / charge capacity. Energy is integrated across adjacent points as Σ(V₁ + V₂)ΔQ/2, where Q equals specific capacity times cathode active mass. Energy efficiency = discharge energy / charge energy. Retention = final capacity / initial capacity.'
+ if(legacy)res.guide=li?'The legacy model used cathode reference capacity and process scores without an anode capacity limit. Energy efficiency = discharge energy / charge energy.':'The legacy model calculated current from cathode active mass and used the original process scores. Energy efficiency = discharge energy / charge energy.'
+ res.explain='First-cycle discharge capacity is '+fmt(d*m/1000,3)+' mAh at '+fmt(rate*ref*m/1000,3)+' mA. Cycle '+b+' retains '+fmt(cycle,1)+'% of the first-cycle capacity. Increase current and compare the separation of the charge and discharge plateaus.'
+ }
+ return res
+}
+
+const affiliation='Tsinghua University, Solar Energy Conversion and Storage Lab'
+const institution='<span class="institution" lang="en">'+affiliation+'</span>'
+let id,L,li,zn,sc,fc,s,steps,cfg,key,busy=false,compact=false,view=0,compare=false,timer,available=true
+const $=k=>document.getElementById(k),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const stamp=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,19).replace('T',' ')}
+const btn=(txt,action,cl='',disabled=false)=>'<button class="'+cl+'" onclick="'+action+'" '+(disabled?'disabled':'')+'>'+txt+'</button>'
+const title=(i,t)=>'<h3>'+ico(i,19)+t+'</h3>'
+const card=(x,c='')=>'<section class="card '+c+'">'+x+'</section>'
+const split=(a,b,c='')=>'<div class="cols '+c+'"><div class="col">'+a+'</div><div class="col">'+b+'</div></div>'
+const note=(t,p,cl='note')=>'<div class="'+cl+' mt"><b>'+t+'</b><p>'+p+'</p></div>'
+const metrics=a=>'<div class="metrics mt">'+a.map(([t,v,u])=>'<div class="metric"><small>'+t+'</small><b>'+v+'</b><span>'+u+'</span></div>').join('')+'</div>'
+const table=(head,rows)=>'<div class="scroll mt"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+function toast(t){clearTimeout(timer);$('toast').textContent=t;timer=setTimeout(()=>$('toast').textContent='',3300)}
+function fresh(){return {version:3,lastTest:null,sealFailed:false,id,i:0,opt:0,v:cfg.map(a=>a.map(r=>r[5])),done:Array(9).fill(false),free:false,safe:[false,false,false],log:[],notes:'',runs:[],flow:0,stack:0,mass:[],tare:false,weight:0,aux:Array(9).fill(0)}}
+const temporary=new Map()
+function archive(x=s){
+ return {...x,selection:{sampleA,sampleB,view,compare},runs:x.runs.map(({model,opt,v,mass,time,complete,serial,answer,attempts,draft})=>({model,opt,v,mass,time,complete,serial,answer,attempts,draft}))}
+}
+function readState(k){
+ if(temporary.has(k))return temporary.get(k)
+ try{return localStorage.getItem(k)}catch{return null}
+}
+function save(){
+ let raw=JSON.stringify(archive())
+ try{localStorage.setItem(key,raw);temporary.delete(key);available=true}catch{temporary.set(key,raw);available=false}
+ if($('status'))$('status').textContent=available?'Autosave on':'Session only · Export to save'
+}
+function progress(){let i=s.done.indexOf(false);return i<0?9:i}
+function aligned(){return s.done.slice(0,s.i).every(Boolean)}
+function validSeal(v=s.v){return !fc||(v[7][0]>=15&&v[7][0]<=25)}
+function canTest(){return validSeal()&&!s.sealFailed}
+function baseline(a){return JSON.stringify([a.opt,a.v,a.mass])}
+function currentResult(){let r=s.runs[0];return r&&s.lastTest===r.serial&&baseline(r)===baseline(s)&&r.complete===s.done.slice(0,8).every(Boolean)}
+function init(lab=location.hash.slice(1)){
+ if(busy)return
+ if(hub&&!lab)return home()
+ id=Object.hasOwn(labs,lab)?lab:firstLab;L=labs[id];li=id==='li';zn=id==='zn';sc=id==='sc';fc=id==='fc'
+ steps=stages();cfg=controls();key='ec_lab_en_v3_'+id;compact=false;resetPair();view=0
+ s=fresh()
+ let raw=readState(key)??readState('ec_lab_en_v1_'+id)
+ if(raw)try{s=validate(JSON.parse(raw))}catch{
+  try{localStorage.setItem(key+'_unreadable',raw)}catch{temporary.set(key+'_unreadable',raw)}
+  toast('Could not restore the previous save. A backup was retained.')
+ }
+ restoreSelection();document.title=L.name+' Virtual Lab | '+affiliation;$('modal').close();render();window.scrollTo(0,0)
+}
+function go(i){
+ if(busy||i<0||i>8||!accessible(i))return
+ s.i=i;compact=false;render();window.scrollTo(0,0)
+}
+function accessible(i){return s.free||s.done.slice(0,i).every(Boolean)}
+function invalidate(i,quiet=false){
+ if(!quiet&&i<8&&s.done.slice(i).some(Boolean))toast('Parameters changed. Repeat the affected stages. Test history is preserved.')
+ s.done.fill(false,i);s.lastTest=null
+ if(i<=1)s.flow=0
+ if(i<=2){s.mass=[];s.tare=false;s.weight=0}
+ if(i<=6)s.stack=0
+ if(i<=7)s.aux.fill(0,i)
+}
+function params(i,v=s.v){return cfg[i].map(([n,u],j)=>n+' '+v[i][j]+' '+u).join(', ')}
+function record(msg){s.log.unshift({time:stamp(),i:s.i,msg});s.log=s.log.slice(0,100)}
+function complete(msg,jump=false){
+ if(s.i<8&&!s.done[s.i])invalidate(s.i+1,true)
+ let practice=!aligned()
+ s.done[s.i]=s.i!==8||!practice
+ record((practice?'[Practice] ':'')+msg);save()
+ if(jump)go(s.i+1);else render()
+}
+function mode(){
+ s.free=!s.free
+ if(!s.free&&progress()<9){
+  let first=progress()
+  if(s.i>first)s.i=first
+  invalidate(first+1,true)
+ }
+ $('modal').close();render();toast(s.free?'Free mode is on. You can try any stage. Skipped steps do not count toward guided progress.':'Guided mode is on. Complete each step in order.')
+}
+function header(){
+ let n=progress(),i=s.i,t=steps[i],m=ico(s.free?'unlock':'lock')+(s.free?'Free mode':'Guided mode')
+ $('top').innerHTML='<div class="wrap spread bar"><div class="brand"><div class="logo">'+ico(li||zn?'cell':sc?'zap':'flask',26)+'</div><div><div class="flex"><h1>'+L.name+' Virtual Lab</h1>'+btn('Switch lab'+ico('down',13),'choose()','switch')+'</div><div class="status"><span id="status"></span>· Completed '+n+' / 9'+(s.free?' · Free mode':'')+'</div></div></div>'+institution+'<div class="tools">'+languageLink()+btn(m,'mode()','desktop '+(s.free?'free':''))+btn(ico('book')+'<span>Notebook</span>','notebook()','book')+btn(ico('save')+'Export save','exportSave()','desktop')+btn(ico('load')+'Import save','importSave()','desktop')+btn(ico('reset')+'Reset','resetDialog()','desktop reset')+btn(ico('menu'),'toolsMenu()','mobile')+'</div></div><div class="rail"><div class="wrap steps" id="steps">'+steps.map(([a],k)=>btn('<i>'+(k<n&&i!==k?ico('check',13):k+1)+'</i>'+a,'go('+k+')',k===i?'on':k<n?'done':'',!accessible(k))).join('')+'</div></div>'
+ $('top').querySelector('.book').ariaLabel='Notebook';$('top').querySelector('.mobile').ariaLabel='Tools'
+ centerStep()
+ let next=i===8?btn(ico('book')+'Notebook','notebook()','primary'):btn('Next'+ico('right',15),'go('+(i+1)+')','primary',!accessible(i+1))
+ return card('<div><div class="badges"><span class="pill purple">Stage '+(i+1)+' / 9</span><span class="pill">'+ico('pin',13)+t[2]+'</span>'+(s.done[i]?'<span class="pill ok">'+ico('check',13)+(i<n?'Completed':'Practice')+([2,3,4,5,7].includes(i)?' · '+grade(i)+' pts':'')+'</span>':'')+'</div><h2>'+t[1]+'</h2><p>'+t[3]+(!aligned()&&i<8?' This is a practice run. Repeat it after completing the earlier stages.':'')+'</p></div><div class="nav">'+btn(ico('left',15)+'Previous','go('+(i-1)+')','secondary',i===0)+next+'</div>','intro spread')
+}
+function render(){
+ let i=s.i
+ $('main').innerHTML=header()+[designPage,orderPage,balancePage,processPage,processPage,processPage,orderPage,processPage,testPage][i]()
+ save()
+}
+function ranges(i){
+ return '<div class="two ranges mt">'+cfg[i].map(([name,u,min,max,step],j)=>{
+ let v=s.v[i][j]
+ return '<label class="range"><span class="spread">'+name+'<output>'+val(i,j)+'</output></span><input aria-label="'+name+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'" style="--v:'+(v-min)/(max-min)*100+'%" oninput="adjust(this,'+j+')" onchange="commitRange(this,'+j+')"><span class="spread limits"><span>'+min+'</span><span>'+max+'</span></span></label>'
+ }).join('')+'</div>'
+}
+function commitRange(el,j){if(busy)return;if(s.v[s.i][j]!==+el.value){invalidate(s.i);s.v[s.i][j]=+el.value}let focused=document.activeElement===el;render();if(focused)document.querySelectorAll('#main input[type=range]')[j].focus({preventScroll:true})}
+function val(i,j){let r=cfg[i][j];return fmt(s.v[i][j],r[4]<.1?2:r[4]<1?1:0)+' '+r[1]}
+function adjust(el,j){
+ let i=s.i
+ if(busy)return
+ const prev=s.v[i][j],aux=s.aux[i];s.v[i][j]=+el.value
+ if(prev!==s.v[i][j])s.aux[i]=0
+ try{
+ el.style.setProperty('--v',100*(el.value-el.min)/(el.max-el.min)+'%');el.parentNode.querySelector('output').textContent=val(i,j)
+ if(i===0)$('calc').innerHTML=calculation()
+ if($('forecast'))$('forecast').innerHTML=forecast()
+ }finally{s.v[i][j]=prev;s.aux[i]=aux}
+}
+function chooseOpt(j){if(s.opt!==j){s.opt=j;invalidate(0);render()}}
+function checkSafe(el,j){s.safe[j]=el.checked;if(s.done[0])invalidate(0);render()}
+function structure(){
+ return card('<div class="spread">'+title('cube','Cell structure')+'<div class="segment">'+['Explode','Assemble'].map((x,i)=>btn(x,'compact='+!!i+';render()',compact===!!i?'sel':'')).join('')+'</div></div><div class="scene mt">'+stack(compact)+'</div><div class="spread mt"><b>'+L.form+'</b><span class="pill purple">'+L.code+'</span></div><p class="mt" style="margin-top:7px;font-size:13px;line-height:1.8">'+L.principle+'</p><div class="eq mt">'+L.eq+'</div><p class="sep"><small>'+design().basis+' Functional layers are shown schematically and are not to scale.</small></p>')
+}
+function calculation(){
+ let x=design(),r=s.v[0][1],c=x.m*x.ref/1000
+ let info=li?'Cathode '+fmt(c,3)+' mAh × N/P '+fmt(r,2)+' = anode '+fmt(c*r,3)+' mAh. The smaller capacity sets the design limit.':zn?'ZnSO₄ concentration affects polarization and capacity fade. Reference capacity uses cathode mass.':sc?'Both electrodes have equal mass. Reference capacitance = '+x.ref+' F/g × '+fmt(x.m/1000,4)+' g.':'Pt mass = active area × cathode Pt loading. Pt/C contains 40% Pt by weight.'
+ return metrics(x.values)+'<p style="margin-top:9px"><small>'+info+'</small></p>'
+}
+function designPage(){
+ let x=design(),n=s.safe.filter(Boolean).length
+ let a=card(title('layers','1. '+L.arch)+'<div class="two mt">'+L.opts.map(([t,d],j)=>btn(material(id,j)+'<span><b>'+t+'</b><small>'+d+'</small></span><span class="radio">'+(s.opt===j?ico('check',12):'')+'</span>','chooseOpt('+j+')','option '+(s.opt===j?'sel':''))).join('')+'</div><div class="sep">'+title('sliders','2. Cell parameters')+ranges(0)+'<div id="calc">'+calculation()+'</div></div>'+(li&&s.v[0][1]<1?note('Capacity mismatch','Anode capacity is lower and limits the cell capacity. This mismatch can promote lithium plating. For simulation only.','hint'):''))
+ let safety=card('<div class="spread">'+title('shield','3. Safety checklist')+'<span class="counter">'+n+' / 3</span></div><div class="checks">'+L.safety.map((t,j)=>'<label class="check"><input type="checkbox" onchange="checkSafe(this,'+j+')" '+(s.safe[j]?'checked':'')+'>'+t+'</label>').join('')+'</div>'+btn('Confirm and continue'+ico('arrow'),'confirmDesign()','primary full',n<3))
+ return split(a+safety,structure())
+}
+function confirmDesign(){if(s.done[0])return go(1);if(s.safe.every(Boolean))complete(L.opts[s.opt][0]+', '+params(0)+', safety checks complete',true)}
+function show(t,x,drawer=false){
+ let d=$('modal');d.className=drawer?'drawer':'';d.innerHTML='<div class="spread mb"><h3>'+t+'</h3>'+btn(ico('close'),'closeModal()','close')+'</div>'+x;d.querySelector('.close').ariaLabel='Close'
+ if(!d.open)d.showModal();d.scrollTop=0
+}
+function closeModal(){$('modal').close()}
+function languageLink(){return '<a class="language" lang="zh-CN" hreflang="zh-CN" href="Supercapacitor_Virtual_Lab.html'+(hub&&!location.hash?'':'#'+id)+'" onclick="return !busy">ZH</a>'}
+function choose(){show('Switch virtual lab','<div class="list">'+Object.entries(labs).map(([k,l])=>btn(ico('cell')+'<span>'+l.name+'<br><small class="mut">'+l.form+' · '+l.code+'</small></span>'+(k===id?ico('check'):''),"switchLab('"+k+"')",k===id?'chosen':'')).join('')+'</div><p class="mt"><small>Each lab saves independently. You can switch back at any time.</small></p>'+(hub?btn('Back to lab directory','backHome()','full soft mt'):''))}
+function switchLab(k){if(location.hash.slice(1)===k)init(k);else location.hash=k}
+window.onhashchange=()=>init()
+function toolsMenu(){show('Lab tools','<div class="list">'+btn(ico('unlock')+'Switch to '+(s.free?'Guided mode':'Free mode'),'mode()')+btn(ico('save')+'Export save','exportSave()')+btn(ico('load')+'Import save','importSave()')+btn(ico('reset')+'Reset lab','resetDialog()')+'</div>')}
+function runAnimation(fn){
+ if(busy)return;const originHash=location.hash;busy=true;document.querySelectorAll('main button,main input,header button').forEach(e=>e.disabled=true)
+ let el=$('machine');if(el)el.classList.add('running')
+ let b=$('run');if(b)b.textContent='Simulating…'
+ setTimeout(()=>{busy=false;fn();if(location.hash!==originHash)init()},1050)
+}
+function centerStep(){
+ let wrap=$('steps'),current=wrap?.querySelector('.on')
+ if(!current)return
+ current.setAttribute('aria-current','step')
+ wrap.scrollLeft+=current.getBoundingClientRect().left-wrap.getBoundingClientRect().left+(current.clientWidth-wrap.clientWidth)/2
+}
+window.addEventListener('resize',centerStep)
+function backHome(){closeModal();location.hash=''}
+function home(){
+ closeModal()
+ document.title='Electrochemistry Virtual Lab · Fabrication and testing | '+affiliation
+ $('top').innerHTML='<div class="wrap spread bar"><div class="brand"><div class="logo">'+ico('zap',26)+'</div><div><h1>Electrochemistry Virtual Lab</h1><div class="status">Fabrication and testing</div></div></div>'+institution+'<div class="tools">'+languageLink()+btn(ico('book')+'User guide','guide()')+'</div></div>'
+ let desc=['Pair graphite with LFP or NMC. Compare voltage plateaus and rate performance.','Assemble a Zn–MnO₂ cell and explore how cathode structure and electrolyte concentration affect cycling.','Prepare two carbon electrodes of equal mass. Use the discharge slope and voltage step to find capacitance and resistance.','Build a membrane electrode assembly and a hydrogen–air cell. Explore how temperature and humidity affect power.']
+ let cards=Object.entries(labs).map(([k,l],j)=>{
+ id=k;L=l;li=k==='li';zn=k==='zn';sc=k==='sc';fc=k==='fc';cfg=controls();steps=stages();s=fresh()
+ try{let raw=readState('ec_lab_en_v3_'+k)??readState('ec_lab_en_v1_'+k);if(raw)s=validate(JSON.parse(raw))}catch{}
+ let n=progress()
+ let art=stack(false).replace(/<g opacity="1"><path d="M[^>]+stroke="#75819b".*?<\/g>/g,'').replace('-34 0 592 390','104 0 316 390').replaceAll('id="','id="'+k).replaceAll('url(#','url(#'+k)
+ return '<a class="card lab" href="#'+k+'"><div class="scene">'+art+'</div><div class="description"><div class="spread"><span class="pill purple">'+l.code+'</span><small class="mut">'+(n?'Completed '+n+' / 9':'0'+(j+1)+' / 04')+'</small></div><h2>'+l.name+'</h2><p>'+desc[j]+'</p><div class="methods">'+l.views.join(' · ')+'</div><div class="launch">'+(n?'Resume lab':'Start lab')+ico('arrow')+'</div></div></a>'
+ }).join('')
+ $('main').innerHTML='<div class="homeIntro"><h2>Choose a virtual lab</h2><p>Design, fabricate, assemble and test a cell. Each lab saves your progress through nine stages independently.</p></div><div class="catalog">'+cards+'</div>'
+ window.scrollTo(0,0)
+}
+function guide(){
+ show('User guide',note('Follow the guided procedure','Choose materials, set parameters and complete the safety checklist. Plan the sequence, weigh materials, prepare and assemble the cell, then test it.')+note('Explore curves directly','Select Guided mode to switch to Free mode and open stage 9. On mobile, use the top-right menu. Practice does not advance guided progress. Overlay any two of the last five runs and solve a calculation using the data.')+note('Save and share','Progress is stored in this browser. Export a JSON save before changing devices, files or languages. Use the notebook to export illustrated HTML reports, Markdown or CSV data.','hint'))
+}
+
+const nextAction=()=>btn('Go to '+steps[s.i+1][0]+ico('arrow'),'go('+(s.i+1)+')','full primary mt')
+function orderItems(){
+ return s.i===1?steps.slice(2).map(a=>a[0]):L.stack
+}
+const orderKey=()=>s.i===1?'flow':'stack'
+function shuffleParts(length,last){
+ let a=Array.from({length},(_,i)=>i)
+ for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}
+ if(a.join()===last?.join()||a.every((x,i)=>x===i))a.push(a.shift())
+ if(a.join()===last?.join()||a.every((x,i)=>x===i))a.push(a.shift())
+ return a
+}
+function arrangement(a,again=false){
+ const key=orderKey()+'Choices',old=s[key]
+ if(!again&&Array.isArray(old)&&old.length===a.length&&new Set(old).size===a.length&&old.every(n=>Number.isInteger(n)&&n>=0&&n<a.length))return old
+ return s[key]=shuffleParts(a.length,Array.isArray(old)?old:[])
+}
+function sequenceHint(n){
+ const clues=s.i===1?['Determine the amount of each solid before dispersion.','Prepare a uniform mixture before coating the substrate.','Transfer the mixture to the substrate before heat treatment.','Set the wet film before assembly.','Combine the treated functional layers in order.','Complete cell conditioning before connecting the load.','Now measure the electrical response.']:fc?['Start with the support at the gas inlet.','Distribute gas evenly before it reaches the catalyst.','Place a proton-conducting layer between the two diffusion layers.','Provide a path for reactants to reach the cathode catalyst.','Close the opposite gas channel last.']:['Start at the support for the positive electrode.','Face the conductive substrate outward and the active layer inward.','Block direct electronic contact while allowing ions to pass.','Place the other electrode across the porous insulating layer.','Allow for thickness and maintain contact pressure before sealing.']
+ return clues[n]||'Check the contact between adjacent components.'
+}
+function orderPage(){
+ let flow=s.i===1,n=s[orderKey()],a=orderItems(),done=n===a.length
+ let pool=arrangement(a)
+ let layers=li?[1,3,4,6,7]:fc?[1,2,5,6,7]:sc?[1,3,4,6]:[1,3,4,5]
+ let left=card('<div class="spread">'+title('layers',flow?'Available steps':'Components')+btn(ico('reset',15)+'Shuffle','retryOrder()','text')+'</div><div class="list mt">'+pool.map(k=>btn((k<n?ico('check'):ico(flow?'sliders':'layers'))+a[k],'place('+k+')',k<n?'good':'',k<n)).join('')+'</div>'+(done?nextAction():note('Hint',flow?'Weigh the materials first. Next prepare the '+(fc?'catalyst ink and coating':'slurry and electrode sheets')+'. Assemble and condition the cell before connecting it to the workstation.':fc?'Start with the anode flow plate. Add a gas diffusion layer, the catalyst-coated membrane and the other diffusion layer in order.':'Begin with the positive can or plate. Face the active layers toward the separator and the collectors outward.')))
+ let right=card('<div class="spread">'+title('record',flow?'My process sequence':'Assembly progress')+'<span class="pill purple">'+n+' / '+a.length+'</span></div>'+(flow?'':'<div class="scene mt">'+stack(false,layers[n-1]||0)+'</div><p><small>Begin at the top. Use neighboring parts to determine orientation.'+(fc?'':'The other cap is sealed in the next stage.')+'</small></p>')+'<div class="list mt">'+a.map((t,k)=>'<div class="placed '+(k<n?'ok':'')+'"><span class="num">'+(k+1)+'</span>'+(k<n?t:k===n?'Awaiting selection…':'Pending')+'</div>').join('')+'</div>')
+ return split(left,right)
+}
+function retryOrder(){invalidate(s.i);arrangement(orderItems(),true);render()}
+function place(k){
+ let key=orderKey(),a=orderItems()
+ if(k!==s[key]){let hint=sequenceHint(s[key]);record('Step '+(s[key]+1)+' needs review · '+hint);save();return toast(hint)}
+ s[key]++
+ if(s[key]===a.length)complete(a.join(' → '));else render()
+}
+function balancePage(){
+ let d=design(),k=s.mass.length,t=d.targets[k],done=k===d.targets.length
+ let value=s.tare?s.weight:1240+s.weight
+ let left=card(title('sliders','Analytical balance')+'<div class="scene mt">'+machine(2)+'</div><div class="led mt"><small>'+(s.tare?'NET':'GROSS')+'</small>'+fmt(value,1)+' mg</div>'+
+ (done?nextAction():'<div class="spread mt"><b>'+L.recipe[k]+'</b><span class="pill purple">Target '+fmt(t,1)+' mg</span></div><div class="row mt">'+btn('Tare','tare()','soft',s.tare)+btn('Add near target','dose('+fmt(Math.max(0,t-.2),1)+',true)','',!s.tare||s.weight>0)+[-1,-.1,.1,1].map(a=>btn((a>0?'+':'')+a+' mg','dose('+a+')','',!s.tare)).join('')+'</div>'+btn('Confirm mass'+ico('check'),'weigh()','primary full mt',!s.tare)) )
+ let right=card('<div class="spread">'+title('record','Batch recipe')+btn(ico('reset',15)+'Weigh again','restartBalance()','text')+'</div><p class="mt">'+L.opts[s.opt][0]+' · Total target '+fmt(d.batch,1)+' mg</p>'+(d.nominal!==d.batch?'<p><small>Nominal solids '+fmt(d.nominal,1)+' mg. Each component is rounded to 0.1 mg on the balance. Free runs use unrounded targets for unweighed components.</small></p>':'')+table(['Component','Fraction','Target / mg','Measured / mg'],L.recipe.map((name,j)=>[name,L.ratio[j]+'%',fmt(d.targets[j],1),j<k?fmt(s.mass[j],1):'—']))+note('Reading the balance','The empty boat weighs 1240.0 mg. Maximum net mass is 500 mg. Tare first, add near the target, then adjust in 0.1 mg increments. Tolerance is ±2% or ±0.1 mg, whichever is larger. Closer matches earn higher scores.')+note('Recipe notes',fc?'Use a batch of ten cathodes. Ionomer mass refers to dry solids. The liquid phase includes its solvent.':'Only part of this batch goes into the cell. Conductive carbon forms an electronic network and binder holds the coating together.','hint'))
+ return split(left,right)
+}
+function restartBalance(){invalidate(2);render()}
+function tare(){s.tare=true;render()}
+function dose(n,set=false){if(!s.tare||set&&s.weight>0)return;s.weight=+fmt(clamp((set?0:s.weight)+n,0,500),1);render()}
+function weigh(){
+ if(!s.tare)return
+ let t=design().targets[s.mass.length]
+ if(Math.abs(s.weight-t)>Math.max(.1,t*.02)+1e-6)return toast('Outside tolerance. Please '+(s.weight>t?'remove ':'add ')+fmt(Math.abs(s.weight-t),1)+' mg.')
+ s.done[8]=false;s.mass.push(s.weight);s.tare=false;s.weight=0
+ if(s.mass.length===L.recipe.length)complete(s.mass.map((x,k)=>L.recipe[k]+' '+fmt(x,1)+' mg').join(', '))
+ else{render();toast('Mass recorded. Tare again after replacing the boat.')}
+}
+function forecast(){
+ let i=s.i,[a,b]=s.v[i],g=grade(i),x=design(),dry=recipe(s).reduce((p,item)=>p+item.value,0)
+ let values=i===3?[['Dry mass',fmt(dry,1),'mg'],['Liquid mass',fmt(dry*(100/a-1),1),'mg'],['Dispersion index',g,'/100']]:i===4?[['Wet thickness',a,'μm'],['Coating distance',60,'mm'],['Time per pass',fmt(60/b,1),'s']]:i===5?[['Initial thickness',s.v[4][0],'μm wet film'],['Drying temperature',a,'°C'],['Thickness retained',100-b,'%']]:fc?[['Seal compression',a,'%'],['Leak test',s.aux[i]?'Passed':s.sealFailed?'Retest':'Pending',''],['Activation time',b,'min']]:[['Electrolyte',li?'LiPF₆':zn?'ZnSO₄':'Na₂SO₄',''],['Electrolyte volume',a,'μL'],['Rest time',b,'h']]
+ return metrics(values)
+}
+function processPage(){
+ let i=s.i,[a,b]=cfg[i],done=s.done[i]
+ let config={
+ 3:['Add '+L.solvent,fc?'Start sonication':'Start mixing','Liquid mass = dry mass × (1 / solids fraction − 1). High solids content impedes dispersion. Short mixing times can leave agglomerates.','Solids content and mixing time affect coating uniformity.'],
+ 4:['Secure '+(fc?'PEM':L.foil),'Start coating','Thick wet films and high coating speeds can cause streaks. The model uses the design loading for batching and converts thickness errors into losses in active material utilization.','Check coverage, streaks and defects.'],
+ 5:['Load drying chamber',fc?'Dry and press':'Dry and calender','Compression is the fractional decrease in dry film thickness. Too little raises contact resistance. Too much impedes pore transport.','Balance drying and interfacial contact.'],
+ 7:fc?['Run simulated leak test','Confirm interlocks and activate','The simulated leak test passes only at 15–25% gasket compression. The virtual cell uses hydrogen and air. Interlocks are illustrative.','Insufficient activation reduces the number of available reaction sites.']:['Add electrolyte',li?'Seal, rest and form':'Seal and rest','This lab uses '+(li?'a carbonate-based LiPF₆ electrolyte. Low-rate formation follows wetting. ':s.v[0][1]+' mol/L '+(zn?'zinc sulfate':'sodium sulfate')+' in water. Resting lets the electrolyte wet the pores. ')+'Electrolyte volume and rest time affect transport resistance.','Check sealing and electrolyte wetting.']
+ }[i]
+ let start=!!s.aux[i],g=grade(i)
+ let left=card(title('sliders',steps[i][2])+'<div class="scene mt" id="machine">'+machine(i)+'</div>'+ranges(i)+'<div id="forecast">'+forecast()+'</div>'+
+ (done?nextAction():'<div class="mt">'+btn(start?ico('play')+config[1]:ico('zap')+config[0],'operate()','primary full').replace('<button','<button id="run"')+'</div>'))
+ let right=card(title('record','Task')+'<div class="list mt">'+config.slice(0,2).map((x,j)=>'<div class="placed '+((j?done:start)?'ok':'')+'"><span class="num">'+((j?done:start)?ico('check',14):j+1)+'</span>'+x+'</div>').join('')+'</div>'+note('Principle',config[2])+note('Model reference settings',a[0]+' '+a[6]+' '+a[1]+', '+b[0]+' '+b[6]+' '+b[1]+'.'+config[3],'hint')+(fc&&i===7&&s.sealFailed?note('Retest required',validSeal()?'Compression is back in range. Repeat and pass the simulated leak test before testing.':'Set gasket compression to 15–25% and repeat the leak test. The test stays locked until it passes.','hint'):'')+(done?note('Stage score '+g+' / 100',g>=95?'Settings are close to the reference. Continue to the next stage.':'Deviation from the reference may reduce utilization. Adjust and repeat or keep the sample for testing.'):'')+'<p class="mt"><small>Changing a setting clears this stage and later stages. Simulations run on a compressed timescale.</small></p>')
+ return split(left,right)
+}
+function operate(){
+ let i=s.i
+ if(i===7&&!validSeal()){
+  s.sealFailed=true;record('Simulated leak test failed at gasket compression '+s.v[7][0]+'%');render()
+  return toast('Leak test failed. Adjust compression to 15–25% and retest.')
+ }
+ runAnimation(()=>{if(!s.aux[i]){s.aux[i]=1;if(i===7)s.sealFailed=false;record((aligned()?'':'[Practice] ')+({3:'Add liquid',4:'Secure substrate',5:'Load drying chamber',7:fc?'Simulated leak test passed':'Electrolyte added'})[i]+', '+params(i));render()}else complete(params(i)+', process score '+grade(i)+'/100')})
+}
+
+const colors=['#761789','#059985','#df811e','#4673c8']
+let plotData
+function labelRun(r){
+ return (r.model<3?'Legacy model v'+r.model+' · ':'')+L.opts[r.opt][0]+' · '+params(8,r.v)
+}
+function chart(r){
+ let g=r.graphs[view],previous=compare&&s.runs[sampleB],lines=g.lines.map(l=>({...l,name:'A · '+l.name}))
+ if(previous)lines=lines.concat(previous.graphs[view].lines.map(l=>({...l,name:'B · '+l.name,prev:true})))
+ let all=lines.flatMap(l=>l.pts),xx=all.map(p=>p[0]),yy=all.map(p=>p[1])
+ let xmin=Math.min(...xx),xmax=Math.max(...xx),ymin=Math.min(...yy),ymax=Math.max(...yy),delta=ymax-ymin
+ ymin=Math.max(ymin>=0?0:-Infinity,ymin-.09*delta);ymax+=.09*delta
+ const tick=(v,span)=>{let digits=Math.max(0,Math.ceil(Math.log10(5/span)));return digits>5?(v===0?'0':v.toExponential(1)):+fmt(v,Math.max(1,digits))}
+ let X=x=>75+539*(x-xmin)/(xmax-xmin),Y=y=>296-248*(y-ymin)/(ymax-ymin)
+ let label=(x,y,t,anchor='middle',size=13)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="#536078">'+t+'</text>'
+ let body=label(12,22,g.y,'start',14)+label(347,349,g.x,'middle',14)
+ for(let j=0;j<=5;j++){
+ let x=xmin+(xmax-xmin)*j/5;if((li||zn)&&view===1)x=Math.round(x);let y=ymin+(ymax-ymin)*j/5
+ body+='<path d="M75 '+Y(y)+'H614 M'+X(x)+' 48V296" fill="none" stroke="#e4e8f1"/>'+label(63,Y(y)+5,tick(y,ymax-ymin),'end')+label(X(x),318,tick(x,xmax-xmin))
+ }
+ body+='<path d="M75 48V296H614" stroke="#9aa4bb" fill="none"/>'
+ lines.forEach((l,j)=>{body+='<path stroke="'+colors[j]+'" stroke-width="2.8" '+(l.prev?'stroke-dasharray="6 5"':'')+' fill="none" stroke-linejoin="round" d="M'+l.pts.map(([x,y])=>fmt(X(x))+','+fmt(Y(y))).join('L')+'"/>'})
+ if(sc&&view===0){
+  for(let j=0;j<lines.length;j+=2){
+   let [x,y]=lines[j].pts.at(-1),y2=lines[j+1].pts[0][1]
+   body+='<path d="M'+X(x)+' '+Y(y)+'V'+Y(y2)+'" stroke="'+colors[j]+'" stroke-width="2" stroke-dasharray="2 2"/>'
+  }
+ }
+ plotData={lines,X,Y,g}
+ return '<div class="row mt">'+lines.map((l,j)=>'<small style="color:'+colors[j]+'">● '+l.name+'</small>').join('')+'</div><div class="chart" onpointermove="readPoint(event)" onpointerdown="readPoint(event)"><svg role="img" aria-label="'+L.views[view]+'" viewBox="0 0 650 362">'+body+'<g id="cursor"></g></svg></div><div id="reading" class="read">Move over the plot or tap to read a data point</div>'
+}
+function readPoint(e){
+ let {lines,X,Y,g}=plotData,box=e.currentTarget.querySelector('svg').getBoundingClientRect(),x=(e.clientX-box.left)*650/box.width,y=(e.clientY-box.top)*362/box.height,d=Infinity,r
+ lines.forEach((l,i)=>l.pts.forEach(([a,b])=>{let dist=(X(a)-x)**2+(Y(b)-y)**2;if(dist<d){d=dist;r={a,b,i}}}))
+ let {a,b,i}=r
+ $('cursor').innerHTML='<path d="M'+X(a)+' 48V296" stroke="#64748b" stroke-dasharray="3 4"/><circle cx="'+X(a)+'" cy="'+Y(b)+'" r="5.5" fill="'+colors[i]+'" stroke="white" stroke-width="2"/>'
+ $('reading').textContent=lines[i].name+' '+g.x+' '+precise(a,3)+' '+g.y+' '+precise(b,3)
+}
+function testPage(){
+ let r=s.runs[sampleA],old=s.runs[sampleB],{q,part}=quality(),miss=s.done.slice(0,8).filter(x=>!x).length
+ let limit=sc&&scLimit(),blocked=limit&&limit.drop>=1
+ let control=card(title('sliders','Test settings')+'<p class="mt"><b>'+L.opts[s.opt][0]+'</b> · '+L.form+'</p>'+ranges(8)+
+ (miss?note('Free simulation','Pending preparation steps — '+miss+'. The model uses current settings and theoretical masses for unweighed components.','hint'):'')+
+ (blocked?note('Insufficient voltage window','The estimated voltage step of '+fmt(limit.drop,3)+' V covers the entire 1 V window. '+(limit.maximum==null?'No current in range is valid. Adjust the fabrication settings.':'Reduce specific current to '+limit.maximum+' A/g or less.'),'hint')+(limit.maximum==null?'':btn('Set to '+limit.maximum+' A/g','adjustCurrent()','soft mt')):'')+
+ (!canTest()?note(s.sealFailed?'Leak test failed · Retest required':'Seal outside limits',validSeal()?'Settings are back in range. Return to stage 8 and pass the leak test before testing.':'Return to stage 8, check compression and repeat the leak test.','hint'):'')+'<button class="primary full mt" id="run" '+(blocked?'disabled':'')+' onclick="testRun()">'+ico('play')+(!canTest()?'Return to leak test':r?'Run again':'Run test')+'</button><div class="mt">'+btn(ico('save')+'Curve data CSV','csv()','secondary',!r)+' '+btn(ico('book')+'Export report','reportMenu()','soft',!r)+(r?'<p class="mt"><small>CSV contains sample A (run '+r.serial+'). Reports can include the selection or all runs.</small></p>':'')+'</div>')
+ let detail=card(title('record','Process diagnostics')+'<p class="mt">Estimated utilization at current settings is <b>'+fmt(q*100,1)+'%</b>. '+(part[0][1]<95?'Review the settings for '+part[0][0]+' first.':'Try changing one setting and running another test.')+'</p>'+table(['Fabrication stage','Model score'],part.map(([t,g])=>[t,g+' / 100'])))
+ let left=card('<div class="spread row">'+title('chart','Test curves')+'<div class="segment">'+L.views.map((x,i)=>btn(x,'view='+i+';render()',view===i?'sel':'')).join('')+'</div></div>'+
+ '<div id="machine">'+(r?pickers()+(sampleA===0&&currentResult()?'':'<div class="hint mt">Viewing a previous run. Test settings apply only to the next run.</div>')+
+ '<p class="mt"><small>'+'Sample A · Run '+r.serial+' · '+(r.complete?'Prepared sample':'Free simulation')+' · '+labelRun(r)+'</small></p>'+chart(r)+metrics(r.metrics)+(view===1&&!fc?'<p class="mt"><b>'+r.details.at(-1).join(' ')+'</b>'+(sc?' · Specific capacitance above comes from the galvanostatic test.':'')+'</p>':'')+
+ (old&&compare?comparison(r,old):'')+note('Interpreting the results',r.explain)+inspection(r):
+ '<div class="scene mt" style="min-height:320px;display:grid;place-items:center;text-align:center"><div style="color:#865894">'+ico('chart',50).replace('<svg','<svg style="margin:auto"')+'<h3 style="justify-content:center" class="mt">Waiting for data</h3><p>Run a test to view '+L.views.join(' and ')+'.</p></div></div>'+note('What to observe',fc?'Locate the peak power density, change humidity and observe the slope in the middle of the polarization curve.':sc?'Estimate cell capacitance from the discharge slope. Change the scan rate and observe how the voltammogram changes.':'Compare charge and discharge capacities. Increase current and observe capacity retention and voltage plateaus.'))+'</div><p class="mt"><small>Empirical simulation for trend comparisons only. '+design().basis+'</small></p>')
+ return split(left,control+(r?practice(r):'')+detail,'wide'+(!r?' initial':''))
+}
+function inspection(r){
+ return '<details class="sep"><summary>Review formulas and intermediate values</summary><p class="mt">'+r.guide+'</p>'+table(['Component / mg','Target','Mass used'],recipe(r).map(z=>[z.name,fmt(z.target,1),z.text]))+table(['Quantity','Value'],r.details.map(([t,v,u])=>[t,v+' '+u]))+'</details>'
+}
+function adjustCurrent(){let max=scLimit().maximum;if(max==null)return;s.v[8][0]=max;invalidate(8);render()}
+function testRun(){if(!canTest())return go(7);if(sc&&scLimit().drop>=1)return;runAnimation(()=>{
+ let r=runModel();r.serial=(s.runs[0]?.serial||0)+1;s.lastTest=r.serial;resetPair();s.runs.unshift(r);s.runs=s.runs.slice(0,5);compare=s.runs.length>1
+ if(innerWidth<=900)window.scrollTo(0,0)
+ complete('Run '+r.serial+' · '+(r.complete?'':'Free simulation · ')+labelRun(r)+', '+r.metrics.map(x=>x.join(' ')).join(', '))
+})}
+
+let sampleA=0,sampleB=1
+function resetPair(){sampleA=0;sampleB=1;compare=false}
+function restoreSelection(){
+ resetPair();view=0
+ const c=s.selection
+ if(!c||!Number.isInteger(c.sampleA)||!s.runs[c.sampleA])return
+ sampleA=c.sampleA;view=c.view===1?1:0
+ if(Number.isInteger(c.sampleB)&&c.sampleB!==sampleA&&s.runs[c.sampleB]){
+  sampleB=c.sampleB;compare=c.compare===true
+ }else sampleB=sampleA===0?1:0
+}
+function selectPair(which,k){
+ if(which==='a'){
+  if(k===sampleB)sampleB=sampleA
+  sampleA=k
+ }else{sampleB=k;compare=true}
+ render()
+}
+function runName(r){
+ return 'Run '+r.serial+' · '+('v'+r.model+' · ')+L.opts[r.opt][0]+' · '+r.v[8].map((v,i)=>v+' '+cfg[8][i][1]).join(' / ')
+}
+function picker(main){
+ const choice=main?sampleA:sampleB
+ return '<label class="picker"><span>'+(main?'Sample A':'Control B')+'</span><select aria-label="'+(main?'Sample A':'Control B')+'" onchange="selectPair(\''+(main?'a':'b')+'\',+this.value)">'+s.runs.map((r,i)=>!main&&i===sampleA?'':'<option value="'+i+'" '+(choice===i?'selected':'')+'>'+runName(r)+'</option>').join('')+'</select></label>'
+}
+function pickers(){
+ if(s.runs.length<2)return ''
+ return '<div class="mt list">'+picker(true)+'<div class="spread gap">'+picker(false)+'<label class="check"><input type="checkbox" onchange="compare=this.checked;render()" '+(compare?'checked':'')+'>Overlay</label></div></div>'
+}
+function differences(a,b){
+ let rows=[]
+ if(a.opt!==b.opt)rows.push([L.arch,L.opts[a.opt][0],L.opts[b.opt][0]])
+ cfg.forEach((list,i)=>list.forEach(([n,u],j)=>{if(a.v[i][j]!==b.v[i][j])rows.push([n+' '+u,a.v[i][j],b.v[i][j]])}))
+ const left=recipe(a),right=recipe(b)
+ left.forEach((x,i)=>{
+  let y=right[i]
+  if(x.delta!==y.delta)rows.push([x.name+' weighing error / mg',fmt(x.delta,1),fmt(y.delta,1)])
+ })
+ return rows
+}
+function comparisonInfo(a,b){
+ let rows=differences(a,b)
+ let msg=a.model!==b.model?'These runs use different model versions. Repeat both with one version before attributing differences.':a.complete!==b.complete?'Preparation differs. Free simulations use targets for unweighed components.':rows.length>1?rows.length+' inputs differ. Hold all other conditions constant to isolate one factor.':rows.length===1?'Only '+rows[0][0]+' differs. Compare the metrics to identify the direction of change.':'Identical inputs give identical results in this model.'
+ const am=recipe(a),bm=recipe(b)
+ const doses=am.flatMap((x,i)=>x.text!==bm[i].text||x.target!==bm[i].target?[[x.name,x.text,bm[i].text]]:[])
+ if(fc&&a.model===3&&b.model===3&&a.v[0][1]===b.v[0][1]){
+  const pt=r=>Number(r.details.find(item=>item[0]==='Effective Pt loading')[1])
+  if(pt(a)!==pt(b)){
+   msg=(rows.length?msg:'')+' Effective Pt loadings are '+pt(a)+' and '+pt(b)+' mg/cm². Check balance rounding and weighing errors.'
+
+  }
+ }
+ const data=rows.concat(a.metrics.map(([n,v,u],i)=>[n+' '+u,v,b.metrics[i][1]]))
+ if(sc){const [name,value,unit]=a.details.at(-1);data.push([name+' '+unit,value,b.details.at(-1)[1]])}
+ return {msg,doses,data,rows}
+}
+function comparison(a,b){
+ const {msg,doses,data,rows}=comparisonInfo(a,b)
+ let body=table(['Setting or metric','Sample A','Control B'],data)
+ if(doses.length)body+=table(['Mass used / mg','Sample A','Control B'],doses)+'<p><small>Targets are calculated from each design. Recipe-dependent targets and mass sources are listed separately. Only changes in weighing error count as additional inputs.</small></p>'
+ return '<p class="mt"><small>Control B · '+(b.complete?'Prepared sample':'Free simulation')+' · '+labelRun(b)+'</small></p>'+body+note('Comparison check',msg,rows.length>1||a.model!==b.model?'hint':'note')
+}
+function question(r){
+ const [g,h]=r.graphs
+ const one=g.lines[0].pts,two=g.lines[1]?.pts
+ if(fc){
+  const [j,p]=h.lines[0].pts.reduce((a,b)=>a[1]>b[1]?a:b)
+  return ['What is the cell current at peak power?','Current density is '+fmt(j,5)+' A/cm² and active area is '+r.v[0][0]+' cm².','A',j*r.v[0][0],'Multiply current density by active area. Peak current and peak power have different units.']
+ }
+ if(sc){
+  const I=r.v[8][0]*r.v[0][0]*2,drop=1000*(one.at(-1)[1]-two[0][1])
+  return ['Calculate ESR from the voltage step at reversal.','Current switches from +'+fmt(I,2)+' mA to −'+fmt(I,2)+' mA. The voltage drops by '+fmt(drop,5)+' mV.','Ω',drop/(2*I),'The change in current is twice the current magnitude. Divide the voltage step in mV by the current change in mA.']
+ }
+ const m=r.v[0][0]*(li?1.13:1)
+ if(li)return ['What is the charge capacity for this cycle?','Cathode active mass is '+fmt(m,3)+' mg and specific charge capacity is '+fmt(one.at(-1)[0],4)+' mAh/g.','mAh',m*one.at(-1)[0]/1000,'Convert milligrams to grams, then multiply by specific charge capacity.']
+ const data=h.lines[0].pts,start=data[0][1],end=data.at(-1)[1]
+ return ['How much discharge capacity was lost between the first and last cycles?','Cathode active mass is '+fmt(m,3)+' mg. Specific capacities at cycle 1 and cycle '+data.length+' are '+fmt(start,5)+' and '+fmt(end,5)+' mAh/g.','μAh',(start-end)*m,'Subtract the last specific capacity from the first and multiply by active mass. 1 mAh/g × 1 mg = 1 μAh.']
+}
+function correct(r){
+ const target=question(r)[3]
+ return r.answer!=null&&Math.abs(r.answer-target)<=Math.max(.00051,.01*target)
+}
+function keepDraft(input){
+ let r=s.runs[sampleA]
+ r.draft=input.value.slice(0,48)
+ $('feedback').innerHTML=feedback(r)
+ save()
+}
+function feedback(r){
+ if(r.draft!=null)return '<small class="mut">Draft saved. Select Check to include your answer in the report. '+(r.answer!=null?'Last checked value was '+r.answer+'.':'')+'</small>'
+ if(r.answer==null)return '<small class="mut">Use at least three decimal places. Tolerance is 1% relative or 0.00051 absolute.</small>'
+ let [,,unit,target,hint]=question(r)
+ return '<div class="mt '+(correct(r)?'note':'hint')+'"><b>'+(correct(r)?'Correct · '+fmt(target,4)+' '+unit:'Try again')+'</b> '+hint+'</div>'
+}
+function practice(r){
+ const [q,p,u]=question(r)
+ return card(title('bulb','Data exercise · Run '+r.serial+'')+'<h4 class="mt">'+q+'</h4><p style="font-size:13px;margin:6px 0 12px">'+p+'</p><form class="flex" onsubmit="checkAnswer(event)"><input id="answer" aria-label="Result" type="number" inputmode="decimal" required min="0" max="1000000" step="any" oninput="keepDraft(this)" placeholder="Your answer" value="'+esc(r.draft??r.answer??'')+'"><span>'+u+'</span><button class="primary">Check</button></form><div id="feedback" aria-live="polite" style="margin-top:10px">'+feedback(r)+'</div>')
+}
+function checkAnswer(e){
+ e.preventDefault()
+ const r=s.runs[sampleA]
+ delete r.draft;r.answer=$('answer').valueAsNumber
+ r.attempts=(r.attempts||0)+1
+ $('feedback').innerHTML=feedback(r)
+ record('Run '+r.serial+' · '+question(r)[0]+' '+r.answer+' '+question(r)[2]+' · '+(correct(r)?'Correct':'Review'));save()
+}
+function exerciseResult(r){
+ return r.answer==null?'Unanswered':r.answer+' '+question(r)[2]+', '+(correct(r)?'Correct':'Review')+', checks — '+r.attempts+''
+}
+function csv(all=false,idx=sampleA){
+ const batch=all?s.runs:[s.runs[idx]]
+ if(!batch[0])return
+ const rows=[['Run ID','Model version','Simulation time','Preparation','Material','Design','Mass used in mg (source)','Dispersion','Coating','Heat treatment','Sealing or activation','Test settings','Utilization','Curve','Branch','X axis','Y axis','X','Y']]
+ for(const r of batch){
+  const info=[r.serial,r.model,r.time,r.complete?'Prepared sample':'Free simulation',L.opts[r.opt][0],params(0,r.v),massSummary(r),...[3,4,5,7,8].map(i=>params(i,r.v)),fmt(r.q,8)]
+  for(let [i,g] of r.graphs.entries())for(let line of g.lines)for(let [x,y] of line.pts)rows.push([...info,L.views[i],line.name,g.x,g.y,+fmt(x,10),+fmt(y,10)])
+ }
+ const quote=x=>'"'+String(x).replaceAll('"','""')+'"'
+ download((all?'All retained runs':'Run_'+batch[0].serial+'')+'_curves.csv','\ufeff'+rows.map(row=>row.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+}
+
+function download(name,body,type='text/plain'){
+ let a=document.createElement('a');a.download=L.name+'_'+name;a.href=URL.createObjectURL(new Blob([body],{type}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function exportSave(){download('Lab_save.json',JSON.stringify(archive(),null,2),'application/json')}
+function importSave(){closeModal();$('upload').click()}
+function validate(x){
+ const ok=b=>{if(!b)throw Error('Invalid save format or data')},arr=(a,n,f)=>Array.isArray(a)&&a.length===n&&a.every(f),num=(a,n)=>Number.isInteger(a)&&a>=0&&a<=n,bool=b=>typeof b==='boolean',str=t=>typeof t==='string'&&t.length<10001
+ function sample(r){
+ ok(num(r.opt,1)&&arr(r.v,9,(a,i)=>arr(a,cfg[i].length,(z,j)=>{let t=cfg[i][j];return Number.isFinite(z)&&z>=t[2]&&z<=t[3]&&Math.abs((z-t[2])/t[4]-Math.round((z-t[2])/t[4]))<1e-5})))
+ ok(Array.isArray(r.mass)&&r.mass.length<=L.recipe.length&&r.mass.every(m=>Number.isFinite(m)&&m>=0&&m<=500))
+ }
+ ok([1,2,3].includes(x.version)&&x.id===id&&num(x.i,8)&&arr(x.safe,3,bool)&&arr(x.done,9,bool)&&bool(x.free)&&bool(x.tare)&&num(x.flow,7)&&num(x.stack,L.stack.length)&&Number.isFinite(x.weight)&&x.weight>=0&&x.weight<=500&&arr(x.aux,9,a=>num(a,1)))
+ ok(str(x.notes)&&Array.isArray(x.log)&&x.log.length<=100&&x.log.every(r=>str(r.time)&&str(r.msg)&&num(r.i,8))&&Array.isArray(x.runs)&&x.runs.length<=5)
+ sample(x)
+ let prev=s
+ try{
+ s=x
+ const masses=()=>s.mass.every((m,j)=>{let t=design().targets[j];return Math.abs(m*10-Math.round(m*10))<1e-6&&Math.abs(m-t)<=Math.max(.1,t*.02)+1e-6})
+ ok(masses()&&accessible(x.i)&&(!x.done[0]||x.safe.every(Boolean)))
+ ok(x.done[1]===(x.flow===7)&&x.done[2]===(x.mass.length===L.recipe.length)&&x.done[6]===(x.stack===L.stack.length))
+ ok((!x.done[2]||!x.tare)&&(!x.weight||x.tare)&&Math.abs(x.weight*10-Math.round(x.weight*10))<1e-6)
+ ok([3,4,5,7].every(i=>!x.done[i]||x.aux[i]===1)&&(!x.aux[7]||validSeal()))
+ const legacy=x.version===1
+ if(legacy)x.sealFailed=false
+ ok(bool(x.sealFailed)&&(!x.sealFailed||(fc&&!x.aux[7]&&!x.done[8])))
+ x.runs=x.runs.map((r,i)=>{
+  sample(r);ok(bool(r.complete)&&str(r.time)&&/^[0-9\u5e74\u6708\u65e5\u4e0a\u4e0b\u5348 :.\/\-]+$/.test(r.time)&&r.time.length<=50)
+  s={...r,done:Array(9).fill(r.complete)}
+  ok(masses()&&(!r.complete||r.mass.length===L.recipe.length))
+  let model=legacy?1:r.model
+  ok([1,2,3].includes(model)&&(model===1||validSeal()))
+  let result=runModel(model);ok(!result.invalid);let serial=r.serial??(x.runs.length-i)
+  ok(num(serial,1e9)&&serial>=1&&(r.answer==null||(Number.isFinite(r.answer)&&r.answer>=0&&r.answer<=1e6&&num(r.attempts,1e9))))
+  ok(r.draft==null||typeof r.draft==='string'&&r.draft.length<=48&&/^[0-9.eE+\-]*$/.test(r.draft))
+  return {...result,model,time:r.time,serial,answer:r.answer,attempts:r.answer==null?0:r.attempts,draft:r.draft}
+ })
+ s=x
+ ok(x.runs.every((r,i)=>!i||x.runs[i-1].serial>r.serial))
+ if(x.version<3){x.lastTest=x.done[8]&&!legacy?x.runs[0]?.serial??null:null;x.version=3}
+ ok(x.lastTest===null||x.lastTest===x.runs[0]?.serial)
+ if(legacy){x.done[8]=false;if(!x.free&&progress()<8)invalidate(progress()+1,true)}
+ ok((x.free||!x.done.slice(progress()).some(Boolean))&&(!x.done[8]||(x.runs[0]?.complete&&currentResult())))
+ return x
+ }finally{s=prev}
+}
+let pending
+$('upload').onchange=async e=>{
+ let file=e.target.files[0];e.target.value='';if(!file)return
+ try{
+ if(file.size>3000000)throw Error()
+ let x=JSON.parse(await file.text())
+ if(x.id!==id)return toast('Choose a save for this lab or switch to the matching lab.')
+ pending=validate(x)
+ show('Restore lab save','<p>This import will replace your '+L.name+' progress and open stage '+(pending.i+1)+'.</p><div class="row mt">'+btn('Cancel','closeModal()')+btn('Restore save','restore()','primary')+'</div>')
+ }catch{toast('Could not read the save. Choose a valid JSON file exported from this lab.')}
+}
+function restore(){if(!pending||pending.id!==id)return;s=pending;pending=null;restoreSelection();closeModal();render();window.scrollTo(0,0);toast('Lab save restored.')}
+function rescue(){download('Unreadable_save.json',readState(key+'_unreadable'),'application/json')}
+function resetDialog(){show('Reset '+L.name+' lab?','<p>This clears progress, curves and notes for this lab. Other labs are unaffected.</p><div class="row mt">'+btn('Export save','exportSave()')+btn('Cancel','closeModal()')+btn('Confirm reset','resetLab()','danger')+'</div>')}
+function resetLab(){s=fresh();compact=false;resetPair();view=0;closeModal();render();window.scrollTo(0,0)}
+function notebook(){
+ let r=s.runs[0]
+ show(ico('book',21)+'Electronic lab notebook',(readState(key+'_unreadable')?btn('Download unreadable save','rescue()','soft mb'):'')+'<div class="spread"><b>'+L.name+'</b><span class="pill purple">Completed '+progress()+' / 9</span></div>'+
+ '<div class="row mt">'+btn(ico('book')+'HTML report','illustrated()','primary',!r)+btn(ico('save')+'Markdown report','report()','soft')+btn(ico('save')+'All curves CSV','csv(true)','',!r)+btn(ico('save')+'Save file','exportSave()')+'</div>'+
+ (r?'<div class="sep"><h4>Latest test'+(currentResult()?'':' (previous settings)')+'</h4>'+metrics(r.metrics)+'<p class="mt"><small>'+labelRun(r)+'</small></p></div>':'')+
+ (r?table(['Retained runs','Data exercise','Raw data'],s.runs.map((item,i)=>['Run '+item.serial+' · '+(item.complete?'Prepared':'Practice'),item.answer==null?'Unanswered':correct(item)?'Correct':'Review',btn('CSV','csv(false,'+i+')','text')])):'')+
+ '<h4 class="sep mb">Notes and observations</h4><textarea maxlength="10000" placeholder="Record controls, curve changes and possible explanations…" oninput="s.notes=this.value;save()">'+esc(s.notes)+'</textarea>'+
+ '<h4 class="sep mb">Activity log</h4>'+(s.log.map(x=>'<div class="entry"><b>'+steps[x.i][0]+'</b> <small class="mut">'+esc(x.time)+'</small><p>'+esc(x.msg)+'</p></div>').join('')||'<p>Completed steps appear here automatically.</p>'),true)
+}
+function reportMenu(){
+ if(!s.runs.length)return
+ show('Report scope','<p>'+scopeLabel(true)+'</p><div class="row mt">'+btn('Selected HTML','illustrated(true)','primary')+btn('Selected Markdown','report(true)','soft')+'</div><div class="sep"><b>All retained runs · '+s.runs.length+'</b><p><small>Includes current progress, notes and activity log.</small></p><div class="row mt">'+btn('Full HTML','illustrated()')+btn('Full Markdown','report()')+'</div></div>')
+}
+function scopeRows(selected){
+ if(!selected)return s.runs
+ return [s.runs[sampleA],compare?s.runs[sampleB]:null].filter(Boolean)
+}
+function scopeLabel(selected){
+ let a=s.runs[sampleA],b=s.runs[sampleB]
+ return selected?'Sample A · Run '+a.serial+''+(compare&&b?' · Control B · Run '+b.serial+'':''):'All retained runs ('+s.runs.length+')'
+}
+function stageRows(){
+ return steps.map(([name],i)=>{
+  let desc=params(i)
+  if(i===1)desc=steps.slice(2,2+s.flow).map(a=>a[0]).join(' → ')||'Sequence pending'
+  if(i===6)desc=L.stack.slice(0,s.stack).join(' → ')||'Assembly pending'
+  if(i===2)desc=recipe(s).map(x=>x.name+' target '+fmt(x.target,1)+' mg'+(x.measured?', weighed '+fmt(x.value,1)+' mg':', unweighed')).join(', ')
+  if(i===0)desc=L.opts[s.opt][0]+', '+desc+', safety checks '+s.safe.filter(Boolean).length+'/3'
+  if(fc&&i===7)desc+=', '+(s.sealFailed?'Retest':s.aux[7]?'Leak test passed':'Leak test pending')
+  return [name,i<progress()?'Completed':s.done[i]?'Practice':'Incomplete',desc]
+ })
+}
+function stageText(r){
+ return r.complete?'Procedure — '+steps.slice(2).map(a=>a[0]).join(' → ')+'. Assembly sequence — '+L.stack.join(' → '):'Free simulation with incomplete preparation. Missing masses follow the recipe for this model version.'
+}
+function mdSafe(t){return esc(t).replace(/([\\`*_\[\]#|~])/g,'\\$1')}
+function report(selected=false){
+ const runs=scopeRows(selected)
+ let lines=['# '+L.name+' Fabrication and Testing Report','',scopeLabel(selected),'','Exported '+stamp(),'','> This report contains simulated teaching data. Settings and results are unsuitable for real experiments or performance claims.','',L.principle,'',L.eq,'',design().basis,'']
+ if(!selected){
+  lines.push('## Current progress','','Completed '+progress()+' / 9 stages.','',...stageRows().map(([a,b,c])=>'- '+a+' ('+b+') '+c),'')
+  if(!runs.length)lines.push('No tests yet.')
+  else if(!currentResult())lines.push('The following runs use previous settings. Current settings have not been tested.','')
+ }
+ if(compare&&s.runs[sampleB]){
+  let a=s.runs[sampleA],b=s.runs[sampleB],{data,doses,msg}=comparisonInfo(a,b)
+  lines.push('## '+scopeLabel(true),'',msg,'','| Setting or metric | Sample A | Control B |','| --- | ---: | ---: |',...data.concat(doses.map(([t,a,b])=>[t+' / mg',a,b])).map(row=>'| '+row.join(' | ')+' |'),'')
+ }
+ for(const r of runs){
+  lines.push('## Run '+r.serial+' · Model v'+r.model+' · '+r.time+' · '+(r.complete?'Prepared sample':'Free simulation'),'',labelRun(r),'',stageText(r),'',...[0,3,4,5,7].map(i=>'- '+params(i,r.v)),'- Mass used (mg) '+massSummary(r),'- Simulated utilization '+fmt(r.q,3),'',...r.metrics.map(x=>'- '+x.join(' ')),'',r.explain,'',r.guide,'',...r.details.map(x=>'- '+x.join(' ')),'','Data exercise — '+question(r)[0]+' '+question(r)[1],'','Answer — '+exerciseResult(r),'')
+ }
+ if(!selected)lines.push('## Notes and observations','',mdSafe(s.notes)||'(empty)','','## Activity log','',...s.log.slice().reverse().map(x=>'- '+mdSafe(x.time)+' '+steps[x.i][0]+' '+mdSafe(x.msg)),'')
+ lines.push('## Model notes','',modelText(),'')
+ download((selected?'Selected':'All')+'_report.md',lines.join('\n'),'text/markdown;charset=utf-8')
+}
+function modelText(){return 'Model v3 separates scoring from calculations. The utilization factor is q = exp(−0.6Σ absolute relative mass errors − 0.35Σ squared normalized deviations). Each deviation is normalized by its parameter range. Dispersion, wetting and activation times incur penalties only below their reference values. Historical runs retain their original algorithms. Reference values and loss coefficients are educational assumptions without experimental calibration. '+(fc?'The polarization model subtracts activation, ohmic and transport losses from open-circuit voltage. Power density p = jV. The peak is the largest sampled value.':sc?'The galvanostatic model includes series resistance and a 0–1 V window. For C = IΔt / ΔV, the discharge span excludes the voltage step at current reversal. Cyclic voltammetry uses the periodic response of a series RC circuit.':'Charge and discharge curves use empirical plateau and endpoint functions of normalized capacity. Coulombic efficiency is the ratio of discharge to charge capacity. Capacity decays exponentially with cycle count. '+(li?'C-rate uses the reference specific capacity of the selected material.':'Specific current uses cathode active mass.'))}
+function more(){
+ let refs=[['Interface reference · FSCs / Perovskite Solar Cell Virtual Lab','https://github.com/yicy03/FSCs/blob/main/perovskite_solar_cell_virtual_lab.html'],['Advanced Energy Materials · Graphite anode and capacity balance','https://doi.org/10.1002/aenm.202101126'],['US Department of Energy · Lithium-ion basics','https://www.energy.gov/cmei/ammto/breaking-it-down-next-generation-batteries'],['Advanced Energy Materials · Aqueous zinc batteries','https://doi.org/10.1002/aenm.202406139'],['Molecules · ESR of electric double-layer capacitors','https://doi.org/10.3390/molecules24081452'],['US Department of Energy · Fuel cell components','https://www.energy.gov/cmei/fuels/parts-fuel-cell'],['NETL · Fuel Cell Handbook, 7th edition','https://netl.doe.gov/sites/default/files/netl-file/FCHandbook7.pdf']]
+ show('Models and references',($('steps')?'<p>'+modelText()+'</p>':'<p>All labs use simplified teaching models. Open a lab to see the calculation method here.</p>')+note('Scope and safety','This pre-lab simulation omits some side reactions, material hazards, gas interlocks and operating steps. Do not use its parameters in real experiments.','hint')+'<div class="list mt">'+refs.map(([t,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+t+'</a>').join('')+'</div><p class="mt"><small>Layout adapted from yicy03/FSCs. The HTML source retains the MIT license. External references require an internet connection.</small></p>')
+}
+function illustrated(selected=false){
+ if(!s.runs.length)return
+ const keep={view,compare,plotData}
+ function figure(r,n,pair=false){
+  view=n;compare=pair
+  let raw=chart(r)
+  let svg=raw.slice(raw.indexOf('<svg'),raw.indexOf('</svg>')+6).replace('<g id="cursor"></g>','')
+  return '<figure><h4>'+L.views[n]+'</h4>'+svg+'<figcaption>'+(pair?plotData.lines:r.graphs[n].lines).map((line,i)=>'<span style="color:'+colors[i]+'">● '+line.name+'</span>').join(' ')+'</figcaption></figure>'
+ }
+ try{
+ let content='<h1>'+L.name+' Fabrication and Testing</h1><p>'+stamp()+' · '+scopeLabel(selected)+' · Simulated teaching data</p><p>'+L.principle+' '+L.eq+'</p><p>'+design().basis+'</p>'
+ if(!selected){
+  content+='<h3>Current progress · Completed '+progress()+' / 9</h3>'+table(['Stage','Status','Actions and parameters'],stageRows())+'<h3>Notes and observations</h3><div class="notes">'+esc(s.notes||'(empty)')+'</div>'
+  if(!currentResult())content+='<p>Current settings have not been retested. Previous results follow.</p>'
+ }
+ if(keep.compare&&s.runs[sampleB]){
+  let a=s.runs[sampleA],b=s.runs[sampleB]
+  content+='<section><h2>'+scopeLabel(true)+'</h2><p>Sample A · '+labelRun(a)+'</p>'+comparison(a,b)+'<div class="figures">'+figure(a,0,true)+figure(a,1,true)+'</div></section>'
+ }
+ for(const r of scopeRows(selected)){
+ let [q,p]=question(r)
+ content+='<section><h2>Run '+r.serial+' · '+(r.complete?'Prepared sample':'Free simulation')+' · Model v'+r.model+'</h2><p>'+esc(r.time)+' · '+labelRun(r)+'</p><p>'+stageText(r)+'</p><p>'+[0,3,4,5,7].map(k=>params(k,r.v)).join(' / ')+'</p><p>Mass used (mg) '+massSummary(r)+' · Utilization '+fmt(r.q,4)+'</p>'+metrics(r.metrics)+'<div class="figures">'+figure(r,0)+figure(r,1)+'</div><p>'+r.explain+'</p><p>'+r.guide+'</p><div class="values">'+r.details.map(([n,v,u])=>'<div>'+n+' <b>'+v+' '+u+'</b></div>').join('')+'</div><h3>Data exercise</h3><p>'+q+' '+p+'</p><div class="notes">'+exerciseResult(r)+'</div></section>'
+ }
+ content+='<section><h2>Model notes</h2><p>'+modelText()+'</p>'+(!selected?table(['Time','Stage','Action'],s.log.slice().reverse().map(l=>[esc(l.time),steps[l.i][0],esc(l.msg)])):'')+'</section>'
+ let style='*{box-sizing:border-box}body{max-width:980px;padding:22px;margin:auto;color:#232439;font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}h1,h2,h3{color:#660874}h1,h2{border-bottom:2px solid #80388f;padding-bottom:8px}p,h3,h4{margin:10px 0}.notes{padding:12px;background:#f8f3fb;border-left:3px solid #81298e;white-space:pre-wrap;overflow-wrap:anywhere}.metric{text-align:center;flex:1;min-width:0;overflow-wrap:anywhere}.metric small{display:block}.metrics{display:flex;background:#f8f4fc;padding:10px}.metric b{font-size:19px;margin-right:6px;color:#660874}.figures,.values{display:grid;grid-template-columns:1fr 1fr;gap:12px}.values{font-size:12px;gap:4px 16px}.values div{border-bottom:1px solid #ddd;padding:4px}.values b{float:right}figure{margin:10px 0;min-width:0}svg{width:100%}figcaption{font-size:12px;text-align:center}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:6px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}tr,figure,.notes,.metrics{break-inside:avoid}td:first-child{width:23%}td:nth-child(2){width:20%}@media screen and (max-width:640px){.figures,.values{grid-template-columns:1fr}body{padding:12px;overflow-wrap:anywhere}.metrics{flex-direction:column;gap:9px}}@page{size:A4;margin:14mm}@media print{body{padding:0;font-size:11px}section{break-before:page}td,th,.values{font-size:10px}.metric b{font-size:15px}section:last-of-type{break-before:auto}}'
+ download((selected?'Selected':'All')+'_illustrated_report.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+L.name+' Illustrated Report</title><style>'+style+'</style><body>'+content+'</body></html>','text/html;charset=utf-8')
+ }finally{view=keep.view;compare=keep.compare;plotData=keep.plotData}
+}
+
+init();
+</script></body></html>
