@@ -85,20 +85,19 @@
   Phys.synthesizeLorentzian = function (sticks, ppmGrid, freqMHz, defaultLwHz) {
     const n = ppmGrid.length;
     const y = new Float64Array(n);
-    const fallbackLwPpm = (defaultLwHz || 1.0) / freqMHz;
 
     for (let s = 0; s < sticks.length; s++) {
       const st = sticks[s];
       const x0 = st.ppm;
-      const amp = st.intensity;
-      if (Math.abs(amp) < 1e-9) continue;
+      const area = st.intensity;
+      if (Math.abs(area) < 1e-9) continue;
       const hwhm = ((st.lwHz || defaultLwHz || 1.0) / freqMHz) * 0.5;
       const hwhm2 = hwhm * hwhm;
-      // Area-normalized height: peak height = amp / (pi * hwhm), scaled for clean visual height
-      const scale = amp * hwhm;
+      // Exact area-normalized Lorentzian: integral over x equals `area` regardless of linewidth
+      const norm = (area / Math.PI) * hwhm;
       for (let i = 0; i < n; i++) {
         const dx = ppmGrid[i] - x0;
-        y[i] += (scale * hwhm) / (dx * dx + hwhm2);
+        y[i] += norm / (dx * dx + hwhm2);
       }
     }
     return y;
@@ -106,57 +105,101 @@
 
   /**
    * Automatic First-Order Peak-List Interpreter (Ch. 2.4.1, Exercises 2.16 & 2.17)
-   * Parses raw user peak list (e.g. "1407, 1400, 1393; 1017, 1010, 1003, 996, 989, 982; 407, 400, 393")
-   * or newline/comma separated peaks with optional intensities "freq:int".
+   * Accepts either raw text (string) OR an array of numeric peak objects [{ ppm, freqHz, intensity }]
+   * to avoid string-formatting precision loss!
+   * Properly isolates 13C{1H} broadband decoupled peaks (never merging adjacent carbons into fake doublets).
    */
-  Phys.analyzePeakList = function (rawText, unit, freqMHz, nucleus, clusterGapHz) {
-    // Max realistic adjacent splitting in 1H is ~17.5 Hz (Ning Table 1.2); 13C 1J_CH up to 250 Hz
-    const maxPhysJ = nucleus === '13C' ? 260 : 18.5;
-    const gap = clusterGapHz || maxPhysJ;
-    const groupsText = rawText
-      .split(/[;\n]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    let allPeaks = [];
-    let explicitGroups = groupsText.length > 1;
-
-    const parseGroup = (txt) => {
-      const tokens = txt.split(/[,\s]+/).filter(Boolean);
-      const pts = [];
-      for (const tok of tokens) {
-        const parts = tok.split(':');
-        const val = parseFloat(parts[0]);
-        if (!Number.isFinite(val)) continue;
-        const inten = parts.length > 1 ? parseFloat(parts[1]) : 1.0;
-        const freqHz = unit === 'ppm' ? val * freqMHz : val;
-        pts.push({
-          freqHz,
-          ppm: freqHz / freqMHz,
-          intensity: Number.isFinite(inten) && inten > 0 ? inten : 1.0
-        });
-      }
-      return pts;
-    };
+  Phys.analyzePeakList = function (rawInput, unit, freqMHz, nucleus, clusterGapHz) {
+    const is13C = nucleus === '13C';
+    // Max realistic adjacent splitting in 1H is ~18.5 Hz; in 13C{1H} each carbon signal is separate unless explicitly grouped
+    const maxPhysJ = is13C ? 0 : 18.5;
+    const gap = clusterGapHz !== undefined && clusterGapHz !== null ? clusterGapHz : maxPhysJ;
 
     let clusters = [];
-    if (explicitGroups) {
-      for (const g of groupsText) {
-        const pts = parseGroup(g);
-        if (pts.length) clusters.push(pts);
+    if (Array.isArray(rawInput)) {
+      const pts = rawInput
+        .filter((p) => p && Number.isFinite(p.ppm ?? p.freqHz))
+        .map((p) => {
+          const ppm = Number.isFinite(p.ppm) ? p.ppm : p.freqHz / freqMHz;
+          const freqHz = Number.isFinite(p.freqHz) ? p.freqHz : ppm * freqMHz;
+          const inten = Number.isFinite(p.intensity) && p.intensity >= 0 ? p.intensity : 1.0;
+          return { freqHz, ppm, intensity: inten };
+        });
+      pts.sort((a, b) => b.freqHz - a.freqHz);
+      if (is13C) {
+        clusters = pts.map((p) => [p]);
+      } else {
+        for (const p of pts) {
+          if (!clusters.length) {
+            clusters.push([p]);
+          } else {
+            const prev = clusters[clusters.length - 1];
+            if (Math.abs(prev[prev.length - 1].freqHz - p.freqHz) <= gap) {
+              prev.push(p);
+            } else {
+              clusters.push([p]);
+            }
+          }
+        }
       }
     } else {
-      allPeaks = parseGroup(rawText);
-      allPeaks.sort((a, b) => b.freqHz - a.freqHz);
-      for (const p of allPeaks) {
-        if (!clusters.length) {
-          clusters.push([p]);
+      const rawText = String(rawInput || '');
+      const groupsText = rawText
+        .split(/[;\n]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const explicitGroups = groupsText.length > 1;
+
+      const parseGroup = (txt) => {
+        const tokens = txt.split(/[,\s]+/).filter(Boolean);
+        const pts = [];
+        for (const tok of tokens) {
+          const parts = tok.split(':');
+          const val = Number(parts[0]);
+          if (!Number.isFinite(val)) continue;
+          const hasInten = parts.length > 1 && parts[1] !== '';
+          const inten = hasInten ? Number(parts[1]) : 1.0;
+          const freqHz = unit === 'ppm' ? val * freqMHz : val;
+          pts.push({
+            freqHz,
+            ppm: freqHz / freqMHz,
+            intensity: Number.isFinite(inten) && inten >= 0 ? inten : 1.0,
+            hasExplicitIntensity: hasInten
+          });
+        }
+        return pts;
+      };
+
+      if (explicitGroups) {
+        for (const g of groupsText) {
+          const pts = parseGroup(g);
+          if (pts.length) {
+            if (is13C && pts.length > 1) {
+              // Each line in a 13C peak list is an independent carbon resonance
+              for (const p of pts) clusters.push([p]);
+            } else {
+              clusters.push(pts);
+            }
+          }
+        }
+      } else {
+        const allPeaks = parseGroup(rawText);
+        allPeaks.sort((a, b) => b.freqHz - a.freqHz);
+        if (is13C) {
+          clusters = allPeaks.map((p) => [p]);
         } else {
-          const prev = clusters[clusters.length - 1];
-          if (Math.abs(prev[prev.length - 1].freqHz - p.freqHz) <= gap) {
-            prev.push(p);
-          } else {
-            clusters.push([p]);
+          for (const p of allPeaks) {
+            if (!clusters.length) {
+              clusters.push([p]);
+            } else {
+              const prev = clusters[clusters.length - 1];
+              if (Math.abs(prev[prev.length - 1].freqHz - p.freqHz) <= gap) {
+                prev.push(p);
+              } else {
+                clusters.push([p]);
+              }
+            }
           }
         }
       }
@@ -226,9 +269,27 @@
           meanDiff <= maxPhysJ &&
           diffs.every((d) => Math.abs(d - meanDiff) <= Math.max(0.55, meanDiff * 0.08));
         if (uniform) {
+          if (k === 4) {
+            // Distinguish true 1:3:3:1 quartet from degenerate 1:1:1:1 dd (J1 = 2*J2) using line intensities!
+            const ints = list.map((p) => p.intensity);
+            const allUniform = ints.every((v) => Math.abs(v - ints[0]) < 1e-9);
+            const outerAvg = (ints[0] + ints[3]) * 0.5;
+            const innerAvg = (ints[1] + ints[2]) * 0.5;
+            const ratio = outerAvg > 0 ? innerAvg / outerAvg : 1;
+            const explicitZeroOrCustom = list.some((p) => p.hasExplicitIntensity);
+            if (!allUniform && ratio < 1.65 && meanDiff * 2 <= maxPhysJ) {
+              return { code: 'dd (双二重峰, 近似等距)', js: [meanDiff * 2, meanDiff], clean: true };
+            }
+            if (allUniform && !explicitZeroOrCustom && meanDiff * 2 <= maxPhysJ) {
+              return { code: 'q (四重峰 / 或等距 dd)', js: [meanDiff], clean: true };
+            }
+            if (allUniform && explicitZeroOrCustom && meanDiff * 2 <= maxPhysJ) {
+              return { code: 'dd (双二重峰, 1:1:1:1)', js: [meanDiff * 2, meanDiff], clean: true };
+            }
+            return { code: 'q (四重峰)', js: [meanDiff], clean: true };
+          }
           const names = {
             3: 't (三重峰)',
-            4: 'q (四重峰)',
             5: 'quint (五重峰)',
             6: 'sext (六重峰)',
             7: 'sept (七重峰)'
@@ -242,10 +303,44 @@
             return { code: 'dd (双二重峰)', js: [jLarge, jSmall], clean: true };
           }
         }
-        if (k === 6 && Math.abs(diffs[0] - diffs[4]) <= 0.8) {
-          const j1 = diffs[0];
-          const j2 = diffs[0] + diffs[1];
-          if (j2 <= maxPhysJ) return { code: 'dt / td (多重裂分)', js: [j2, j1], clean: true };
+        if (k === 6 && Math.abs(diffs[0] - diffs[4]) <= Math.max(0.8, diffs[0] * 0.15)) {
+          // Test BOTH exact 6-line multiplet models:
+          // Model A: dt (doublet of triplets, J_d > 2*J_t) -> two triplets [0,1,2] and [3,4,5], intensities 1:2:1:1:2:1
+          // Model B: td (triplet of doublets, J_t > J_d)   -> three doublets [0,1], [2,3], [4,5], intensities 1:1:2:2:1:1
+          const jSmallDT = (diffs[0] + diffs[1] + diffs[3] + diffs[4]) / 4;
+          const jLargeDT = Math.abs(list[1].freqHz - list[4].freqHz);
+          const dtErr = Math.max(
+            Math.abs(diffs[0] - jSmallDT),
+            Math.abs(diffs[1] - jSmallDT),
+            Math.abs(diffs[3] - jSmallDT),
+            Math.abs(diffs[4] - jSmallDT)
+          );
+          const dtValid = dtErr <= Math.max(0.75, jSmallDT * 0.15) && jLargeDT <= maxPhysJ && jLargeDT > jSmallDT;
+
+          const jSmallTD = (diffs[0] + diffs[2] + diffs[4]) / 3;
+          const tdStep1 = Math.abs(list[0].freqHz - list[2].freqHz);
+          const tdStep2 = Math.abs(list[2].freqHz - list[4].freqHz);
+          const jLargeTD = (tdStep1 + tdStep2) / 2;
+          const tdErr = Math.max(
+            Math.abs(diffs[0] - jSmallTD),
+            Math.abs(diffs[2] - jSmallTD),
+            Math.abs(diffs[4] - jSmallTD),
+            Math.abs(tdStep1 - tdStep2)
+          );
+          const tdValid = tdErr <= Math.max(0.75, jSmallTD * 0.15) && jLargeTD <= maxPhysJ && jLargeTD > jSmallTD;
+
+          if (dtValid && !tdValid) {
+            return { code: 'dt (双三重峰)', js: [jLargeDT, jSmallDT], clean: true };
+          }
+          if (tdValid && !dtValid) {
+            return { code: 'td (三二重峰)', js: [jLargeTD, jSmallTD], clean: true };
+          }
+          if (dtValid && tdValid) {
+            // Disambiguate using relative intensities: dt has peaks 1 & 4 strong (1:2:1:1:2:1), td has peaks 2 & 3 strong (1:1:2:2:1:1)
+            const dtScore = (list[1].intensity + list[4].intensity) - (list[2].intensity + list[3].intensity);
+            if (dtScore > 0) return { code: 'dt (双三重峰)', js: [jLargeDT, jSmallDT], clean: true };
+            return { code: 'td (三二重峰)', js: [jLargeTD, jSmallTD], clean: true };
+          }
         }
         return { code: `m (${k} 线多重峰)`, js: [], clean: false };
       };
@@ -852,7 +947,7 @@
 
     const phi0Rad = (truePhi0Deg * Math.PI) / 180;
     const delaySec = trueDelayMs * 1e-3;
-    const phiSineRad = ((sineShiftDeg || 60) * Math.PI) / 180;
+    const phiSineRad = ((sineShiftDeg ?? 60) * Math.PI) / 180;
 
     for (let k = 0; k < acqPoints; k++) {
       const t = k * dt;
@@ -861,14 +956,14 @@
       // Apodization window λ(t) (Eqs. 3.38–3.42)
       let w = 1.0;
       if (windowType === 'exp') {
-        w = Math.exp(-Math.PI * (lbHz || 2.0) * t);
+        w = Math.exp(-Math.PI * (lbHz ?? 2.0) * t);
       } else if (windowType === 'cos') {
         w = Math.cos((Math.PI * t) / (2 * tAcq));
       } else if (windowType === 'sinebell') {
         w = Math.sin(phiSineRad + ((Math.PI - phiSineRad) * t) / tAcq);
       } else if (windowType === 'lg') {
         const t2Est = 0.25;
-        const sig = lgSigma || 4.0;
+        const sig = lgSigma ?? 4.0;
         w = Math.exp(t / t2Est - 0.5 * sig * sig * t * t);
       }
       win[k] = w;
@@ -901,7 +996,8 @@
     const { re, im } = Phys.fftRadix2(fidRe, fidIm);
 
     // Apply user Phase Correction (Eq. 3.49 & Eq. 3.56):
-    // phi(f) = corrPhi0 + corrPhi1 * (i / totalN - 0.5)
+    // fftRadix2 places DC (0 Hz) at index (halfN - 1), so align frequency axis to exact 0 Hz!
+    const halfN = totalN >> 1;
     const specRe = new Float64Array(totalN);
     const specIm = new Float64Array(totalN);
     const freqAxisHz = new Float64Array(totalN);
@@ -909,10 +1005,9 @@
     const c1 = (corrPhi1Deg * Math.PI) / 180;
 
     for (let i = 0; i < totalN; i++) {
-      // Left = +SW/2, Right = -SW/2
-      const frac = i / totalN - 0.5;
-      freqAxisHz[i] = -frac * swHz;
-      const phi = c0 + c1 * (-frac);
+      const freqFrac = (halfN - 1 - i) / totalN; // exact 0 at DC bin i = halfN - 1
+      freqAxisHz[i] = freqFrac * swHz;
+      const phi = c0 + c1 * freqFrac;
       const cp = Math.cos(phi);
       const sp = Math.sin(phi);
       specRe[i] = re[i] * cp + im[i] * sp;

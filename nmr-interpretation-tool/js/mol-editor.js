@@ -23,11 +23,38 @@
   const BOND_LEN = 46;
 
   // ---------------------------------------------------------------------------
-  // 1. Lightweight SMILES Parser + 2D Layout Generator
+  // 1. Strict SMILES Parser + Valence-Aware Kekulization + 2D Layout Generator
   // ---------------------------------------------------------------------------
+  function parseBracketAtom(inside) {
+    // OpenSMILES bracket atom: [isotope? symbol chiral? hcount? charge? (:class)?]
+    const m = inside.match(/^(\d+)?(Cl|Br|[BCNOPSFIH]|[cnos])(?:@{1,2})?(H\d*)?([+-]\d*|\+\+|--)?(?::\d+)?$/);
+    if (!m) throw new Error(`不支持或非法的方括号原子 [${inside}]`);
+    const isotope = m[1] ? parseInt(m[1], 10) : null;
+    const rawSym = m[2];
+    const aromatic = rawSym === rawSym.toLowerCase();
+    const el = rawSym.length === 2 ? rawSym[0].toUpperCase() + rawSym[1].toLowerCase() : rawSym.toUpperCase();
+    let explicitH = 0;
+    if (m[3]) {
+      explicitH = m[3].length === 1 ? 1 : parseInt(m[3].slice(1), 10);
+    }
+    let formalCharge = 0;
+    if (m[4]) {
+      const c = m[4];
+      if (c === '+') formalCharge = 1;
+      else if (c === '-') formalCharge = -1;
+      else if (c === '++') formalCharge = 2;
+      else if (c === '--') formalCharge = -2;
+      else formalCharge = (c[0] === '+' ? 1 : -1) * parseInt(c.slice(1), 10);
+    }
+    return { el, aromatic, isotope, explicitH, formalCharge, bracket: true };
+  }
+
   function parseSMILES(smiles) {
     const s = (smiles || '').trim();
     if (!s) throw new Error('请输入有效 SMILES 字符串');
+    if (s.includes('.')) {
+      throw new Error('当前结构预测器仅支持单分子连通 SMILES，暂不支持含 "." 的多组分/盐类混合物。');
+    }
 
     const atoms = [];
     const bonds = [];
@@ -36,18 +63,28 @@
 
     let prevIdx = -1;
     let nextOrder = 1;
+    let explicitBond = false;
+    let nextStereo = null;
     let i = 0;
 
-    const addAtom = (el, aromatic) => {
+    const addAtom = (el, aromatic, extra) => {
       const idx = atoms.length;
-      atoms.push({ id: idx, el, aromatic: !!aromatic, x: 0, y: 0 });
+      const info = Object.assign(
+        { id: idx, el, aromatic: !!aromatic, formalCharge: 0, explicitH: null, isotope: null, bracket: false, x: 0, y: 0 },
+        extra || {}
+      );
+      atoms.push(info);
       if (prevIdx >= 0) {
         let ord = nextOrder;
-        if (ord === 1 && aromatic && atoms[prevIdx].aromatic) ord = 1.5;
-        bonds.push({ a: prevIdx, b: idx, order: ord });
+        if (!explicitBond && aromatic && atoms[prevIdx].aromatic) ord = 1.5;
+        bonds.push({ a: prevIdx, b: idx, order: ord, stereo: nextStereo });
+      } else if (explicitBond) {
+        throw new Error('SMILES 开头存在悬空键符号');
       }
       prevIdx = idx;
       nextOrder = 1;
+      explicitBond = false;
+      nextStereo = null;
       return idx;
     };
 
@@ -55,45 +92,67 @@
       const ch = s[i];
       if (ch === ' ') { i++; continue; }
       if (ch === '(') {
+        if (prevIdx < 0) throw new Error('SMILES 分支 "(" 缺少前导原子');
         stack.push(prevIdx);
         i++;
       } else if (ch === ')') {
-        if (!stack.length) throw new Error('SMILES 括号不匹配');
+        if (!stack.length) throw new Error('SMILES 括号不匹配：多余的 ")"');
+        if (explicitBond) throw new Error('SMILES 分支末尾存在悬空键符号');
         prevIdx = stack.pop();
         nextOrder = 1;
+        explicitBond = false;
+        nextStereo = null;
         i++;
       } else if (ch === '=') {
-        nextOrder = 2; i++;
+        nextOrder = 2; explicitBond = true; i++;
       } else if (ch === '#') {
-        nextOrder = 3; i++;
+        nextOrder = 3; explicitBond = true; i++;
       } else if (ch === '-') {
-        nextOrder = 1; i++;
-      } else if (ch === '.') {
-        prevIdx = -1; nextOrder = 1; i++;
+        nextOrder = 1; explicitBond = true; i++;
+      } else if (ch === ':') {
+        nextOrder = 1.5; explicitBond = true; i++;
       } else if (ch === '/' || ch === '\\') {
-        i++; // stereochemistry marker
-      } else if (ch >= '0' && ch <= '9') {
-        const num = ch;
+        nextStereo = ch; i++;
+      } else if ((ch >= '0' && ch <= '9') || ch === '%') {
+        let num = ch;
+        if (ch === '%') {
+          if (i + 2 >= s.length || !/^\d\d$/.test(s.slice(i + 1, i + 3))) {
+            throw new Error('SMILES 双位数环编号 "%nn" 格式错误');
+          }
+          num = s.slice(i + 1, i + 3);
+          i += 3;
+        } else {
+          i++;
+        }
+        if (prevIdx < 0) throw new Error(`SMILES 环编号 ${num} 缺少前导原子`);
         if (ringOpen[num] !== undefined) {
-          const other = ringOpen[num];
-          let ord = nextOrder;
-          if (ord === 1 && atoms[other].aromatic && atoms[prevIdx].aromatic) ord = 1.5;
-          bonds.push({ a: other, b: prevIdx, order: ord });
+          const open = ringOpen[num];
+          if (open.atom === prevIdx) throw new Error(`SMILES 环编号 ${num} 不能自环连接到同一原子`);
+          if (open.explicit && explicitBond && open.order !== nextOrder) {
+            throw new Error(`SMILES 环编号 ${num} 两端指定的键级冲突`);
+          }
+          let ord = open.explicit ? open.order : explicitBond ? nextOrder : 1;
+          if (!open.explicit && !explicitBond && atoms[open.atom].aromatic && atoms[prevIdx].aromatic) {
+            ord = 1.5;
+          }
+          bonds.push({ a: open.atom, b: prevIdx, order: ord, stereo: open.stereo || nextStereo });
           delete ringOpen[num];
           nextOrder = 1;
+          explicitBond = false;
+          nextStereo = null;
         } else {
-          ringOpen[num] = prevIdx;
+          // OpenSMILES: bond order preceding ring-open digit belongs to the ring-closure edge!
+          ringOpen[num] = { atom: prevIdx, order: nextOrder, explicit: explicitBond, stereo: nextStereo };
+          nextOrder = 1;
+          explicitBond = false;
+          nextStereo = null;
         }
-        i++;
       } else if (ch === '[') {
         const end = s.indexOf(']', i);
         if (end < 0) throw new Error('SMILES 方括号未闭合');
         const inside = s.slice(i + 1, end);
-        const m = inside.match(/([A-Z][a-z]?|[cnos])/);
-        if (!m) throw new Error(`无法解析原子 [${inside}]`);
-        const raw = m[1];
-        const arom = raw === raw.toLowerCase();
-        addAtom(raw.charAt(0).toUpperCase() + raw.slice(1), arom);
+        const parsed = parseBracketAtom(inside);
+        addAtom(parsed.el, parsed.aromatic, parsed);
         i = end + 1;
       } else if (ch === 'C' && s[i + 1] === 'l') {
         addAtom('Cl', false); i += 2;
@@ -108,7 +167,21 @@
       }
     }
 
-    // Kekulize aromatic rings (order 1.5 -> alternating 2/1) for crisp standard display
+    if (stack.length > 0) {
+      throw new Error('SMILES 存在未闭合的分支括号 "("');
+    }
+    const unclosedRings = Object.keys(ringOpen);
+    if (unclosedRings.length > 0) {
+      throw new Error(`SMILES 存在未闭合的环编号: ${unclosedRings.join(', ')}`);
+    }
+    if (explicitBond) {
+      throw new Error('SMILES 末尾存在悬空键符号');
+    }
+    if (!atoms.length) {
+      throw new Error('SMILES 未包含任何有效原子');
+    }
+
+    // Valence-aware Kekulization of aromatic rings (handles benzene, pyridine, furan, thiophene, pyrrole, indole!)
     kekulizeAromatic(atoms, bonds);
     // Generate clean 2D coordinates
     layoutMolecule2D(atoms, bonds);
@@ -116,18 +189,86 @@
   }
 
   function kekulizeAromatic(atoms, bonds) {
-    const aromBonds = bonds.filter((b) => b.order === 1.5);
-    if (!aromBonds.length) return;
-    // Simple greedy alternating double bond assignment on aromatic subgraph
-    const used = new Set();
-    for (const b of aromBonds) {
-      if (!used.has(b.a) && !used.has(b.b)) {
-        b.order = 2;
-        used.add(b.a);
-        used.add(b.b);
+    const aromBondIndices = [];
+    for (let i = 0; i < bonds.length; i++) {
+      if (bonds[i].order === 1.5) aromBondIndices.push(i);
+    }
+    if (!aromBondIndices.length) return;
+
+    // Count non-aromatic bond order + explicit H on each atom
+    const nonAromOrder = new Array(atoms.length).fill(0);
+    const aromDeg = new Array(atoms.length).fill(0);
+    for (const b of bonds) {
+      if (b.order === 1.5) {
+        aromDeg[b.a]++;
+        aromDeg[b.b]++;
       } else {
-        b.order = 1;
+        nonAromOrder[b.a] += b.order;
+        nonAromOrder[b.b] += b.order;
       }
+    }
+
+    // Determine which aromatic atoms need a pi double bond in Kekulé form:
+    // - Neutral aromatic O/S (furan/thiophene) donate a lone pair -> 0 double bonds
+    // - Pyrrole-like [nH] or 3-connected neutral aromatic N -> 0 double bonds
+    // - Aromatic C (unless carbonyl C=O already has exocyclic double bond) and pyridine-like 2-connected N -> 1 double bond
+    const needsDouble = new Set();
+    for (let i = 0; i < atoms.length; i++) {
+      if (aromDeg[i] === 0) continue;
+      const a = atoms[i];
+      if ((a.el === 'O' || a.el === 'S') && a.formalCharge === 0) continue;
+      if (a.el === 'N' && a.formalCharge === 0) {
+        const totalSingle = aromDeg[i] + nonAromOrder[i] + (a.explicitH || 0);
+        if (totalSingle >= 3) continue; // pyrrole / N-substituted pyrrole
+      }
+      if (a.el === 'C' && nonAromOrder[i] >= 2) continue; // e.g. pyridone C=O
+      needsDouble.add(i);
+    }
+
+    // Candidate aromatic bonds whose BOTH endpoints require a double bond
+    const candEdges = aromBondIndices.filter((bi) => needsDouble.has(bonds[bi].a) && needsDouble.has(bonds[bi].b));
+    const nodeList = Array.from(needsDouble);
+    const adj = new Map(nodeList.map((u) => [u, []]));
+    for (const bi of candEdges) {
+      const b = bonds[bi];
+      adj.get(b.a).push({ to: b.b, bi });
+      adj.get(b.b).push({ to: b.a, bi });
+    }
+
+    // Backtracking perfect matching on aromatic subgraph (fast for all organic ring systems)
+    const matched = new Set();
+    const chosenBonds = new Set();
+    const solve = () => {
+      // Pick unmatched node with fewest available neighbors (MRV heuristic)
+      let pick = -1;
+      let minDeg = Infinity;
+      for (const u of nodeList) {
+        if (matched.has(u)) continue;
+        let d = 0;
+        for (const e of adj.get(u)) if (!matched.has(e.to)) d++;
+        if (d === 0) return false;
+        if (d < minDeg) { minDeg = d; pick = u; }
+      }
+      if (pick === -1) return true;
+      matched.add(pick);
+      for (const e of adj.get(pick)) {
+        if (matched.has(e.to)) continue;
+        matched.add(e.to);
+        chosenBonds.add(e.bi);
+        if (solve()) return true;
+        chosenBonds.delete(e.bi);
+        matched.delete(e.to);
+      }
+      matched.delete(pick);
+      return false;
+    };
+
+    const ok = solve();
+    if (!ok) {
+      throw new Error('芳香环 Kekulization 失败：请检查杂原子氢数（如吡咯需写 [nH]）或芳香键价态。');
+    }
+    for (const bi of aromBondIndices) {
+      bonds[bi].order = chosenBonds.has(bi) ? 2 : 1;
     }
   }
 
@@ -399,8 +540,18 @@
 
     getGraph() {
       return {
-        atoms: this.atoms.map((a, idx) => ({ id: idx, el: a.el, x: a.x, y: a.y })),
-        bonds: this.bonds.map((b) => ({ a: b.a, b: b.b, order: b.order }))
+        atoms: this.atoms.map((a, idx) => ({
+          id: idx,
+          el: a.el,
+          aromatic: !!a.aromatic,
+          formalCharge: a.formalCharge || 0,
+          explicitH: a.explicitH !== undefined ? a.explicitH : null,
+          isotope: a.isotope || null,
+          bracket: !!a.bracket,
+          x: a.x,
+          y: a.y
+        })),
+        bonds: this.bonds.map((b) => ({ a: b.a, b: b.b, order: b.order, stereo: b.stereo || null }))
       };
     }
 
@@ -461,13 +612,15 @@
       this.pushHistory();
       const k = kind === 'ring5' || kind === 'ring-fur' ? 5 : 6;
       const isArom = kind === 'ring6-ar' || kind === 'ring-pyr' || kind === 'ring-fur';
+      // Place heteroatom at vertex index 3 (pyridine) or 2 (furan) so BOTH single-atom attachment (ids[0]=C)
+      // AND bond fusion (reusing ids[0], ids[1]=C-C) always preserve the heteroatom cleanly!
       const elems =
-        kind === 'ring-pyr' ? ['N', 'C', 'C', 'C', 'C', 'C'] :
-        kind === 'ring-fur' ? ['O', 'C', 'C', 'C', 'C'] :
+        kind === 'ring-pyr' ? ['C', 'C', 'C', 'N', 'C', 'C'] :
+        kind === 'ring-fur' ? ['C', 'C', 'O', 'C', 'C'] :
         Array(k).fill('C');
       const orders =
         kind === 'ring6-ar' || kind === 'ring-pyr' ? [2, 1, 2, 1, 2, 1] :
-        kind === 'ring-fur' ? [1, 2, 1, 2, 1] :
+        kind === 'ring-fur' ? [2, 1, 1, 2, 1] :
         Array(k).fill(1);
 
       const R = BOND_LEN / (2 * Math.sin(Math.PI / k));
@@ -502,7 +655,16 @@
         for (let j = 1; j < k; j++) {
           const u = ids[j], v = ids[(j + 1) % k];
           if (this._findBond(u, v) < 0) {
-            const ord = isArom ? (b.order === 2 ? (j % 2 === 0 ? 2 : 1) : (j % 2 === 1 ? 2 : 1)) : 1;
+            let ord = 1;
+            if (isArom) {
+              if (kind === 'ring-fur') {
+                // Never assign a double bond onto divalent furan O (ids[2])
+                const elU = this.atoms[u].el, elV = this.atoms[v].el;
+                ord = (elU === 'C' && elV === 'C' && j === 3) ? 2 : 1;
+              } else {
+                ord = b.order === 2 ? (j % 2 === 0 ? 2 : 1) : (j % 2 === 1 ? 2 : 1);
+              }
+            }
             this.bonds.push({ a: u, b: v, order: ord });
           }
         }

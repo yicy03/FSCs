@@ -90,36 +90,83 @@
   }
 
   /**
-   * Analyze topology: adjacency, implicit H, hybridization, rings, aromatic rings, Morgan symmetry classes
+   * Analyze topology: collapse explicit H atoms, compute formal-charge-aware H counts,
+   * hybridization, rings, aromatic rings, and fixed-point Morgan symmetry classes!
    */
   function analyzeTopology(graph) {
-    const atoms = graph.atoms || [];
-    const bonds = graph.bonds || [];
-    const n = atoms.length;
+    const rawAtoms = graph.atoms || [];
+    const rawBonds = graph.bonds || [];
 
+    // 1. Fold explicit H atoms attached to heavy atoms into their parent's explicitH count
+    //    so [H]C([H])([H])[H] becomes C with hCount=4 (CH4), NOT CH16!
+    const heavyMap = new Map();
+    const atoms = [];
+    const attachedExplicitH = [];
+    const rawAdj = Array.from({ length: rawAtoms.length }, () => []);
+    for (const b of rawBonds) {
+      if (b.a >= 0 && b.a < rawAtoms.length && b.b >= 0 && b.b < rawAtoms.length) {
+        rawAdj[b.a].push(b.b);
+        rawAdj[b.b].push(b.a);
+      }
+    }
+    const foldedHIndices = new Set();
+    for (let i = 0; i < rawAtoms.length; i++) {
+      if (rawAtoms[i].el === 'H' && rawAdj[i].length === 1 && rawAtoms[rawAdj[i][0]].el !== 'H') {
+        foldedHIndices.add(i);
+      }
+    }
+    for (let i = 0; i < rawAtoms.length; i++) {
+      if (foldedHIndices.has(i)) continue;
+      heavyMap.set(i, atoms.length);
+      atoms.push(rawAtoms[i]);
+      attachedExplicitH.push(0);
+    }
+    for (const hi of foldedHIndices) {
+      const parentNew = heavyMap.get(rawAdj[hi][0]);
+      if (parentNew !== undefined) attachedExplicitH[parentNew]++;
+    }
+    const bonds = [];
+    for (const b of rawBonds) {
+      if (foldedHIndices.has(b.a) || foldedHIndices.has(b.b)) continue;
+      const na = heavyMap.get(b.a);
+      const nb = heavyMap.get(b.b);
+      if (na !== undefined && nb !== undefined) {
+        bonds.push({ a: na, b: nb, order: b.order, stereo: b.stereo || null });
+      }
+    }
+
+    const n = atoms.length;
     const adj = Array.from({ length: n }, () => []);
     for (const b of bonds) {
-      if (b.a >= 0 && b.a < n && b.b >= 0 && b.b < n) {
-        adj[b.a].push({ to: b.b, order: b.order });
-        adj[b.b].push({ to: b.a, order: b.order });
-      }
+      adj[b.a].push({ to: b.b, order: b.order, stereo: b.stereo || null, isForward: true });
+      adj[b.b].push({ to: b.a, order: b.order, stereo: b.stereo || null, isForward: false });
     }
 
     const info = atoms.map((a, idx) => {
       const nbs = adj[idx];
       const boSum = nbs.reduce((s, e) => s + e.order, 0);
       const maxBo = nbs.reduce((m, e) => Math.max(m, e.order), 0);
-      const val = VALENCE[a.el] || 4;
-      const hCount = Math.max(0, val - Math.round(boSum));
+      const charge = a.formalCharge || 0;
+      let hCount = 0;
+      if (a.el === 'H') {
+        hCount = 0;
+      } else if (a.bracket && a.explicitH !== null && a.explicitH !== undefined) {
+        // OpenSMILES: bracket atom's explicit H count is exact (e.g. [O-] -> 0, [NH3+] -> 3, [nH] -> 1)
+        hCount = a.explicitH + attachedExplicitH[idx];
+      } else {
+        const baseVal = VALENCE[a.el] !== undefined ? VALENCE[a.el] : 4;
+        const adjVal = a.el === 'N' && charge === 1 ? 4 : a.el === 'O' && charge === -1 ? 1 : a.el === 'O' && charge === 1 ? 3 : baseVal;
+        hCount = Math.max(attachedExplicitH[idx], adjVal - Math.round(boSum));
+      }
       let hyb = 'sp3';
       if (maxBo === 3 || nbs.filter((e) => e.order === 2).length >= 2) hyb = 'sp';
       else if (maxBo === 2) hyb = 'sp2';
-      return { idx, el: a.el, nbs, boSum, maxBo, hCount, hyb, rings: [], aromRingIdx: -1 };
+      return { idx, el: a.el, formalCharge: charge, nbs, boSum, maxBo, hCount, hyb, rings: [], aromRingIdx: -1 };
     });
 
-    // Zero implicit H on zwitterionic nitro [O-] (single-bonded terminal O on N that also has an =O)
+    // Zero implicit H on zwitterionic nitro O drawn without brackets (single-bonded terminal O on N that also has an =O)
     for (const a of info) {
-      if (a.el === 'O' && a.nbs.length === 1 && a.nbs[0].order === 1) {
+      if (a.el === 'O' && a.nbs.length === 1 && a.nbs[0].order === 1 && a.formalCharge <= 0) {
         const nb = info[a.nbs[0].to];
         if (nb.el === 'N' && nb.nbs.some((e) => e.to !== a.idx && info[e.to].el === 'O' && e.order === 2)) {
           a.hCount = 0;
@@ -175,9 +222,11 @@
       }
     });
 
-    // Morgan iterative symmetry class partitioning (use bondOrder=1.5 inside aromatic rings so Kekulé resonance preserves symmetry!)
-    let classes = info.map((a) => `${a.el}:${a.hCount}:${a.hyb}:${a.aromRingIdx >= 0 ? 'Ar' : 'Al'}:${a.nbs.length}`);
-    for (let round = 0; round < 6; round++) {
+    // Morgan iterative symmetry class partitioning — iterate until partition stabilizes (fixed point)!
+    let classes = info.map((a) => `${a.el}:${a.formalCharge}:${a.hCount}:${a.hyb}:${a.aromRingIdx >= 0 ? 'Ar' : 'Al'}:${a.nbs.length}`);
+    let prevUnique = 0;
+    const maxRounds = Math.max(8, n + 2);
+    for (let round = 0; round < maxRounds; round++) {
       const next = info.map((a, idx) => {
         const sigs = a.nbs
           .map((e) => {
@@ -188,13 +237,14 @@
           .join(',');
         return `${classes[idx]}[${sigs}]`;
       });
-      // Compress strings to short integer IDs
       const map = new Map();
       let cid = 0;
       classes = next.map((s) => {
         if (!map.has(s)) map.set(s, cid++);
         return map.get(s);
       });
+      if (cid === prevUnique) break;
+      prevUnique = cid;
     }
     info.forEach((a, idx) => { a.symClass = classes[idx]; });
 
@@ -284,17 +334,21 @@
       return { empty: true, formula: '—', omega: 0, exactMass: 0, peaks1H: [], peaks13C: [] };
     }
 
-    // Formula & IHD
+    // Formula & IHD (including net formal charge when ionic, e.g. carboxylate C2H3O2-)
     const counts = { C: 0, H: 0, O: 0, N: 0, S: 0, P: 0, F: 0, Cl: 0, Br: 0, I: 0 };
+    let netCharge = 0;
     for (const a of info) {
       if (counts[a.el] !== undefined) counts[a.el]++;
       counts.H += a.hCount;
+      netCharge += a.formalCharge || 0;
     }
     const formulaParts = ['C', 'H', 'N', 'O', 'F', 'P', 'S', 'Cl', 'Br', 'I']
       .filter((el) => counts[el] > 0)
       .map((el) => `${el}${counts[el] > 1 ? counts[el] : ''}`);
-    const formula = formulaParts.join('');
-    const ihdRes = NMR.Physics.parseFormulaAndIHD ? NMR.Physics.parseFormulaAndIHD(formula, false) : { omega: 0, exactMass: 0 };
+    const baseFormula = formulaParts.join('');
+    const chargeSuffix = netCharge === 0 ? '' : (Math.abs(netCharge) > 1 ? String(Math.abs(netCharge)) : '') + (netCharge > 0 ? '+' : '-');
+    const formula = baseFormula + chargeSuffix;
+    const ihdRes = NMR.Physics.parseFormulaAndIHD ? NMR.Physics.parseFormulaAndIHD(baseFormula, false) : { omega: 0, exactMass: 0 };
 
     // Precompute Ning Table 2.3 + Pretsch predictions for each 6-membered aromatic ring!
     const benzById = Object.assign({}, EXTRA_BENZ_SUBS);
@@ -370,19 +424,28 @@
       if (a.el !== 'C') continue;
       let dC = 20.0;
       let env = '脂肪碳';
-      const dept = a.hCount === 0 ? 'Cq' : a.hCount === 1 ? 'CH' : a.hCount === 2 ? 'CH2' : 'CH3';
+      const dept = a.hCount === 0 ? 'Cq' : a.hCount === 1 ? 'CH' : a.hCount === 2 ? 'CH2' : a.hCount === 3 ? 'CH3' : 'CH4';
 
       if (aromShiftMap[a.idx]) {
         dC = aromShiftMap[a.idx].dC;
         env = a.hCount === 0 ? '芳环季碳 (Ning Eq. 2.2)' : '芳环 CH (Ning Eq. 2.2)';
       } else if (a.nbs.some((e) => info[e.to].el === 'O' && e.order === 2)) {
-        // Carbonyl C=O (Ning Sec. 2.3.5)
+        // Carbonyl C=O (Ning Sec. 2.3.5) — check formate ester / formic acid / formamide BEFORE plain aldehyde!
         const hasSingleO = a.nbs.find((e) => info[e.to].el === 'O' && e.order === 1);
         const hasN = a.nbs.some((e) => info[e.to].el === 'N');
         const hasCl = a.nbs.some((e) => info[e.to].el === 'Cl');
         const isConj = a.nbs.some((e) => info[e.to].el === 'C' && (info[e.to].hyb === 'sp2' || info[e.to].aromRingIdx >= 0));
-        if (a.hCount === 1) { dC = isConj ? 192.5 : 201.5; env = isConj ? '共轭醛羰基 –CHO' : '脂肪醛羰基 –CHO'; }
-        else if (hasSingleO) {
+        if (hasSingleO && a.hCount === 1) {
+          const isAcid = info[hasSingleO.to].hCount >= 1;
+          dC = isAcid ? 166.0 : 161.2;
+          env = isAcid ? '甲酸羰基 H–COOH' : '甲酸酯羰基 H–COOR';
+        } else if (hasN && a.hCount === 1) {
+          dC = 162.5;
+          env = '甲酰胺羰基 H–CON<';
+        } else if (a.hCount === 1) {
+          dC = isConj ? 192.5 : 201.5;
+          env = isConj ? '共轭醛羰基 –CHO' : '脂肪醛羰基 –CHO';
+        } else if (hasSingleO) {
           const isAcid = info[hasSingleO.to].hCount >= 1;
           dC = (isAcid ? 178.5 : 172.0) - (isConj ? 5.5 : 0);
           env = isAcid ? '羧酸羰基 –COOH' : '酯羰基 –COOR';
@@ -483,8 +546,68 @@
         env: g.env
       }));
 
+    // Precompute order-independent alphaTags for every atom BEFORE computing any couplings (fixes C07!)
+    const preAlphaTags = info.map((a) => {
+      const tags = [];
+      for (const e of a.nbs) {
+        const tag = classifySubstituent(a.idx, e.to, info);
+        if (tag !== 'CH3' && tag !== 'R' && tag !== 'CH2OH' && tag !== 'CH2Cl') {
+          tags.push(tag);
+        }
+      }
+      return tags;
+    });
+
+    // Helper: detect alkene E/Z geometry from SMILES '/' and '\' markers around a C=C bond (u, v)
+    const detectAlkeneGeometry = (u, v) => {
+      const getDir = (center, other) => {
+        for (const e of info[center].nbs) {
+          if (e.to === other || !e.stereo) continue;
+          // In OpenSMILES, a '/' written before `center` (isForward=false) points from nb->center,
+          // so relative to center->nb it has the opposite direction!
+          const eff = e.isForward ? e.stereo : (e.stereo === '/' ? '\\' : '/');
+          return eff;
+        }
+        return null;
+      };
+      const dU = getDir(u, v);
+      const dV = getDir(v, u);
+      if (!dU || !dV) return 'unspecified';
+      // Same direction from both ends means substituents on same side (cis / Z); opposite means trans (E)!
+      return dU === dV ? 'cis' : 'trans';
+    };
+
+    // Symmetric order-independent vicinal J(u, v) for any bonded pair of C-H atoms (fixes C07 & C08!)
+    const symmetricVicinalJ = (u, v) => {
+      const a = info[u], b = info[v];
+      const isAldU = a.nbs.some((e) => info[e.to].el === 'O' && e.order === 2);
+      const isAldV = b.nbs.some((e) => info[e.to].el === 'O' && e.order === 2);
+      if (isAldU || isAldV) {
+        // Aliphatic R-CHO 3J is ~2.9 Hz; conjugated =CH-CHO is ~7.7 Hz
+        const other = isAldU ? b : a;
+        return other.hyb === 'sp2' ? 7.7 : 2.9;
+      }
+      const edge = a.nbs.find((e) => e.to === v);
+      if (edge && edge.order === 2) {
+        const geom = detectAlkeneGeometry(u, v);
+        if (geom === 'cis') return 9.6;
+        return 15.2; // trans or default E
+      }
+      if (a.hyb === 'sp2' || b.hyb === 'sp2') return 6.8;
+      const ewg = new Set(['OH', 'OR', 'OCOR', 'F', 'Cl', 'Br']);
+      const hasEwg = preAlphaTags[u].some((t) => ewg.has(t)) || preAlphaTags[v].some((t) => ewg.has(t));
+      return hasEwg ? 6.6 : 7.1;
+    };
+
+    const mergeCoupling = (list, jVal, nCount) => {
+      const same = list.find((c) => Math.abs(c.j - jVal) < 0.35);
+      if (same) same.n += nCount;
+      else list.push({ j: jVal, n: nCount });
+    };
+
     // ------------------- 1H Predictions (grouped by symmetry class) -------------------
     const hBySym = new Map();
+    const extraSplitEntries = []; // For chemically distinct terminal =CH2 cis/trans protons
     for (const a of info) {
       if (a.hCount === 0) continue;
       let dH = 1.2;
@@ -520,7 +643,6 @@
         if (aromShiftMap[a.idx]) {
           dH = aromShiftMap[a.idx].dH;
           env = '芳环质子 Ar–H';
-          // Ortho (3J ~8.2 Hz) & Meta (4J ~2.0 Hz) couplings within the same aromatic ring
           const ar = aromRings[a.aromRingIdx];
           const pos = ar.atoms.indexOf(a.idx);
           const hasN = ar.atoms.some((id) => info[id].el === 'N');
@@ -528,7 +650,7 @@
           for (let j = 0; j < ar.size; j++) {
             const oid = ar.atoms[j];
             if (oid === a.idx || info[oid].el !== 'C' || info[oid].hCount === 0) continue;
-            if (info[oid].symClass === a.symClass) continue; // equivalent protons don't split!
+            if (info[oid].symClass === a.symClass) continue;
             const dist = Math.min((pos - j + ar.size) % ar.size, (j - pos + ar.size) % ar.size);
             if (dist === 1) nOrtho++;
             else if (dist === 2 && ar.size === 6) nMeta++;
@@ -536,67 +658,109 @@
           if (nOrtho > 0) couplings.push({ j: ar.size === 5 ? 3.2 : hasN ? 6.5 : 8.2, n: nOrtho });
           if (nMeta > 0) couplings.push({ j: 2.0, n: nMeta });
         } else if (a.nbs.some((e) => info[e.to].el === 'O' && e.order === 2)) {
-          // Aldehyde -CHO: Ar-CHO (~9.90) vs conjugated enal =CH-CHO (~9.70) vs aliphatic R-CHO (~9.76)
-          const isAromAld = a.nbs.some((e) => info[e.to].aromRingIdx >= 0);
-          const isEnal = !isAromAld && a.nbs.some((e) => info[e.to].el === 'C' && info[e.to].hyb === 'sp2');
-          dH = isAromAld ? 9.90 : isEnal ? 9.70 : 9.76;
-          env = '醛基质子 –CHO';
-          for (const e of a.nbs) {
-            if (info[e.to].el === 'C' && info[e.to].hCount > 0) couplings.push({ j: 7.7, n: info[e.to].hCount });
+          // Check formate ester H-COOR / formic acid H-COOH / formamide H-CON< BEFORE aldehyde -CHO!
+          const singleO = a.nbs.find((e) => info[e.to].el === 'O' && e.order === 1);
+          const hasN = a.nbs.some((e) => info[e.to].el === 'N');
+          if (singleO) {
+            dH = 8.05;
+            env = info[singleO.to].hCount >= 1 ? '甲酸质子 H–COOH' : '甲酸酯质子 H–COOR';
+          } else if (hasN) {
+            dH = 8.02;
+            env = '甲酰胺质子 H–CON<';
+          } else {
+            const isAromAld = a.nbs.some((e) => info[e.to].aromRingIdx >= 0);
+            const isEnal = !isAromAld && a.nbs.some((e) => info[e.to].el === 'C' && info[e.to].hyb === 'sp2');
+            dH = isAromAld ? 9.90 : isEnal ? 9.70 : 9.76;
+            env = '醛基质子 –CHO';
+            for (const e of a.nbs) {
+              if (info[e.to].el === 'C' && info[e.to].hCount > 0) {
+                mergeCoupling(couplings, symmetricVicinalJ(a.idx, e.to), info[e.to].hCount);
+              }
+            }
           }
         } else if (a.hyb === 'sp') {
           dH = 2.45; env = '端炔质子 ≡C–H (三键各向异性屏蔽)';
         } else if (a.hyb === 'sp2') {
-          // Vinylic =C-H (Pascual-Meier-Simon)
+          // Vinylic =C-H (Pascual-Meier-Simon) with consistent terminal =CH2 cis/trans splitting (fixes C08!)
+          const dblNb = a.nbs.find((e) => e.order === 2 && info[e.to].el === 'C');
+          if (a.hCount === 2 && dblNb && info[dblNb.to].hCount === 1) {
+            // Terminal =CH2 coupled to monosubstituted =CH-R: split into distinct Ha (trans) and Hb (cis)
+            const partner = info[dblNb.to];
+            const extSub = partner.nbs.find((e) => e.to !== a.idx);
+            const tag = extSub ? classifySubstituent(dblNb.to, extSub.to, info) : 'R';
+            const v = VINYL_H[tag] || VINYL_H.R;
+            const dTrans = Math.max(0.1, Math.min(13.0, Math.round((5.25 + v.trans) * 100) / 100));
+            const dCis = Math.max(0.1, Math.min(13.0, Math.round((5.25 + v.cis) * 100) / 100));
+            extraSplitEntries.push({
+              atomIds: [a.idx],
+              shift: dCis,
+              protons: 1,
+              couplings: [{ j: 16.5, n: 1 }, { j: 1.8, n: 1 }],
+              multText: 'dd',
+              exchangeable: false,
+              env: '端烯质子 =CH₂ (顺位取代基 / 反式 ³J)',
+              lw: 0.9
+            });
+            extraSplitEntries.push({
+              atomIds: [a.idx],
+              shift: dTrans,
+              protons: 1,
+              couplings: [{ j: 10.2, n: 1 }, { j: 1.8, n: 1 }],
+              multText: 'dd',
+              exchangeable: false,
+              env: '端烯质子 =CH₂ (反位取代基 / 顺式 ³J)',
+              lw: 0.9
+            });
+            continue;
+          }
+
           dH = 5.25;
           env = '烯烃质子 C=C–H';
-          const dblNb = a.nbs.find((e) => e.order === 2 && info[e.to].el === 'C');
           for (const e of a.nbs) {
             if (dblNb && e.to === dblNb.to) continue;
             const tag = classifySubstituent(a.idx, e.to, info);
             const v = VINYL_H[tag] || VINYL_H.R;
             dH += v.gem;
             if (info[e.to].el === 'C' && info[e.to].hCount > 0 && info[e.to].symClass !== a.symClass) {
-              couplings.push({ j: 6.9, n: info[e.to].hCount });
+              mergeCoupling(couplings, symmetricVicinalJ(a.idx, e.to), info[e.to].hCount);
             }
           }
           if (dblNb) {
             const partner = info[dblNb.to];
             const extSubs = partner.nbs.filter((e) => e.to !== a.idx);
+            const geom = detectAlkeneGeometry(a.idx, dblNb.to);
             extSubs.forEach((e, si) => {
               const tag = classifySubstituent(dblNb.to, e.to, info);
               const v = VINYL_H[tag] || VINYL_H.R;
-              dH += si === 0 ? v.cis : v.trans;
+              if (extSubs.length === 1 && geom === 'cis') dH += v.trans;
+              else dH += si === 0 ? v.cis : v.trans;
             });
             if (partner.hCount > 0 && partner.symClass !== a.symClass) {
-              // If partner has 1H -> trans ~15.2 Hz; if 2H (terminal =CH2) -> trans + cis
-              if (partner.hCount === 1) couplings.push({ j: 15.2, n: 1 });
-              else { couplings.push({ j: 16.5, n: 1 }); couplings.push({ j: 10.2, n: 1 }); }
+              if (partner.hCount === 1) {
+                mergeCoupling(couplings, symmetricVicinalJ(a.idx, dblNb.to), 1);
+              } else {
+                couplings.push({ j: 16.5, n: 1 });
+                couplings.push({ j: 10.2, n: 1 });
+              }
             }
           }
         } else {
           // Aliphatic sp3 C-H (Shoolery / Pretsch additive + 2nd-sphere conjugation/anisotropy corrections)
-          dH = a.hCount === 3 ? 0.86 : a.hCount === 2 ? 1.25 : 1.52;
-          const alphaTags = [];
+          dH = a.hCount === 4 ? 0.23 : a.hCount === 3 ? 0.86 : a.hCount === 2 ? 1.25 : 1.52;
+          const alphaTags = preAlphaTags[a.idx].slice();
           for (const e of a.nbs) {
             const tag = classifySubstituent(a.idx, e.to, info);
-            if (tag !== 'CH3' && tag !== 'R') {
-              alphaTags.push(tag);
-            } else {
-              // Beta substituents on neighboring sp3 carbon
+            if (tag === 'CH3' || tag === 'R' || tag === 'CH2OH' || tag === 'CH2Cl') {
+              // Beta substituents on neighboring sp3 carbon (now properly catches CH2OH/CH2Cl for ethanol/chloroethane!)
               for (const e2 of info[e.to].nbs) {
                 if (e2.to === a.idx) continue;
                 const tag2 = classifySubstituent(e.to, e2.to, info);
                 dH += (BETA_H[tag2] || 0);
               }
             }
-            // Vicinal 3J couplings to non-equivalent C-H neighbors
+            // Symmetric order-independent vicinal 3J couplings
             if (info[e.to].el === 'C' && info[e.to].hCount > 0 && info[e.to].symClass !== a.symClass) {
-              const jVic = info[e.to].hyb === 'sp2' ? 6.8 : alphaTags.some((t) => t === 'OH' || t === 'OR' || t === 'F' || t === 'Cl') ? 6.6 : 7.1;
-              // Merge identical J neighbors
-              const sameJ = couplings.find((c) => Math.abs(c.j - jVic) < 0.35);
-              if (sameJ) sameJ.n += info[e.to].hCount;
-              else couplings.push({ j: jVic, n: info[e.to].hCount });
+              mergeCoupling(couplings, symmetricVicinalJ(a.idx, e.to), info[e.to].hCount);
             }
           }
           // Apply largest-first α-increments with Pretsch/Curphy-Morrison saturation for di/tri-substituted C-H
@@ -611,7 +775,6 @@
           });
 
           // 2nd-sphere physical corrections:
-          // (a) Ortho-EWG anisotropy on benzylic CH3 / CH2 (e.g., 2-nitrotoluene +0.24 ppm)
           for (const e of a.nbs) {
             const nb = info[e.to];
             if (nb.aromRingIdx >= 0 && aromRingSubs[nb.aromRingIdx]) {
@@ -626,7 +789,6 @@
                 }
               }
             }
-            // (b) Para/Ortho EWG inductive deshielding on Ar-O-CH3 + aromatic methyl ester Ar-CO-O-CH3 (+0.18 ppm)
             if (nb.el === 'O' && nb.nbs.length === 2) {
               const otherO = nb.nbs.find((x) => x.to !== a.idx);
               const arC = otherO ? info[otherO.to] : null;
@@ -642,7 +804,6 @@
                 if (arC.nbs.some((x) => info[x.to].aromRingIdx >= 0)) dH += 0.18;
               }
             }
-            // (c) β-Dicarbonyl inductive boost on CH3-C(=O)-CH2-C(=O)- (e.g., ethyl acetoacetate 2.10 -> 2.25 ppm)
             if (nb.el === 'C' && nb.nbs.some((x) => info[x.to].el === 'O' && x.order === 2)) {
               const alphaC = nb.nbs.find((x) => x.to !== a.idx && info[x.to].el === 'C' && info[x.to].hyb === 'sp3');
               if (alphaC && info[alphaC.to].nbs.some((y) => y.to !== nb.idx && info[y.to].el === 'C' && info[y.to].nbs.some((z) => info[z.to].el === 'O' && z.order === 2))) {
@@ -653,16 +814,14 @@
 
           const in3Ring = a.rings.some((rIdx) => rings[rIdx].length === 3);
           if (in3Ring) dH = Math.max(0.2, dH - 0.85);
-          // 6-membered saturated cyclohexanol axial carbinol (>CH-OH) shielding
           const in6SatRing = a.rings.some((rIdx) => rings[rIdx].length === 6) && a.aromRingIdx < 0;
           if (in6SatRing && a.hCount === 1 && alphaTags.includes('OH')) dH -= 0.22;
-          env = alphaTags.length ? `饱和 C–H (α-${alphaTags[0]})` : a.hCount === 3 ? '饱和甲基 –CH₃' : a.hCount === 2 ? '饱和亚甲基 –CH₂–' : '饱和次甲基 >CH–';
+          env = alphaTags.length ? `饱和 C–H (α-${alphaTags[0]})` : a.hCount === 4 ? '甲烷 CH₄' : a.hCount === 3 ? '饱和甲基 –CH₃' : a.hCount === 2 ? '饱和亚甲基 –CH₂–' : '饱和次甲基 >CH–';
         }
       }
 
       dH = Math.max(0.1, Math.min(13.0, Math.round(dH * 100) / 100));
 
-      // Derive multiplicity text
       const multText = (() => {
         if (exchangeable) return 'br s';
         if (!couplings.length) return 's';
@@ -695,6 +854,7 @@
     }
 
     const peaks1H = Array.from(hBySym.values())
+      .concat(extraSplitEntries)
       .sort((a, b) => b.shift - a.shift)
       .map((g, i) => ({
         id: `H${i + 1}`,
@@ -717,69 +877,135 @@
 
   /**
    * Compare Predicted 1H NMR peaks against a loaded Real Experimental 1H spectrum's multiplets!
-   * Returns quantitative MAE (ppm), % protons explained, and consistency verdict.
+   * Uses capacity-constrained minimum-cost matching (preventing e.g. 9H from being explained by a single 1H peak!),
+   * uncapped MAE, and reports both predicted proton coverage AND experimental integral explanation rate.
    */
   Pred.comparePredictedToReal = function (predResult, realAnalysis, realIntegrals) {
     if (!predResult || predResult.empty || !realAnalysis || !realAnalysis.multiplets.length) {
       return null;
     }
-    // Exclude exchangeable -OH/-NH when comparing (often vanished/shifted in solvent)
     const predGroups = predResult.peaks1H.filter((p) => !p.exchangeable);
+    const hasRealInt = Array.isArray(realIntegrals) && realIntegrals.length === realAnalysis.multiplets.length;
     const expGroups = realAnalysis.multiplets.map((m, i) => ({
+      idx: i,
       id: m.id,
       ppm: m.centerPpm,
-      intH: realIntegrals && realIntegrals[i] ? realIntegrals[i].relIntegral : 1,
+      intH: hasRealInt ? realIntegrals[i].relIntegral : 1,
       mult: m.multCode
     }));
 
-    const majorExp = expGroups.filter((eg) => eg.intH >= 0.35);
+    if (!predGroups.length) {
+      return {
+        mae: null,
+        coverage: null,
+        expExplainedPct: 0,
+        verdict: '无非交换质子可供 1H 谱比对 (N/A)',
+        badge: 'tag-amber',
+        rows: []
+      };
+    }
+
+    const majorExp = hasRealInt ? expGroups.filter((eg) => eg.intH >= 0.35) : expGroups;
     const pool = majorExp.length ? majorExp : expGroups;
+
+    // Integral capacity per experimental multiplet: allows genuine overlapping peaks (e.g. 6H = 3H+3H)
+    // while strictly preventing a 1H peak from absorbing 9H of predicted protons!
+    const remCap = new Map();
+    const usedByExp = new Map();
+    for (const eg of expGroups) {
+      const cap = hasRealInt ? Math.max(0.65, eg.intH * 1.45 + 0.35) : Infinity;
+      remCap.set(eg.id, cap);
+      usedByExp.set(eg.id, 0);
+    }
+
+    // Build all candidate (predIdx, expObj, diff) pairs and greedily assign globally closest pairs within capacity
+    const candPairs = [];
+    predGroups.forEach((pg, pi) => {
+      for (const eg of pool) {
+        candPairs.push({ pi, eg, diff: Math.abs(pg.shift - eg.ppm), minor: false });
+      }
+      if (pool.length < expGroups.length) {
+        for (const eg of expGroups) {
+          if (!pool.includes(eg)) {
+            candPairs.push({ pi, eg, diff: Math.abs(pg.shift - eg.ppm), minor: true });
+          }
+        }
+      }
+    });
+    candPairs.sort((a, b) => (a.minor !== b.minor ? (a.minor ? 1 : -1) : a.diff - b.diff));
+
+    const assigned = new Array(predGroups.length).fill(null);
+    for (const cp of candPairs) {
+      if (assigned[cp.pi]) continue;
+      if (cp.diff > 0.45) continue;
+      const pg = predGroups[cp.pi];
+      const avail = remCap.get(cp.eg.id);
+      if (avail >= pg.protons * 0.65) {
+        assigned[cp.pi] = { eg: cp.eg, diff: cp.diff, ok: true };
+        remCap.set(cp.eg.id, Math.max(0, avail - pg.protons));
+        usedByExp.set(cp.eg.id, (usedByExp.get(cp.eg.id) || 0) + pg.protons);
+      }
+    }
 
     let weightedErr = 0;
     let totalPredH = 0;
     let matchedH = 0;
-    const rows = predGroups.map((pg) => {
-      let best = null, bestDiff = Infinity;
-      for (const eg of pool) {
-        const diff = Math.abs(pg.shift - eg.ppm);
-        if (diff < bestDiff) { bestDiff = diff; best = eg; }
-      }
-      // Fallback to minor peaks only if no major peak matched within 0.45 ppm
-      if (!best || bestDiff > 0.45) {
-        for (const eg of expGroups) {
-          const diff = Math.abs(pg.shift - eg.ppm);
-          if (diff < bestDiff) { bestDiff = diff; best = eg; }
-        }
-      }
+    const rows = predGroups.map((pg, pi) => {
       totalPredH += pg.protons;
-      const isMatch = best && bestDiff <= 0.45;
-      if (isMatch) matchedH += pg.protons;
-      weightedErr += Math.min(bestDiff, 2.0) * pg.protons;
+      const hit = assigned[pi];
+      if (hit) {
+        matchedH += pg.protons;
+        weightedErr += hit.diff * pg.protons;
+        return {
+          predId: pg.id,
+          label: pg.label,
+          predPpm: pg.shift,
+          protons: pg.protons,
+          expId: hit.eg.id,
+          expPpm: hit.eg.ppm,
+          diffPpm: hit.diff,
+          ok: true
+        };
+      }
+      // Unmatched (either outside 0.45 ppm or experimental peak integral capacity exhausted): find nearest for uncapped error
+      let nearest = null;
+      let bestDiff = Infinity;
+      for (const eg of expGroups) {
+        const d = Math.abs(pg.shift - eg.ppm);
+        if (d < bestDiff) { bestDiff = d; nearest = eg; }
+      }
+      if (nearest) weightedErr += bestDiff * pg.protons;
       return {
         predId: pg.id,
         label: pg.label,
         predPpm: pg.shift,
         protons: pg.protons,
-        expId: best ? best.id : '—',
-        expPpm: best ? best.ppm : null,
-        diffPpm: best ? bestDiff : null,
-        ok: isMatch
+        expId: nearest ? `${nearest.id} (未匹配)` : '—',
+        expPpm: nearest ? nearest.ppm : null,
+        diffPpm: nearest ? bestDiff : null,
+        ok: false
       };
     });
 
-    const mae = totalPredH > 0 ? weightedErr / totalPredH : 0;
-    const coverage = totalPredH > 0 ? (matchedH / totalPredH) * 100 : 0;
-    let verdict = '结构与实测谱图存在较大偏差（建议核查骨架或取代基）';
+    const mae = totalPredH > 0 ? weightedErr / totalPredH : null;
+    const coverage = totalPredH > 0 ? (matchedH / totalPredH) * 100 : null;
+
+    // Experimental integral explanation rate (fraction of major experimental integral explained by matched protons)
+    const totalMajorExpH = pool.reduce((s, eg) => s + Math.max(0, eg.intH), 0);
+    const explainedExpH = pool.reduce((s, eg) => s + Math.min(Math.max(0, eg.intH), usedByExp.get(eg.id) || 0), 0);
+    const expExplainedPct = totalMajorExpH > 0 ? (explainedExpH / totalMajorExpH) * 100 : 0;
+
+    let verdict = '结构与实测谱图存在较大偏差（建议核查骨架、取代基或积分容量）';
     let badge = 'tag-red';
-    if (mae <= 0.25 && coverage >= 85) {
-      verdict = '高度吻合（预测峰位与实测谱主信号一致，MAE ≤ 0.25 ppm）';
+    if (mae !== null && mae <= 0.25 && coverage >= 85 && (!hasRealInt || expExplainedPct >= 55)) {
+      verdict = '高度吻合（预测峰位与实测主信号在积分容量约束下一致，MAE ≤ 0.25 ppm）';
       badge = 'tag-green';
-    } else if (mae <= 0.50 && coverage >= 65) {
+    } else if (mae !== null && mae <= 0.50 && coverage >= 65) {
       verdict = '基本吻合（大部分特征峰匹配，局部受溶剂/立体构象或重叠影响）';
       badge = 'tag-amber';
     }
 
-    return { mae, coverage, verdict, badge, rows };
+    return { mae, coverage, expExplainedPct, verdict, badge, rows };
   };
 
   // Curated Research Molecule Templates for Quick Testing in the Structure Sketcher

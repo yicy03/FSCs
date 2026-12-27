@@ -53,11 +53,16 @@
       if (changed) {
         this.selectedPeak = null;
         this._buildPeaks();
+        if (this.onSelectPeak) this.onSelectPeak(null);
       } else {
-        const prevLabel = this.selectedPeak ? this.selectedPeak.label : null;
+        const prev = this.selectedPeak;
         this._buildPeaks();
-        if (prevLabel) {
-          this.selectedPeak = this.peaks.find((p) => p.label === prevLabel) || null;
+        if (prev) {
+          this.selectedPeak =
+            this.peaks.find(
+              (p) => p.label === prev.label && Math.abs(p.f2 - prev.f2) < 1e-3 && Math.abs(p.f1 - prev.f1) < 1e-3
+            ) || null;
+          if (!this.selectedPeak && this.onSelectPeak) this.onSelectPeak(null);
         }
       }
       this.render();

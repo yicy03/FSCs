@@ -472,23 +472,31 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Optional Integral curve on primary trace
+          // Optional Integral curve on primary trace (uses full-resolution integralCurve when provided so steps match table!)
           if (ti === 0 && this.opts.showIntegral && !this.opts.allowNegative) {
+            let ix = xs;
+            let cum = null;
             let totalArea = 0;
-            const cum = new Float64Array(xs.length);
-            for (let i = 1; i < xs.length; i++) {
-              const dx = Math.abs(xs[i] - xs[i - 1]);
-              totalArea += Math.max(0, ys[i]) * dx;
-              cum[i] = totalArea;
+            if (this.data.integralCurve && this.data.integralCurve.x && this.data.integralCurve.cum && this.data.integralCurve.total > 0) {
+              ix = this.data.integralCurve.x;
+              cum = this.data.integralCurve.cum;
+              totalArea = this.data.integralCurve.total;
+            } else {
+              cum = new Float64Array(xs.length);
+              for (let i = xs.length - 2; i >= 0; i--) {
+                const dx = Math.abs(xs[i] - xs[i + 1]);
+                totalArea += Math.max(0, 0.5 * (ys[i] + ys[i + 1])) * dx;
+                cum[i] = totalArea;
+              }
             }
             if (totalArea > 0) {
               ctx.strokeStyle = theme.integral;
               ctx.lineWidth = 1.4;
               ctx.beginPath();
               let s2 = false;
-              for (let i = 0; i < xs.length; i++) {
-                if (xs[i] < this.viewMin || xs[i] > this.viewMax) continue;
-                const px = this._valToPx(xs[i], plotX, plotW);
+              for (let i = 0; i < ix.length; i++) {
+                if (ix[i] < this.viewMin || ix[i] > this.viewMax) continue;
+                const px = this._valToPx(ix[i], plotX, plotW);
                 const py = plotY + plotH - 12 - (cum[i] / totalArea) * (plotH * 0.65);
                 if (!s2) {
                   ctx.moveTo(px, py);

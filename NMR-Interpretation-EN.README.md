@@ -1,39 +1,61 @@
-# NMR Interpretation — English edition, v2.0
+# NMR Interpretation Workbench (v2.1)
 
-Tsinghua University, Solar Energy Conversion and Storage Lab
+**Tsinghua University, Solar Energy Conversion and Storage Lab**
 
-Open [NMR Interpretation](NMR-Interpretation-EN.html) directly in any modern browser (Chinese edition: [NMR 解析台](NMR-Interpretation.html)). The JCAMP-DX/CSV parser, baseline/referencing tools, 2D structure sketcher, ¹H/¹³C/DEPT-135 predictor, multi-spectrum comparator, Fulmer (2010) impurity library, and 8 real Bruker experimental spectra are bundled inside a single HTML file. **No installation, server, or network connection is required.**
+Self-contained, offline single-file HTML workbench for 1D/2D NMR interpretation, structure-based ¹H/¹³C/DEPT-135 prediction, multi-spectrum mechanistic comparison, and **Nature / Science publication-ready figure export**. Zero external dependencies or CDN calls.
 
-## Workspaces
+- English standalone file: [NMR-Interpretation-EN.html](NMR-Interpretation-EN.html)
+- Chinese standalone file: [NMR-Interpretation.html](NMR-Interpretation.html) · [中文说明](NMR-Interpretation.README.md)
+- Source & automated verification suite: [nmr-interpretation-tool/](nmr-interpretation-tool/) (`node nmr-interpretation-tool/tests/verify_nmr_suite.mjs` reproduces all 63 regression & benchmark checks)
 
-1. **1D Interpretation**: Drag and drop native Bruker TopSpin `.dx` (JCAMP-DX 6.0 NTUPLES + `##.SHIFT REFERENCE`), MestReNova `.jdx`, or 2-column `.csv`/`.tsv` spectra. Includes non-destructive asymmetric **Baseline Correction**, one-click **Auto-Referencing** (TMS / residual solvent), noise-adaptive peak picking and integration, click-to-zoom range highlighting, per-peak integral calibration, interactive **J-Ruler**, **Fulmer (2010) laboratory solvent/grease screening**, **qNMR molar ratio & internal-standard purity**, **ACS / RSC / Wiley publication strings**, Karplus & substituted-benzene estimators, and vector **SVG export**.
-2. **Structure & Predictor**: Interactive 2D chemical structure sketcher and SMILES parser for real-time **¹H / ¹³C / DEPT-135** NMR prediction (`CDCl₃`, `DMSO-d₆`, `CD₃OD`, `D₂O` solvent selection) with bidirectional atom↔peak highlighting and quantitative **Predicted vs. Experimental overlay verification** (MAE & proton coverage).
-3. **Multi-Spectrum Diff**: Load multiple `.jdx`/`.csv` files or pull in active 1D/predicted spectra to compare in **Stacked**, **Overlay**, or **Difference (Target − Ref)** modes with per-layer scaling and ppm zero-point alignment, plus automated mechanistic diagnosis of peak changes (reaction conversion, D₂O exchange, acid-catalyzed collapse, pH protonation, VT-NMR coalescence, field-strength effects, and batch impurities).
-4. **2D Correlation**: Interactive COSY, DQF-COSY, TOCSY, HSQC (diastereotopic $\text{CH}_2$ flagging), HMBC (direct $^1J_\text{CH}$ breakthrough artifact alerts), NOESY, and ROESY cross-peak explorer.
+---
 
-## Experimental Validation Benchmark
+## Core Research Capabilities
 
-All 8 embedded Bruker spectra decode with 100% bit-exact point counts. Across the 7 experimental ¹H spectra with SMILES structures, predicted-vs-experimental overlay scores are summarized below (zero Fulmer lab-impurity false positives):
+1. **1D NMR Spectrum Interpretation (JCAMP-DX 4.24–6.0 / Bruker TopSpin NTUPLES `.dx` / `.jdx` / CSV)**
+   - Strict AFFN scientific-notation and ASDF (SQZ/DIF/DUP) tokenizer with cross-line DIF checkpoint validation, multi-block isolation, explicit time-domain FID rejection, and DUP resource caps.
+   - Asymmetric baseline flattening, strongest-peak TMS/solvent auto-referencing (preventing silicone-grease `0.07 ppm` or sideband mis-referencing), and nucleus isolation (`13C{1H}` decoupled spectra never emit spurious proton counts or fake `J` splittings).
+   - Non-overlapping valley-clipped integration, full-resolution cumulative integral curves, shift-anchored per-peak integral calibration, unique-peak Fulmer (2010) laboratory impurity screening, validated qNMR molar ratio & internal-standard purity, and ACS / RSC / Wiley publication string formatting.
+2. **2D Structure Sketcher, ¹H / ¹³C / DEPT-135 Predictor & Experimental Verification**
+   - Strict SMILES parser (rejecting unclosed rings/branches, preserving ring-start bond orders, bracket formal charges & explicit H, valence-aware heterocycle Kekulization, and alkene E/Z stereo).
+   - Fixed-point Morgan symmetry partitioning, order-independent symmetric coupling matrix, and empirical shift prediction.
+   - **Integral-capacity-constrained** experimental-vs-predicted verification reporting uncapped weighted `MAE (ppm)`, predicted proton coverage, and experimental integral explanation rate.
+3. **Multi-Spectrum Comparison & Mechanistic Hypotheses (Stacked / Overlay / Difference)**
+   - Ordered batch upload, global closest-first peak matching, 3,200-point difference traces (`Target − Ref`), and hypothesis-oriented peak-change analysis (dynamic exchange, D₂O exchange, pH protonation, referencing drift, reaction conversion, emergent impurity signals).
+4. **Nature / Science Publication Figure Studio (aligned with `JV-Interpretation` & `xps-figures`)**
+   - **Exact journal column presets**: Nature 1-col (`89 mm`) & 2-col (`183 mm`); Science 1-col (`57 mm`), 2-col (`121 mm`), & 3-col (`184 mm`); plus custom mm sizing (`45–250 mm`).
+   - **5 NMR publication modes**: Single 1D NMR (with optional magnified **Zoom Inset**, integral step curve, collision-avoiding auto/manual δ labels, solvent `*` marks), Stacked Multi-Spectrum, Overlay Multi-Spectrum, Difference (`Target − Ref`), and Experimental vs. Predicted dual panel.
+   - **Compliance alerts & offline exports**: Point-exact editable vector **PDF 1.7** (embedded Liberation Sans TTF supporting `¹H`, `¹³C`, `δ`, `CDCl₃`, `DMSO-d₆`, with browser Save-as-PDF fallback for CJK), editable **SVG**, **300 / 600 / 1200 dpi** uncompressed RGB **TIFF** & lossless RGB **PNG**, and **Source Data CSV**.
+5. **2D Correlation Assignment (COSY / DQF-COSY / TOCSY / HSQC / HMBC / NOESY / ROESY)**
+   - Interactive contour plots with orthogonal guides and cross-peak assignment inspection.
 
-| Experimental Sample | Conditions | Decoded Points | Auto-Ref | Pred vs. Exp MAE | Proton Coverage |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| Geraniol | 500 MHz CD₃OD | 65,536 / 65,536 | CD₃OD −0.022 | **0.029 ppm** | 100.0% |
-| L-Menthol | 500 MHz CDCl₃ | 32,768 / 32,768 | CDCl₃ −0.024 | **0.044 ppm** | 100.0% |
-| L-Isoleucine | 600 MHz D₂O | 65,536 / 65,536 | TMS −0.006 | **0.053 ppm** | 100.0% |
-| Methyl anthranilate | 400 MHz CDCl₃ | 16,384 / 16,384 | CDCl₃ −0.030 | **0.077 ppm** | 100.0% |
-| Ethyl acetoacetate | 400 MHz CDCl₃ | 16,384 / 16,384 | CDCl₃ −0.029 | **0.022 ppm** | 100.0% |
-| Benzaldehyde dimethyl acetal | 400 MHz CDCl₃ | 16,384 / 16,384 | CDCl₃ −0.029 | **0.050 ppm** | 100.0% |
-| 2-Nitrotoluene | 400 MHz CDCl₃ | 16,384 / 16,384 | CDCl₃ −0.006 | **0.042 ppm** | 100.0% |
-| **7-Compound Mean** | — | **100% exact** | **7 / 7** | **0.045 ppm** | **100.0%** |
+---
 
-## Rebuild and Verify
+## Reproducible Bruker Experimental Benchmark (`verify_nmr_suite.mjs`)
 
-Sources live in `nmr-interpretation-tool/`. With Python 3 and Node.js installed:
+Evaluated on 8 real Bruker spectra under fixed settings (asymmetric baseline on, 3.0% peak threshold, solvent exclusion on, one auto-referencing pass, valley-clipped integration, capacity-constrained matching, uncapped proton-weighted MAE):
 
-```sh
-cd nmr-interpretation-tool
-python3 build_standalone.py
-cp NMR-Interpretation.html NMR-Interpretation-EN.html ..
+| Experimental Sample | Declared / Decoded Pts | Auto-Ref Δδ (ppm) | Uncapped MAE (ppm) | Pred. Coverage | Exp. Integral Explained |
+|---|---:|---:|---:|---:|---:|
+| Geraniol (`500 MHz, CD₃OD`) | 65,536 / 65,536 | −0.022 (CD₃OD) | **0.040** | 100.0% | 65.1% |
+| L-Menthol (`500 MHz, CDCl₃`) | 32,768 / 32,768 | −0.024 (CDCl₃) | **0.053** | 100.0% | 77.3% |
+| L-Isoleucine (`600 MHz, D₂O`) | 65,536 / 65,536 | −0.000 (TMS) | **0.077** | 100.0% | 87.5% |
+| Methyl anthranilate (`400 MHz, CDCl₃`) | 16,384 / 16,384 | −0.030 (CDCl₃) | **0.043** | 100.0% | 72.9% |
+| Ethyl acetoacetate (`400 MHz, CDCl₃`) | 16,384 / 16,384 | −0.029 (CDCl₃) | **0.022** | 100.0% | 97.6% |
+| Benzaldehyde dimethyl acetal (`400 MHz, CDCl₃`) | 16,384 / 16,384 | −0.029 (CDCl₃) | **0.050** | 100.0% | 99.2% |
+| 2-Nitrotoluene (`400 MHz, CDCl₃`) | 16,384 / 16,384 | −0.006 (CDCl₃) | **0.045** | 100.0% | 85.7% |
+| Artemisinin (`500 MHz, CDCl₃`) | 65,536 / 65,536 | Point-count check | — | — | — |
+| **Mean across 7 structure benchmarks** | **8/8 full point recovery** | — | **0.047 ppm** | **100.0%** | **83.6%** |
+
+> **Scope note**: Empirical additivity models assist routine small-molecule assignment and screening; complex polycyclic/stereochemical systems, formal structure confirmation, and publication qNMR purity must be verified independently with 2D NMR and manual inspection.
+
+---
+
+## Build & Verification
+
+```bash
+python3 nmr-interpretation-tool/build_standalone.py
+node nmr-interpretation-tool/tests/verify_nmr_suite.mjs
 ```
 
-`build_standalone.py` syntax-checks every inlined script with `node --check` and rejects any residual Han characters in the English build before writing `NMR-Interpretation-EN.html`.
+- The offline vector PDF / TIFF / PNG writer and Liberation Sans fonts are adapted from `JV-Interpretation-EN.html` / `xps-figures/` in this repository under MIT and SIL OFL 1.1 licenses (see [PUBLICATION-FIGURES-LICENSE.txt](nmr-interpretation-tool/PUBLICATION-FIGURES-LICENSE.txt)).

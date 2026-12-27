@@ -234,14 +234,14 @@
   // 3. Peak Feature Extraction + Peak-Change Mechanistic Root-Cause Analyzer
   // ---------------------------------------------------------------------------
   function extractSpectrumSummary(spec) {
+    const nuc = spec.nucleus || '1H';
     const picked = NMR.JCAMP.autoPickPeaks(spec.xPpm, spec.y, {
-      nucleus: '1H', freqMHz: spec.freqMHz || 400, solvent: spec.solvent || ''
+      nucleus: nuc, freqMHz: spec.freqMHz || 400, solvent: spec.solvent || ''
     }, { thresholdRatio: 0.008, excludeSolvent: true });
 
     const peaks = picked.samplePeaks;
-    // Measure FWHM (in Hz) around each cluster and cluster peaks within 18.5 Hz
-    const str = peaks.map((p) => `${p.freqHz.toFixed(2)}:${p.intensity.toFixed(3)}`).join(', ');
-    const ana = NMR.Physics.analyzePeakList(str, 'Hz', spec.freqMHz || 400, '1H');
+    // Pass numeric peak objects directly to avoid string precision truncation (fixes A08)
+    const ana = NMR.Physics.analyzePeakList(peaks, 'Hz', spec.freqMHz || 400, nuc);
 
     const clusters = ana.multiplets.map((m) => {
       // Find tallest peak in cluster to estimate local FWHM and height
@@ -286,75 +286,86 @@
     const R = refSum.clusters;
     const T = tgtSum.clusters;
 
-    // Match clusters between Ref and Target (greedy closest within 0.95 ppm, prioritizing exact matches)
+    // Global closest-first peak matching within 0.90 ppm (fixes D01: never lets 2.10 steal 2.00 from an exact 2.00!)
     const usedT = new Set();
+    const refMatched = new Set();
     const matched = [];
     const disappeared = [];
     const emerged = [];
 
-    // Pass 1: close matches <= 0.12 ppm (same or slightly shifted)
-    // Pass 2: wider shift matches <= 0.90 ppm (pH / protonation / H-bond / titration)
-    const refMatched = new Set();
-    for (const maxTol of [0.12, 0.90]) {
-      for (let i = 0; i < R.length; i++) {
-        if (refMatched.has(i)) continue;
-        let bestJ = -1, bestD = maxTol;
-        for (let j = 0; j < T.length; j++) {
-          if (usedT.has(j)) continue;
-          const d = Math.abs(R[i].ppm - T[j].ppm);
-          if (d < bestD) { bestD = d; bestJ = j; }
-        }
-        if (bestJ >= 0) {
-          refMatched.add(i);
-          usedT.add(bestJ);
-          const rc = R[i], tc = T[bestJ];
-          const dPpm = tc.ppm - rc.ppm;
-          const fwhmRatio = tc.fwhmHz / Math.max(0.5, rc.fwhmHz);
-          const intRatio = tc.maxInt / Math.max(1e-6, rc.maxInt);
-          const countDrop = rc.count - tc.count;
-
-          let changeType = '基本不变';
-          let tagClass = 'tag-blue';
-          if (Math.abs(dPpm) >= 0.04) {
-            changeType = dPpm > 0 ? `低场位移 (+${dPpm.toFixed(2)} ppm)` : `高场位移 (${dPpm.toFixed(2)} ppm)`;
-            tagClass = 'tag-amber';
-          } else if (fwhmRatio >= 1.75) {
-            changeType = `显著展宽 (${fwhmRatio.toFixed(1)}×)`;
-            tagClass = 'tag-amber';
-          } else if (countDrop >= 2 && Math.abs(dPpm) < 0.03) {
-            changeType = `裂分简化 (${rc.count}→${tc.count} 线)`;
-            tagClass = 'tag-green';
-          } else if (Math.abs(intRatio - 1) >= 0.30) {
-            changeType = intRatio < 1 ? `强度下降 (${Math.round((intRatio - 1) * 100)}%)` : `强度增强 (+${Math.round((intRatio - 1) * 100)}%)`;
-            tagClass = 'tag-blue';
-          }
-          matched.push({ ref: rc, tgt: tc, dPpm, fwhmRatio, intRatio, countDrop, changeType, tagClass });
-        }
+    const pairEdges = [];
+    for (let i = 0; i < R.length; i++) {
+      for (let j = 0; j < T.length; j++) {
+        const d = Math.abs(R[i].ppm - T[j].ppm);
+        if (d <= 0.90) pairEdges.push({ i, j, d });
       }
     }
+    pairEdges.sort((a, b) => a.d - b.d);
+
+    for (const edge of pairEdges) {
+      if (refMatched.has(edge.i) || usedT.has(edge.j)) continue;
+      refMatched.add(edge.i);
+      usedT.add(edge.j);
+      const rc = R[edge.i], tc = T[edge.j];
+      const dPpm = tc.ppm - rc.ppm;
+      const fwhmRatio = tc.fwhmHz / Math.max(0.5, rc.fwhmHz);
+      const intRatio = tc.maxInt / Math.max(1e-6, rc.maxInt);
+      const countDrop = rc.count - tc.count;
+
+      let changeType = '基本不变';
+      let tagClass = 'tag-blue';
+      if (Math.abs(dPpm) >= 0.04) {
+        changeType = dPpm > 0 ? `低场位移 (+${dPpm.toFixed(2)} ppm)` : `高场位移 (${dPpm.toFixed(2)} ppm)`;
+        tagClass = 'tag-amber';
+      } else if (fwhmRatio >= 1.75) {
+        changeType = `显著展宽 (${fwhmRatio.toFixed(1)}×)`;
+        tagClass = 'tag-amber';
+      } else if (countDrop >= 2 && Math.abs(dPpm) < 0.03) {
+        changeType = `裂分简化 (${rc.count}→${tc.count} 线)`;
+        tagClass = 'tag-green';
+      } else if (Math.abs(intRatio - 1) >= 0.30) {
+        changeType = intRatio < 1 ? `强度下降 (${Math.round((intRatio - 1) * 100)}%)` : `强度增强 (+${Math.round((intRatio - 1) * 100)}%)`;
+        tagClass = 'tag-blue';
+      }
+      matched.push({ ref: rc, tgt: tc, dPpm, fwhmRatio, intRatio, countDrop, changeType, tagClass });
+    }
+    matched.sort((a, b) => b.ref.ppm - a.ref.ppm);
 
     for (let i = 0; i < R.length; i++) if (!refMatched.has(i)) disappeared.push(R[i]);
     for (let j = 0; j < T.length; j++) if (!usedT.has(j)) emerged.push(T[j]);
 
-    // ---------------- Mechanistic Cause Inference Engine ----------------
+    // ---------------- Mechanistic Cause Hypothesis Engine (fixes D02–D05) ----------------
     const causes = [];
     const pushCause = (title, prob, basis, text, nextAction) => {
       causes.push({ title, prob, basis, text, nextAction });
     };
 
-    // Cause 1: Field Strength Change (different MHz, identical δ, different spanPpm)
+    // Guard empty or zero-peak spectra FIRST (never claim "高度一致" on empty spectra!)
+    if (R.length === 0 || T.length === 0) {
+      pushCause(
+        '数据不足（至少一张谱图未检出有效信号）',
+        '低置信',
+        '信号质量预检',
+        `参比谱检出 ${R.length} 组峰，对比谱检出 ${T.length} 组峰。缺少足够可比对信号，无法判定一致性或反应机理。`,
+        '请检查导入文件格式、横轴范围或寻峰阈值。'
+      );
+      return { matched, disappeared, emerged, causes, refCount: R.length, tgtCount: T.length };
+    }
+
+    // Cause 1: Field Strength Change (different MHz)
     const isFieldChange = refSpec.freqMHz && tgtSpec.freqMHz && Math.abs(refSpec.freqMHz - tgtSpec.freqMHz) > 30;
     if (isFieldChange) {
+      const hasShapeChange = matched.some((m) => Math.abs(m.ref.spanPpm - m.tgt.spanPpm) > 0.015 || m.ref.count !== m.tgt.count);
       pushCause(
-        '谱仪磁场强度 (B₀) 改变导致的二阶强耦合弱化',
-        '高置信',
+        hasShapeChange ? '谱仪磁场强度 (B₀) 改变导致的多重峰宽度/二阶耦合变化' : '谱仪磁场强度 (B₀) 差异提示',
+        hasShapeChange ? '候选假设' : '元数据提示',
         'Hosur Ch. 2.4.2, Eq. 2.55 & Ning Sec. 1.3.3',
-        `参比谱 (${refSpec.freqMHz} MHz) 与对比谱 (${tgtSpec.freqMHz} MHz) 磁场不同：化学位移 δ (ppm) 与 J (Hz) 保持不变，但高场下 Δν/J 成比例增大，屋顶效应减弱并向一阶裂分演进，多重峰占用的 ppm 宽度按 1/ν₀ 收缩。`,
+        `参比谱 (${refSpec.freqMHz} MHz) 与对比谱 (${tgtSpec.freqMHz} MHz) 磁场不同：化学位移 δ (ppm) 与 J (Hz) 理论上保持不变，高场下 Δν/J 增大且多重峰占用的 ppm 宽度按 1/ν₀ 收缩。`,
         '比较两张谱的耦合常数时务必换算为 Hz (Δν = Δδ × ν₀)，切勿直接比较 ppm 峰距。'
       );
     }
 
-    // Cause 2: Dynamic Exchange / Coalescence (2 peaks merge into 1 broader peak near midpoint!)
+    // Cause 2: Dynamic Exchange / Coalescence (2 peaks merge into 1 broader peak near midpoint)
     if (disappeared.length >= 1 && matched.some((m) => m.fwhmRatio >= 1.7 || Math.abs(m.dPpm) >= 0.04)) {
       const mergedCand = matched.find((m) =>
         disappeared.some((d) => {
@@ -364,22 +375,22 @@
       );
       if (mergedCand) {
         pushCause(
-          '动态化学交换 / 构象互变趋近合并点 (Coalescence)',
-          '高置信',
+          '可能原因：动态化学交换 / 构象互变趋近合并点 (Coalescence)',
+          '候选假设',
           'Hosur Ch. 2.5.1, Eq. 2.69 & Figs. 2.18–2.19',
-          `原分离的两组峰向加权平均化学位移 (${mergedCand.tgt.ppm.toFixed(2)} ppm) 靠拢并合并（或伴随显著展宽），符合修正 Bloch-McConnell 交换方程在温度升高或交换速率 k_ex 接近合并点 k_c = πΔν/√2 时的特征行为。`,
-          '可开展变温 NMR (VT-NMR) 精确测定合并温度 T_c，并用本工具「动态交换」页的 Eyring 方程计算旋转/互变能垒 ΔG‡。'
+          `观测到原分离的两组信号向中点 (${mergedCand.tgt.ppm.toFixed(2)} ppm) 靠拢合并或显著展宽。若为等布居两态交换，合并点单向速率 k_AB,c = πΔν/√2、总交换速率 k_ex,c = √2·πΔν（需结合温度条件排除化学反应或重叠）。`,
+          '建议开展变温 NMR (VT-NMR) 系列实验测定合并温度 T_c 并利用 Eyring 方程验证能垒 ΔG‡。'
         );
       }
     }
     if (matched.some((m) => m.fwhmRatio >= 2.0) && disappeared.length === 0) {
       const broadList = matched.filter((m) => m.fwhmRatio >= 2.0);
       pushCause(
-        '中速化学交换展宽 / 弛豫变快（或顺磁/黏度效应）',
-        '高置信',
+        '可能原因：中速化学交换展宽 / 弛豫加快（或匀场/黏度/顺磁影响）',
+        '候选假设',
         'Hosur Ch. 2.5.1 Eq. 2.74 & Ch. 1.8 (1/T₂)',
-        `${broadList.map((m) => `${m.ref.ppm.toFixed(2)} ppm (${m.fwhmRatio.toFixed(1)}×)`).join('、')} 半峰宽显著增大。若仅局部峰展宽，高度提示中速构象/配体结合交换 (Δ1/T₂′ = τ⁻¹) 或接近合并点；若全谱均匀展宽，则需排查匀场不佳、溶液黏度增大、样品沉淀或微量顺磁杂质。`,
-        '检查溶剂峰是否同样展宽：若溶剂峰尖锐而样品峰变宽，则确认为分子内动态交换或配体结合！'
+        `观测到 ${broadList.map((m) => `${m.ref.ppm.toFixed(2)} ppm (${m.fwhmRatio.toFixed(1)}×)`).join('、')} 半峰宽显著增大。若仅局部信号展宽，提示中速构象/配体交换；若全谱均匀展宽，需优先排查匀场不佳、溶液黏度增大、沉淀或微量顺磁杂质。`,
+        '检查残余溶剂峰是否同步展宽：若溶剂峰尖锐而样品峰变宽，则更支持动态交换或配体结合假设。'
       );
     }
 
@@ -388,24 +399,27 @@
     const collapsedMult = matched.filter((m) => m.countDrop >= 2 && (Math.abs(m.dPpm) < 0.04 || m.tgt.count === 1));
     if (collapsedMult.length > 0) {
       pushCause(
-        '痕量酸/碱催化活泼氢快交换导致多重峰坍塌',
-        '高置信',
+        '可能原因：痕量酸/碱催化活泼氢快交换（或分辨率/重叠导致）多重峰简化',
+        '候选假设',
         'Hosur Ch. 2.5.2, Figs. 2.21–2.22',
-        `${collapsedMult.map((m) => `${m.ref.ppm.toFixed(2)} ppm (${m.ref.count}线 → ${m.tgt.count}线)`).join('、')} 裂分线数明显减少（如 OH 三重峰坍塌为单峰、CH₂ 八重峰简化为四重峰）！典型原因是邻近 –OH / –NH 在痕量酸/水催化下交换加速 (k ≫ J)，导致标量耦合消失。`,
-        '对比 –OH / –NH 峰是否同时低场位移或变尖；如需恢复裂分可换用无水干燥 DMSO-d₆。'
+        `观测到 ${collapsedMult.map((m) => `${m.ref.ppm.toFixed(2)} ppm (${m.ref.count}线 → ${m.tgt.count}线)`).join('、')} 裂分线数减少。常见机制为邻近 –OH / –NH 在痕量酸/水催化下交换加速 (k ≫ J) 导致标量耦合消失，但也需排除采样分辨率或匀场差异。`,
+        '核查 –OH / –NH 峰是否同步位移或变尖，并确认两张谱图线宽/匀场条件一致。'
       );
     }
-    if (vanishedActiveH.length > 0 && (tgtSpec.solvent === 'D2O' || tgtSpec.solvent === 'CD3OD' || emerged.some((e) => Math.abs(e.ppm - 4.79) < 0.15))) {
+    const hdoDetected = emerged.some((e) => Math.abs(e.ppm - 4.79) < 0.20) ||
+      (tgtSum.picked && tgtSum.picked.solventPeaks && tgtSum.picked.solventPeaks.some((p) => Math.abs(p.ppm - 4.79) < 0.20));
+    if (vanishedActiveH.length > 0 && (tgtSpec.solvent === 'D2O' || tgtSpec.solvent === 'CD3OD' || hdoDetected)) {
+      const hdoNote = hdoDetected ? '（且在 ~4.79 ppm 观测到 HDO/水峰信号）' : '（未在当前窗口直接检出独立 HDO 峰，请核查 4.7–4.9 ppm 区域）';
       pushCause(
-        '重水 (D₂O) / 质子性溶剂活泼氢同位素交换消失',
-        '高置信',
+        '可能原因：重水 (D₂O) / 质子性溶剂活泼氢同位素交换消失',
+        '候选假设',
         'Ning Ch. 1.4.5 & Example 1.1',
-        `原谱 ${vanishedActiveH.map((d) => `${d.ppm.toFixed(2)} ppm`).join('、')} 信号完全消失（并在 ~4.79 ppm 伴生 HDO 水峰），确证其为连在 O/N/S 上的活泼氢 (–OH / –NH / –COOH)。`,
-        '可结合分子式与 DEPT 碳上氢数差值最终核实活泼氢个数 (Ning Sec. 2.5.4)。'
+        `原谱 ${vanishedActiveH.map((d) => `${d.ppm.toFixed(2)} ppm`).join('、')} 信号在目标谱中消失${hdoNote}，提示其可能为连在 O/N/S 上的活泼氢 (–OH / –NH / –COOH)。`,
+        '结合分子式与 DEPT 碳上氢数差值核实活泼氢个数 (Ning Sec. 2.5.4)。'
       );
     }
 
-    // Cause 4b: Aromatic/Region Centroid Shift (catches pH protonation even when aromatic peaks coalesce/overlap!)
+    // Cause 4b: Aromatic/Region Centroid Shift (pH protonation / H-bond)
     const regionCentroid = (spec, lo, hi) => {
       let sw = 0, sx = 0;
       for (let i = 0; i < spec.xPpm.length; i++) {
@@ -420,14 +434,14 @@
     const arRef = regionCentroid(refSpec, 6.4, 8.2);
     const arTgt = regionCentroid(tgtSpec, 6.4, 8.2);
     const arDelta = arRef !== null && arTgt !== null ? arTgt - arRef : 0;
-    const hasBroadAcidicNew = emerged.some((e) => e.ppm >= 7.8 && e.fwhmHz >= 3.0) || matched.some((m) => m.dPpm > 1.0 && m.tgt.fwhmHz >= 3.0);
+    const hasBroadAcidicNew = emerged.some((e) => e.ppm >= 7.8 && e.fwhmHz >= 3.0) || matched.some((m) => m.dPpm >= 0.45 && m.tgt.fwhmHz >= 3.0);
     if (!isFieldChange && arDelta >= 0.25 && (hasBroadAcidicNew || disappeared.some((d) => d.ppm >= 3.0 && d.ppm <= 5.5 && d.fwhmHz >= 2.5))) {
       pushCause(
-        'pH 降低质子化 / 强氢键去屏蔽（芳胺/杂环氮质子化特征）',
-        '高置信',
+        '可能原因：pH 降低质子化 / 强氢键去屏蔽（芳胺/杂环氮质子化特征）',
+        '候选假设',
         'Ning Sec. 1.1.2.2–1.1.2.3 & Hosur Sec. 2.2.2',
-        `芳环区质心整体向低场移动 +${arDelta.toFixed(2)} ppm (${arRef.toFixed(2)} → ${arTgt.toFixed(2)} ppm)，并伴随活泼氢宽峰显著低场位移！这是 –NH₂ → –NH₃⁺（或吡啶质子化）失去 p-π 给电子共轭并引入正电荷去屏蔽的经典谱图特征。`,
-        '核查溶液 pH、是否加入酸/三氟乙酸 (TFA)；可滴加碱液中和或对照 pH 滴定曲线验证。'
+        `观测到芳环区质心整体向低场移动 +${arDelta.toFixed(2)} ppm (${arRef.toFixed(2)} → ${arTgt.toFixed(2)} ppm)，并伴随宽峰位移变化；符合 –NH₂ → –NH₃⁺ 或吡啶质子化去屏蔽特征。`,
+        '核查溶液 pH 或是否加入酸/TFA，必要时滴加碱液中和复测验证。'
       );
     }
 
@@ -437,37 +451,37 @@
       const aldGone = disappeared.some((d) => d.ppm >= 9.3 && d.ppm <= 10.4);
       const ch2New = nonWaterEmerged.some((e) => e.ppm >= 4.0 && e.ppm <= 5.0);
       const specificNote = aldGone && ch2New
-        ? '检测到典型醛基峰 (9.3–10.4 ppm) 消失同时在 4.0–5.0 ppm 生成新 –CH₂O– 峰，高度吻合醛还原为醇反应！伴随邻近芳氢显著高场位移（III 类吸电子基 → I 类羟甲基）。'
-        : `原谱 ${disappeared.map((d) => d.ppm.toFixed(2)).join(', ')} ppm 信号消耗消失，同时在 ${nonWaterEmerged.map((e) => e.ppm.toFixed(2)).join(', ')} ppm 生成新峰，表明发生了化学键断裂/生成或官能团转化。`;
+        ? '观测到 9.3–10.4 ppm 区间信号消失且在 4.0–5.0 ppm 出现新信号，符合醛基还原为醇/缩醛等转化的常见特征（需结合质谱/2D 核实）。'
+        : `观测到原谱 ${disappeared.map((d) => d.ppm.toFixed(2)).join(', ')} ppm 信号消失，同时在 ${nonWaterEmerged.map((e) => e.ppm.toFixed(2)).join(', ')} ppm 出现新信号，提示可能发生了化学键断裂/生成或官能团转化。`;
       pushCause(
-        '化学反应 / 官能团转化（原料消耗与新产物生成）',
-        '高置信',
+        '可能原因：化学反应 / 官能团转化（原料消耗与新信号生成）',
+        '候选假设',
         'Ning Ch. 1.1.2.2 & Ch. 1.5',
         specificNote,
-        '切换到「差谱模式 (Target − Ref)」可清晰分离消耗峰（负峰红）与新生成峰（正峰绿），并用积分比定量计算反应转化率！'
+        '切换到「差谱模式 (Target − Ref)」可分离减少峰（负峰红）与新增峰（正峰绿）；定量转化率请基于 1D 真实积分与化学计量比计算。'
       );
     }
 
-    // Cause 5: pH / Protonation / Electronic Environment Shift (coherent downfield or upfield drift!)
+    // Cause 5: Coherent downfield / upfield electronic shift
     const bigShifts = matched.filter((m) => Math.abs(m.dPpm) >= 0.15);
     if (!isFieldChange && bigShifts.length >= 2 && !causes.some((c) => c.title.includes('质子化'))) {
       const allDown = bigShifts.every((m) => m.dPpm > 0);
       const allUp = bigShifts.every((m) => m.dPpm < 0);
       if (allDown) {
         pushCause(
-          'pH 降低质子化 / 强氢键形成 / 电子云吸电子去屏蔽',
-          '高置信',
+          '可能原因：质子化 / 强氢键形成 / 吸电子去屏蔽',
+          '候选假设',
           'Ning Sec. 1.1.2.2–1.1.2.3 & Hosur Sec. 2.2.2',
-          `多组信号（${bigShifts.map((m) => `${m.ref.ppm.toFixed(2)}→${m.tgt.ppm.toFixed(2)} (+${m.dPpm.toFixed(2)})`).join('；')}）呈一致显著低场位移！常见于胺/吡啶等碱性基团质子化（如 –NH₂ → –NH₃⁺ 失去 p-π 给电子共轭并引入正电荷）、羧酸成盐前酸化、金属配位或强氢键去屏蔽。`,
-          '核查样品溶液 pH 或是否引入酸/金属离子；结合 2D HSQC 可追踪大位移峰的一一对应关系。'
+          `观测到多组信号（${bigShifts.map((m) => `${m.ref.ppm.toFixed(2)}→${m.tgt.ppm.toFixed(2)} (+${m.dPpm.toFixed(2)})`).join('；')}）一致向低场移动，可能源于碱性基团质子化、酸化、金属配位或强氢键去屏蔽。`,
+          '核查溶液 pH、溶剂及添加剂差异；结合 2D HSQC 追踪大位移信号归属。'
         );
       } else if (allUp) {
         pushCause(
-          '去质子化 / 取代基由吸电子转为给电子 / 芳环溶剂各向异性屏蔽',
-          '高置信',
+          '可能原因：去质子化 / 给电子环境增强 / 芳环溶剂屏蔽',
+          '候选假设',
           'Ning Sec. 1.1.2.2 & Hosur Eq. 2.6',
-          `多组信号（${bigShifts.map((m) => `${m.ref.ppm.toFixed(2)}→${m.tgt.ppm.toFixed(2)} (${m.dPpm.toFixed(2)})`).join('；')}）一致显著高场位移，表明局部电子云密度增加（如去质子化、强吸电子羰基被还原，或换用了 C₆D₆ 等芳环屏蔽溶剂）。`,
-          '确认两张谱图的测定溶剂是否一致 (Ning Sec. 1.5.1)，并在结构画板页检验取代基改变后的预测位移。'
+          `观测到多组信号（${bigShifts.map((m) => `${m.ref.ppm.toFixed(2)}→${m.tgt.ppm.toFixed(2)} (${m.dPpm.toFixed(2)})`).join('；')}）一致向高场移动，提示局部电子云密度增加或换用了 C₆D₆ 等芳环屏蔽溶剂。`,
+          '确认两张谱图的测定溶剂是否一致 (Ning Sec. 1.5.1)。'
         );
       }
     }
@@ -479,40 +493,62 @@
       const spread = Math.max(...allDrifts) - Math.min(...allDrifts);
       if (Math.abs(meanDrift) >= 0.02 && Math.abs(meanDrift) <= 0.14 && spread < 0.025) {
         pushCause(
-          '化学位移定标漂移 (TMS/溶剂零点偏差) 或溶剂极性微调',
-          '中置信',
+          '可能原因：化学位移定标漂移 (TMS/溶剂零点偏差) 或溶剂极性微调',
+          '候选假设',
           'Ning Sec. 1.1.2.3 & 1.5.1',
-          `全部匹配峰呈现高度一致的平移（平均偏移 ${meanDrift >= 0 ? '+' : ''}${meanDrift.toFixed(3)} ppm，离散度仅 ${spread.toFixed(3)} ppm），极可能是两张谱图定标基准（TMS 或残余溶剂峰）存在轻微偏差，而非真实化学结构变化！`,
+          `全部匹配峰呈现近似一致平移（平均偏移 ${meanDrift >= 0 ? '+' : ''}${meanDrift.toFixed(3)} ppm，离散度 ${spread.toFixed(3)} ppm），很可能是定标基准偏差而非结构变化。`,
           '可用上方「微调偏移 (ppm)」滑块将残余溶剂峰对齐后再比较差谱。'
         );
       }
     }
 
-    // Cause 7: Impurity / Degradation / Batch Mixture (no old peaks vanished, new extra peaks emerged!)
+    // Cause 7: Impurity / Degradation / Batch Mixture (no old peaks vanished, new extra peaks emerged)
     if (!isFieldChange && disappeared.length === 0 && nonWaterEmerged.length >= 1) {
-      const impRatioEst = (() => {
+      const heightRatioPct = (() => {
         const refMax = Math.max(...R.map((r) => r.maxInt), 1e-6);
         const newMax = Math.max(...nonWaterEmerged.map((e) => e.maxInt), 0);
-        return Math.min(95, Math.round((newMax / (refMax + newMax)) * 100));
+        return Math.min(999, Math.round((newMax / refMax) * 100));
       })();
       pushCause(
-        '新杂质混入 / 样品部分降解 / 批次残留物（主成分骨架保留）',
-        '高置信',
+        '可能原因：新增杂质 / 部分降解 / 批次残留物（主成分信号保留）',
+        '候选假设',
         'Ning Sec. 1.5.1 & Example 6.2',
-        `参比谱的主成分峰位全部保留未消失，但在 ${nonWaterEmerged.map((e) => `${e.ppm.toFixed(2)} ppm`).join('、')} 处额外出现 ${nonWaterEmerged.length} 组新信号（按峰高粗估杂质量级约 ~${impRatioEst}%），典型见于批次残留溶剂、未反应副产物或水解/氧化降解产物。`,
-        '切换到「差谱模式 (Target − Ref)」即可直接提取纯净杂质谱，并参照 Ning 例 6.2 结合 HSQC 鉴定杂质结构！'
+        `参比谱已有峰位全部保留，目标谱在 ${nonWaterEmerged.map((e) => `${e.ppm.toFixed(2)} ppm`).join('、')} 处额外出现 ${nonWaterEmerged.length} 组新信号（新增最强峰相对参比主峰的峰高比约 ${heightRatioPct}%；注意峰高比不等于摩尔或质量百分含量）。`,
+        '切换到「差谱模式 (Target − Ref)」可分离新增信号；如需定量杂质含量，请在 1D 页面基于真实积分与质子数进行 qNMR 计算。'
       );
     }
 
-    // Fallback when two spectra are virtually identical
+    // Strict fallback: ONLY declare "两张谱图高度一致" when ALL quantitative consistency criteria pass! (fixes D02)
     if (!causes.length) {
-      pushCause(
-        '两张谱图高度一致（无显著化学结构或物理状态变化）',
-        '高置信',
-        'Ning Sec. 1.5.8 结构确证',
-        `匹配到的 ${matched.length} 组特征峰化学位移偏差均小于 0.04 ppm、峰宽与裂分形态稳定，说明两批样品化学结构与测定条件高度一致。`,
-        '可放大局部区域或切换至「差谱模式」核查是否存在极微量 (< 3%) 杂质。'
-      );
+      const maxAbsShift = matched.length ? Math.max(...matched.map((m) => Math.abs(m.dPpm))) : Infinity;
+      const maxFwhmChange = matched.length ? Math.max(...matched.map((m) => Math.max(m.fwhmRatio, 1 / Math.max(0.01, m.fwhmRatio)))) : Infinity;
+      const maxCountDiff = matched.length ? Math.max(...matched.map((m) => Math.abs(m.countDrop))) : Infinity;
+      const isTrulyConsistent =
+        disappeared.length === 0 &&
+        emerged.length === 0 &&
+        matched.length === R.length &&
+        matched.length === T.length &&
+        maxAbsShift <= 0.05 &&
+        maxFwhmChange <= 1.6 &&
+        maxCountDiff <= 1;
+
+      if (isTrulyConsistent) {
+        pushCause(
+          '两张谱图高度一致（所检出信号未见显著变化）',
+          '高度一致',
+          'Ning Sec. 1.5.8 谱图一致性比对',
+          `全部 ${matched.length} 组特征峰一一匹配，最大化学位移差仅 ${maxAbsShift.toFixed(3)} ppm，峰宽与裂分形态稳定。`,
+          '可放大局部区域或切换至「差谱模式」核查是否存在低于寻峰阈值的极微量杂质。'
+        );
+      } else {
+        pushCause(
+          '观测到谱图差异（暂无单一明确机理归因）',
+          '待确认',
+          '定量差异摘要',
+          `共匹配 ${matched.length} 组峰（最大位移差 ${Number.isFinite(maxAbsShift) ? maxAbsShift.toFixed(2) : '—'} ppm），消失 ${disappeared.length} 组，新增 ${emerged.length} 组。当前差异未唯一命中内置规则，需结合具体实验背景判断。`,
+          '请核对样品溶剂、pH、温度及定标基准，并查看下方逐峰变化表与差谱。'
+        );
+      }
     }
 
     return { matched, disappeared, emerged, causes, refCount: R.length, tgtCount: T.length };
@@ -721,10 +757,19 @@
       ctx.save();
       ctx.beginPath(); ctx.rect(plotX, plotY, plotW, plotH); ctx.clip();
 
-      if (this.mode === 'diff' && this.spectra.length >= 2) {
-        const refS = this.spectra[this.refIdx] || this.spectra[0];
-        const tgtS = this.spectra[this.tgtIdx] || this.spectra[1];
-        const N = 1600;
+      if (this.mode === 'diff') {
+        const refS = this.spectra[this.refIdx];
+        const tgtS = this.spectra[this.tgtIdx];
+        if (!refS || !tgtS || refS === tgtS || refS.visible === false || tgtS.visible === false) {
+          ctx.fillStyle = muted;
+          ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('差谱模式需要两条不同且已开启显示的谱图 (Target − Ref)', plotX + plotW / 2, plotY + plotH / 2);
+          ctx.restore();
+          ctx.restore();
+          return;
+        }
+        const N = 3200;
         const diffY = new Float64Array(N);
         let maxAbs = 1e-6;
         for (let i = 0; i < N; i++) {

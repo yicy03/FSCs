@@ -13,12 +13,13 @@
       <h1 class="ts-name">NMR 解析台</h1>
       <div class="sub-title">核磁共振波谱 · NMR INTERPRETATION</div>
       <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
-      <div class="version">v2.0</div>
+      <div class="version">v2.1</div>
       <div class="header-actions">
         <label class="btn primary" style="cursor:pointer;margin:0">
           📂 导入谱图 (.jdx / .csv)
           <input type="file" id="file-top-import" accept=".jdx,.dx,.jcamp,.csv,.tsv,.txt" style="display:none" />
         </label>
+        <button class="btn primary" id="btn-open-pubfig" title="生成 Nature / Science 投稿级矢量 PDF / SVG / 600–1200 dpi TIFF">📐 期刊投稿出图</button>
         <button class="btn" id="btn-open-ref">🧪 溶剂峰 &amp; IHD 速查</button>
         <button class="btn" id="btn-open-report">📄 科研报告预览</button>
         <button class="btn bare" id="btn-top-export-json">导出 JSON</button>
@@ -68,6 +69,7 @@
                 <button class="btn btn-sm" id="btn-1d-integral">∫ 积分</button>
                 <button class="btn btn-sm" id="btn-1d-bands">位移区间</button>
                 <button class="btn btn-sm" id="btn-1d-unit">ppm</button>
+                <button class="btn btn-sm primary" id="btn-1d-pubfig" title="打开 Nature / Science 期刊投稿出图工作室 (PDF/SVG/TIFF/PNG)">📐 期刊出图</button>
                 <button class="btn btn-sm" id="btn-1d-export-svg" title="导出当前视野矢量图 (.svg)">导出 SVG</button>
                 <button class="btn btn-sm" id="btn-1d-reset">↺ 重置</button>
               </div>
@@ -462,6 +464,7 @@
             <div class="two" style="margin-bottom:10px">
               <button class="btn btn-sm" id="btn-pred-d2o">💧 D₂O 交换</button>
               <button class="btn primary btn-sm" id="btn-pred-overlay">⚖️ 叠加实测谱</button>
+              <button class="btn btn-sm" id="btn-pred-pubfig" title="生成实测 vs 预测期刊投稿图">📐 期刊出图</button>
             </div>
 
             <div class="kpi-grid dark-kpi" id="pred-mol-kpis"></div>
@@ -499,6 +502,7 @@
                   <button data-cmpmode="overlay">同轴 Overlay</button>
                   <button data-cmpmode="diff">差谱 Target − Ref</button>
                 </div>
+                <button class="btn btn-sm primary" id="btn-cmp-pubfig" title="生成多谱层叠/叠加/差谱 Nature/Science 投稿图">📐 期刊出图</button>
                 <button class="btn btn-sm" id="btn-cmp-reset">↺ 重置</button>
               </div>
             </div>
@@ -648,7 +652,7 @@
     </section>
 
     <footer class="site-footer">
-      <div><strong>Tsinghua University, Solar Energy Conversion and Storage Lab</strong> · NMR 解析台 (NMR Interpretation v2.0)</div>
+      <div><strong>Tsinghua University, Solar Energy Conversion and Storage Lab</strong> · NMR 解析台 (NMR Interpretation v2.1)</div>
       <div style="margin-top:3px;font-size:11.5px">离线本地运行 · 支持 JCAMP-DX (.jdx/.dx) 与 CSV 实测谱图解析、结构预测验证、多谱对比与 2D 归属</div>
     </footer>
   </div>
@@ -735,5 +739,8 @@
   <script src="js/plot-1d.js"></script>
   <script src="js/plot-2d.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/pub-fonts.js"></script>
+  <script src="js/pub-codec.js"></script>
+  <script src="js/pub-figure.js"></script>
 </body>
 </html>

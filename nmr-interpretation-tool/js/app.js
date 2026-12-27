@@ -14,9 +14,23 @@
   const Phys = NMR.Physics;
   const $ = (id) => document.getElementById(id);
 
+  // Strict HTML escaping for all external metadata, filenames, and user inputs (prevents DOM XSS)
+  function escHtml(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  let importSeq1d = 0;
+  let cmpOffTimer = null;
+
   const state = {
     activeTab: 'tab-1d',
     // 1D Interpretation
+    dataSource1d: 'preset', // 'experimental' | 'manual' | 'preset'
     preset1d: NMR.PRESETS_1D[0],
     nucleus1d: '1H',
     freq1d: 400,
@@ -30,12 +44,13 @@
     realSpectrum1d: null,
     baselineCorr1d: false,
     refShiftPpm1d: 0,
-    refCalib1d: null, // { idx, targetH } for NMRium/TopSpin per-peak integral calibration
+    refCalib1d: null, // { centerPpm, targetH } stable across threshold re-picking
     pubStyle1d: 'ACS',
     lastAnalysis1d: null,
     lastIntegrals1d: null,
     lastAcs1d: '',
     lastDiag1d: null,
+    qnmrHasRealIntegrals: false,
     benzSubs: ['CHO', 'H', 'H', 'OCH3', 'H', 'H'],
     // Structure Predictor
     predMode: '1H',
@@ -55,6 +70,16 @@
     exp2d: 'DQF-COSY',
     regime2d: 'small',
     showHmbc1J: true
+  };
+
+  // Expose read-only snapshot hook for the Nature/Science Publication Figure Studio
+  NMR.getAppStateForFigure = function () {
+    return {
+      state,
+      plot1D,
+      plotCompare,
+      plotPredSpec
+    };
   };
 
   let plot1D, plotKarplus, plotBenz1H, molSketcher, plotPredSpec, plotCompare, plot2D;
@@ -154,12 +179,16 @@
     $('btn-close-report').addEventListener('click', () => dlgRep.close());
     dlgRep.addEventListener('click', (e) => { if (e.target === dlgRep) dlgRep.close(); });
 
-    $('btn-copy-report').addEventListener('click', () => {
+    $('btn-copy-report').addEventListener('click', async () => {
       const txt = $('report-preview-body').innerText;
-      if (txt && navigator.clipboard) {
-        navigator.clipboard.writeText(txt);
+      if (!txt || !navigator.clipboard) return;
+      try {
+        await navigator.clipboard.writeText(txt);
         $('btn-copy-report').textContent = '✅ 已复制';
         setTimeout(() => { $('btn-copy-report').textContent = '📋 复制纯文本'; }, 1500);
+      } catch (e) {
+        $('btn-copy-report').textContent = '⚠️ 复制被浏览器拦截';
+        setTimeout(() => { $('btn-copy-report').textContent = '📋 复制纯文本'; }, 2000);
       }
     });
     $('btn-print-report').addEventListener('click', () => window.print());
@@ -169,15 +198,28 @@
   }
 
   function exportAnalysisJSON() {
-    const payload = state.realSpectrum1d
-      ? {
-          title: state.realSpectrum1d.meta.title,
-          meta: state.realSpectrum1d.meta,
-          multiplets: state.realSpectrum1d.analysis.multiplets,
-          integrals: state.realSpectrum1d.integrals,
-          acs: state.lastAcs1d
-        }
-      : { preset: state.preset1d.name, acs: state.lastAcs1d };
+    let payload;
+    if (state.dataSource1d === 'experimental' && state.realSpectrum1d) {
+      payload = {
+        source: 'experimental',
+        title: state.realSpectrum1d.meta.title,
+        meta: state.realSpectrum1d.meta,
+        multiplets: state.realSpectrum1d.analysis.multiplets,
+        integrals: state.realSpectrum1d.integrals,
+        acs: state.lastAcs1d
+      };
+    } else if (state.dataSource1d === 'manual' && state.customSticks1d) {
+      payload = {
+        source: 'manual',
+        title: `Manual ${state.nucleus1d} Peak List (${state.freq1d} MHz)`,
+        nucleus: state.nucleus1d,
+        freqMHz: state.freq1d,
+        multiplets: state.customSticks1d.multiplets,
+        acs: state.lastAcs1d
+      };
+    } else {
+      payload = { source: 'preset', preset: state.preset1d.name, formula: state.preset1d.formula, acs: state.lastAcs1d };
+    }
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -188,25 +230,28 @@
   }
 
   function buildReportPreview() {
-    const title = state.realSpectrum1d
-      ? state.realSpectrum1d.meta.title
-      : `${state.preset1d.name} (${state.preset1d.formula})`;
+    const title =
+      state.dataSource1d === 'experimental' && state.realSpectrum1d
+        ? state.realSpectrum1d.meta.title
+        : state.dataSource1d === 'manual'
+        ? `手动峰表输入 (${state.nucleus1d} · ${state.freq1d} MHz)`
+        : `${state.preset1d.name} (${state.preset1d.formula})`;
     const findings = state.lastDiag1d ? state.lastDiag1d.findings : [];
     const warnings = state.lastDiag1d ? state.lastDiag1d.warnings : [];
     const predLine = $('pred-acs-box') ? $('pred-acs-box').textContent : '';
 
     $('report-preview-body').innerHTML = `
       <div style="margin-bottom:10px">
-        <strong>样品 / 谱图：</strong>${title}<br/>
-        <strong>核素与场强：</strong>${state.nucleus1d} · ${state.freq1d} MHz
+        <strong>样品 / 谱图：</strong>${escHtml(title)}<br/>
+        <strong>核素与场强：</strong>${escHtml(state.nucleus1d)} · ${escHtml(state.freq1d)} MHz
       </div>
       <div class="callout" style="margin-bottom:12px">
         <strong>ACS / JOC 标准实验段：</strong><br/>
-        <span class="mono" style="font-size:12px">${state.lastAcs1d || '尚未生成峰表'}</span>
+        <span class="mono" style="font-size:12px">${escHtml(state.lastAcs1d || '尚未生成峰表')}</span>
       </div>
-      ${findings.length ? `<div style="margin-bottom:10px"><strong>结构片段与官能团诊断：</strong><ul style="margin:6px 0 0 18px;padding:0">${findings.map((f) => `<li><strong>[${f.tag}]</strong> ${f.text}</li>`).join('')}</ul></div>` : ''}
-      ${warnings.length ? `<div class="callout callout-warn" style="margin-bottom:10px"><strong>质量与杂质提醒：</strong><br/>${warnings.join('<br/>')}</div>` : ''}
-      ${predLine && !predLine.includes('等待') ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><strong>结构画板预测谱参考：</strong><div class="mono" style="font-size:12px;color:var(--muted);margin-top:4px">${predLine}</div></div>` : ''}
+      ${findings.length ? `<div style="margin-bottom:10px"><strong>结构片段与官能团诊断：</strong><ul style="margin:6px 0 0 18px;padding:0">${findings.map((f) => `<li><strong>[${escHtml(f.tag)}]</strong> ${escHtml(f.text)}</li>`).join('')}</ul></div>` : ''}
+      ${warnings.length ? `<div class="callout callout-warn" style="margin-bottom:10px"><strong>质量与杂质提醒：</strong><br/>${warnings.map(escHtml).join('<br/>')}</div>` : ''}
+      ${predLine && !predLine.includes('等待') ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><strong>结构画板预测谱参考：</strong><div class="mono" style="font-size:12px;color:var(--muted);margin-top:4px">${escHtml(predLine)}</div></div>` : ''}
     `;
   }
 
@@ -215,21 +260,31 @@
   // ---------------------------------------------------------------------------
   function importFileTo1D(file) {
     if (!file) return;
+    const seq = ++importSeq1d;
     const reader = new FileReader();
     reader.onload = () => {
+      if (seq !== importSeq1d) return;
       try {
         const text = String(reader.result || '');
         const isJdx = /\.(jdx|dx|jcamp)$/i.test(file.name) || text.includes('##JCAMP-DX=');
         const parsed = isJdx
           ? NMR.JCAMP.parseJCAMP(text)
-          : NMR.JCAMP.parseCSV(text, state.freq1d, $('sel-peak-unit').value);
-        if (!parsed.meta.title || parsed.meta.title === 'Experimental NMR Spectrum') {
+          : NMR.JCAMP.parseCSV(text, state.freq1d, $('sel-peak-unit').value, state.nucleus1d);
+        if (!parsed.meta.title || parsed.meta.title === 'Experimental NMR Spectrum' || parsed.meta.title === 'Imported CSV/TSV Spectrum') {
           parsed.meta.title = file.name;
         }
         loadRealExperimentalSpectrum(parsed, null);
       } catch (err) {
-        $('info-1d-preset').innerHTML = `<span style="color:var(--bad)"><strong>导入失败：</strong>${err.message}</span>`;
+        $('info-1d-preset').innerHTML = `<span style="color:var(--bad)"><strong>导入失败：</strong>${escHtml(err.message)}</span>`;
       }
+    };
+    reader.onerror = () => {
+      if (seq !== importSeq1d) return;
+      $('info-1d-preset').innerHTML = `<span style="color:var(--bad)"><strong>文件读取失败：</strong>无法读取 ${escHtml(file.name)}</span>`;
+    };
+    reader.onabort = () => {
+      if (seq !== importSeq1d) return;
+      $('info-1d-preset').innerHTML = `<span style="color:var(--warn)">文件读取已取消。</span>`;
     };
     reader.readAsText(file);
   }
@@ -404,7 +459,7 @@
     // Chemical shift auto-referencing (NMRium inspired)
     $('btn-1d-autoref').addEventListener('click', () => {
       if (!state.realSpectrum1d || !state.realSpectrum1d.picked) return;
-      const ref = NMR.JCAMP.autoReferenceShift(state.realSpectrum1d.picked, state.realSpectrum1d.meta.solvent);
+      const ref = NMR.JCAMP.autoReferenceShift(state.realSpectrum1d.picked, state.realSpectrum1d.meta.solvent, state.nucleus1d);
       if (!ref) {
         $('info-1d-preset').innerHTML += ` · <span style="color:var(--warn)">未检出 TMS 或已知残余溶剂峰，可手动微调 Δδ。</span>`;
         return;
@@ -447,11 +502,15 @@
     });
 
     // Export & Verify actions
-    $('btn-copy-acs').addEventListener('click', () => {
-      if (state.lastAcs1d && navigator.clipboard) {
-        navigator.clipboard.writeText(state.lastAcs1d);
+    $('btn-copy-acs').addEventListener('click', async () => {
+      if (!state.lastAcs1d || !navigator.clipboard) return;
+      try {
+        await navigator.clipboard.writeText(state.lastAcs1d);
         $('btn-copy-acs').textContent = '✅ 已复制';
         setTimeout(() => { $('btn-copy-acs').textContent = '📋 复制论文格式'; }, 1500);
+      } catch (e) {
+        $('btn-copy-acs').textContent = '⚠️ 复制被拦截';
+        setTimeout(() => { $('btn-copy-acs').textContent = '📋 复制论文格式'; }, 2000);
       }
     });
     $('btn-export-json').addEventListener('click', () => exportAnalysisJSON());
@@ -479,18 +538,20 @@
   }
 
   function loadPreset1D(preset) {
+    state.dataSource1d = 'preset';
     state.preset1d = preset;
     state.nucleus1d = preset.nucleus === '13C' ? '13C' : '1H';
     state.freq1d = preset.freqMHz;
     state.customSticks1d = null;
     state.realSpectrum1d = null;
+    state.refCalib1d = null;
     syncNucleusSwitch(state.nucleus1d);
     $('sel-1d-preset').value = preset.id;
     $('sel-1d-freq').value = String(preset.freqMHz);
     plot1D.opts.freqMHz = preset.freqMHz;
 
     $('plot-1d-title').textContent = `1D ${state.nucleus1d} 核磁谱图 · ${preset.formula}`;
-    $('info-1d-preset').innerHTML = `<strong>参考样本：${preset.name}</strong> · <code>${preset.formula}</code> · <code>${preset.freqMHz} MHz</code>`;
+    $('info-1d-preset').innerHTML = `<strong>参考样本：${escHtml(preset.name)}</strong> · <code>${escHtml(preset.formula)}</code> · <code>${preset.freqMHz} MHz</code>`;
     $('metrics-1d-bar').textContent = `${preset.freqMHz} MHz · ${state.nucleus1d} · 参考谱`;
 
     const rawLines = preset.multiplets.map((m) => {
@@ -522,6 +583,7 @@
   }
 
   function loadRealExperimentalSpectrum(parsed, defaultTotalH) {
+    state.dataSource1d = 'experimental';
     state.baselineCorr1d = false;
     state.refShiftPpm1d = 0;
     state.refCalib1d = null;
@@ -540,12 +602,15 @@
     state.nucleus1d = parsed.meta.nucleus === '13C' ? '13C' : '1H';
     state.freq1d = Math.round(parsed.meta.freqMHz * 100) / 100;
     syncNucleusSwitch(state.nucleus1d);
-    $('sel-1d-freq').value = String(Math.round(parsed.meta.freqMHz / 100) * 100 || 500);
+    const freqOpts = Array.from($('sel-1d-freq').options).map((o) => Number(o.value));
+    const nearestFreq = freqOpts.reduce((a, b) => (Math.abs(b - parsed.meta.freqMHz) < Math.abs(a - parsed.meta.freqMHz) ? b : a), freqOpts[0] || 400);
+    $('sel-1d-freq').value = String(nearestFreq);
     $('inp-real-totalh').value = defaultTotalH ? String(defaultTotalH) : '';
     $('rng-real-thresh').value = '3.0';
     $('val-real-thresh').textContent = '3.0%';
     $('real-spec-controls').open = true;
     plot1D.focusRange = null;
+    plot1D.ruler = null;
     analyzeAndDisplayRealSpectrum(false);
   }
 
@@ -560,20 +625,24 @@
       thresholdRatio: thPct,
       excludeSolvent: excludeSolv
     });
-    const peakStr = picked.samplePeaks.map((p) => `${p.freqHz.toFixed(2)}:${p.intensity.toFixed(1)}`).join(', ');
     $('input-1d-peaks').value = picked.samplePeaks.map((p) => p.ppm.toFixed(3)).join(', ');
     $('sel-peak-unit').value = 'ppm';
 
-    const analysis = Phys.analyzePeakList(peakStr, 'Hz', rs.meta.freqMHz, state.nucleus1d);
-    const integrals = NMR.JCAMP.integrateClusters(
-      rs.xPpm,
-      rs.y,
-      picked.baseline,
-      analysis.multiplets,
-      rs.meta.freqMHz,
-      knownH,
-      state.refCalib1d
-    );
+    // Pass numeric peak objects directly to avoid string precision truncation (fixes A08)
+    const analysis = Phys.analyzePeakList(picked.samplePeaks, 'Hz', rs.meta.freqMHz, state.nucleus1d);
+    const integrals =
+      state.nucleus1d === '13C'
+        ? null
+        : NMR.JCAMP.integrateClusters(
+            rs.xPpm,
+            rs.y,
+            picked.baseline,
+            analysis.multiplets,
+            rs.meta.freqMHz,
+            knownH,
+            state.refCalib1d,
+            excludeSolv ? picked.excludeZones : []
+          );
     rs.picked = picked;
     rs.analysis = analysis;
     rs.integrals = integrals;
@@ -584,18 +653,20 @@
       for (const s of picked.solventPeaks) {
         if (!seen.has(s.solventTag)) seen.set(s.solventTag, s.ppm.toFixed(2));
       }
-      return ` · 溶剂/TMS: <code>${Array.from(seen.entries()).map(([k, v]) => `${k} ${v}`).join(', ')}</code>`;
+      return ` · 溶剂/TMS: <code>${escHtml(Array.from(seen.entries()).map(([k, v]) => `${k} ${v}`).join(', '))}</code>`;
     })();
     const procBadges = [
       state.baselineCorr1d ? '<span class="tag tag-green">已基线拉平</span>' : '',
       Math.abs(state.refShiftPpm1d) >= 0.001 ? `<span class="tag">Δδ ${state.refShiftPpm1d >= 0 ? '+' : ''}${state.refShiftPpm1d.toFixed(3)}</span>` : '',
-      state.refCalib1d ? `<span class="tag tag-blue">基准 M${state.refCalib1d.idx + 1}=${state.refCalib1d.targetH}H</span>` : ''
+      state.refCalib1d && Number.isFinite(state.refCalib1d.centerPpm)
+        ? `<span class="tag tag-blue">基准 ${state.refCalib1d.centerPpm.toFixed(2)} ppm=${state.refCalib1d.targetH}H</span>`
+        : ''
     ].filter(Boolean).join(' ');
     $('plot-1d-title').textContent = rs.meta.title;
     $('info-1d-preset').innerHTML = `
-      <strong>实测谱图：${rs.meta.title}</strong> ·
-      <code>${rs.meta.freqMHz.toFixed(1)} MHz</code> · 溶剂 <code>${rs.meta.solvent || '未知'}</code> ·
-      检出 <strong>${analysis.multiplets.length}</strong> 组多重峰 (${picked.samplePeaks.length} 条谱线)${solvNote} ${procBadges}
+      <strong>实测谱图：${escHtml(rs.meta.title)}</strong> ·
+      <code>${rs.meta.freqMHz.toFixed(1)} MHz · ${escHtml(state.nucleus1d)}</code> · 溶剂 <code>${escHtml(rs.meta.solvent || '未知')}</code> ·
+      检出 <strong>${analysis.multiplets.length}</strong> 组信号 (${picked.samplePeaks.length} 条谱线)${solvNote} ${procBadges}
     `;
     $('metrics-1d-bar').textContent = `${rs.meta.freqMHz.toFixed(1)} MHz · ${rs.y.length.toLocaleString()} pts · SNR ≈ ${Math.round(picked.snr).toLocaleString()}`;
     $('top-status-tag').textContent = `当前实测: ${rs.meta.title.slice(0, 26)}`;
@@ -607,12 +678,14 @@
   function runPeakAnalysis() {
     const raw = $('input-1d-peaks').value.trim();
     if (!raw) return;
+    state.dataSource1d = 'manual';
     state.realSpectrum1d = null;
+    state.refCalib1d = null;
     const unit = $('sel-peak-unit').value;
     const freq = state.freq1d;
     const nuc = state.nucleus1d;
     const res = Phys.analyzePeakList(raw, unit, freq, nuc);
-    renderPeakAnalysisTable(res);
+    renderPeakAnalysisTable(res, null);
 
     const sticks = [];
     const annotations = [];
@@ -620,12 +693,13 @@
       for (const p of m.peaks) sticks.push({ ppm: p.ppm, intensity: p.intensity, lwHz: nuc === '13C' ? 10 : 1.0 });
       annotations.push({
         x: state.unit1d === 'ppm' ? m.centerPpm : m.centerHz,
+        ppm: m.centerPpm,
         label: `${m.id} (${m.centerPpm.toFixed(2)})`
       });
     }
     state.customSticks1d = { sticks, annotations, multiplets: res.multiplets };
     $('plot-1d-title').textContent = `手动峰表重建 ${nuc} 谱图`;
-    $('info-1d-preset').innerHTML = `<strong>手动峰表解析</strong>：检出 <strong>${res.multiplets.length}</strong> 组多重峰，匹配 <strong>${res.coupledPairs.length}</strong> 对共享 J 耦合关系。`;
+    $('info-1d-preset').innerHTML = `<strong>手动峰表解析</strong>：检出 <strong>${res.multiplets.length}</strong> 组信号，匹配 <strong>${res.coupledPairs.length}</strong> 对相近 J 候选关系。`;
     render1D(false);
   }
 
@@ -633,7 +707,13 @@
     state.lastAnalysis1d = res;
     state.lastIntegrals1d = integrals || null;
     if (!res.multiplets.length) {
+      // Clear ALL stale derived outputs so prior sample data can NEVER leak into report/ACS/qNMR! (fixes E02)
+      state.lastAcs1d = '';
+      state.lastDiag1d = { findings: [], warnings: ['当前谱图未检测到有效峰信号。'], labImpurities: [], acsText: '' };
       $('output-1d-analysis').innerHTML = `<div class="callout callout-warn">未检测到有效峰信号，请检查输入格式或在右侧调低寻峰阈值。</div>`;
+      $('out-research-findings').innerHTML = `<div class="callout callout-warn">未检测到有效峰信号，无法生成结构诊断。</div>`;
+      $('out-acs-text').textContent = '—';
+      updateQNMRDropdowns(res, null);
       return;
     }
     const hasInt = Array.isArray(integrals) && integrals.length === res.multiplets.length;
@@ -689,7 +769,7 @@
       });
     });
 
-    // Bind TopSpin/NMRium-style per-peak integral calibration ("Set M_k = N H")
+    // Bind TopSpin/NMRium-style per-peak integral calibration (keyed by stable centerPpm, fixes A12!)
     document.querySelectorAll('#output-1d-analysis .btn-calib-h').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -699,7 +779,7 @@
         if (input === null) return;
         const val = parseFloat(input);
         if (Number.isFinite(val) && val > 0) {
-          state.refCalib1d = { idx, targetH: val };
+          state.refCalib1d = { centerPpm: res.multiplets[idx].centerPpm, targetH: val };
           $('inp-real-totalh').value = '';
           analyzeAndDisplayRealSpectrum(true);
         }
@@ -718,10 +798,10 @@
       state.lastDiag1d = diag;
       state.lastAcs1d = diag.acsText;
       const fHtml = diag.findings
-        .map((f) => `<div style="margin-bottom:5px;font-size:12.5px"><span class="tag ${f.level === 'high' ? 'tag-green' : 'tag-blue'}">${f.tag}</span> ${f.text}</div>`)
+        .map((f) => `<div style="margin-bottom:5px;font-size:12.5px"><span class="tag ${f.level === 'high' ? 'tag-green' : 'tag-blue'}">${escHtml(f.tag)}</span> ${escHtml(f.text)}</div>`)
         .join('');
       const wHtml = diag.warnings
-        .map((w) => `<div class="callout callout-warn" style="margin:6px 0;padding:7px 11px;font-size:12.2px">⚠️ ${w}</div>`)
+        .map((w) => `<div class="callout callout-warn" style="margin:6px 0;padding:7px 11px;font-size:12.2px">⚠️ ${escHtml(w)}</div>`)
         .join('');
       $('out-research-findings').innerHTML = (fHtml || '<div style="font-size:12.5px;color:var(--muted)">暂未检出高置信度特征骨架，可切换至「结构绘制与预测」叠加核验。</div>') + wHtml;
       $('out-acs-text').textContent = diag.acsText || '—';
@@ -732,14 +812,24 @@
     const selA = $('sel-qnmr-a'), selB = $('sel-qnmr-b');
     if (!selA || !selB) return;
     const mults = (res && res.multiplets) || [];
-    const hasInt = Array.isArray(integrals) && integrals.length === mults.length;
+    const hasInt = state.nucleus1d === '1H' && Array.isArray(integrals) && integrals.length === mults.length;
+    state.qnmrHasRealIntegrals = hasInt;
+    if (!hasInt || !mults.length) {
+      const msg = state.nucleus1d === '13C'
+        ? '<option value="">常规去耦 ¹³C 不可直接用于 qNMR 积分</option>'
+        : '<option value="">需导入实测 1D ¹H 谱图以获取真实积分面积</option>';
+      selA.innerHTML = msg;
+      selB.innerHTML = msg;
+      renderQNMRResult();
+      return;
+    }
     const opts = mults.map((m, i) => {
-      const area = hasInt ? integrals[i].rawArea : m.peaks.reduce((s, p) => s + (p.intensity || 1), 0);
-      const hTxt = hasInt ? ` · ${integrals[i].relIntegral.toFixed(2)}H` : '';
-      return `<option value="${area}">${m.id} (${m.centerPpm.toFixed(2)} ppm${hTxt})</option>`;
+      const area = integrals[i].rawArea;
+      const hTxt = ` · ${integrals[i].relIntegral.toFixed(2)}H`;
+      return `<option value="${area}" data-mid="${m.id}">${escHtml(m.id)} (${m.centerPpm.toFixed(2)} ppm${hTxt})</option>`;
     }).join('');
-    selA.innerHTML = opts || '<option value="1">暂无峰</option>';
-    selB.innerHTML = opts || '<option value="1">暂无峰</option>';
+    selA.innerHTML = opts;
+    selB.innerHTML = opts;
     if (mults.length >= 2) {
       selA.selectedIndex = 0;
       selB.selectedIndex = Math.min(1, mults.length - 1);
@@ -750,32 +840,47 @@
   function renderQNMRResult() {
     const selA = $('sel-qnmr-a'), selB = $('sel-qnmr-b');
     if (!selA || !selB) return;
-    const areaA = parseFloat(selA.value);
-    const areaB = parseFloat(selB.value);
-    const nHA = parseFloat($('inp-qnmr-na').value);
-    const nHB = parseFloat($('inp-qnmr-nb').value);
+    const pOut = $('qnmr-purity-out');
+    if (!state.qnmrHasRealIntegrals) {
+      $('qnmr-kpis').innerHTML = `<div class="callout callout-warn" style="grid-column:1/-1;margin:0;font-size:12.2px">qNMR 定量仅适用于具备真实积分面积的实测 1D ¹H 谱图（当前为 ${state.nucleus1d === '13C' ? '去耦 ¹³C 谱' : '模拟/手动峰表'}，无真实积分面积，已禁止使用峰高替代）。</div>`;
+      pOut.style.display = 'none';
+      return;
+    }
+    if (selA.selectedIndex === selB.selectedIndex && selA.options.length > 1) {
+      $('qnmr-kpis').innerHTML = `<div class="callout callout-warn" style="grid-column:1/-1;margin:0;font-size:12.2px">组分 A 与组分 B 选择了同一谱峰，请选择两组互不重叠的不同信号。</div>`;
+      pOut.style.display = 'none';
+      return;
+    }
+    const areaA = Number(selA.value);
+    const areaB = Number(selB.value);
+    const nHA = Number($('inp-qnmr-na').value);
+    const nHB = Number($('inp-qnmr-nb').value);
+    const rawPis = $('inp-qnmr-pis').value.trim();
+    const purityStd = rawPis === '' ? 99.5 : Number(rawPis);
     const stdOpts = {
-      mwA: parseFloat($('inp-qnmr-mwa').value) || 0,
-      mwB: parseFloat($('inp-qnmr-mwb').value) || 0,
-      massSample: parseFloat($('inp-qnmr-ms').value) || 0,
-      massStd: parseFloat($('inp-qnmr-mis').value) || 0,
-      purityStd: parseFloat($('inp-qnmr-pis').value) || 99.5
+      mwA: Number($('inp-qnmr-mwa').value) || 0,
+      mwB: Number($('inp-qnmr-mwb').value) || 0,
+      massSample: Number($('inp-qnmr-ms').value) || 0,
+      massStd: Number($('inp-qnmr-mis').value) || 0,
+      purityStd
     };
     const r = NMR.Research.computeQNMR(areaA, nHA, areaB, nHB, stdOpts);
     if (!r) {
       $('qnmr-kpis').innerHTML = '';
-      $('qnmr-purity-out').style.display = 'none';
+      pOut.style.display = 'none';
       return;
     }
     $('qnmr-kpis').innerHTML = `
       <div class="kpi-box"><div class="kpi-label">摩尔比 (A : B)</div><div class="kpi-value" style="color:var(--thu)">${r.molRatioAB.toFixed(3)} : 1</div></div>
-      <div class="kpi-box"><div class="kpi-label">组分 A 摩尔分数 / 转化率</div><div class="kpi-value" style="color:var(--good)">${r.molPctA.toFixed(1)}%</div></div>
-      <div class="kpi-box"><div class="kpi-label">组分 B 摩尔分数</div><div class="kpi-value">${r.molPctB.toFixed(1)}%</div></div>
+      <div class="kpi-box"><div class="kpi-label">组分 A 二元摩尔分数</div><div class="kpi-value" style="color:var(--good)">${r.molPctA.toFixed(1)}%</div></div>
+      <div class="kpi-box"><div class="kpi-label">组分 B 二元摩尔分数</div><div class="kpi-value">${r.molPctB.toFixed(1)}%</div></div>
     `;
-    const pOut = $('qnmr-purity-out');
-    if (r.purityPct !== null) {
+    if (r.purityError) {
       pOut.style.display = 'block';
-      pOut.innerHTML = `<strong>内标法定量纯度 (qNMR Purity)：<code>${r.purityPct.toFixed(2)}%</code></strong>（按公式 W_A = (I_A/I_IS)·(n_IS/n_A)·(MW_A/MW_IS)·(m_IS/m_s)·P_IS 计算）`;
+      pOut.innerHTML = `<span style="color:var(--bad)">⚠️ ${escHtml(r.purityError)}</span>`;
+    } else if (r.purityPct !== null) {
+      pOut.style.display = 'block';
+      pOut.innerHTML = `<strong>内标法定量纯度 (qNMR Purity)：<code>${r.purityPct.toFixed(2)}%</code></strong>（按 W_A = (I_A/n_A)/(I_IS/n_IS)·(MW_A/MW_IS)·(m_IS/m_s)·P_IS 计算；前提为充分弛豫 d1 ≥ 5T₁ 且无重叠）`;
     } else {
       pOut.style.display = 'none';
     }
@@ -814,10 +919,19 @@
     if (state.realSpectrum1d) {
       const rs = state.realSpectrum1d;
       const ds = NMR.JCAMP.downsampleMinMax(rs.xPpm, rs.y, 2400);
+      const bl = rs.picked ? rs.picked.baseline : 0;
       const xVals = unit === 'ppm' ? ds.x : Float64Array.from(ds.x, (p) => p * rs.meta.freqMHz);
-      const yCorr = Float64Array.from(ds.y, (v) => v - (rs.picked ? rs.picked.baseline : 0));
-      const pMin = Math.max(-0.5, Math.min(rs.xPpm[0], rs.xPpm[rs.xPpm.length - 1]));
-      const pMax = Math.min(nuc === '13C' ? 230 : 10.5, Math.max(rs.xPpm[0], rs.xPpm[rs.xPpm.length - 1]));
+      const yCorr = Float64Array.from(ds.y, (v) => v - bl);
+      // Full-resolution cumulative integral so visual integral steps match table exactly (fixes B05!)
+      const rawIntCurve = NMR.JCAMP.computeFullCumulativeIntegral(rs.xPpm, rs.y, bl, 2000);
+      const integralCurve = {
+        x: unit === 'ppm' ? rawIntCurve.x : Float64Array.from(rawIntCurve.x, (p) => p * rs.meta.freqMHz),
+        cum: rawIntCurve.cum,
+        total: rawIntCurve.total
+      };
+      const peakMaxPpm = rs.analysis && rs.analysis.multiplets.length ? Math.max(...rs.analysis.multiplets.map((m) => m.centerPpm)) + 0.6 : 10.5;
+      const pMin = Math.max(nuc === '13C' ? -10 : -0.5, Math.min(rs.xPpm[0], rs.xPpm[rs.xPpm.length - 1]));
+      const pMax = Math.min(nuc === '13C' ? 235 : Math.max(10.5, Math.min(14.5, peakMaxPpm)), Math.max(rs.xPpm[0], rs.xPpm[rs.xPpm.length - 1]));
 
       const anns = (rs.analysis ? rs.analysis.multiplets : []).map((m) => ({
         x: unit === 'ppm' ? m.centerPpm : m.centerHz,
@@ -852,6 +966,7 @@
         xMax: unit === 'ppm' ? pMax : pMax * rs.meta.freqMHz,
         preserveZoom: !!preserveZoom,
         traces: [{ x: xVals, y: yCorr, color: '#23475c', lineWidth: 1.5 }],
+        integralCurve,
         bands,
         markers,
         annotations: anns,
@@ -865,8 +980,12 @@
     let sticks = [];
     let annotations = [];
     if (state.customSticks1d) {
-      sticks = state.customSticks1d.sticks;
-      annotations = state.customSticks1d.annotations.map((a) => ({ ...a }));
+      // Clone sticks so solvent peaks are NEVER mutated back into state.customSticks1d (fixes E05!)
+      sticks = state.customSticks1d.sticks.map((s) => ({ ...s }));
+      annotations = state.customSticks1d.annotations.map((a) => ({
+        ...a,
+        x: unit === 'ppm' ? (a.ppm !== undefined ? a.ppm : a.x) : (a.ppm !== undefined ? a.ppm * freq : a.x)
+      }));
     } else {
       for (const m of state.preset1d.multiplets) {
         if (state.d2oShake1d && m.exchangeable) continue;
@@ -906,7 +1025,7 @@
       maxPpm = Math.max(maxPpm, Math.max(...sticks.map((s) => s.ppm)) + 1);
     }
 
-    const nPts = 2200;
+    const nPts = 4000;
     const ppmGrid = new Float64Array(nPts);
     const xGrid = new Float64Array(nPts);
     for (let i = 0; i < nPts; i++) {
@@ -1208,33 +1327,23 @@
       renderPredictedSpectrum(true);
     });
 
-    $('btn-pred-overlay').addEventListener('click', async () => {
+    $('btn-pred-overlay').addEventListener('click', () => {
       state.predOverlayReal = !state.predOverlayReal;
       $('btn-pred-overlay').classList.toggle('active', state.predOverlayReal);
-      if (state.predOverlayReal && !state.realSpectrum1d) {
-        try {
-          let text = global.NMR_EMBEDDED_SAMPLES && global.NMR_EMBEDDED_SAMPLES['samples/geraniol_1h.jdx'];
-          if (!text) {
-            const resp = await fetch('samples/geraniol_1h.jdx');
-            if (resp.ok) text = await resp.text();
-          }
-          if (text) {
-            const parsed = NMR.JCAMP.parseJCAMP(text);
-            parsed.meta.title = '香叶醇 Geraniol (500 MHz Bruker, CD₃OD)';
-            loadRealExperimentalSpectrum(parsed, 17);
-          }
-        } catch (e) { /* ignore */ }
-      }
       if (state.predOverlayReal) switchSubtab('pred', 'sub-pred-verify');
       renderPredictedSpectrum(false);
     });
 
-    $('btn-copy-pred-acs').addEventListener('click', () => {
+    $('btn-copy-pred-acs').addEventListener('click', async () => {
       const txt = $('pred-acs-box').textContent;
-      if (txt && navigator.clipboard) {
-        navigator.clipboard.writeText(txt);
+      if (!txt || !navigator.clipboard) return;
+      try {
+        await navigator.clipboard.writeText(txt);
         $('btn-copy-pred-acs').textContent = '✅ 已复制';
         setTimeout(() => { $('btn-copy-pred-acs').textContent = '📋 复制预测数据'; }, 1500);
+      } catch (e) {
+        $('btn-copy-pred-acs').textContent = '⚠️ 复制被拦截';
+        setTimeout(() => { $('btn-copy-pred-acs').textContent = '📋 复制预测数据'; }, 2000);
       }
     });
 
@@ -1261,11 +1370,16 @@
       $('pred-mol-kpis').innerHTML = '';
       $('table-pred-assign').innerHTML = '<tbody><tr><td style="color:var(--muted)">请在上方画板绘制结构或输入 SMILES。</td></tr></tbody>';
       $('pred-acs-box').textContent = '等待结构输入...';
+      $('out-pred-verify-summary').textContent = '请先输入分子结构。';
+      $('table-pred-verify').innerHTML = '';
+      if (plotPredSpec) {
+        plotPredSpec.setData({ xMin: 0, xMax: 10, preserveZoom: false, traces: [], markers: [], annotations: [], xLabel: '化学位移 δ (ppm)' });
+      }
       return;
     }
 
     $('pred-mol-kpis').innerHTML = `
-      <div class="kpi-box"><div class="kpi-label">分子式</div><div class="kpi-value">${pr.formula}</div></div>
+      <div class="kpi-box"><div class="kpi-label">分子式</div><div class="kpi-value">${escHtml(pr.formula)}</div></div>
       <div class="kpi-box"><div class="kpi-label">精确分子量</div><div class="kpi-value">${pr.exactMass.toFixed(2)}</div></div>
       <div class="kpi-box"><div class="kpi-label">不饱和度 Ω</div><div class="kpi-value" style="color:#e9c9ff">${pr.omega}</div></div>
       <div class="kpi-box"><div class="kpi-label">信号组数</div><div class="kpi-value">${pr.peaks1H.length} ¹H / ${pr.peaks13C.length} ¹³C</div></div>
@@ -1287,40 +1401,47 @@
           markers.push({ x: p.shift, label: `★ ${p.id} (${p.shift.toFixed(2)} ppm)`, color: '#087e74', row: 0 });
         }
       }
-      const xMin = 0, xMax = Math.max(10.5, ...visibleH.map((p) => p.shift + 1.0));
-      const nPts = 2000, ppmGrid = new Float64Array(nPts);
+      const xMin = Math.min(0, ...visibleH.map((p) => p.shift - 0.5));
+      const xMax = Math.max(10.5, ...visibleH.map((p) => p.shift + 1.0));
+      const nPts = 4000, ppmGrid = new Float64Array(nPts);
       for (let i = 0; i < nPts; i++) ppmGrid[i] = xMax - (i / (nPts - 1)) * (xMax - xMin);
       const yPred = Phys.synthesizeLorentzian(sticks, ppmGrid, freq, 0.9);
       const traces = [{ x: ppmGrid, y: yPred, color: '#d45039', lineWidth: 1.6 }];
 
-      if (state.predOverlayReal && state.realSpectrum1d && state.realSpectrum1d.meta.nucleus === '1H') {
-        const rs = state.realSpectrum1d;
-        const ds = NMR.JCAMP.downsampleMinMax(rs.xPpm, rs.y, 2000);
-        const yRealRaw = Float64Array.from(ds.y, (v) => Math.max(0, v - (rs.picked ? rs.picked.baseline : 0)));
-        let maxP = 1e-6, maxR = 1e-6;
-        for (let i = 0; i < yPred.length; i++) if (yPred[i] > maxP) maxP = yPred[i];
-        for (let i = 0; i < ds.x.length; i++) if (ds.x[i] >= 0.3 && ds.x[i] <= 10.5 && yRealRaw[i] > maxR) maxR = yRealRaw[i];
-        const yRealScaled = Float64Array.from(yRealRaw, (v) => (v / maxR) * maxP * 0.92);
-        traces.unshift({ x: ds.x, y: yRealScaled, color: '#23475c', lineWidth: 1.35 });
+      if (state.predOverlayReal) {
+        if (!state.realSpectrum1d || state.realSpectrum1d.meta.nucleus !== '1H') {
+          $('out-pred-verify-summary').innerHTML = '<span style="color:var(--warn)">请先在「1D 谱图解析」工作区导入或选择一张实测 ¹H 谱图，再开启实测叠加评分。</span>';
+          $('table-pred-verify').innerHTML = '';
+        } else {
+          const rs = state.realSpectrum1d;
+          const ds = NMR.JCAMP.downsampleMinMax(rs.xPpm, rs.y, 2000);
+          const yRealRaw = Float64Array.from(ds.y, (v) => Math.max(0, v - (rs.picked ? rs.picked.baseline : 0)));
+          let maxP = 1e-6, maxR = 1e-6;
+          for (let i = 0; i < yPred.length; i++) if (yPred[i] > maxP) maxP = yPred[i];
+          for (let i = 0; i < ds.x.length; i++) if (ds.x[i] >= 0.3 && ds.x[i] <= 10.5 && yRealRaw[i] > maxR) maxR = yRealRaw[i];
+          const yRealScaled = Float64Array.from(yRealRaw, (v) => (v / maxR) * maxP * 0.92);
+          traces.unshift({ x: ds.x, y: yRealScaled, color: '#23475c', lineWidth: 1.35 });
 
-        const cmp = NMR.Predictor.comparePredictedToReal(pr, rs.analysis, rs.integrals);
-        if (cmp) {
-          $('out-pred-verify-summary').innerHTML = `
-            <span class="tag ${cmp.badge}" style="margin-right:6px">${cmp.verdict}</span>
-            <strong>MAE = <code>${cmp.mae.toFixed(3)} ppm</code></strong> ·
-            质子匹配覆盖率 <code>${cmp.coverage.toFixed(1)}%</code> ·
-            对照实测谱：<em>${rs.meta.title}</em>（深蓝线=实测谱，红线=结构预测谱）
-          `;
-          $('table-pred-verify').innerHTML = `
-            <thead><tr><th>预测组</th><th>氢数</th><th>预测 δ_H</th><th>最近实测峰</th><th>偏差 |Δδ|</th><th>判定</th></tr></thead>
-            <tbody>${cmp.rows.map((r) => `<tr>
-              <td><strong>${r.predId}</strong> (${r.label})</td>
-              <td class="mono">${r.protons}H</td>
-              <td class="mono">${r.predPpm.toFixed(2)} ppm</td>
-              <td class="mono">${r.expId} (${r.expPpm !== null ? r.expPpm.toFixed(2) : '—'})</td>
-              <td class="mono">${r.diffPpm !== null ? r.diffPpm.toFixed(2) + ' ppm' : '—'}</td>
-              <td><span class="tag ${r.ok ? 'tag-green' : 'tag-red'}">${r.ok ? '✓ 匹配' : '✗ 偏离'}</span></td>
-            </tr>`).join('')}</tbody>`;
+          const cmp = NMR.Predictor.comparePredictedToReal(pr, rs.analysis, rs.integrals);
+          if (cmp) {
+            $('out-pred-verify-summary').innerHTML = `
+              <span class="tag ${cmp.badge}" style="margin-right:6px">${escHtml(cmp.verdict)}</span>
+              <strong>MAE = <code>${cmp.mae !== null ? cmp.mae.toFixed(3) + ' ppm' : 'N/A'}</code></strong> ·
+              预测覆盖 <code>${cmp.coverage !== null ? cmp.coverage.toFixed(1) + '%' : 'N/A'}</code> ·
+              实测解释 <code>${cmp.expExplainedPct !== undefined ? cmp.expExplainedPct.toFixed(1) + '%' : '—'}</code> ·
+              对照实测谱：<em>${escHtml(rs.meta.title)}</em>（深蓝线=实测谱，红线=结构预测谱）
+            `;
+            $('table-pred-verify').innerHTML = `
+              <thead><tr><th>预测组</th><th>氢数</th><th>预测 δ_H</th><th>匹配实测峰</th><th>偏差 |Δδ|</th><th>判定</th></tr></thead>
+              <tbody>${cmp.rows.map((r) => `<tr>
+                <td><strong>${escHtml(r.predId)}</strong> (${escHtml(r.label)})</td>
+                <td class="mono">${r.protons}H</td>
+                <td class="mono">${r.predPpm.toFixed(2)} ppm</td>
+                <td class="mono">${escHtml(r.expId)} (${r.expPpm !== null ? r.expPpm.toFixed(2) : '—'})</td>
+                <td class="mono">${r.diffPpm !== null ? r.diffPpm.toFixed(2) + ' ppm' : '—'}</td>
+                <td><span class="tag ${r.ok ? 'tag-green' : 'tag-red'}">${r.ok ? '✓ 匹配' : '✗ 偏离'}</span></td>
+              </tr>`).join('')}</tbody>`;
+          }
         }
       } else {
         $('out-pred-verify-summary').textContent = '点击右侧「叠加 1D 实测谱并评分」即可定量计算预测谱与实测谱的 MAE 与匹配覆盖率。';
@@ -1346,11 +1467,11 @@
         <thead><tr><th>组</th><th>原子</th><th>预测 δ_H</th><th>积分</th><th>裂分 / J</th><th>化学环境</th></tr></thead>
         <tbody>${pr.peaks1H.map((p) => `<tr class="assign-row ${state.predHoveredAtom >= 0 && p.atomIds.includes(state.predHoveredAtom) ? 'hi' : ''}" data-atoms="${p.atomIds.join(',')}">
           <td><span class="tag">${p.id}</span></td>
-          <td class="mono">${p.label}</td>
+          <td class="mono">${escHtml(p.label)}</td>
           <td class="mono"><strong>${p.shift.toFixed(2)}</strong></td>
           <td class="mono">${p.protons}H</td>
-          <td class="mono">${p.multText}${p.couplings.length ? ' (' + p.couplings.map((c) => c.j.toFixed(1)).join(',') + ')' : ''}</td>
-          <td>${p.env}</td>
+          <td class="mono">${escHtml(p.multText)}${p.couplings.length ? ' (' + p.couplings.map((c) => c.j.toFixed(1)).join(',') + ')' : ''}</td>
+          <td>${escHtml(p.env)}</td>
         </tr>`).join('')}</tbody>`;
     } else {
       for (const c of pr.peaks13C) {
@@ -1364,27 +1485,31 @@
           markers.push({ x: c.shift, label: `★ ${c.id} (${c.shift.toFixed(1)} ppm)`, color: '#087e74', row: 0 });
         }
       }
-      const xMin = 0, xMax = 215, nPts = 1800, ppmGrid = new Float64Array(nPts);
-      for (let i = 0; i < nPts; i++) ppmGrid[i] = xMax - (i / (nPts - 1)) * (xMax - xMin);
+      const minC = pr.peaks13C.length ? Math.min(0, Math.min(...pr.peaks13C.map((c) => c.shift)) - 5) : 0;
+      const maxC = pr.peaks13C.length ? Math.max(215, Math.max(...pr.peaks13C.map((c) => c.shift)) + 10) : 215;
+      const nPts = 2400, ppmGrid = new Float64Array(nPts);
+      for (let i = 0; i < nPts; i++) ppmGrid[i] = maxC - (i / (nPts - 1)) * (maxC - minC);
       const yC = Phys.synthesizeLorentzian(sticks, ppmGrid, freq, 14);
       plotPredSpec.opts.allowNegative = isDept;
       plotPredSpec.opts.freqMHz = freq;
       plotPredSpec.setData({
-        xMin, xMax, preserveZoom: !!preserveZoom,
+        xMin: minC, xMax: maxC, preserveZoom: !!preserveZoom,
         traces: [{ x: ppmGrid, y: yC, color: isDept ? '#660874' : '#087e74', lineWidth: 1.6 }],
         markers, annotations: anns,
         xLabel: isDept ? '预测 DEPT-135 (CH/CH₃↑, CH₂↓, Cq 消失)' : `预测 ¹³C NMR 化学位移 δ (ppm @ ${Math.round(freq)} MHz)`
       });
+      $('out-pred-verify-summary').textContent = '实测叠加评分当前适用于 ¹H 预测模式；请切回 ¹H 模式查看实验比对。';
+      $('table-pred-verify').innerHTML = '';
       $('pred-acs-box').textContent = `Predicted ¹³C NMR (${Math.round(freq)} MHz) δ ${pr.peaks13C.map((c) => `${c.shift.toFixed(1)} (${c.dept})`).join(', ')}.`;
       $('table-pred-assign').innerHTML = `
         <thead><tr><th>组</th><th>原子</th><th>预测 δ_C</th><th>碳数</th><th>DEPT-135</th><th>化学环境</th></tr></thead>
         <tbody>${pr.peaks13C.map((c) => `<tr class="assign-row ${state.predHoveredAtom >= 0 && c.atomIds.includes(state.predHoveredAtom) ? 'hi' : ''}" data-atoms="${c.atomIds.join(',')}">
           <td><span class="tag tag-green">${c.id}</span></td>
-          <td class="mono">${c.label}</td>
+          <td class="mono">${escHtml(c.label)}</td>
           <td class="mono"><strong>${c.shift.toFixed(1)}</strong></td>
           <td class="mono">${c.count}C</td>
           <td><span class="tag ${c.dept === 'CH2' ? 'tag-red' : c.dept === 'Cq' ? 'tag-amber' : 'tag-blue'}">${c.dept}${c.dept === 'CH2' ? ' ↓' : c.dept === 'Cq' ? ' (消)' : ' ↑'}</span></td>
-          <td>${c.env}</td>
+          <td>${escHtml(c.env)}</td>
         </tr>`).join('')}</tbody>`;
     }
 
@@ -1432,29 +1557,40 @@
       renderCompare(false);
     });
 
-    const addUploadedFiles = (files) => {
-      if (!files || !files.length) return;
-      Array.from(files).forEach((file) => {
+    const readFileText = (file) =>
+      new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const text = String(reader.result || '');
-            const isJdx = /\.(jdx|dx|jcamp)$/i.test(file.name) || text.includes('##JCAMP-DX=');
-            const parsed = isJdx ? NMR.JCAMP.parseJCAMP(text) : NMR.JCAMP.parseCSV(text, 400, 'ppm');
-            const yClean = Float64Array.from(parsed.y, (v) => Math.max(0, v));
-            appendCompareSpectrum({
-              name: file.name,
-              freqMHz: parsed.meta.freqMHz || 400,
-              solvent: parsed.meta.solvent || '',
-              xPpm: parsed.xPpm,
-              y: NMR.Compare.normalizeY(yClean)
-            });
-          } catch (err) {
-            $('info-cmp-preset').innerHTML = `<span style="color:var(--bad)">导入 ${file.name} 失败: ${err.message}</span>`;
-          }
-        };
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error(`读取 ${file.name} 失败`));
+        reader.onabort = () => reject(new Error(`已取消读取 ${file.name}`));
         reader.readAsText(file);
       });
+
+    const addUploadedFiles = async (files) => {
+      if (!files || !files.length) return;
+      const list = Array.from(files);
+      const errors = [];
+      // Preserve exact user selection order (fixes E10) and retain signed signal values (fixes D05)
+      for (const file of list) {
+        try {
+          const text = await readFileText(file);
+          const isJdx = /\.(jdx|dx|jcamp)$/i.test(file.name) || text.includes('##JCAMP-DX=');
+          const parsed = isJdx ? NMR.JCAMP.parseJCAMP(text) : NMR.JCAMP.parseCSV(text, state.freq1d, 'ppm', state.nucleus1d);
+          appendCompareSpectrum({
+            name: file.name,
+            nucleus: parsed.meta.nucleus || '1H',
+            freqMHz: parsed.meta.freqMHz || 400,
+            solvent: parsed.meta.solvent || '',
+            xPpm: parsed.xPpm,
+            y: NMR.Compare.normalizeY(parsed.y)
+          });
+        } catch (err) {
+          errors.push(`${file.name}: ${err.message}`);
+        }
+      }
+      if (errors.length) {
+        $('info-cmp-preset').innerHTML = `<span style="color:var(--bad)">导入失败：${escHtml(errors.join('；'))}</span>`;
+      }
     };
 
     $('file-cmp-import').addEventListener('change', (e) => { addUploadedFiles(e.target.files); e.target.value = ''; });
@@ -1464,18 +1600,33 @@
     dz.addEventListener('drop', (e) => addUploadedFiles(e.dataTransfer && e.dataTransfer.files));
 
     $('btn-cmp-add-real1d').addEventListener('click', () => {
-      if (state.realSpectrum1d) {
+      if (state.dataSource1d === 'experimental' && state.realSpectrum1d) {
         const rs = state.realSpectrum1d;
         const bl = rs.picked ? rs.picked.baseline : 0;
         appendCompareSpectrum({
           name: rs.meta.title || '1D 实测谱',
+          nucleus: rs.meta.nucleus || state.nucleus1d,
           freqMHz: rs.meta.freqMHz || 400,
           solvent: rs.meta.solvent || '',
           xPpm: rs.xPpm,
-          y: NMR.Compare.normalizeY(Float64Array.from(rs.y, (v) => Math.max(0, v - bl)))
+          y: NMR.Compare.normalizeY(Float64Array.from(rs.y, (v) => v - bl))
+        });
+      } else if (state.dataSource1d === 'manual' && state.customSticks1d) {
+        const sticks = state.customSticks1d.sticks;
+        const maxP = Math.max(11.0, ...sticks.map((s) => s.ppm + 1));
+        const minP = Math.min(0, ...sticks.map((s) => s.ppm - 1));
+        const N = 3200, xPpm = new Float64Array(N);
+        for (let i = 0; i < N; i++) xPpm[i] = maxP - (i / (N - 1)) * (maxP - minP);
+        appendCompareSpectrum({
+          name: `手动峰表 (${state.nucleus1d} ${state.freq1d} MHz)`,
+          nucleus: state.nucleus1d,
+          freqMHz: state.freq1d,
+          solvent: state.solvent1d !== 'none' ? state.solvent1d : '',
+          xPpm,
+          y: NMR.Compare.normalizeY(Phys.synthesizeLorentzian(sticks, xPpm, state.freq1d, state.nucleus1d === '13C' ? 10 : 1.0))
         });
       } else {
-        const p = state.preset1d, N = 2400, xPpm = new Float64Array(N);
+        const p = state.preset1d, N = 3200, xPpm = new Float64Array(N);
         for (let i = 0; i < N; i++) xPpm[i] = 11.0 - (i / (N - 1)) * 11.0;
         const sticks = [];
         for (const m of p.multiplets) {
@@ -1484,6 +1635,7 @@
         }
         appendCompareSpectrum({
           name: `${p.formula}${state.d2oShake1d ? ' (+D₂O)' : ''} (${state.freq1d} MHz)`,
+          nucleus: state.nucleus1d,
           freqMHz: state.freq1d,
           solvent: state.solvent1d !== 'none' ? state.solvent1d : 'CDCl3',
           xPpm,
@@ -1495,19 +1647,32 @@
     $('btn-cmp-add-pred').addEventListener('click', () => {
       const pr = state.predResult;
       if (!pr || pr.empty) return;
-      const N = 2400, xPpm = new Float64Array(N);
-      for (let i = 0; i < N; i++) xPpm[i] = 11.5 - (i / (N - 1)) * 11.5;
+      const is1H = state.predMode === '1H';
+      const isDept = state.predMode === 'DEPT135';
+      const freq = is1H ? state.predFreq : state.predFreq * 0.25145;
+      const N = 3200, xPpm = new Float64Array(N);
       const sticks = [];
-      for (const m of pr.peaks1H) {
-        if (state.predD2O && m.exchangeable) continue;
-        for (const l of Phys.expandMultiplet(m, state.predFreq).lines) sticks.push({ ppm: l.ppm, intensity: l.intensity, lwHz: m.lw || 0.9 });
+      if (is1H) {
+        const maxP = Math.max(11.5, ...pr.peaks1H.map((p) => p.shift + 1));
+        for (let i = 0; i < N; i++) xPpm[i] = maxP - (i / (N - 1)) * maxP;
+        for (const m of pr.peaks1H) {
+          if (state.predD2O && m.exchangeable) continue;
+          for (const l of Phys.expandMultiplet(m, freq).lines) sticks.push({ ppm: l.ppm, intensity: l.intensity, lwHz: m.lw || 0.9 });
+        }
+      } else {
+        for (let i = 0; i < N; i++) xPpm[i] = 220 - (i / (N - 1)) * 225;
+        for (const c of pr.peaks13C) {
+          const amp = isDept ? (c.dept === 'Cq' ? 0 : c.dept === 'CH2' ? -1.0 : 0.85) : (c.dept === 'Cq' ? 0.55 : 1.0);
+          if (Math.abs(amp) > 0.01) sticks.push({ ppm: c.shift, intensity: amp, lwHz: 14 });
+        }
       }
       appendCompareSpectrum({
-        name: `预测谱 ${pr.formula} (${state.predFreq} MHz)`,
-        freqMHz: state.predFreq,
-        solvent: '',
+        name: `预测 ${state.predMode} ${pr.formula} (${Math.round(freq)} MHz)`,
+        nucleus: is1H ? '1H' : '13C',
+        freqMHz: freq,
+        solvent: state.predSolvent || '',
         xPpm,
-        y: NMR.Compare.normalizeY(Phys.synthesizeLorentzian(sticks, xPpm, state.predFreq, 0.9))
+        y: NMR.Compare.normalizeY(Phys.synthesizeLorentzian(sticks, xPpm, freq, is1H ? 0.9 : 14))
       });
     });
 
@@ -1528,7 +1693,7 @@
   function loadComparePreset(presetId) {
     const p = NMR.Compare.PRESETS.find((x) => x.id === presetId) || NMR.Compare.PRESETS[0];
     $('sel-cmp-preset').value = p.id;
-    $('info-cmp-preset').innerHTML = `<strong>${p.name}</strong>：${p.desc}`;
+    $('info-cmp-preset').innerHTML = `<strong>${escHtml(p.name)}</strong>：${escHtml(p.desc)}`;
     state.cmpSpectra = p.build().map((s, idx) => ({
       id: `p-${idx}`, color: NMR.Compare.PALETTE[idx % NMR.Compare.PALETTE.length],
       visible: true, scale: 1.0, offsetPpm: 0.0, ...s
@@ -1542,7 +1707,7 @@
     if (!plotCompare) return;
     const list = state.cmpSpectra;
     const selRef = $('sel-cmp-ref'), selTgt = $('sel-cmp-tgt');
-    const opts = list.map((s, i) => `<option value="${i}">#${i + 1} ${s.name}</option>`).join('');
+    const opts = list.map((s, i) => `<option value="${i}">#${i + 1} ${escHtml(s.name)}</option>`).join('');
     selRef.innerHTML = opts;
     selTgt.innerHTML = opts;
     state.cmpRefIdx = Math.min(state.cmpRefIdx, Math.max(0, list.length - 1));
@@ -1569,13 +1734,13 @@
         <div class="lc-top">
           <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;color:#fff">
             <input type="checkbox" class="cmp-vis" data-idx="${i}" ${s.visible ? 'checked' : ''} />
-            <span>#${i + 1} ${s.name}</span>
+            <span>#${i + 1} ${escHtml(s.name)}</span>
           </label>
           <button class="btn btn-sm cmp-del" data-idx="${i}" style="padding:1px 6px;font-size:11px">×</button>
         </div>
         <div class="lc-meta">
           <span>${s.freqMHz} MHz</span>
-          <span>${s.solvent || '未知溶剂'}</span>
+          <span>${escHtml(s.solvent || '未知溶剂')}</span>
           ${i === state.cmpRefIdx ? '<span class="tag tag-blue">Ref</span>' : ''}
           ${i === state.cmpTgtIdx && i !== state.cmpRefIdx ? '<span class="tag tag-green">Target</span>' : ''}
         </div>
@@ -1595,7 +1760,17 @@
       el.addEventListener('change', () => { list[parseInt(el.getAttribute('data-idx'), 10)].visible = el.checked; plotCompare.render(); })
     );
     layerBox.querySelectorAll('.cmp-del').forEach((el) =>
-      el.addEventListener('click', () => { list.splice(parseInt(el.getAttribute('data-idx'), 10), 1); renderCompare(false); })
+      el.addEventListener('click', () => {
+        const delIdx = parseInt(el.getAttribute('data-idx'), 10);
+        const refId = list[state.cmpRefIdx] && list[state.cmpRefIdx].id;
+        const tgtId = list[state.cmpTgtIdx] && list[state.cmpTgtIdx].id;
+        list.splice(delIdx, 1);
+        const newRef = list.findIndex((s) => s.id === refId);
+        const newTgt = list.findIndex((s) => s.id === tgtId);
+        state.cmpRefIdx = newRef >= 0 ? newRef : 0;
+        state.cmpTgtIdx = newTgt >= 0 ? newTgt : Math.max(0, list.length - 1);
+        renderCompare(false);
+      })
     );
     layerBox.querySelectorAll('.cmp-scale').forEach((el) =>
       el.addEventListener('input', () => {
@@ -1611,9 +1786,17 @@
         list[idx].offsetPpm = parseFloat(el.value);
         el.previousElementSibling.querySelector('.mono').textContent = `${list[idx].offsetPpm >= 0 ? '+' : ''}${list[idx].offsetPpm.toFixed(2)}`;
         plotCompare.render();
+        // Sync offset change back to mechanistic diagnostics (debounced, fixes D06!)
+        clearTimeout(cmpOffTimer);
+        cmpOffTimer = setTimeout(() => updateCompareDiagnostics(), 180);
       })
     );
 
+    updateCompareDiagnostics();
+  }
+
+  function updateCompareDiagnostics() {
+    const list = state.cmpSpectra;
     if (list.length < 2 || state.cmpRefIdx === state.cmpTgtIdx) {
       $('cmp-change-summary').textContent = '请选择两张不同谱图';
       $('out-cmp-causes').innerHTML = '<div class="callout">在右侧选择不同的基准谱 (Ref) 与对比谱 (Target)，系统将自动推断谱峰变化机理。</div>';
@@ -1628,11 +1811,11 @@
     $('out-cmp-causes').innerHTML = diag.causes.map((c) => `
       <div class="focus-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
-          <strong style="font-size:13.5px;color:var(--text)">${c.title}</strong>
-          <span><span class="tag tag-green">${c.prob}</span> <span class="tag">${c.basis}</span></span>
+          <strong style="font-size:13.5px;color:var(--text)">${escHtml(c.title)}</strong>
+          <span><span class="tag tag-green">${escHtml(c.prob)}</span> <span class="tag">${escHtml(c.basis)}</span></span>
         </div>
-        <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:5px">${c.text}</div>
-        <div style="font-size:12px;color:var(--thu)"><strong>验证建议：</strong>${c.nextAction}</div>
+        <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:5px">${escHtml(c.text)}</div>
+        <div style="font-size:12px;color:var(--thu)"><strong>验证建议：</strong>${escHtml(c.nextAction)}</div>
       </div>`).join('');
 
     const rows = [];

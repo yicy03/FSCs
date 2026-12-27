@@ -968,6 +968,146 @@ dialog::backdrop {
   color: var(--thu);
 }
 
+/* Nature / Science Publication Figure Studio Dialog (aligned with yicy03/FSCs JV/XPS style) */
+dialog.pub-studio-dialog {
+  max-width: 1140px;
+  width: 96vw;
+  max-height: 92vh;
+  padding: 0;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+}
+dialog.pub-studio-dialog[open] {
+  display: flex;
+}
+.pub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfafd;
+}
+.pub-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--thu);
+}
+.pub-sub {
+  font-size: 11.8px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.pub-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.pub-stage {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  background: #f1f3f5;
+  overflow: auto;
+  min-height: 0;
+}
+.pub-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pub-paper {
+  background: #ffffff;
+  border: 1px solid #d7dce2;
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(17, 24, 39, 0.08);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  overflow: auto;
+}
+.pub-paper svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.pub-warnings {
+  margin-top: 10px;
+}
+.pub-controls {
+  border-left: 1px solid var(--line);
+  padding: 12px 14px;
+  overflow-y: auto;
+  background: #ffffff;
+}
+.pub-controls details {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.pub-controls summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--thu);
+  margin-bottom: 6px;
+}
+.pub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 4px;
+}
+.pub-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.pub-grid label.pf-full {
+  grid-column: 1 / -1;
+}
+.pub-grid label.pf-chk {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding-top: 2px;
+}
+.pub-grid input[type="number"],
+.pub-grid input[type="text"],
+.pub-grid select,
+.pub-grid textarea {
+  font-size: 12px;
+  padding: 5px 7px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--text);
+  width: 100%;
+  box-sizing: border-box;
+}
+.pub-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: #fbfafd;
+}
+#nmr-pub-print-area {
+  display: none;
+}
+
 /* Responsive Breakpoints (FSCs exact breakpoints) */
 @media (max-width: 1120px) {
   .layout {
@@ -976,8 +1116,12 @@ dialog::backdrop {
 }
 
 @media (max-width: 870px) {
-  .layout {
+  .layout, .pub-body {
     grid-template-columns: 1fr;
+  }
+  .pub-controls {
+    border-left: none;
+    border-top: 1px solid var(--line);
   }
   .grid-2, .inline-fields {
     grid-template-columns: 1fr;
