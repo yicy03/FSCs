@@ -8,6 +8,8 @@ Solar cells
 |---|---|
 | [Electrochemistry Virtual Lab — English](https://yicy03.github.io/FSCs/electrochemistry/index-EN.html) | Fabricate and test lithium-ion batteries, aqueous zinc batteries, supercapacitors and PEM fuel cells. Compare curves and export reports. See the [guide and files](electrochemistry/). |
 | [电化学虚拟实验室 — 中文版](https://yicy03.github.io/FSCs/electrochemistry/index.html) | 锂离子电池、水系锌电池、超级电容器和燃料电池的制备与测试，支持曲线对比与实验报告导出。见[使用说明及文件](electrochemistry/)。 |
+| [JV Studio — English](https://yicy03.github.io/FSCs/JV-Interpretation-EN.html) | Analyze single-junction and two-terminal tandem J–V scans, compare devices, link EQE currents, and export publication figures. [Offline file](JV-Interpretation-EN.html) · [Guide and examples](JV-Interpretation-EN.README.md) |
+| [J–V 解析台 — 中文版](https://yicy03.github.io/FSCs/JV-Interpretation.html) | 单结和两端叠层电池 J–V 分析，支持多器件对比、EQE 电流匹配、串联参考、效率变化分解及投稿图导出。[离线文件](JV-Interpretation.html) · [使用说明与示例](JV-Interpretation.README.md) |
 | [EQE Studio — English](https://yicy03.github.io/FSCs/EQE-Interpretation-EN.html) | Analyze single-junction and two-terminal tandem cells, compare individual subcells against a reference, and export publication figures. [Offline file](EQE-Interpretation-EN.html) · [Guide and templates](EQE-Interpretation-EN.README.md) |
 | [EQE 解析台 — 中文版](https://yicy03.github.io/FSCs/EQE-Interpretation.html) | 单结与两端叠层电池 EQE 分析，支持电流匹配、单结与顶底电池对照、带边和差谱分析及投稿图导出。[离线文件](EQE-Interpretation.html) · [使用说明与模板](EQE-Interpretation.README.md) |
 | [IR Interpretation — English](IR-Interpretation-EN.html) | Offline IR and Raman analysis, multi-spectrum comparison, peak-shift interpretation and publication figures in SVG, PDF, TIFF and PNG. See the [guide](IR-Interpretation-EN.README.md). |
