@@ -6,6 +6,7 @@ Solar cells
 
 | Tool | What it does |
 |---|---|
+| [EQE 解析台 — 中文版](EQE-Interpretation.html) | 离线绘制太阳能电池 EQE 曲线，计算 AM1.5G 积分电流，核对 J–V 实测值，分析带边和差谱。支持 SVG、PDF、PNG 和 TIFF 导出。见[使用说明](EQE-Interpretation.README.md)和[数据模板](DEMO_EQE_template.csv)。 |
 | [IR Interpretation — English](IR-Interpretation-EN.html) | Offline IR and Raman analysis, multi-spectrum comparison, peak-shift interpretation and publication figures in SVG, PDF, TIFF and PNG. See the [guide](IR-Interpretation-EN.README.md). |
 | [红外光谱解析 — 中文版](IR-Interpretation.html) | 离线红外与拉曼谱解析、多谱对比、位移分析与期刊作图。支持矢量图和高分辨率位图。见[使用说明](IR-Interpretation.README.md)。 |
 | [XPS Interpretation — English](XPS-Interpretation-EN.html) | Offline XPS workbench for peak attribution, constrained fitting, spectrum comparison, evidence-graded reports and [publication figures](xps-figures/README.md) in PDF, SVG, PNG and TIFF. See [methods, limits and validation](XPS-Interpretation-EN.README.md). |
