@@ -1,8 +1,20 @@
-# EQE Studio 1.9.0
+# EQE Studio 1.10.0
 
 [Open in English](https://yicy03.github.io/FSCs/EQE-Interpretation-EN.html) · [中文使用说明](EQE-Interpretation.README.md) · [Single-junction CSV](DEMO_EQE_template.csv) · [Tandem CSV](DEMO_EQE_2T.csv)
 
 EQE Studio analyzes solar-cell external quantum efficiency. Download [EQE-Interpretation-EN.html](EQE-Interpretation-EN.html) with the **Download raw file** button on GitHub and open it in a recent browser. The reference spectrum, workbook reader, analysis and figure exporters run locally. No installation or server is needed.
+
+## Analysis report
+
+Select spectra or devices and click **Analysis report**. Edit the title, author, conditions and notes alongside the preview. Each project stores its own report fields. Older projects open with empty fields.
+
+- **Single junction** includes integrated current, J–V checks where available, peak EQE, apparent band edge, band contributions and group statistics. The report withholds pooled current means for unequal coverage.
+- **Tandem** adds subcell matching, current mismatch, screening thresholds, bias conditions and device J–V checks when both subcells are selected. A top-only or bottom-only report covers that subcell alone.
+- **Single junction vs. subcell** has its own report in the comparison panel. All selected spectra share an integration domain. Edge estimation uses full scans. Return to the panel to change targets and export before closing it. These notes last only for this comparison session.
+- **Comparison settings** control the report reference and screening thresholds. Difference plots and CSV files use that same reference without changing the workspace. Confirm comparable conditions before considering possible mechanisms. Screening thresholds are not significance tests.
+- Choose main plots, all plots, the current view or no plots. Save offline HTML or use **Print / Save PDF** and select the browser’s PDF destination. ZIP includes the report, settings and CSV tables for the selection. Hiding detailed tables in the report does not remove numeric data from the ZIP. Use the publication figure tools for separate journal artwork.
+
+Example reports with simulated data　[Single junction](eqe-examples/DEMO_EQE_single-analysis-report-EN.pdf) · [Tandem](eqe-examples/DEMO_EQE_2T-analysis-report-EN.pdf) · [Cross-comparison](eqe-examples/DEMO_EQE_SJ-vs-top-analysis-report-EN.pdf)
 
 ## Getting started
 

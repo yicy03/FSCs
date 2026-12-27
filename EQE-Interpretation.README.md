@@ -1,10 +1,22 @@
-# EQE 解析台 · EQE Studio 1.9.0
+# EQE 解析台 · EQE Studio 1.10.0
 
 [在线打开中文版](https://yicy03.github.io/FSCs/EQE-Interpretation.html) · [English guide](EQE-Interpretation-EN.README.md)
 
 中英文版支持互开项目和测点 CSV。切换语言时请先保存项目，在另一版本中打开。
 
 双击 [EQE-Interpretation.html](EQE-Interpretation.html) 在浏览器中使用。数据、参考光谱、计算和导出均在本机处理。
+
+## 分析报告
+
+在单结或叠层工作区勾选数据，点击页首「分析报告」。在左侧编辑标题、记录人、实验条件和补充说明，右侧同步预览。报告信息随各自项目保存，旧项目也可打开。
+
+- **单结**汇总 AM1.5G 积分电流密度、J–V 核对、峰值、表观带隙、分波段贡献及分组统计。积分区间不一致时不合并电流均值。
+- **叠层**在双结视图加入顶底电流、失配、匹配率、限流复核、误差界和整器件 J–V 核对。只选顶结或底结时，仅导出对应子结的结果。配对待复核时不作确定的限流判断。
+- **单结与叠层对照**在对照面板点击「分析报告」。积分和差谱使用所有选定光谱的共同区间，带边使用各自全谱。「返回对照」保留当前选择。请在关闭对照面板前导出，此处记录不写入两个项目。
+- **多谱对比**可在报告中切换基准和调整带边、电流复核线。报告基准同时用于差谱与配套 CSV，不改变工作区基准。只有核对测量条件后才讨论可能机制。复核线不代表统计显著性。
+- **图表和导出**可选主要图表、全部光谱图、仅当前视图或不附图。保存 HTML 供离线查看，或点击「打印 / 存 PDF」在浏览器中选择另存为 PDF。ZIP 附带所选数据和参数 CSV。报告的明细开关控制正文排版，ZIP 仍保留所选数据的数值表。投稿图请使用原有独立导出入口。
+
+模拟数据报告示例　[单结](eqe-examples/DEMO_EQE_single-analysis-report.pdf) · [叠层](eqe-examples/DEMO_EQE_2T-analysis-report.pdf) · [综合对照](eqe-examples/DEMO_EQE_SJ-vs-top-analysis-report.pdf)
 
 ## 单结与叠层对照
 
@@ -15,7 +27,7 @@
 3. 查看 EQE、差谱、双轴、光谱响应度、累计电流、光谱电流密度和带边。Δ 为子结减单结，ΔJ / % 为 ΔJ 除以正的单结 J 再乘 100。最大绝对差保留符号。峰值为共同区间内最高 EQE，最高值不唯一时峰位留空。
 4. 以所有勾选曲线连续覆盖区间的交集为准，不外推、不跨缺口积分。默认采用两个工作区中较小的断点阈值，AM1.5G 积分边界可另设。增减器件后请复核共同区间。J 仅表示共同区间积分，不能代替整器件 Jsc。表观带边按各自全谱计算，默认 5 点导数窗口。多峰、识别不稳定或采样过稀时不报带边差值。
 5. 确认测量可比性后查看可能机制。同一面板内按基准、子结与器件记录确认状态。含待核实条件时图中保留 CHECK。底结比较要考虑上层过滤，叠层 EQE 请核对光偏置和电压偏置。[子结测量实验参考](https://pubs.acs.org/aamick/article/16/45/62817/140526/Perovskite-Silicon-Tandem-Solar-Cells-Above-30)
-6. **结果 CSV** 包含综合指标、复核信息和分波段结果。**分析报告** 保存当前图表、原始光谱来源和文字分析。**投稿图导出** 支持矢量 PDF、SVG、PNG、TIFF 与 ZIP。ZIP 附带绘图数据、comparison.csv 和 settings.json。弹窗内的临时选择不写回项目，请在关闭前导出。
+6. **结果 CSV** 包含综合指标、复核信息和分波段结果。**快捷 HTML** 保存当前图表、原始光谱来源和文字分析。**投稿图导出** 支持矢量 PDF、SVG、PNG、TIFF 与 ZIP。ZIP 附带绘图数据、comparison.csv 和 settings.json。弹窗内的临时选择不写回项目，请在关闭前导出。
 
 [顶电池对照图](eqe-examples/DEMO_EQE_SJ-top.pdf) · [底电池差谱](eqe-examples/DEMO_EQE_SJ-bottom.pdf) · [模拟分析报告](eqe-examples/DEMO_EQE_SJ-top-report.html)
 

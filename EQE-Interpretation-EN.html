@@ -918,6 +918,59 @@ textarea{width:100%;min-height:175px;font:12px/1.6 var(--mono);border-radius:8px
  #modal footer button{padding:6px;font-size:12px}#modal .head h2{line-height:1.3}
 }
 
+</style><style>#reportBtn{color:#661173;background:#f6eefa;border-color:#e3cdec}
+#reportBtn:hover{background:#efe0f7}
+#modal.rpOpen{height:min(92dvh,960px);width:min(96vw,1250px)}
+#modal.rpOpen .body{flex:1;padding:0;display:flex;min-height:0;overflow:hidden;gap:0}
+#modal.rpOpen .body>#err:empty{display:none}
+#rpLayout{display:grid;width:100%;grid-template-columns:268px minmax(0,1fr);min-height:0;flex:1}
+#rpMeta{padding:17px 18px;overflow:auto;border-right:1px solid #ebe4ee;color:#433e4b;display:flex;flex-direction:column;gap:12px;font-size:13px}
+#rpMeta .rpTitle{color:#601270;font-size:13px;font-weight:650}
+#rpMeta .field{display:grid;gap:5px;font-size:12px}
+#rpMeta input:not([type=checkbox]),#rpMeta select,#rpMeta textarea{width:100%;box-sizing:border-box;min-width:0;border:1px solid #e0dbe6;border-radius:6px;padding:7px 8px;font-size:13px;line-height:1.4;font-family:inherit;color:#282033}
+#rpMeta textarea{min-height:55px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.4}
+#rpMeta .rpCheck{font-size:12px;line-height:1.45}
+#rpMeta .rpScope{font-size:12px;color:#593268;padding:9px 10px;background:#f7f2fa;border-radius:8px;line-height:1.65}
+#rpMeta #rpCompare{align-self:stretch;justify-content:center;font-size:12px}
+#rpMeta small,#rpState{font-size:11px;color:#756e7d;line-height:1.6}
+#rpFrameBox{min-width:0;min-height:0;background:#ecebf1}
+#reportFrame{width:100%;height:100%;display:block;border:0}
+#rpState{margin-right:auto;max-width:48%;overflow-wrap:anywhere}
+#modal.rpOpen footer{padding:12px 18px}
+@media(max-width:760px){
+ #modal.rpOpen .body{overflow:auto;display:block}
+ #rpLayout{display:flex;flex-direction:column}
+ #rpMeta{padding:12px;overflow:visible;gap:9px}
+ #rpFrameBox{height:75dvh}
+ #modal.rpOpen footer{padding:9px;gap:5px}
+ #modal.rpOpen footer button{padding:6px 9px;font-size:12px}
+ #rpState{max-width:100%;width:100%}
+ #modal.rpOpen .head{padding:10px 14px}
+}
+</style><style id="rpPaper" media="not all">*{box-sizing:border-box}html{background:#ecebf1}body{margin:16px auto;max-width:930px;padding:30px 34px 40px;background:#fff;color:#292538;font:13px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{border-top:4px solid #611276;padding-top:13px}header div{font-size:11px;letter-spacing:.05em;color:#671975;font-weight:650}header small{float:right;letter-spacing:0}h1{font-size:25px;line-height:1.28;margin:9px 0 5px}header p{font-size:11px;color:#716579;margin:0 0 15px}
+h2{font-size:17px;color:#5c1068;line-height:1.45;margin:25px 0 11px;border-bottom:1px solid #e9e1ed;padding-bottom:6px}
+h2 span{color:#9974a1;font-size:13px;font-variant-numeric:tabular-nums;margin-right:9px}h3{font-size:14px;margin:16px 0 6px;color:#32334b}p{margin:5px 0}b{color:#5f166d}small,.sub{color:#746a81;font-size:11px}.call{background:#fff6e7;color:#825211;border-left:3px solid #dcaa50;padding:8px 12px;margin:12px 0}.note{white-space:pre-wrap;line-height:1.7}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.metrics div{padding:9px 12px;background:#f6f2fa;border-radius:7px;color:#63416e;font-size:12px}.metrics strong{display:block;font-size:20px;line-height:1.4;color:#54125f}.metrics div:nth-child(2){background:#eaf6f3}.metrics div:nth-child(2) strong{color:#05685f}
+table{border-spacing:0;border-collapse:collapse;width:100%;margin:5px 0 12px;table-layout:fixed;font:12px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid #ebe7ed;vertical-align:top;text-align:right;overflow-wrap:anywhere}
+th{background:#f6f3f8;color:#5b4569;font-weight:600}td:first-child,th:first-child,.text td,.text th{text-align:left}
+tbody tr:nth-child(even){background:#fcfbfd}.scope{border:1px solid #e9e4ec;border-radius:9px;margin:10px 0;padding:10px 13px}.scope p{margin:3px 0}.scope strong,.ok{color:#047264}
+figure{margin:12px 0 17px;border:1px solid #e7e4ec;border-radius:8px;padding:12px;background:white;text-align:center}figure svg{display:block;width:100%;max-height:350px;height:auto;margin:auto}figcaption{font-size:12px;color:#493a56;font-weight:600;margin:8px 0 0}figure .sub{margin:5px 0 0}.ok{font-weight:600}.muted{font-size:12px;color:#74697e}.limit{background:#f7f6fa;border-radius:7px;padding:10px 12px}.end{font-size:11px;color:#756d82;border-top:1px solid #ece6ef;margin-top:24px;padding-top:9px}
+@media screen and (max-width:680px){body{padding:18px 13px;margin:0;font-size:12px}h1{font-size:20px}h2{font-size:15px}.scroll{overflow:auto}table{min-width:510px}header small{float:none;display:block}.metrics{gap:5px}.metrics div{padding:6px 8px}.metrics strong{font-size:16px}figure{padding:6px}}
+@page{size:A4;margin:15mm 14mm}
+@media print{html,body{background:white;margin:0;padding:0;max-width:none;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1,h2,h3,header,caption{break-after:avoid}tr,figure,.scope,.metrics,.call{break-inside:avoid}thead{display:table-header-group}th,td{padding:4px;font-size:8.6pt}figure svg{max-height:93mm}p{widows:2;orphans:2}}
+
+.metrics strong{font-size:15px;overflow-wrap:anywhere}
+h1,h3,header,.note,p{overflow-wrap:anywhere}
+.comment{font-size:12px;margin-top:8px}
+@media print{.scroll{overflow:visible}thead{break-inside:avoid}figure svg{max-height:82mm}.metrics strong{font-size:11pt}.comment{font-size:9pt}}
+</style><style>
+#modal.rpOpen footer,.header-actions,#modal:has(#cx) footer{flex-wrap:wrap}
+#rpGates:not([hidden]){display:grid;gap:9px}
+#rpMeta>*{flex-shrink:0}
+#modal.rpOpen footer button{white-space:normal;line-height:1.35}
+#modal.rpOpen #rpState{flex:1;min-width:100px}
+@media(max-width:760px){#rpFrameBox{min-height:65dvh}#modal.rpOpen #rpState{flex-basis:100%}#modal.rpOpen footer{justify-content:flex-end}#modal.rpOpen footer button{font-size:11px}}
 </style></head><body>
 <main id="start" aria-labelledby="startTitle">
  <div class="welcome">
@@ -940,7 +993,7 @@ textarea{width:100%;min-height:175px;font:12px/1.6 var(--mono);border-radius:8px
   </div>
   <div class="pickBottom"><button id="crossHome">Compare single vs. tandem</button><button id="startOpen"><i data-i="FolderOpen"></i>Open project</button><span>Publication figures in both modes · PDF / SVG / TIFF / PNG</span></div>
   <p id="memoryNote">Import your data to replace the examples. All processing stays on this device.</p>
-  <div class="welcomeVersion">EQE Studio　v1.9.0</div>
+  <div class="welcomeVersion">EQE Studio　v1.10.0</div>
  </div>
 </main>
 
@@ -949,12 +1002,13 @@ textarea{width:100%;min-height:175px;font:12px/1.6 var(--mono);border-radius:8px
   <h1 class="ts-name" id="studioTitle" tabindex="-1" style="outline:none">EQE Studio</h1>
   <div class="sub-title">External quantum efficiency of solar cells</div>
   <div class="attrib">Tsinghua University, Solar Energy Conversion and Storage Lab</div>
-  <div class="version">v1.9.0</div>
+  <div class="version">v1.10.0</div>
   <div class="header-actions">
     <button id="changeMode">Switch cell type</button>
     <button id="drop" class="primary"><i data-i="Upload"></i>Import data</button>
     <button id="project"><i data-i="FolderOpen"></i>Project<i data-i="ChevronDown"></i></button>
     <button id="publish">Publication figures</button>
+    <button id="reportBtn" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h5"/></svg>Analysis report</button>
     <button id="exportBtn"><i data-i="Download"></i>Export chart</button>
     <button class="quiet" id="help"><i data-i="CircleHelp"></i>Guide</button>
   </div>
@@ -3010,6 +3064,11 @@ function importMenu(){
 
 </script>
 <script>
+const erFields={Title:120,Author:90,Conditions:2500,Notes:4000};
+const erRead=obj=>Object.fromEntries(Object.entries(erFields).map(([k,n])=>[k,typeof obj?.[k]==='string'?obj[k].slice(0,n):'']));
+let erInfo=erRead(),erOpen;
+const erPrefs=new WeakMap();
+
 let cellMode='';
 let tab='curves',config={},curves=[],demo=false,dirty=false,plot=null,toastTimer,refId=0,opt={},folded=new Set();
 const library=()=>lab.role?lab.rows:curves;
@@ -3023,7 +3082,7 @@ const spanText=d=>d.m.spans.map(([a,b])=>+a.toFixed(4)+'–'+ +b.toFixed(4)).joi
 const mismatch=d=>d.jv>0&&d.m.j!=null?100*(d.m.j-d.jv)/d.jv:null;
 const mark=d=>'<i class="mark" style="background:'+displayColor(d)+'"></i>';
 function resetState(){
- tandem.reset();
+ erInfo=erRead();tandem.reset();
  curves=[];config=Object.fromEntries(Object.keys(tabs).map(k=>[k,defaults()]));opt={lo:'',hi:'',gap:50,half:2};
  dirty=false;demo=false;tab='curves';refId=0;tableMode='curves';folded.clear();$('query').value=''
 }
@@ -3194,7 +3253,7 @@ function refresh(changed=true){
  $('publish').hidden=!!lab.role;
  $('publish').disabled=$('tbPaper').disabled=!ds.length;
  $('tbPaper').onclick=multiPublication;
- $('compare').disabled=$('csv').disabled=!ds.length;$('quickColors').disabled=!curves.length;
+ $('reportBtn').disabled=$('compare').disabled=$('csv').disabled=!ds.length;$('quickColors').disabled=!curves.length;
  $('groupFilter').innerHTML=partition(library()).map(({name,members},i)=>{
   let n=members.filter(d=>d.on).length;
   return `<button class="shift-chip" data-filter="${i}" aria-pressed="${n===members.length?'true':n?'mixed':'false'}"><span class="chip-dot" style="background:${displayColor(members[0])}"></span><span class="cut">${esc(name)}</span><small>${n}/${members.length}</small></button>`
@@ -3237,7 +3296,7 @@ function exportCSV(){
  dialog.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>{download(makeCSV(b.dataset.csv),(demo||selected().some(d=>d.simulated)?'DEMO_':'')+'EQE_'+b.dataset.csv+'.csv');dialog.close()})
 }
 function projectBlob(){
- return new Blob([JSON.stringify({version:'EQE1',workspace:cellMode,demo,tab,config,opt,refId:lab.role?refId:curves.indexOf(reference()),bench:lab.settings(),tandem:tandem.pack(),curves:curves.map(({m,...d})=>d)})],{type:'application/json'})
+ return new Blob([JSON.stringify({version:'EQE1',reportInfo:erInfo,workspace:cellMode,demo,tab,config,opt,refId:lab.role?refId:curves.indexOf(reference()),bench:lab.settings(),tandem:tandem.pack(),curves:curves.map(({m,...d})=>d)})],{type:'application/json'})
 }
 function saveProject(){download(projectBlob(),(demo?'DEMO_':'')+(cellMode==='tandem'?'EQE_2T':'EQE_single')+'.eqestudio');dirty=false}
 function showProject(){
@@ -3281,7 +3340,7 @@ function checkProject(p){
   if(b.role)requireValid(typeof b.normal?.tab==='string'&&Object.hasOwn(tabs,b.normal.tab));
   bench={role:b.role,ref:b.ref,normal:b.role?{tab:b.normal.tab,config:checkConfig(b.normal.config)}:null,plots:b.plots?checkConfig(b.plots):null}
  }
- return ()=>{resetState();tandem.restore(pairs,p.demo);lab.restore(bench,pairs);config=safe;opt=p.opt;curves=ds;demo=p.demo;tab=p.tab;refId=Number.isInteger(p.refId)&&ds[p.refId]?p.refId:0;refresh(false)}
+ return ()=>{resetState();erInfo=erRead(p.reportInfo);tandem.restore(pairs,p.demo);lab.restore(bench,pairs);config=safe;opt=p.opt;curves=ds;demo=p.demo;tab=p.tab;refId=Number.isInteger(p.refId)&&ds[p.refId]?p.refId:0;refresh(false)}
 }
 async function openProject(f){
  try{if(f.size>128*1024**2)throw Error();
@@ -3293,7 +3352,7 @@ async function openProject(f){
  catch{toast('Invalid, incompatible or oversized project (128 MB limit). Current data retained.')}
 }
 function help(){
- modal('Guide',`<div class="help">
+ modal('Guide',`<div class="help"><h3>Analysis report</h3><p>Select spectra or devices and open Analysis report. Both subcells are required for matching. Choose plots, a report reference and screening thresholds. Check comparability before interpreting mechanisms. Print to PDF, save offline HTML or download a ZIP with CSV data. Report fields are saved in each workspace project. Compare single vs. tandem has its own report and keeps notes only while the panel is open.</p>
  <h3>Choose a workspace</h3><p>Use single-junction mode for individual samples and tandem mode for series-connected two-terminal devices. Switch cell type keeps the two workspaces separate. Save each before closing. Open Publication figures at the top or next to the tandem reference selector. Use the pairing panel for a single device. The built-in examples are simulated.</p>
  <h3>Compare single vs. tandem</h3><p>Load both projects and verify subcell assignments. Choose Compare single vs. tandem, a single-junction reference, a subcell and one or more devices. Differences are subcell minus reference over continuous intervals shared by all selections. The smaller gap limit is used initially. Integration bounds and fit window are independent and temporary. Simulated and measured curves cannot be mixed. Projects remain separate.</p>
  <h3>1　Import and validation</h3><p>Download a template or paste a table. Use one header row per sheet with a shared X column or multiple X/Y pairs. Select Y columns and check units and first data row. X supports nm, µm, eV and meV. Responsivity supports A/W and mA/W. Reimporting a points CSV separates samples and groups. Open a project to restore settings. XLSX/XLSM percentages appear with %. Resolve orange warnings by choosing units for bare values. A fraction of 0.8 means 80%, while a percentage of 0.8 means 0.8%. Only numeric cells and cached formula results are read. Negative values and EQE above 100% are preserved. Duplicate wavelengths are averaged. Use separate columns for separate scans.</p>
@@ -3820,7 +3879,7 @@ function multiPublication(request){
     }
     zip.file('points.csv',csvBlob(rows));
     if(cross)zip.file('comparison.csv',crossCSV(cross));
-    zip.file('settings.json',JSON.stringify({version:'1.9.0',workspace:cross?'cross':cellMode,comparison:cross?.meta,figure:c,reference:cross||c.view==='diff'?base.name:null,analysis:cross?.analysis||opt,devices:included.map(({item,alias,color})=>({name:item.name,alias,color,...(unpaired?{source:item.curve.raw.source}:{top:item.top.raw.name,bottom:item.bot.raw.name}),simulated:sampleTrace(item).simulated,flags:item.flags,isReference:c.view==='diff'&&item===base,status:c.view==='diff'&&item===base?'Difference reference':item.shared?'Review':item.metrics.status})),panels:panels.map(({chart,signal,group})=>({signal,group,x:[chart.xa.a,chart.xa.b],y:[chart.ya.a,chart.ya.b],right:chart.ra?[chart.ra.a,chart.ra.b]:null})),excludedCount:items.length-included.length,warnings:fig.warnings},null,2));
+    zip.file('settings.json',JSON.stringify({version:'1.10.0',workspace:cross?'cross':cellMode,comparison:cross?.meta,figure:c,reference:cross||c.view==='diff'?base.name:null,analysis:cross?.analysis||opt,devices:included.map(({item,alias,color})=>({name:item.name,alias,color,...(unpaired?{source:item.curve.raw.source}:{top:item.top.raw.name,bottom:item.bot.raw.name}),simulated:sampleTrace(item).simulated,flags:item.flags,isReference:c.view==='diff'&&item===base,status:c.view==='diff'&&item===base?'Difference reference':item.shared?'Review':item.metrics.status})),panels:panels.map(({chart,signal,group})=>({signal,group,x:[chart.xa.a,chart.xa.b],y:[chart.ya.a,chart.ya.b],right:chart.ra?[chart.ra.a,chart.ra.b]:null})),excludedCount:items.length-included.length,warnings:fig.warnings},null,2));
     blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'})
    }else blob=await rasterize(svg,c.width,c.height,+c.dpi,f);
    if(dialog.open&&btn.isConnected){download(blob,filename+'.'+f);status.classList.add('done');status.textContent='Created  '+filename+'.'+f}
@@ -3926,7 +3985,7 @@ function tdPublication(r,initial,back,prefs){
     for(const [label,m] of [['Top',r.a],['Bottom',r.b]])for(const k of keys)m[k].forEach((s,i)=>{for(const [x,y] of s)rows.push([label,...names[k],i+1,x,y])});
     if(conf.sum&&['parts','abc'].includes(conf.view))r.joint.pieces.forEach((s,i)=>{for(const [x,,,y] of s)rows.push(['Sum','EQE','%',i+1,x,y])});
     zip.file('points.csv',csvBlob(rows));
-    zip.file('settings.json',JSON.stringify({version:'1.9.0',device:r.pair.name,simulated:r.sim,status:r.status,review:r.hard,warnings:r.warnings,integral:opt,top:r.pair.top.name,bottom:r.pair.bot.name,topJ:r.a.j,bottomJ:r.b.j,units:'mA/cm²',settings:conf},null,2));
+    zip.file('settings.json',JSON.stringify({version:'1.10.0',device:r.pair.name,simulated:r.sim,status:r.status,review:r.hard,warnings:r.warnings,integral:opt,top:r.pair.top.name,bottom:r.pair.bot.name,topJ:r.a.j,bottomJ:r.b.j,units:'mA/cm²',settings:conf},null,2));
     blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'})
    }else blob=await rasterize(picture.svg,conf.width,conf.height,+conf.dpi,f);
    if(btn.isConnected&&dialog.open){
@@ -4112,7 +4171,7 @@ function deviceJV(){
   state.reference=list[s.ref]||null;state.role=s.role;state.plots=s.plots;
   if(s.role){state.normal={...s.normal,search:'',tableMode:'curves'};tableMode='pairs'}
  }
- return {hold(){const view=state;return ()=>{state=view;cache=new WeakMap()}},deviceJV,get role(){return state.role},get rows(){return state.rows},active,open,reset,rebuild,ref,refItem,setRef,describe,init,table,csv,settings,restore,edit,
+ return {hold(){const view=state;return ()=>{state=view;cache=new WeakMap()}},deviceJV,get role(){return state.role},get rows(){return state.rows},active,open,reset,rebuild,ref,refItem,setRef,describe,init,table,csv,settings,restore,edit,compare,
   dash(d,right=false){return state.role==='both'&&d.role==='bot'?right?'4 1.6 1 1.6':'6 2.6':right?'3.4 2.3':''}}
 }
 
@@ -4194,7 +4253,7 @@ function tandemPanel(){
  const range=()=>`Integrated ${opt.lo||280}–${opt.hi||4000} nm · Gap limit  > ${opt.gap} nm`;
  function bundle(list){
   const zip=new JSZip(),rows=[['ID','Type','Device','Top curve','Bottom curve','Top source','Bottom source','Top bias','Bottom bias','Check','Coverage verified','Top range nm','Bottom range nm','Top J','Bottom J','ΔJ','Lower J estimate','Match %','Tolerance','Top bound','Bottom bound','Effective threshold','Device |Jsc|','Deviation %','Crossing nm','Peak sum %','Peak sum at nm','Status','Review','Integration settings','Current unit']],bs=[['ID','Type','Device','Start nm','End nm','Top J (mA/cm²)','Bottom J (mA/cm²)','Top coverage nm','Bottom coverage nm']];
-  let html='<!doctype html><html lang="en"><meta charset="utf-8"><title>2T · EQE</title><style>body{font:15px/1.6 system-ui;color:#332b3e;margin:auto;max-width:960px;padding:3%;overflow-wrap:anywhere}h1,h2,h3{color:#660874}.hold{color:#ab391e}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:5px;border-bottom:1px solid #ddd}section{break-before:page;border-top:2px solid #660874;margin-top:24px}svg{width:100%}</style><h1>2T · EQE matching report</h1><b>Tsinghua University, Solar Energy Conversion and Storage Lab</b><p>EQE Studio 1.9.0 · ASTM G173-03 · '+range()+' · '+unit+'</p><p>'+memo+method+'</p><p>'+note+'</p>';
+  let html='<!doctype html><html lang="en"><meta charset="utf-8"><title>2T · EQE</title><style>body{font:15px/1.6 system-ui;color:#332b3e;margin:auto;max-width:960px;padding:3%;overflow-wrap:anywhere}h1,h2,h3{color:#660874}.hold{color:#ab391e}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:5px;border-bottom:1px solid #ddd}section{break-before:page;border-top:2px solid #660874;margin-top:24px}svg{width:100%}</style><h1>2T · EQE matching report</h1><b>Tsinghua University, Solar Energy Conversion and Storage Lab</b><p>EQE Studio 1.10.0 · ASTM G173-03 · '+range()+' · '+unit+'</p><p>'+memo+method+'</p><p>'+note+'</p>';
   let sim=false;
   list.forEach((p,i)=>{
    const r=S.compute(p,opt),{a,b,joint:g}=r,id=i+1;
@@ -4427,13 +4486,13 @@ function crossDialog(single,two,go){
  <div class="cxLine"><label><input type="checkbox" id="cxOK">I verified materials, illumination, calibration and bias for interpretation. <b id="cxReview" style="color:#8a5209"></b></label>
  <select id="cxView" style="width:auto" aria-label="Plot signal">${options(views,'eqe')}</select></div>`;
  modal('Single junction vs. tandem subcells',`<style>${css}</style><section id="cx">${nav}${form}<div id="cxOut" aria-live="polite"></div></section>`,
- `<button data-close>Close</button><button id="cxCSV">Results CSV</button><button id="cxReport">Report</button><button class="primary" id="cxPaper">Publication figures</button>`,1190);
+ `<button data-close>Close</button><button id="cxCSV">Results CSV</button><button id="cxReport">Quick HTML</button><button id="cxPreview">Analysis report</button><button class="primary" id="cxPaper">Publication figures</button>`,1190);
  const el=id=>$('cx'+id),picked=()=>Array.from(el('Targets').querySelectorAll('input:checked'));
  const roleName=()=>el('Role').value==='top'?'Top cell':'Bottom cell';
  const jump=key=>{dialog.close();go(key)};
  el('Single').onclick=()=>jump('single');el('Tandem').onclick=()=>jump('tandem');
  const pairs=two.pairs;
- const buttons=['CSV','Report','Paper'];
+ const crossInfo=erRead(),buttons=['CSV','Report','Paper','Preview'];
  let active=null,fn;
  const verified=new Set();
  const token=n=>[el('Ref').value,el('Role').value,n.value].join('/');
@@ -4518,6 +4577,14 @@ function crossDialog(single,two,go){
  };
  $('cx').oninput=e=>{if(e.target.type==='number')draw()};
  el('CSV').onclick=()=>download(crossCSV(active),fn+'.csv');
+ el('Preview').onclick=()=>{
+  if(!active)return;
+  const nodes=Array.from(dialog.childNodes),scroll=dialog.querySelector('.body').scrollTop,old=dialog.oncancel;
+  erOpen(active,()=>{
+   dialog.oncancel=old;dialog.replaceChildren(...nodes);dialog.style.width='1190px';
+   dialog.querySelector('.body').scrollTop=scroll;el('Preview').focus({preventScroll:true})
+  },crossInfo)
+ };
  el('Report').onclick=()=>{
   const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>EQE comparison</title><style>body{font:14px system-ui;max-width:1150px;margin:30px auto;padding:12px}'+css+' #cx .cxScroll{max-height:none}</style><h2>Single junction vs. tandem subcells</h2><section id="cx">'+el('Out').innerHTML+'</section></html>';
   download(new Blob([html],{type:'text/html;charset=utf-8'}),fn+'.html')
@@ -4548,7 +4615,7 @@ function installHome(){
  sketch('tandemTrace',tandemScience().sample().slice(0,2),['#00797a','#d97526']);
  function hold(){
   const resume=tandem.hold();
-  return {curves,config,opt,demo,dirty,tab,refId,tableMode,pairs:cellMode==='tandem'?tandem.pairs():[],folded:new Set(folded),resume,
+  return {erInfo,curves,config,opt,demo,dirty,tab,refId,tableMode,pairs:cellMode==='tandem'?tandem.pairs():[],folded:new Set(folded),resume,
    query:$('query').value,library:!$('library').hidden,closed:$('results').classList.contains('shrunk')}
  }
  function home(){
@@ -4582,7 +4649,7 @@ function installHome(){
    if(!s)example();
    else{
     resetState();
-    ({curves,config,opt,demo,dirty,tab,refId,tableMode,folded}=s);
+    ({erInfo,curves,config,opt,demo,dirty,tab,refId,tableMode,folded}=s);
     s.resume();$('query').value=s.query;
     refresh(false);showPanel(s.library)
    }
@@ -4915,6 +4982,7 @@ function comparePanel(app){
    const c={limit:num('Limit'),radius:num('Radius'),angle:num('Angle'),rel:num('Rel'),ok:checked('OK'),power:checked('Power'),link:checked('Link')};
    const a=ds[+ref.value],b=ds[+target.value];
    prefs[prefKey]={ref:a,radius:c.radius,limit:c.limit,angle:c.angle,rel:c.rel};
+   erPrefs.set(curves,{...erPrefs.get(curves),[lab.role||'raw']:{ref:a,limit:c.limit,rel:c.rel}});
    const included=selected();
    const pairs=ds.filter(d=>d!==a).map(d=>({d,...(lab.role?compareTandem(a,d,c,included):compareData(k,a,d,c,included))}));
    const focus=pairs.find(p=>p.d===b),state=v=>v==='Testable'?'go':v==='Review'?'hold':'';
@@ -4958,6 +5026,259 @@ function comparePanel(app){
  }
 }
 
+(function(){
+const en=document.documentElement.lang.startsWith('en'),t=(zh,english)=>en?english:zh;
+const val=x=>x==null||x===''||typeof x==='number'&&!finite(x)?'—':finite(x)?String(+x.toPrecision(6)):String(x);
+const cell=x=>esc(val(x));
+function table(head,rows,text=false){
+ if(!rows.length)return '<p class="muted">'+t('无可用结果','No available results')+'</p>';
+ const row=(data,k)=>'<tr>'+data.map(x=>`<${k}>${cell(x)}</${k}>`).join('')+'</tr>';
+ return `<div class="scroll"><table class="${text?'text':''}"><thead>${row(head,'th')}</thead><tbody>${rows.map(r=>row(r,'td')).join('')}</tbody></table></div>`
+}
+const p=(s,cls='')=>`<p class="${cls}">${esc(s)}</p>`,h=s=>`<h3>${esc(s)}</h3>`;
+const sample=t('样品','Sample'),group=t('分组','Group'),device=t('器件','Device'),baseNameRP=t('基准','Reference'),target=t('目标','Target');
+const measured=t('导入','Imported'),simFlag=t('模拟数据','Simulated data'),check=t('待复核','Review needed'),unit='mA/cm²';
+const spanLabel=t('有效区间 (nm)','Valid ranges (nm)'),bandLabel=t('波段 (nm)','Band (nm)'),widthLabel=t('有效宽度 (nm)','Width (nm)'),nameOf=d=>d.item?.name||d.name;
+const peak=t('峰值 EQE (%)','Peak EQE (%)'),wave=t('峰位 (nm)','Peak λ (nm)'),source=t('数据来源','Source'),bias=t('测量偏置','Bias'),notesLabel=t('复核提示','Review notes');
+const yes=v=>v?t('已确认','Confirmed'):t('未确认','Unconfirmed');
+const tags={both:t('双结','Both subcells'),top:t('顶结','Top cell'),bot:t('底结','Bottom cell')};
+const viewText={eqe:'EQE',dual:t('EQE 与累计电流密度','EQE and integrated current density'),cum:t('累计电流密度','Integrated current density'),density:t('光谱电流密度','Spectral current density'),sr:t('光谱响应度','Responsivity'),deep:t('带边导数','Band-edge derivative'),diff:t('ΔEQE · 目标减基准','ΔEQE · target minus reference')};
+function figures(cx,ds,mode,count){
+ if(mode==='none')return '';
+ const current=cx?cx.view:tab;
+ const all=['eqe','dual','sr','cum','density','deep',...(count>1?['diff']:[])];
+ const active=cx?current:current==='curves'?(config.curves.dual?'dual':'eqe'):current==='stats'?config.stats.mode:current;
+ const views=mode==='all'?[current,...all.filter(a=>a!==active).map(a=>(cx?'':'extra-')+a)]:mode==='main'?uniq([current,...(cx?['eqe','cum','diff','deep']:['curves','stats','deep',...(count>1?['diff']:[])])]):[current];
+ const saved=tab,original=config;
+ try{return views.map((view,i)=>{
+  const extra=view.startsWith('extra-');
+  const signal=extra?view.slice(6):cx?view:view==='curves'?(original.curves.dual?'dual':'eqe'):view==='stats'?original.stats.mode:view;
+  const caption=viewText[signal];
+  try{
+   if(!cx){
+    config=original;
+    tab=extra?(['eqe','dual'].includes(signal)?'curves':['deep','diff'].includes(signal)?signal:'stats'):view;
+    if(extra){
+     const c={...original[tab]};
+     if(tab==='curves')c.dual=signal==='dual';
+     if(tab==='stats'&&signal!==c.mode){
+      c.mode=signal;c.ylabel='';c.ymin=c.ymax=c.ystep=''
+     }
+     config={...original,[tab]:c}
+    }
+   }
+   const f=cx?multiFigure({...cx.style,layout:'overlay',role:'curve',view,inherit:false},cx.items,cx.base,cx):renderChart(ds);
+   const svg=f.svg.replace(/(id="|url\(#)(plot\d+|multiClip\d+)/g,`$1rp${i}_$2`);
+   const warn=[...f.warnings];
+   if(!cx&&axisKeys.some(k=>!k.endsWith('step')&&cfg()[k]!==''))warn.push(t('图表采用自定义坐标范围，表格使用完整分析结果。','Custom axis bounds apply to the plot only.'));
+   if(!cx&&lab.role==='both')warn.push(t('同色代表同一器件，顶结实线，底结长虚线。','Each device shares a color. Solid lines show top cells and long dashes show bottom cells.'));
+   return `<figure>${svg}<figcaption>${i+1} · ${esc(caption)}</figcaption>${warn.length?p(warn.join(' · '),'sub'):''}</figure>`
+  }catch(e){return p(caption+' · '+t('未绘制，','Plot omitted. ')+e.message,'call')}
+ }).join('')}finally{tab=saved;config=original}
+}
+function pairReport(devices,details){
+ const ref=lab.refItem();
+ let html=table([device,t('顶 J','Top J'),t('底 J','Bottom J'),t('顶 − 底','Top − bottom'),t('匹配率 (%)','Match (%)'),t('交叉 (nm)','Crossing (nm)'),t('限流筛查','Screening')],devices.map(x=>{
+  const m=x.metrics;return [x.name,x.top.m.j,x.bot.m.j,m.delta,m.ratio,m.cross,x.flags.length?check:m.status]
+ }));
+ html+=p(t('匹配率为较小电流与较大电流之比。较小值仅用于串联限流筛查，不能代替整器件 J–V。误差界齐备时，有效阈值取设定容差与两结误差界之和中的较大值。','Match is the smaller current divided by the larger one. The minimum is a proxy for series-current screening. When both bounds are available, the threshold is the larger of the tolerance and the sum of the bounds.'),'limit');
+ html+=table([device,t('较小 J','Lower J'),t('器件 |Jsc|','Device |Jsc|'),t('偏差 (%)','Offset (%)'),t('容差','Tolerance'),t('有效阈值','Threshold'),t('条件核对','Conditions')],devices.map(({p,metrics:m,flags,name})=>[name,m.small,p.jv||null,flags.length?null:m.offset,p.tol,m.gate,yes(p.verify&&!p.recheck)]));
+ html+=p(t('偏差以器件 |Jsc| 为分母，待复核配对不报告偏差。电流密度、误差界和阈值单位均为 mA/cm²。','Offset is relative to the device |Jsc| and is withheld for flagged pairs. Currents, bounds and thresholds are in mA/cm².'),'sub');
+ if(devices.length>1)html+=h(t('相对基准的变化','Changes from reference')+' · '+ref.name)+table([device,t('Δ顶 J','ΔTop J'),t('Δ底 J','ΔBottom J'),t('Δ匹配率 (百分点)','ΔMatch (pp)'),t('Δ失配 J','ΔMismatch J'),t('比较说明','Basis')],devices.map(x=>{const v=lab.compare(x,ref);return [x.name,v.dt,v.db,v.dr,v.dm,v.why]}));
+ if(details)html+=table([device,t('顶结偏置','Top bias'),t('底结偏置','Bottom bias'),t('顶误差界','Top bound'),t('底误差界','Bottom bound')],devices.map(({name,p})=>[name,p.topBias,p.botBias,p.ut,p.ub]),true);
+ const checks=devices.map(x=>[x.name,[...x.flags,...x.metrics.warnings].join(' / ')]).filter(a=>a[1]);
+ if(checks.length)html+=table([device,notesLabel],checks,true);
+ return html
+}
+function compareReport(list,ref,c,csv){
+ const out=[p(`${baseNameRP} · ${nameOf(ref)}　 |　 ${t('带边复核线','Edge threshold')} ${c.limit} eV　 |　 ${t('电流复核线','Current threshold')} ${c.rel}%　 |　 ${t('条件','Conditions')} · ${yes(c.ok)}`,'scope')];
+ out.push(p(t('目标减基准。各目标分别取与基准共同实测的积分区间。电流变化按两值均值归一化，带边复核线同时受采样步长约束。复核线不代表统计显著性，可能机制需独立验证。','Differences are target minus reference over each pair’s common coverage. Current screening uses the mean of both values as denominator. Edge screening also considers sampling resolution. Thresholds are not significance tests. Hypotheses require independent checks.'),'limit'));
+ const head=[t('指标','Metric'),baseNameRP,target,'Δ',t('对称变化 (%)','Sym. Δ (%)'),t('复核线','Threshold'),t('判断','Status')];
+ csv.push([baseNameRP,target,...head,t('可能机制','Hypothesis'),t('核验或限制','Checks or limits'),notesLabel]);
+ for(const d of list){
+  if(d===ref)continue;
+  const pair=lab.role?compareTandem(ref,d,c,selected()):compareData('eqe',ref,d,c,selected());
+  out.push(h(nameOf(d)+' − '+nameOf(ref)));
+  for(const line of uniq(pair.notes))out.push(p(line,'sub'));
+  if(!pair.rows.length){csv.push([nameOf(ref),nameOf(d),...Array(head.length+2).fill(''),pair.notes.join(' / ')]);continue}
+  out.push(table(head,pair.rows.map(r=>{
+   const row=[r.label+' ('+r.u+')',r.x,r.y,r.delta,r.sym,r.gate,r.state];
+   csv.push([nameOf(ref),nameOf(d),...row,r.hyp,r.test,pair.notes.join(' / ')]);
+   return row
+  })));
+  for(const g of partition(pair.rows.map(r=>({group:[r.hyp,r.test].filter(Boolean).join(' '),label:r.label})))){
+   if(g.name)out.push(`<p class="comment"><b>${esc(g.members.map(r=>r.label).join(' / '))}</b>　${esc(g.name)}</p>`)
+  }
+ }
+ return out.join('')
+}
+function sections(cx,ds,list,ref,settings,graphs){
+ const o=cx?.analysis||opt,meta=cx?.meta,full=lab.role==='both'&&!cx;
+ const parts=[],csv=[];
+ const section=(title,body)=>{if(body)parts.push(`<section><h2><span>${String(parts.length+1).padStart(2,'0')}</span>${esc(title)}</h2>${body}</section>`)};
+ const sourceKind=d=>demo||d.simulated?simFlag:measured;
+ const band=t('分波段电流贡献','Band contributions');
+ const eqe=t('光谱参数与积分电流密度','Spectral metrics and integrated current density');
+ const cmp=t('多谱对比与可能机制','Comparisons and possible mechanisms');
+ const checks=t('数据质量与复核提示','Data quality and review');
+ const samples=t('样品与数据来源','Samples and sources');
+ const cap=t('积分结果按有效覆盖区间计算，跳过缺测间隔。带边来自全谱局部导数，表观 Eg 仅作估计。','Integration uses valid coverage and skips gaps. Apparent Eg is estimated from the local derivative of the full spectrum.');
+ const method=`AM1.5G · ASTM G173-03　 |　 ${o.lo||280}–${o.hi||4000} nm　 |　 ${t('断点','Gap')} > ${o.gap} nm　 |　 ${t('导数窗口','Derivative window')} ${2*o.half+1} ${t('点','points')}`;
+ let intro=p(method,'scope');
+ if(cx){
+  const rs=meta.results;
+  intro+=p(t('所有曲线的共同积分区间','Coverage common to all curves')+' · '+meta.ranges.map(r=>r.map(val).join('–')).join(' / ')+' nm','scope');
+  if(cx.items.some(x=>x.item.curve.m.segs.some(s=>s[0][1]>5||s.at(-1)[1]>5)))intro+=p(t('共同区间边界仍有响应超过 5%，未计入区间外电流。','Response exceeds 5% at a common boundary. Current outside the overlap is excluded.'),'call');
+  section(eqe,table([sample,`J (${unit})`,'ΔJ','ΔJ (%)',peak,wave,'Eg (eV)','ΔEg (eV)'],rs.map(r=>[r.name,r.j,r.delta,r.relative,r.peak,r.peakX,r.eg,r.dEg]))+p(t('Δ 为子结减单结，百分比以正的单结 J 为分母。峰值与电流只取共同区间，带边取各自全谱。子结电流不代表整器件 Jsc。','Δ is subcell minus single junction. Relative change requires a positive single-junction J. Peak and current use shared coverage, while band edges use each full scan. Subcell current is not device Jsc.'),'limit'));
+  section(checks,table([sample,t('配对核验','Pair check'),t('对照条件','Comparability'),notesLabel],rs.map((r,i)=>[r.name,i?yes(r.verified):null,i?yes(r.conditionsConfirmed):null,[...r.flags,...r.warnings].join(' / ')]),true)+p(meta.role==='bot'?t('从顶结侧入光时，应考虑上层的光谱过滤，不能重复扣除透过损失。','For top-side illumination, account for upper-layer filtering without applying transmission losses twice.'):t('电极与背面光学边界可能不同，需结合反射与透射测量。','Electrodes and rear optical boundaries may differ. Check reflectance and transmittance.'),'limit'));
+  section(t('图表','Figures'),graphs);
+  if(settings.compare)section(cmp,rs.slice(1).map(r=>h(r.name)+p(t('绝对差最大处的 ΔEQE','ΔEQE at maximum absolute difference')+'　'+val(r.largest)+' pp · '+val(r.where)+' nm')+r.notes.map(n=>p(n)).join('')).join(''));
+  if(settings.details)section(band+' · '+unit,table([target,bandLabel,widthLabel,t('单结 J','Single J'),t('子结 J','Subcell J'),'ΔJ'],meta.bands.map(b=>[b.sample,b.lo+'–'+b.hi,b.nm,b.ref,b.j,b.delta])));
+  section(samples,table([sample,t('原始曲线','Original trace'),source,bias],rs.map(r=>[r.name,r.trace,r.source,r.bias]),true))
+ }else{
+  if(!sameCoverage(ds))intro+=p(t('所选光谱的覆盖区间不同。各谱积分值不能直接相减，请使用共同区间对比。','Coverage differs. Compare on shared intervals instead of subtracting individual integrals.'),'call');
+  if(!lab.role&&cellMode==='tandem')intro+=p(t('当前为原始光谱，未进行串联限流判断。请在 2T 多图对比中勾选器件并选择双结以生成匹配报告。','Raw spectra only. For series matching, select both subcells in the 2T comparison workspace.'),'call');
+  if(full)section(t('两端叠层电流匹配','Two-terminal tandem matching'),pairReport(lab.active(),settings.details));
+  section(eqe,table([sample,'J ('+unit+')',peak,wave,t('带边 (nm)','Edge (nm)'),'Eg (eV)',widthLabel],ds.map(d=>[d.name,d.m.j,d.m.peak,d.m.peakX,d.m.edge?.lambda,d.m.eg,d.m.coverage]))+p(cap,'limit'));
+  if(cellMode==='single'&&ds.some(d=>d.jv>0))section(t('与 J–V 短路电流密度核对','J–V short-circuit current density check'),table([sample,'EQE J ('+unit+')','J–V Jsc ('+unit+')',t('偏差 (%)','Offset (%)'),spanLabel],ds.filter(d=>d.jv>0).map(d=>[d.name,d.m.j,d.jv,mismatch(d),spanText(d)]))+p(t('偏差 = 100 × (积分 J − J–V Jsc) / J–V Jsc。部分波段的积分不能用于判断全谱一致性。','Offset = 100 × (integrated J − J–V Jsc) / J–V Jsc. Partial coverage cannot establish full-spectrum agreement.'),'sub'));
+  const warnings=ds.map(d=>[d.name,uniq([d.note,...d.m.warnings].filter(Boolean)).join(' / ')]).filter(a=>a[1]);
+  section(checks,warnings.length?table([sample,notesLabel],warnings,true):p(t('未触发内置数据提示。请核实标定、偏置与波长覆盖。','No built-in alerts. Verify calibration, bias and spectral coverage.')));
+  section(t('图表','Figures'),graphs);
+  if(settings.compare&&list.length>1)section(cmp,compareReport(list,ref,settings,csv));
+  if(settings.details){
+   const rows=groupsOf(ds).flatMap(({name,members})=>['j','peak','eg'].map(k=>{
+    const s=stats(members,k);
+    return [name,{j:'J ('+unit+')',peak,eg:'Eg (eV)'}[k],s.n,s.mean,s.sd,s.blocked?s.reason||t('区间不同，未合并','Different intervals. Not pooled.'):null]
+   }));
+   section(t('分组统计','Group statistics'),table([group,t('指标','Metric'),'n',t('均值','Mean'),t('样本标准差','Sample SD'),notesLabel],rows));
+   section(band,table([sample,bandLabel,widthLabel,'J ('+unit+')'],ds.flatMap(d=>d.m.bands.filter(b=>b.nm).map(b=>[d.name,b.l+'–'+b.r,b.nm,b.j]))))
+  }
+  section(samples,table([sample,group,t('数据类型','Data type'),spanLabel,source,...(lab.role?[bias]:[])],ds.map(d=>[d.name,d.group,sourceKind(d),spanText(d),d.source,...(lab.role?[d.item.p[d.role+'Bias']]:[])]),true))
+ }
+ return {html:intro+parts.join(''),csv}
+}
+erOpen=function(cx=null,back=null,info=erInfo){
+ const ds=cx?cx.items.map(x=>x.item.curve):selected();
+ if(!ds.length)return;
+ const list=cx?ds:lab.role?lab.active().map(x=>x[lab.role==='bot'?'bot':'top']):ds;
+ const pref=cx?{}:erPrefs.get(curves)?.[lab.role||'raw']||{};
+ const initial=cx?0:lab.role?list.findIndex(x=>x.item===lab.refItem()):list.indexOf(list.includes(pref.ref)?pref.ref:reference());
+ const sim=cx?cx.meta.simulated:demo||ds.some(d=>d.simulated);
+ const mixed=!cx&&!demo&&sim&&ds.some(d=>!d.simulated);
+ const scope=cx?t('单结与叠层子结对照','Single junction vs. subcell')+' · '+tags[cx.meta.role]:cellMode==='single'?t('单结电池','Single junction'):'2T · '+(tags[lab.role]||t('原始光谱','Raw spectra'));
+ const titleDefault='EQE · '+scope+' · '+t('分析报告','Analysis report');
+ const flag=mixed?t('含模拟和导入数据，跨类型机制推断已停用。','Simulated and imported data. Cross-type inference is disabled.'):sim?t('模拟数据，仅供演示。','Simulated data for demonstration only.'):t('导入数据','Imported data');
+ const count=ds.length+' '+t('条光谱',ds.length===1?'spectrum':'spectra')+(!cx&&lab.role?' · '+list.length+' '+t('组器件',list.length===1?'device':'devices'):'');
+ const field=(k,label,hint,area=false)=>`<label class="field">${label}${area?`<textarea id="rp${k}" rows="2" maxlength="${erFields[k]}" placeholder="${hint}">${esc(info[k])}</textarea>`:`<input id="rp${k}" maxlength="${erFields[k]}" placeholder="${hint}" value="${esc(info[k])}">`}</label>`;
+ const author=t('记录人','Author'),conditions=t('样品与实验条件','Samples and conditions'),notes=t('补充说明','Additional notes');
+ const canCompare=list.length>1&&(cx||cellMode!=='tandem'||lab.role);
+ const body=`<div id="rpLayout"><aside id="rpMeta"><div class="rpScope"><b>${scope}</b><br>${count}<br>${flag}</div>
+  <div class="rpTitle">${t('报告信息','Report details')}</div>
+  ${field('Title',t('标题','Title'),titleDefault)}${field('Author',author,t('姓名或课题组','Name or group'))}
+  ${field('Conditions',conditions,t('材料、入射面、参考电池、偏置光与电压','Materials, illumination, reference, bias light and voltage'),true)}
+  ${field('Notes',notes,t('实验观察和待验证的解释','Observations and follow-up checks'),true)}
+  <div class="rpTitle">${t('报告内容','Report contents')}</div>
+  <label class="field">${t('图表','Figures')}<select id="rpGraphs"><option value="main">${t('主要图表及当前视图','Main plots and current view')}</option><option value="all">${t('全部光谱图','All spectral plots')}</option><option value="current">${t('仅当前视图','Current view only')}</option><option value="none">${t('不附图','No figures')}</option></select></label>
+  <label class="rpCheck"><input type="checkbox" id="rpDetails" checked> ${cx?t('分波段贡献','Band contributions'):t('分波段明细与分组统计','Bands and group statistics')}</label>
+  ${canCompare?`<label class="rpCheck"><input type="checkbox" id="rpCompareOn" checked> ${t('多谱对比与可能机制','Comparisons and mechanisms')}</label>`:''}
+  ${!cx&&canCompare?`<label class="field">${t('报告基准','Report reference')}<select id="rpRef">${list.map((d,i)=>`<option value="${i}" ${i===initial?'selected':''}>${esc(nameOf(d))}</option>`).join('')}</select></label>
+  <div id="rpGates"><label class="field">${t('带边复核线 (eV)','Edge threshold (eV)')}<input id="rpLimit" type="number" required min="0" step="any" value="${pref.limit??.01}"></label><label class="field">${t('电流复核线 (%)','Current threshold (%)')}<input id="rpRel" type="number" required min="0" step="any" value="${pref.rel??3}"></label>
+  <label class="rpCheck"><input type="checkbox" id="rpOK" ${demo?'checked':''}> ${t('已核对标定、光斑、温度、偏置隔离与样品可比性','Calibration, spot, temperature, bias isolation and comparability verified')}</label></div>`:''}
+  <small>${cx?t('沿用对照面板的核验状态。报告信息仅在本次对照中保留。','Checks follow the comparison panel. Notes last for this comparison session.'):t('报告信息随项目保存。下次生成报告时请重新核对测量条件。','Report details are saved with the project. Recheck measurement conditions for each report.')}</small>
+ </aside><div id="rpFrameBox"><iframe sandbox="allow-same-origin allow-modals" id="reportFrame" title="${t('图文分析报告预览','Report preview')}"></iframe></div></div>`;
+ modal(t('分析报告预览','Analysis report preview'),body,`<span id="rpState" role="status"></span>${back?`<button id="rpBack">${t('返回对照','Back')}</button>`:''}<button id="rpZip">${t('报告与 CSV · ZIP','Report + CSV · ZIP')}</button><button id="reportPrint">${t('打印 / 存 PDF','Print / Save PDF')}</button><button class="primary" id="reportSave">${t('保存 HTML','Save HTML')}</button>`,1250);
+ dialog.classList.add('rpOpen');
+ const frame=$('reportFrame'),status=$('rpState'),print=$('reportPrint'),save=$('reportSave'),zipBtn=$('rpZip');
+ const date=new Date().toLocaleDateString(en?'en-GB':'zh-CN'),style=$('rpPaper').textContent;
+ const base=(sim?'DEMO_':'')+'EQE_'+(cx?'SJ_vs_'+cx.meta.role:cellMode==='single'?'single':'2T_'+(lab.role||'raw'))+'_report';
+ let html='',data,ref,settings,cacheKey='',graphs='',timer=0,busy=false,revision=0;
+ const live=()=>dialog.open&&frame===$('reportFrame');
+ if(back){
+  const restore=()=>{clearTimeout(timer);dialog.classList.remove('rpOpen');back()};
+  $('rpBack').onclick=restore;
+  dialog.querySelector('[data-close]').onclick=restore;
+  dialog.oncancel=e=>{if(live()){e.preventDefault();restore()}}
+ }
+ // Use one report reference for matching, differences and CSV, then restore the workspace.
+ function scoped(fn){
+  if(cx)return fn();
+  const saved={refId,dirty,device:lab.refItem()?.index};
+  try{
+   if(lab.role)lab.setRef(ref.item.index,true);else refId=curves.indexOf(ref);
+   return fn()
+  }finally{
+   if(lab.role)lab.setRef(saved.device,true);
+   refId=saved.refId;dirty=saved.dirty
+  }
+ }
+ function write(){
+  timer=0;if(!live()||!data)return;
+  const title=info.Title.trim()||titleDefault;
+  const custom=[['Conditions',conditions],['Notes',notes]].map(([k,n])=>info[k].trim()?`<p class="note"><b>${n}</b>　${esc(info[k])}</p>`:'').join('');
+  const num=++revision;
+  html=`<!doctype html><html lang="${en?'en':'zh-CN'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${style}</style></head><body><header><div><small>${date}${info.Author.trim()?' · '+esc(info.Author):''}</small>EQE STUDIO　/　v1.10.0</div><h1>${esc(title)}</h1><p>Tsinghua University, Solar Energy Conversion and Storage Lab</p></header>
+  ${p(flag,sim?'call':'sub')}<div class="metrics"><div>${t('分析模式','Workspace')}<strong>${scope}</strong></div><div>${t('报告范围','Scope')}<strong>${count}</strong></div><div>${baseNameRP}<strong>${cell(nameOf(ref))}</strong></div></div>${custom}${data.html}
+  <div class="end" data-rev="${num}">EQE Studio · ${date} · ${flag}　${t('— 表示缺少有效值或不适用。','A dash indicates an unavailable or inapplicable value.')}</div></body></html>`;
+  print.disabled=true;
+  frame.onload=()=>{if(live()&&html&&frame.contentDocument?.querySelector('.end')?.dataset.rev===String(revision))print.disabled=false};
+  frame.srcdoc=html;save.disabled=false;zipBtn.disabled=busy;
+  status.textContent=t('HTML 可离线查看。ZIP 含报告及所选数据的 CSV。','Offline HTML. ZIP includes the report and CSV data for this selection.')
+ }
+ function build(){
+  clearTimeout(timer);timer=0;if(!live())return;
+  print.disabled=save.disabled=zipBtn.disabled=true;
+  try{
+   const compare=!!$('rpCompareOn')?.checked;
+   if($('rpGates'))$('rpGates').hidden=!compare;
+   if(compare&&$('rpGates')&&['rpLimit','rpRel'].some(k=>!$(k).checkValidity()||!finite($(k).valueAsNumber)))throw Error(t('请输入非负的复核线。','Enter non-negative thresholds.'));
+   const i=+$('rpRef')?.value||0;
+   ref=list[i];
+   const mode=$('rpGraphs').value;
+   settings={details:$('rpDetails').checked,compare,limit:$('rpLimit')?.valueAsNumber,rel:$('rpRel')?.valueAsNumber,ok:!!$('rpOK')?.checked};
+   data=scoped(()=>{
+    const key=mode+':'+i;
+    if(key!==cacheKey){graphs=figures(cx,ds,mode,list.length);cacheKey=key}
+    return sections(cx,ds,list,ref,settings,graphs)
+   });
+   write()
+  }catch(e){status.textContent=e.message;frame.srcdoc='';html='';data=null}
+ }
+ for(const k in erFields)$('rp'+k).oninput=e=>{
+  info[k]=e.target.value;if(!cx)dirty=true;
+  print.disabled=true;clearTimeout(timer);timer=setTimeout(write,220)
+ };
+ for(const el of $('rpMeta').querySelectorAll('select,input[type=checkbox],input[type=number]'))el[el.type==='number'?'oninput':'onchange']=build;
+ function flush(){if(timer){clearTimeout(timer);write()}}
+ const file=()=>new Blob([html],{type:'text/html;charset=utf-8'});
+ save.onclick=()=>{flush();if(html)download(file(),base+'.html')};
+ print.onclick=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch{status.textContent=t('请保存 HTML 后打印。','Save the HTML and print it from the browser.')}};
+ zipBtn.onclick=async()=>{
+  flush();if(!html||busy)return;
+  try{
+   busy=zipBtn.disabled=true;status.textContent=t('正在生成压缩包…','Creating archive…');
+   const zip=new JSZip();
+   zip.file(base+'.html',file());
+   if(cx)zip.file('data/EQE_cross.csv',crossCSV(cx));
+   else scoped(()=>{
+    for(const k of Object.keys(csvTypes))zip.file('data/EQE_'+k+'.csv',makeCSV(k));
+    if(lab.role==='both'){
+     zip.file('data/EQE_pairs.csv',lab.csv());
+     zip.file('data/2T_conditions.csv',csvBlob([['Device','Top bias','Bottom bias','Verified','Tolerance (mA/cm²)','Top bound','Bottom bound','Effective threshold','Review'],...lab.active().map(({name,p,metrics:m,flags})=>[name,p.topBias,p.botBias,!!(p.verify&&!p.recheck),p.tol,p.ut,p.ub,m.gate,[...flags,...m.warnings].join(' / ')])]))
+    }
+    if(data.csv.length>1)zip.file('data/comparison.csv',csvBlob(data.csv))
+   });
+   const o=cx?.analysis||opt;
+   zip.file('data/settings.csv',csvBlob([['Workspace','Reference','AM1.5G','Min (nm)','Max (nm)','Gap (nm)','Window','Edge (eV)','Current (%)','Verified','Data'],[scope,nameOf(ref),'ASTM G173-03',o.lo||280,o.hi||4000,o.gap,2*o.half+1,settings.compare?settings.limit:null,settings.compare?settings.rel:null,cx?cx.meta.verified:settings.compare?settings.ok:null,flag]]));
+   const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+   if(live()){download(blob,base+'.zip');status.textContent=t('压缩包已生成。','Archive ready.')}
+  }catch(e){if(live())status.textContent=e.message}
+  finally{busy=false;if(live())zipBtn.disabled=!html}
+ };
+ build()
+};
+$('reportBtn').onclick=()=>erOpen();
+
+})();
 comparePanel('EQE');
 })();
 </script>
