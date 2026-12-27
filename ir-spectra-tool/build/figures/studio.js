@@ -390,5 +390,9 @@ const figures = (() => {
   $("makeSingle").onclick=()=>open(false);
   $("makeCompare").onclick=()=>open(true);
   $("makeFigure").onclick=()=>open(series.length>1);
-  return {open};
+  // Use identical processing, units and gap detection in the printed report.
+  function reportSignal(item,result,raman=false) {
+    return signal({item,result,id:raman?"raman":"ir",modeCache:new Map()},"processed");
+  }
+  return {open,measure,reportSignal};
 })();

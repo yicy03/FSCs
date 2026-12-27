@@ -40,7 +40,9 @@ const IRFigure = (() => {
     return gaps;
   }
 
-  function render(data,c,L,measure) {
+  function render(data,c,L,measure,figureIndex) {
+    // Several inline SVGs can share a document. Scope path and clip references.
+    const prefix=Number.isSafeInteger(figureIndex) ? "fig"+figureIndex+"-" : "";
     const {width,height,font,weight,lo,hi,stacked} = c;
     const W = width*pt, H = height*pt, ink = "#15191e", small = font*.93;
     if (![W,H,font,weight,lo,hi].every(Number.isFinite) || !(hi>lo))
@@ -136,7 +138,7 @@ const IRFigure = (() => {
       text(x+font*2.35,y,t.name,small,"start");
     }
     put('<defs>');
-    for (let i=0;i<nRows;i++) put('<clipPath id="ir-row-'+i+'"><rect x="'+num(left)+'" y="'+num(chartTop(i))+
+    for (let i=0;i<nRows;i++) put('<clipPath id="'+prefix+'ir-row-'+i+'"><rect x="'+num(left)+'" y="'+num(chartTop(i))+
       '" width="'+num(pw)+'" height="'+num(area(i))+'"/></clipPath>');
     put('</defs>');
     for (let i=0;i<nRows;i++) {
@@ -169,7 +171,7 @@ const IRFigure = (() => {
         path.push((move?"M":"L")+num(X(t.x[j]))+" "+num(Y(t.y[j],i)));
         pen=true;
       }
-      put('<g clip-path="url(#ir-row-'+(stacked?i:0)+')"><path id="spectrum-'+i+'" fill="none" stroke="'+t.color+
+      put('<g clip-path="url(#'+prefix+'ir-row-'+(stacked?i:0)+')"><path id="'+prefix+'spectrum-'+i+'" fill="none" stroke="'+t.color+
         '" stroke-width="'+num(weight)+'" stroke-linejoin="round" stroke-linecap="round"'+
         (dashes[t.dash]?' stroke-dasharray="'+dashes[t.dash]+'"':'')+' d="'+path.join("")+'"/></g>');
     }

@@ -1,0 +1,46 @@
+/* This style travels with the standalone HTML. */
+*{box-sizing:border-box}
+html{background:#ececf2}
+body{margin:18px auto;max-width:210mm;padding:14mm 16mm;background:white;color:#1c2434;
+  font:10pt/1.55 Arial,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{border-top:4px solid #66216e;padding-top:10px}
+.brand,footer{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{color:#66216e;font-weight:700;font-size:9pt;letter-spacing:1px}
+time,small,.muted,figcaption,footer{font-size:8.6pt;color:#525e72;font-weight:400;letter-spacing:0}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:21pt;line-height:1.22;margin:12px 0 6px}
+h2{font-size:15pt;line-height:1.35;border-bottom:1.4px solid #b9afc5;padding:6px 0;margin-top:18px}
+h2 b{color:#66216e;margin-right:9px}
+h3{font-size:10.5pt;color:#4c285d;margin-top:15px}
+p,figure{margin-top:6px}
+strong,.blue{color:#12567c}
+.red,.warn{color:#993615}
+aside{background:#f5f5fa;border-left:3px solid #6e568b;padding:7px 11px;margin:9px 0;white-space:pre-wrap}
+aside.warn{border-color:#b9571e;background:#fff7ee}
+.notes{border-color:#15736e}
+table{margin:7px 0 12px;border-collapse:collapse;width:100%;
+  font-size:9pt;line-height:1.45;font-variant-numeric:tabular-nums}
+td,th{padding:5px 6px;vertical-align:top;text-align:left;border-bottom:1px solid #dfe3eb}
+th{color:#35354b;background:#eff0f6;border-top:1px solid #a5acba}
+td:first-child{font-weight:600}
+td div+div{margin-top:3px}
+.tag{color:#116760;font-weight:bold}
+svg{display:block;max-width:100%;width:100%;height:auto}
+figcaption{margin:4px 0 8px;text-align:center}
+footer{border-top:1px solid #b9afc5;margin-top:22px;padding-top:8px}
+@media screen and (max-width:795px){
+  body{margin:0;padding:4vw}
+  .scroll{overflow-x:auto}
+  table{min-width:520px}
+  h1{font-size:18pt}
+}
+@page{size:A4 portrait;margin:15mm 16mm}
+@media print{
+  html,body{margin:0;max-width:none;padding:0;background:white}
+  section+article,article+article{break-before:page}
+  header,h2,h3,thead,.intro{break-after:avoid}
+  tr,figure,.finding,aside,footer{break-inside:avoid}
+  thead{display:table-header-group}
+  p{orphans:2;widows:2}
+  th,aside{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

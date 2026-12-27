@@ -1,8 +1,8 @@
   .language-bar { display:flex; justify-content:flex-end; margin:0 0 4px; gap:5px; }
   .language-bar button { font-size:12px; padding:5px 12px; }
-  .make-figure { float:right; margin:-5px 0 10px 10px; }
+  .make-figure { display:flex; gap:7px; flex-wrap:wrap; float:right; margin:-5px 0 10px 10px; }
   .make-figure + h2 { min-height:28px; display:flex; align-items:center; }
-  .make-figure:disabled { opacity:.48; cursor:default; }
+  .make-figure button:disabled { opacity:.48; cursor:default; }
   #studio { width:min(1220px,97vw); max-width:97vw; padding:0; border:0; border-radius:14px;
     background:#f6f6fa; color:var(--text); box-shadow:0 18px 95px #1a092736;
     font-size:13px; overflow:hidden; max-height:94dvh; }

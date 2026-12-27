@@ -21,7 +21,8 @@ def read(path):
 
 
 # Keep the source assets independent of the staging directory used for KB builds.
-FIGURES = os.path.join(HERE, "build", "figures")
+ASSETS = os.path.join(HERE, "build")
+FIGURES = os.path.join(ASSETS, "figures")
 
 
 def figure_assets():
@@ -35,6 +36,11 @@ def figure_assets():
             fonts.append(base64.b64encode(fh.read()).decode("ascii"))
     return {
         "/*__IRANA_FIGURE_CSS__*/": asset("figure.css"),
+        "/*__IRANA_REPORT_CSS__*/": read(os.path.join(ASSETS, "report.css")),
+        "/*__IRANA_REPORT__*/": "\n".join((
+            "const reportStyle = " + json.dumps(read(os.path.join(ASSETS, "report-print.css"))) + ";",
+            read(os.path.join(ASSETS, "report.js")),
+            read(os.path.join(ASSETS, "report-dialog.js")))),
         "/*__IRANA_LANGUAGE__*/": asset("language.js"),
         "/*__IRANA_FIGURE__*/": "\n".join((
             "/*\n" + asset("OFL.txt") + "*/",

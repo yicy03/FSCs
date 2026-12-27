@@ -1,0 +1,30 @@
+#reportDialog{width:min(1250px,97vw);max-width:97vw;height:min(94vh,1040px);max-height:94vh;
+  padding:0;overflow:hidden;border:0;border-radius:14px;color:var(--text);background:#fff;
+  box-shadow:0 20px 90px #22152e40}
+#reportDialog[open]{display:flex;flex-direction:column}
+#reportDialog::backdrop{background:#20132d88}
+#reportDialog header{padding:14px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#reportDialog header b{font-size:18px;color:var(--thu);margin-right:auto}
+#reportDialog button{font-size:13px;letter-spacing:0;padding:8px 13px}
+#reportDialog button:disabled{opacity:.45;cursor:default}
+#reportDialog .report-body{display:grid;grid-template-columns:minmax(260px,28%) 1fr;min-height:0;flex:1}
+#reportDialog form{overflow:auto;padding:14px 17px;font-size:13px;border-right:1px solid var(--line)}
+#reportDialog label{display:block;font-weight:600;margin-bottom:12px}
+#reportDialog fieldset{border:0;padding:12px 0 3px;margin:0;border-top:1px solid var(--line)}
+#reportDialog fieldset label{display:flex;align-items:center;gap:7px;font-weight:400;margin-bottom:8px}
+#reportDialog input[type=text],#reportDialog select,#reportDialog textarea{display:block;margin-top:4px;
+  padding:7px;width:100%;font:inherit;font-weight:400;color:inherit;border:1px solid #cac6d4;border-radius:6px}
+#reportDialog input[type=checkbox]{accent-color:var(--thu);margin:0}
+#reportDialog textarea{resize:vertical;min-height:64px}
+#reportDialog p{font-size:12px;color:#585365;line-height:1.5;margin:5px 0 12px;overflow-wrap:anywhere}
+#reportDialog .warn{color:#9b3c12}
+#reportDialog iframe{border:0;width:100%;height:100%;background:#ececf2}
+@media(max-width:760px){
+  .make-figure{float:none;margin:0 0 12px}
+  .make-figure button{font-size:12px;padding:7px 10px}
+  #reportDialog header{padding:9px;gap:5px}
+  #reportDialog header b{width:100%;font-size:16px}
+  #reportDialog button{font-size:12px;padding:7px}
+  #reportDialog .report-body{grid-template-columns:100%;grid-template-rows:minmax(0,37%) 1fr}
+  #reportDialog form{border-right:0;border-bottom:1px solid var(--line)}
+}

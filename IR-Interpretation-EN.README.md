@@ -24,6 +24,31 @@ widths, input units and processing settings. Use **Minimum IR peak prominence**
 to filter weak peaks by a percentage of the processed signal span. The CLI
 accepts the same value through `--prominence-percent`.
 
+## Analysis reports
+
+After loading data, choose **Analysis report** to preview your results. **Sample
+report** starts with the inspected IR and any paired Raman spectrum. **Comparison
+report** starts with just the selected reference and target. Switch scope in the
+preview. The whole batch includes hidden IR traces. Only the selected pair is
+matched. Turn off **Include selected pair comparison** to report separate results
+for unrelated samples.
+
+Add a title, analyst, preparation details and measurement conditions. Review
+the processing settings, graphs, structural findings, expected groups, peak
+assignments, confidence labels and sources. The plots use the full range and
+are independent of the publication figure editor. By default the table lists
+all detected peaks and primary candidates. You can include alternatives and a
+regional overview. The shorter table keeps the ten highest relative peaks and
+all saved annotations. Choose **Save annotation** on the main page first.
+Notes whose peak is no longer detected appear separately at the original position.
+
+**Download HTML report** saves a self-contained, script-free document. For a
+PDF use **Print / Save PDF** and select the browser's PDF destination, A4 portrait,
+with headers and footers off. Closing the dialog clears its form. Check filenames
+and notes before sharing. Keep the original files and use the separate peak
+and shift CSV exports for numerical work. Check mode identity and experimental
+conditions before interpreting any proposed shift mechanism.
+
 ## Publication figures
 
 Import your data and select **Publication figure**. The **Plot comparison**
@@ -155,3 +180,7 @@ adapted from the JV tool in this repository. The bundled font license is
 in `build/figures/OFL.txt`. Run `python3 -m pytest -q tests/test_publication_plot.py`
 with Node.js installed to check the physical sizes, editable paths, gaps,
 layer scaling, preflight warnings and language builds.
+
+Report generation lives in `build/report.js` and `build/report-dialog.js`.
+Run `python3 -m pytest -q tests/test_analysis_report.py` with Node.js to check
+both editions, annotations, escaped text, Raman data and pair comparisons.

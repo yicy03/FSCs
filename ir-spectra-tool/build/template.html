@@ -173,6 +173,7 @@
   #shiftTable .red { color:#b03627; font-weight:bold; }
   #compareTools summary { cursor:pointer; color:var(--thu); }
 /*__IRANA_FIGURE_CSS__*/
+/*__IRANA_REPORT_CSS__*/
 </style>
 </head>
 <body>
@@ -188,7 +189,10 @@
   </div>
 
   <div class="card">
-    <button class="make-figure" id="makeFigure" disabled>Publication figure</button>
+    <div class="make-figure">
+      <button id="makeFigure" disabled>Publication figure</button>
+      <button class="ghost" id="reportBtn" disabled>Analysis report</button>
+    </div>
     <h2>Spectrum input</h2>
     <div class="drop" id="drop">
       <b>Drop an IR spectrum here</b><br>
@@ -242,7 +246,10 @@
   </div>
 
   <div class="card" id="compareTools" hidden>
-    <button class="make-figure" id="makeCompare">Plot comparison</button>
+    <div class="make-figure">
+      <button id="makeCompare">Plot comparison</button>
+      <button class="ghost" id="reportCompare">Comparison report</button>
+    </div>
     <h2>IR comparison</h2>
     <div class="row pair">
       <label>Reference <select id="refSample"></select></label>
@@ -290,7 +297,10 @@
   </div>
 
   <div class="card hidden" id="chartCard">
-    <button class="make-figure" id="makeSingle">Plot this spectrum</button>
+    <div class="make-figure">
+      <button id="makeSingle">Plot this spectrum</button>
+      <button class="ghost" id="reportSingle">Sample report</button>
+    </div>
     <div id="inspectWrap" hidden><label>Inspect IR spectrum <select id="sampleSelect"></select></label></div>
     <h2 id="chartTitle">Absorbance spectrum</h2>
     <div class="chart-box"><canvas id="chart"></canvas></div>
@@ -344,6 +354,7 @@
   </div>
 </div>
 
+<dialog id="reportDialog" aria-labelledby="reportHeading"></dialog>
 <dialog id="studio" aria-labelledby="studioTitle"></dialog>
 <div id="printFigure"></div>
 <script>
@@ -524,6 +535,7 @@
     return item.trace;
   }
   function clearComparison() {
+    reports.reset();
     pairResult = viewport = pan = null;
     $("compareTools").hidden = $("inspectWrap").hidden = true;
     $("legend").replaceChildren();
@@ -868,6 +880,9 @@
         analyzeSpectrum(ir.x, ir.y, "ir", tol, ramRes && ramRes.peaks, opts);
       if (ramRes) state.result.raman = ramRes;
     } catch (e) {
+      state.result = null;
+      $("reportBtn").disabled = $("makeFigure").disabled = true;
+      reports.reset();
       $("err").textContent = "analysis failed: " + e.message;
       return;
     }
@@ -938,7 +953,7 @@
   /* ---------------- rendering ---------------- */
   function render() {
     var res = state.result;
-    $("makeFigure").disabled=false;
+    $("reportBtn").disabled=$("makeFigure").disabled=false;
     $("chartCard").classList.remove("hidden");
     $("findCard").classList.remove("hidden");
     $("assignCard").classList.remove("hidden");
@@ -1077,7 +1092,7 @@
 
   $("reset").onclick = function () {
     ++loadVersion; series = []; reviews = new Map(); clearComparison();
-    $("makeFigure").disabled=true;
+    $("reportBtn").disabled=$("makeFigure").disabled=true;
     state.ir = state.raman = state.result = null;
     state.rawIr = state.rawRam = null;
     $("files").textContent = ""; $("err").textContent = "";
@@ -1179,6 +1194,7 @@
   changeLanguage(chinese);
 
 /*__IRANA_FIGURE__*/
+/*__IRANA_REPORT__*/
 
   window.addEventListener("resize", function () {
     if (state.result) renderPlot();
