@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="清华大学太阳能转换与存储实验室 · FSCs 数据解析工具导航。快速访问 J–V、EQE、J–V + EQE、XRD、GIWAXS、PL–EL、XPS、IR / Raman、NMR 解析工具。">
+<meta name="description" content="清华大学太阳能转换与存储实验室 · FSCs 数据解析工具导航。快速访问 50 种薄膜光伏表征方法及 J–V、EQE、J–V + EQE、XRD、GIWAXS、PL–EL、XPS、IR / Raman、NMR 解析工具。">
 <title>数据解析工具导航 · FSCs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%236337bf' rx='10'/%3E%3Cpath d='M5 27h7l5-18 5 23 5-13 3 8h5' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -157,6 +157,21 @@ footer .i{width:14px;height:14px}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 .grid .links{gap:8px;position:static}
 .grid .chart{max-width:calc(100% - 253px)}
+.grid [data-id=studio]{grid-column:1/-1;min-height:0;padding:20px 24px;background:linear-gradient(108deg,#fff 38%,#f3f0ff);border-color:#d8cdf8}
+[data-id=studio] h2{font-size:22px;color:#4f2d93}
+.grid [data-id=studio] .links{padding-top:9px}
+.grid [data-id=studio] p{max-width:60%}
+.direct{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;right:68px;top:50%;transform:translateY(-50%);width:30%}
+.direct a{font:600 14px/1.2 system-ui;color:#5737a7;text-align:center;padding:9px 3px;background:#ffffffd9;border:1px solid #dfd7fb;border-radius:9px}
+.direct a:hover,.direct a:focus-visible{background:#5c32ba;color:white}
+.list .direct{display:none}
+@media(max-width:880px){
+.grid [data-id=studio]{padding:17px}
+.grid [data-id=studio] p{max-width:98%}
+.grid [data-id=studio] .links{flex-wrap:wrap;max-width:100%;gap:6px}
+.direct{position:relative;transform:none;width:100%;top:auto;right:auto;grid-template-columns:repeat(6,1fr);margin-top:10px}
+}
+@media(max-width:520px){.direct{grid-template-columns:repeat(3,1fr)}.direct a{padding:7px 2px;font-size:13px}.card[data-id=studio] .links{max-width:100%;flex-wrap:wrap;gap:6px}.card[data-id=studio] .links a{font-size:12px}.card[data-id=studio] .alt{padding-left:8px}}
 .guide-link{font-weight:650;color:var(--accent)}
 @media(max-width:380px){.grid .chart{max-width:calc(100% - 239px)}}
 </style>
@@ -209,7 +224,9 @@ const icon=id=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentCo
 document.querySelectorAll('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon));
 const base='https://yicy03.github.io/FSCs/';
 // Each entry defines one analysis tool. English links are generated only for published editions.
+const pvMethods=[["VocT","变温开路电压","Temperature-dependent open-circuit voltage","复合激活能","Recombination activation energy"],["DSR","微分光谱响应","Differential spectral responsivity","微分量子效率","Differential quantum efficiency"],["CV","电容–电压","Capacitance–voltage","Mott–Schottky 与剖面","Mott–Schottky and depth profile"],["AS","导纳谱","Admittance spectroscopy","C–f 台阶与特征频率","C–f step and characteristic frequency"],["DLTS","深能级瞬态谱","Deep-level transient spectroscopy","双时间窗信号","Double-boxcar signal"],["DLCP","驱动级电容剖析","Drive-level capacitance profiling","驱动级浓度","Drive-level density"],["PCap","光电容谱","Photocapacitance spectroscopy","光致电容变化","Light-induced capacitance change"],["Arrhenius","热发射速率","Thermal emission rate","发射激活能","Emission activation energy"],["SE","光谱椭偏","Spectroscopic ellipsometry","伪介电函数与光学常数","Pseudodielectric function and optical constants"],["RTSE","实时椭偏生长","Real-time ellipsometry","生长速率","Growth rate"],["SSPG","稳态光载流子光栅","Steady-state photocarrier grating","双极扩散长度","Ambipolar diffusion length"],["TOF","飞行时间输运","Time-of-flight transport","渡越时间与漂移迁移率","Transit time and drift mobility"],["ESR","电子自旋共振","Electron spin resonance","共振场、g 与峰峰宽","Resonance field, g and linewidth"],["EDMR","电检测磁共振","Electrically detected magnetic resonance","共振场、g 与峰峰宽","Resonance field, g and linewidth"],["PulseESR","脉冲回波磁共振","Pulsed spin echo","场扫回波吸收峰","Field-swept echo peak"],["EBIC","电子束诱导电流","Electron-beam-induced current","收集长度","Collection length"],["CL","阴极发光","Cathodoluminescence","发光带峰位与展宽","Emission peak and width"],["EDX","能量色散 X 射线","Energy-dispersive X-ray spectroscopy","净峰积分与计数率","Net peak integral and count rate"],["WDX","波长色散 X 射线","Wavelength-dispersive X-ray spectroscopy","净峰积分与计数率","Net peak integral and count rate"],["EELS","电子能量损失谱","Electron energy-loss spectroscopy","芯损边与幂律背景","Core-loss edge and power-law background"],["SAED","选区电子衍射","Selected-area electron diffraction","环半径与晶面间距","Ring radius and d-spacing"],["Neutron","中子粉末衍射","Neutron powder diffraction","晶面间距与积分强度","d-spacing and integrated intensity"],["UPS","紫外光电子能谱","Ultraviolet photoelectron spectroscopy","功函数与能级排列","Work function and energy levels"],["IPES","逆光电子能谱","Inverse photoelectron spectroscopy","非占据态起始","Unoccupied-state onset"],["XAS","软 X 射线吸收","Soft X-ray absorption","吸收边与归一化","Absorption edge and normalization"],["XES","软 X 射线发射","Soft X-ray emission","发射带重心与半高宽","Emission centroid and FWHM"],["AES","俄歇电子能谱","Auger electron spectroscopy","微分峰峰值","Derivative amplitude"],["SIMS","二次离子质谱","Secondary ion mass spectrometry","界面中心与 10–90% 宽度","Interface center and 10–90% width"],["GD-OES","辉光放电发射","Glow discharge optical emission","界面中心与 10–90% 宽度","Interface center and 10–90% width"],["GD-MS","辉光放电质谱","Glow discharge mass spectrometry","界面中心与 10–90% 宽度","Interface center and 10–90% width"],["AES-Depth","俄歇深度剖析","Auger depth profiling","界面中心与 10–90% 宽度","Interface center and 10–90% width"],["XPS-Depth","XPS 深度剖析","XPS depth profiling","界面中心与 10–90% 宽度","Interface center and 10–90% width"],["EDX-Line","截面能谱线扫","Cross-sectional EDX line scan","界面中心与 10–90% 宽度","Interface center and 10–90% width"],["TDS","氢逸出与热脱附","Hydrogen effusion and thermal desorption","峰温与累计逸出","Peak temperature and cumulative release"],["EBSD","背散射电子衍射","Electron backscatter diffraction","晶界角分布","Boundary misorientation distribution"],["Holography","电子全息相位","Electron holography","投影电势剖面","Projected potential profile"],["STS","隧穿谱","Scanning tunneling spectroscopy","局域微分电导","Local differential conductance"],["EL-Map","电致发光成像","Electroluminescence imaging","暗区与均匀性","Dark regions and uniformity"],["SNOM","扫描近场光学","Scanning near-field optical microscopy","近场空间频谱","Near-field spatial spectrum"],["AFM","原子力显微","Atomic force microscopy","平面校正与粗糙度","Plane leveling and roughness"],["CAFM","导电原子力显微","Conductive AFM","导电热点面积","Conducting hotspot area"],["SCM","扫描电容显微","Scanning capacitance microscopy","微分电容分区","Differential capacitance contrast"],["KPFM","开尔文探针力显微","Kelvin probe force microscopy","接触电势与功函数","Contact potential and work function"],["STM","扫描隧道显微","Scanning tunneling microscopy","恒流表观高度","Constant-current apparent height"],["SEM","扫描电子显微","Scanning electron microscopy","暗区分割与纹理尺度","Dark segmentation and texture scale"],["TEM","透射电子显微","Transmission electron microscopy","晶格条纹空间频率","Lattice fringe spatial frequency"],["QTOF","电荷收集飞行时间","Charge-collection time of flight","半收集时间","Half-collection time"],["CBED","会聚束电子衍射","Convergent-beam electron diffraction","衍射盘与会聚半角","Disc and convergence semi-angle"],["STEM","环形暗场扫描透射","Annular dark-field STEM","高角环形暗场衬度","High-angle annular dark-field contrast"],["EFTEM","能量过滤透射","Energy-filtered TEM","相对厚度剖面","Relative thickness profile"]];
 const tools=[
+ ['studio','薄膜光伏综合解析平台','PV-Tools',1,'all','50 种表征方法 · 测试导读、样品对比、联合分析与投稿绘图','50 methods · Animated guides, sample comparisons, joint analysis and publication figures','薄膜光伏综合解析平台 Thin Film PV Characterization Studio 综合分析 表征 能级图 界面 迁移率 电容 光电子 离子迁移 work function ion migration energy levels microscopy 50 '+pvMethods.flat().join(' ')],
  ['jv','J–V','JV-Interpretation',1,'pv','电流密度–电压特性','Current density vs. voltage','JV IV J-V I-V Pmax Isc P-V Jsc Voc FF PCE MPP 迟滞 滞后 正扫 反扫 填充因子 效率 最大功率点 开路电压 短路电流 单结 叠层电池 2T tandem solar cell efficiency hysteresis photovoltaic power'],
  ['eqe','EQE','EQE-Interpretation',1,'pv','外量子效率与积分电流','Quantum efficiency & current','EQE IPCE Eg external quantum efficiency 谱响应 光谱响应 量子效率 带边 带隙 积分电流密度 Jsc AM1.5G 单结 叠层电池 子结 顶结 底结 电流匹配 差谱 2T tandem bandgap responsivity current matching'],
  ['joint','J–V + EQE','JV-EQE-Studio',1,'pv','电流匹配与联合分析','Joint analysis & current matching','JV EQE JV-EQE Jsc FF Voc PCE J-V 电流核对 短路电流 电压 外量子效率 电流密度 积分电流 效率变化 分波段 贡献 叠层电池 单结 2T 综合分析 tandem integrated loss current density comparison'],
@@ -297,12 +314,18 @@ function chart(id){
  }
  return `<svg class="chart" fill="none" viewBox="0 0 170 82" aria-hidden="true">${body}</svg>`
 }
-const thumbs=Object.fromEntries(tools.map(d=>[d.id,chart(d.id)]));
+const thumbs=Object.fromEntries(tools.map(d=>[d.id,d.id==='studio'?'':chart(d.id)]));
+function matchedMethod(){
+ const q=norm($('q').value);
+ if(!q)return '';
+ return pvMethods.find(row=>row.slice(0,3).some(s=>norm(s)===q))?.[0]||'';
+}
 function startLink(d,eng,main){
  const lang=eng?'en':'zh-CN';
- const file=d.file+(eng?'-EN':'')+'.html';
- const label=main?tr('打开工具',eng?'Open tool':'Open in Chinese'):eng?'English':'中文版';
- const title=d.title+' · '+(eng?tr('英文版','English'):tr('中文版','Chinese'));
+ const method=d.id==='studio'?matchedMethod():'';
+ const file=d.file+(eng?'-EN':'')+'.html'+(method?'#'+method:'');
+ const label=main?(method?tr('进入 ','Open ')+method:tr('打开工具',eng?'Open tool':'Open in Chinese')):eng?'English':'中文版';
+ const title=(d.id==='studio'&&eng?'Thin-Film PV Studio':d.title)+(method?' · '+method:'')+' · '+(eng?tr('英文版','English'):tr('中文版','Chinese'));
  return `<a href="${base+file}" class="${main?'open':'alt'}" rel="noopener noreferrer" target="_blank" hreflang="${lang}" aria-label="${title}" title="${title}">${label}${main?icon('out'):''}</a>`
 }
 function label(el,txt){el.title=txt;el.setAttribute('aria-label',txt)}
@@ -321,6 +344,7 @@ function results(){
  const rank=d=>{
   if(!raw)return 1;
   if(!key)return 0;
+  if(d.id==='studio'&&matchedMethod())return 9;
   const primary=norm(d.title),name=norm(d.zh+' '+d.en),alias=norm(d.words);
   if(primary===key)return 10;
   const short=w=>/^[a-z0-9]{1,2}$/.test(w);
@@ -330,7 +354,7 @@ function results(){
   if(hit(key))return 4;
   return terms.length&&terms.every(hit)?2:0
  };
- return tools.filter(d=>category==='all'||category===d.cat||category==='saved'&&saved.has(d.id)).map(d=>[d,rank(d)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+ return tools.filter(d=>category==='all'||category===d.cat||d.id==='studio'&&category!=='saved'||category==='saved'&&saved.has(d.id)).map(d=>[d,rank(d)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])
 }
 function render(){
  const cards=$('cards'),ds=results();
@@ -341,8 +365,12 @@ function render(){
  cards.className=layout;
  cards.innerHTML=ds.map(d=>{
   const eng=english&&d.bilingual;
-  return `<article class="card" data-id="${d.id}"><h2>${d.title}</h2><p>${english?d.en:d.zh}</p>
-  <div class="links">${startLink(d,eng,true)}${d.bilingual?startLink(d,!eng,false):''}<a class="alt guide-link" target="_blank" rel="noopener noreferrer" href="${base+d.file+(eng?'-EN':'')+'.html#guide'}" aria-label="${d.title} · ${tr('测试导读','Measurement guide')}">${tr('测试导读','Guide')}</a></div>
+  const studio=d.id==='studio',title=studio&&eng?'Thin-Film PV Studio':d.title;
+  const guide=studio?tr('方法对比','Compare methods'):tr('测试导读','Guide');
+  const direct=studio?[matchedMethod(), 'UPS','KPFM','DLTS','AFM','SEM','SIMS'].filter((k,i,a)=>k&&a.indexOf(k)===i).slice(0,6):[];
+  return `<article class="card" data-id="${d.id}"><h2>${title}</h2><p>${english?d.en:d.zh}</p>
+  <div class="links">${startLink(d,eng,true)}${d.bilingual?startLink(d,!eng,false):''}<a class="alt guide-link" target="_blank" rel="noopener noreferrer" href="${base+d.file+(eng?'-EN':'')+'.html#guide'}" aria-label="${title} · ${guide}">${guide}</a></div>
+  ${studio?`<div class="direct">${direct.map(k=>`<a target="_blank" rel="noopener noreferrer" href="${base+d.file+(eng?'-EN':'')+'.html#'+k}">${k}</a>`).join('')}</div>`:''}
   <button type="button" class="save" data-key="${d.id}">${icon('save')}</button>${thumbs[d.id]}</article>`
  }).join('');
  cards.querySelectorAll('.save').forEach((b,i)=>setSave(b,ds[i]));
@@ -366,7 +394,7 @@ function localize(){
  label($('clear'),tr('清空搜索','Clear search'));label($('grid'),tr('网格视图','Grid view'));label($('list'),tr('列表视图','List view'));
  $('filters').setAttribute('aria-label',tr('工具类别','Categories'));
  $('filters').innerHTML=Object.entries(categories).map(([id,n])=>(id==='saved'?'<span class="split"></span>':'')+`<button data-cat="${id}" aria-label="${tr(...n)}">${id==='all'?icon('grid'):id==='saved'?icon('save'):''}<span class="wide">${tr(...n)}</span><span class="compact">${tr(...compact[id])}</span></button>`).join('');
- $('hot').innerHTML=`<span>${tr('常用搜索','Try')}</span>`+(english?['Tandem','Bandgap','TRPL','XPS']:['叠层电池','带隙','TRPL','峰拟合']).map(w=>`<button>${w}</button>`).join('');
+ $('hot').innerHTML=`<span>${tr('常用搜索','Try')}</span>`+(english?['Tandem','Bandgap','TRPL','UPS']:['叠层电池','带隙','TRPL','UPS']).map(w=>`<button>${w}</button>`).join('');
  $('source').innerHTML=tr('查看源代码','Source on GitHub')+' '+icon('out');
  render()
 }

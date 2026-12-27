@@ -8,14 +8,22 @@ Solar cells
 
 Search by technique, tool or parameter and bookmark frequently used tools in your browser.
 
-9 套工具均可通过「测试导读」查看原理动画、样品要求、适用问题和解读边界。可在工具网址末尾加 `#guide` 直达，例如 [PL 与 EL 测试导读](https://yicy03.github.io/FSCs/PL-EL-Interpretation.html#guide)。
+**薄膜光伏综合解析平台 · Thin-Film PV Studio**　[中文](https://yicy03.github.io/FSCs/PV-Tools.html) · [English](https://yicy03.github.io/FSCs/PV-Tools-EN.html) · [方法对比](https://yicy03.github.io/FSCs/PV-Tools.html#guide) · [Compare methods](https://yicy03.github.io/FSCs/PV-Tools-EN.html#guide)
 
-All nine tools include an animated measurement guide with sample requirements, strengths and limitations. Append `#guide` to any tool URL to open its guide directly, as in the [PL and EL guide](https://yicy03.github.io/FSCs/PL-EL-Interpretation-EN.html#guide). [Guide sources and build instructions](measurement-guides/README.md).
+综合平台包含 50 种方法。可按样品类型、方法名称或研究问题查找，比较测试原理、适用范围和局限，再导入数据、对比样品并导出图表和报告。例如 [UPS 多层能级分析](https://yicy03.github.io/FSCs/PV-Tools.html#UPS) 和 [KPFM 表面电势分析](https://yicy03.github.io/FSCs/PV-Tools.html#KPFM)。初始数据均为模拟示例。切换语言会打开新页面，跨版本继续分析请保存并导入项目 JSON。
+
+Explore 50 methods by specimen, technique or question. Compare measurement guides and limits, import data, review possible mechanisms and export figures and reports. Try [UPS energy diagrams](https://yicy03.github.io/FSCs/PV-Tools-EN.html#UPS) or [KPFM surface potential](https://yicy03.github.io/FSCs/PV-Tools-EN.html#KPFM). Initial data are simulated. Language links open a new tab. Save and reopen project JSON to carry measurements across versions.
+
+另有 9 套独立工具，均可通过「测试导读」查看原理动画、样品要求、适用问题和解读边界。可在工具网址末尾加 `#guide` 直达，例如 [PL 与 EL 测试导读](https://yicy03.github.io/FSCs/PL-EL-Interpretation.html#guide)。
+
+The nine standalone tools also include an animated measurement guide with sample requirements, strengths and limitations. Append `#guide` to any tool URL to open its guide directly, as in the [PL and EL guide](https://yicy03.github.io/FSCs/PL-EL-Interpretation-EN.html#guide). [Guide sources and build instructions](measurement-guides/README.md).
 
 ## Interactive tools
 
 | Tool | What it does |
 |---|---|
+| [薄膜光伏综合解析平台](https://yicy03.github.io/FSCs/PV-Tools.html) | 50 种方法的动画导读、样品对比、联合分析与投稿图导出。[单文件离线版](PV-Tools.html) |
+| [Thin-Film PV Studio](https://yicy03.github.io/FSCs/PV-Tools-EN.html) | Animated guides, comparison and analysis for 50 methods, with figure and report exports. [Offline HTML](PV-Tools-EN.html) |
 | [Electrochemistry Virtual Lab — English](https://yicy03.github.io/FSCs/electrochemistry/index-EN.html) | Fabricate and test lithium-ion batteries, aqueous zinc batteries, supercapacitors and PEM fuel cells. Compare curves and export reports. See the [guide and files](electrochemistry/). |
 | [电化学虚拟实验室 — 中文版](https://yicy03.github.io/FSCs/electrochemistry/index.html) | 锂离子电池、水系锌电池、超级电容器和燃料电池的制备与测试，支持曲线对比与实验报告导出。见[使用说明及文件](electrochemistry/)。 |
 | [JV–EQE Studio — English](https://yicy03.github.io/FSCs/JV-EQE-Studio-EN.html) | Pair J–V scans with single-junction or tandem EQE spectra. Compare measured and integrated current densities, examine PCE changes and export joint figures. [Guide](JV-EQE-Guide.md#english-quick-start) · [Offline bundle](https://yicy03.github.io/FSCs/JV-EQE-Studio-v1.0.0-bilingual.zip) |

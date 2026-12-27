@@ -19,7 +19,8 @@ const targets={'JV-Interpretation':2,'EQE-Interpretation':2,'JV-EQE-Studio':2,'G
  for(const lang of ['zh','en']){
    await page.goto(pathToFileURL('Analysis-Tools.html')+'?lang='+lang);
    const links=await page.locator('a.guide-link').evaluateAll(links=>links.map(a=>a.href));
-   assert.equal(links.length,9);
+   assert.equal(links.length,10);
+   assert(links.includes('https://yicy03.github.io/FSCs/PV-Tools'+(lang==='en'?'-EN':'')+'.html#guide'));
    assert(await page.locator('a.guide-link').evaluateAll(links=>links.every(a=>{
      a.scrollIntoView({block:'center'});
      const r=a.getBoundingClientRect();
