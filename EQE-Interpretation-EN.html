@@ -2605,13 +2605,13 @@ $('fold').onclick=()=>{
 <script>
 const titles={curves:'External quantum efficiency and integrated current',stats:'Spectral responsivity',deep:'Edge derivative and apparent bandgap',diff:'EQE difference'};
 const tabs={curves:'EQE curves',stats:'Responsivity',deep:'Band edge',diff:'Difference'};
-const modes={sr:'Responsivity · A/W',density:'Spectral current density · mA cm⁻² nm⁻¹',cum:'Integrated current · mA cm⁻²'};
+const modes={sr:'Responsivity · A/W',density:'Spectral current density · mA cm⁻² nm⁻¹',cum:'Integrated current density · mA cm⁻²'};
 const limits={width:[50,250],height:[40,220],font:[4,16],lw:[.2,4],xmin:[-1e6,1e6],xmax:[-1e6,1e6],ymin:[-1e7,1e7],ymax:[-1e7,1e7],rmin:[-1e6,1e6],rmax:[-1e6,1e6],xstep:[1e-7,1e6],ystep:[1e-7,1e7]};
 function defaults(){return {style:'N1',width:89,height:62,font:7.4,lw:1.15,dual:true,focusEdge:true,grid:false,mark:false,frame:true,legend:true,values:true,scheme:'期刊配色',mode:'sr',xmin:'',xmax:'',ymin:'',ymax:'',rmin:'',rmax:'',xstep:'',ystep:'',xlabel:'',ylabel:''}}
 function fields(c=cfg(),modeTab=tab){
  let dual=modeTab==='curves'&&c.dual;
  let key=modeTab==='curves'?'eqe':modeTab==='stats'?c.mode:modeTab;
- return {dual,key,xlabel:modeTab==='deep'?'Photon energy (eV)':'Wavelength (nm)',ylabel:{eqe:'EQE (%)',sr:'Responsivity (A W⁻¹)',cum:'Integrated Jsc (mA cm⁻²)',density:'dJsc/dλ (mA cm⁻² nm⁻¹)',deep:'dEQE/dE (% eV⁻¹)',diff:'ΔEQE (percentage points)'}[key]}
+ return {dual,key,xlabel:modeTab==='deep'?'Photon energy (eV)':'Wavelength (nm)',ylabel:{eqe:'EQE (%)',sr:'Responsivity (A W⁻¹)',cum:'Integrated current density (mA cm⁻²)',density:'dJsc/dλ (mA cm⁻² nm⁻¹)',deep:'dEQE/dE (% eV⁻¹)',diff:'ΔEQE (percentage points)'}[key]}
 }
 function linesFor(d,key,ref){
  if(key==='diff'){const base=d.item&&d.role!=='curve'?roleRef(d):ref;if(!!d.simulated!==!!base.simulated)return [];return difference(d.m.segs,base.m.segs)}
@@ -2668,7 +2668,8 @@ function renderChart(ds,pub=null){
  const ya=axis(ymin<0?ymin-span*.05:0,key==='eqe'&&ymax>=65&&ymax<=100?100:ymax+span*.06,Math.max(3,Math.min(6,H/F/4)),c.ymin,c.ymax,c.ystep,0);
  const ra=dual?axis(rmin<0?rmin*1.05:0,Math.max(.01,rmax*1.08),5,c.rmin,c.rmax,'',0):null;
  const twidth=a=>Math.max(...a.ticks.map(t=>tw(t.lab,T)),T*1.2);
- const left=Math.max(F*2.8+twidth(ya),twidth(xa)/2+4),right=W-(dual?F*2.8+twidth(ra):Math.max(F,twidth(xa)/2+3)),bottom=H-F*3.45;
+ let left=Math.max(F*2.8+twidth(ya),twidth(xa)/2+4),right=W-(dual?F*2.8+twidth(ra):Math.max(F,twidth(xa)/2+3));
+ const bottom=H-F*3.45;
  const q=n=>+n.toFixed(4),put=s=>parts.push(s);
  const line=(x,y,u,v,col=ink,lw=.65,dash='')=>put(`<line x1="${q(x)}" y1="${q(y)}" x2="${q(u)}" y2="${q(v)}" stroke="${col}" stroke-width="${lw}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`);
  const txt=(x,y,label,f=T,anchor='middle',rot=0,color=ink,bold=false)=>{
@@ -2694,8 +2695,14 @@ function renderChart(ds,pub=null){
  }
  if(c.legend){
   if(key==='eqe'&&(dual||c.values&&legend.some(l=>l.d.m.j!=null))){
-   txt(W/2,top,dual?(role==='both'?'Short dash / dash-dot: Jsc (mA cm⁻²)':'Solid: EQE     Dashed: integrated Jsc (mA cm⁻²)'):'Integrated Jsc (mA cm⁻²)',G*.94,'middle',0,'#435063');
-   top+=G*1.42
+   const descriptor=role==='both'?'Short dash / dash-dot':'Solid: EQE     Dashed';
+   const integrated='Integrated current density (mA cm⁻²)';
+   const title=dual?descriptor+': '+integrated:integrated;
+   const lines=dual&&tw(title,G*.94)>W-F?[descriptor+':',integrated]:[title];
+   for(const text of lines){
+    txt(W/2,top,text,Math.min(G*.94,(W-F)/tw(text,1)),'middle',0,'#435063');
+    top+=G*1.42
+   }
   }
   if((key==='eqe'&&(dual||c.values)||key==='cum'||key==='density')&&(pub?.common||plotOpt.lo||plotOpt.hi)){
    txt(W/2,top,pub?.common?(pub.common.length>1?'Common intervals ('+pub.common.length+')':'Common range: '+pub.common[0].map(x=>+x.toFixed(3)).join('–')+' nm'):'Integration window: '+(plotOpt.lo||280)+'–'+(plotOpt.hi||4000)+' nm',G*.94,'middle',0,'#435063');top+=G*1.4
@@ -2745,8 +2752,14 @@ function renderChart(ds,pub=null){
  if(bottom-top<F*5||right-left<F*8)throw Error('Figure too small. Increase the size or reduce the font size.');
  const X=x=>left+(x-xa.a)/(xa.b-xa.a)*(right-left),Y=(y,a=ya)=>bottom-(y-a.a)/(a.b-a.a)*(bottom-top);
  const xlab=c.xlabel||xlabel,ylab=c.ylabel||ylabel;
- if(pub&&(tw(ylab,F)*1.09>2*Math.min((bottom+top)/2,H-(bottom+top)/2)-3||tw(xlab,F)*1.08>2*Math.min((left+right)/2,W-(left+right)/2)-3))throw Error('Axis title does not fit. Enlarge the figure or reduce the font size.');
- if(tw(xlab,F)>W*.95||tw(ylab,F)>.98*(2*H-top-bottom)||dual&&tw('Integrated Jsc (mA cm⁻²)',F)>.98*(2*H-top-bottom))warnings.push('Axis title too long. Shorten it or reduce the font size');
+ const currentTitle='Integrated current density (mA cm⁻²)';
+ const axisLines=t=>t===currentTitle&&tw(t,F)*1.09>bottom-top+F*.8?['Integrated current density','(mA cm⁻²)']:[t];
+ const ylines=axisLines(ylab),rlines=dual?axisLines(currentTitle):[];
+ if(ylines.length>1)left+=1.14*F;
+ if(rlines.length>1)right-=1.14*F;
+ const labelWidth=Math.max(...ylines.concat(rlines).map(t=>tw(t,F)));
+ if(pub&&(labelWidth*1.09>2*Math.min((bottom+top)/2,H-(bottom+top)/2)-3||tw(xlab,F)*1.08>2*Math.min((left+right)/2,W-(left+right)/2)-3))throw Error('Axis title does not fit. Enlarge the figure or reduce the font size.');
+ if(tw(xlab,F)>W*.95||labelWidth>.98*(2*H-top-bottom))warnings.push('Axis title too long. Shorten it or reduce the font size');
  const adjust=(a,direction,len)=>{
   if(a.ticks.length>1&&len*(a.ticks[1].val-a.ticks[0].val)/(a.b-a.a)<(direction==='x'?twidth(a)+3:T*1.2))warnings.push('Ticks may overlap. Increase the step');
  };
@@ -2781,8 +2794,8 @@ function renderChart(ds,pub=null){
  for(const t of ya.ticks){let y=Y(t.val);line(left,y,left+3,y);txt(left-3.3,y+T*.34,t.lab,T,'end')}
  if(dual)for(const t of ra.ticks){let y=Y(t.val,ra);line(right,y,right-3,y);txt(right+3.3,y+T*.34,t.lab,T,'start')}
  txt((right+left)/2,H-F*.65,xlab,F,'middle',0,ink,true);
- txt(F*1.23,(top+bottom)/2,ylab,F,'middle',-90,ink,true);
- if(dual)txt(W-F*.63,(top+bottom)/2,'Integrated Jsc (mA cm⁻²)',F,'middle',-90,ink,true);
+ ylines.forEach((t,i)=>txt(F*(1.23+i*1.14),(top+bottom)/2,t,F,'middle',-90,ink,true));
+ rlines.forEach((t,i)=>txt(W-F*(.63+(rlines.length-1-i)*1.14),(top+bottom)/2,t,F,'middle',-90,ink,true));
  put('</svg>');
  return {svg:parts.join(''),W,H,warnings:uniq(warnings),series,xa,ya,ra,X,Y,left,right,top,bottom,key}
 }
@@ -3124,10 +3137,10 @@ function tableView(ds){
  const stat=tableMode==='stats',band=tableMode==='bands';
  const devices=lab.role&&tableMode==='pairs';pressed('pairRows',!!devices);pressed('curveRows',!devices&&!stat&&!band);pressed('statRows',stat);pressed('bandRows',band);
  if(devices)return lab.table();
- let headers=['Sample','Integrated Jsc|mA/cm²','Peak EQE|%','Peak wavelength|nm','Apparent Eg|eV','J–V Jsc|mA/cm²','Deviation|%','Integrated range|nm'],body='';
+ let headers=['Sample','Integrated current density|mA/cm²','Peak EQE|%','Peak wavelength|nm','Apparent Eg|eV','J–V Jsc|mA/cm²','Deviation|%','Integrated range|nm'],body='';
  const row=(d,values)=>`<tr data-idx="${library().indexOf(d)}"><td title="${esc(d.name+'　'+warningsFor(d))}">${mark(d)}<button class="link">${esc(d.name)}</button>${warningsFor(d)?'<span class="warn">'+ico('TriangleAlert')+'</span>':''}</td>${values.map(v=>'<td title="'+esc(v)+'">'+esc(v)+'</td>').join('')}</tr>`;
  if(stat){
-  headers=['Group','Curves','Integrated Jsc|mA/cm²','Peak EQE|%','Apparent Eg|eV','Integration range'];
+  headers=['Group','Curves','Integrated current density|mA/cm²','Peak EQE|%','Apparent Eg|eV','Integration range'];
   for(let g of groupsOf(ds)){
    let a=g.members;
    body+='<tr><td>'+esc(g.name)+'</td><td>'+a.length+'</td>'+['j','peak','eg'].map(k=>{
@@ -3142,7 +3155,7 @@ function tableView(ds){
   body=ds.map(d=>row(d,[...bands.map(i=>{let b=d.m.bands[i];return b.nm?fmt(b.j,3)+(b.nm<b.r-b.l-1e-7?' *':''):'—'}),fmt(d.m.j,3)])).join('')
  }else body=ds.map(d=>row(d,[fmt(d.m.j),fmt(d.m.peak),fmt(d.m.peakX,1),fmt(d.m.eg,3),fmt(d.jv),fmt(mismatch(d))+(d.m.partial&&d.jv?' *':''),spanText(d)])).join('');
  if(lab.role&&!stat&&!band){
-  headers=['Subcell','Integrated J|mA/cm²','Peak EQE|%','Peak wavelength|nm','Apparent Eg|eV','Edge|nm','Conditions','Integrated range|nm'];
+  headers=['Subcell','Integrated current density|mA/cm²','Peak EQE|%','Peak wavelength|nm','Apparent Eg|eV','Edge|nm','Conditions','Integrated range|nm'];
   body=ds.map(d=>row(d,[fmt(d.m.j),fmt(d.m.peak),fmt(d.m.peakX,1),fmt(d.m.eg,3),fmt(d.m.edge?.lambda,1),d.item.p[d.role+'Bias']||'Unrecorded',spanText(d)])).join('')
  }
  $('counts').textContent=stat?'Mean ± sample SD':band?'mA/cm² · * Partial coverage':'Click a sample for details';
@@ -3201,7 +3214,7 @@ function makeCSV(kind){
   }
  }else{
   rows.push(['Data','Sample','Group',...{
-   metrics:['Integrated Jsc (mA/cm²)','Peak EQE (%)','Peak wavelength (nm)','Apparent Eg (eV)','Edge (nm)','J-V Jsc (mA/cm²)','Deviation (%)','Integration range (nm)','Coverage (nm)','Gap limit (nm)','Derivative window (points)','Spectrum','Source','Notes'],
+   metrics:['Integrated current density (mA/cm²)','Peak EQE (%)','Peak wavelength (nm)','Apparent Eg (eV)','Edge (nm)','J-V Jsc (mA/cm²)','Deviation (%)','Integration range (nm)','Coverage (nm)','Gap limit (nm)','Derivative window (points)','Spectrum','Source','Notes'],
    points:['Segment','Wavelength (nm)','EQE (%)','Responsivity (A/W)'],
    bands:['Start (nm)','End (nm)','Coverage (nm)','Band Jsc (mA/cm²)'],
    derived:['Quantity','reference','Segment','Wavelength (nm)','Photon energy (eV)','Value','Unit']
@@ -3526,7 +3539,7 @@ function tdPaper(r,c){
  for(const d of [r.a,r.b])for(const [l,h] of d.spans){xMin=Math.min(xMin,l);xMax=Math.max(xMax,h)}
  const panels=modes.map((mode,i)=>{
   const dual=mode==='dual',eq=mode==='parts'||dual,k=dual?'parts':mode;
-  const ylab=eq?'EQE (%)':mode==='cum'?'Integrated J (mA cm⁻²)':'dJ/dλ (mA cm⁻² nm⁻¹)',rlab='Integrated J (mA cm⁻²)';
+  const ylab=eq?'EQE (%)':mode==='cum'?'Integrated current density (mA cm⁻²)':'dJ/dλ (mA cm⁻² nm⁻¹)',rlab='Integrated current density (mA cm⁻²)';
   const traces=[],ox=i*(col+gap),oy=head+F*1.17;
   const topName=c.topName.trim()||'Top',botName=c.botName.trim()||'Bottom';
   if(mode==='parts'&&c.sum&&r.joint.nm&&[topName,botName].some(v=>v.toLowerCase()==='sum'))throw Error('Sum is reserved for the combined trace. Rename the subcell.');
@@ -3542,7 +3555,7 @@ function tdPaper(r,c){
    if(t.right){rl=Math.min(rl,v);rh=Math.max(rh,v)}else{low=Math.min(low,v);high=Math.max(high,v)}
   }
   const leg=traces.filter(t=>!t.right);
-  if(dual)leg.push({label:'Integrated J',color:ink,dash:'3.6 2.25',w:L*.88});
+  if(dual)leg.push({label:'Integrated current density',color:ink,dash:'3.6 2.25',w:L*.88});
   const rows=[],available=col-(triple?F*3.1:F);
   if(c.legend)for(const item of leg){
    const w=textWidth(item.label,T)+T*3.55;
@@ -3574,16 +3587,18 @@ function tdPaper(r,c){
    }
   }
   const ya=axes(low,high,eq),ra=dual?axes(rl,rh,false):null;
+  const splitTitle=t=>t.startsWith('Integrated current density (')&&textWidth(t,F)*1.04>bt-top+F*.7?['Integrated current density','(mA cm⁻²)']:[t];
+  const ylines=splitTitle(ylab),rlines=dual?splitTitle(rlab):[];
   let xa,x0,x1;
   for(let n=Math.min(9,Math.max(2,Math.floor(col/F/4)));n>=1;n--){
    xa=axis(xMin,xMax,n,'','','',.018);
    const w=maxLabel(xa);
-   x0=ox+Math.max(F*2.52+3.1+maxLabel(ya),w/2+F*.5);
-   x1=ox+col-Math.max(dual?F*2.65+3.1+maxLabel(ra):F*.7,w/2+F*.35);
+   x0=ox+Math.max(F*(2.52+1.14*(ylines.length-1))+3.1+maxLabel(ya),w/2+F*.5);
+   x1=ox+col-Math.max(dual?F*(2.65+1.14*(rlines.length-1))+3.1+maxLabel(ra):F*.7,w/2+F*.35);
    if(xa.ticks.length<2||((xa.ticks[1].val-xa.ticks[0].val)/(xa.b-xa.a))*(x1-x0)>w+T*.75)break;
    if(n===1)bad()
   }
-  if(x1-x0<F*7||xa.ticks.length<2||textWidth(ylab,F)*1.04>bt-top+F*.7||dual&&textWidth(rlab,F)*1.04>bt-top+F*.7)bad();
+  if(x1-x0<F*7||xa.ticks.length<2||ylines.concat(rlines).some(t=>textWidth(t,F)*1.04>bt-top+F*.7))bad();
   const X=x=>x0+(x-xa.a)/(xa.b-xa.a)*(x1-x0),Y=(y,a=ya)=>bt-(y-a.a)/(a.b-a.a)*(bt-top);
   const id='tdPaperClip'+i;
   out.push(`<defs><clipPath id="${id}"><rect x="${q(x0)}" y="${q(top)}" width="${q(x1-x0)}" height="${q(bt-top)}"/></clipPath></defs><g clip-path="url(#${id})">`);
@@ -3612,8 +3627,8 @@ function tdPaper(r,c){
   for(const {val,lab} of ya.ticks){const y=Y(val);line(x0,y,x0+2.8,y);txt(x0-3.1,y+T*.34,lab,T,'end')}
   if(dual)for(const {val,lab} of ra.ticks){const y=Y(val,ra);line(x1,y,x1-2.8,y);txt(x1+3.1,y+T*.34,lab,T,'start')}
   txt((x0+x1)/2,H-.65*F,'Wavelength (nm)',F);
-  txt(ox+F*1.18,midY,ylab,F,'middle',true);
-  if(dual)txt(ox+col-F*.8,midY,rlab,F,'middle',true)
+  ylines.forEach((t,n)=>txt(ox+F*(1.18+n*1.14),midY,t,F,'middle',true));
+  rlines.forEach((t,n)=>txt(ox+col-F*(.8+(rlines.length-1-n)*1.14),midY,t,F,'middle',true))
  }
  out.push('</svg>');
  return {svg:out.join(''),W,H}
@@ -3647,7 +3662,7 @@ function multiFigure(c,items,base,cross=null){
    axisKeys.forEach(k=>s[k]='');s.xlabel='';s.ylabel='';s.focusEdge=c.focusEdge
   }else if(target==='deep')s.focusEdge=c.focusEdge;
   const devices=list.flatMap(x=>group==='both'?[x.top,x.bot]:[x[group]]);
-  const panelTitle=split?['Top cell','Bottom cell'][i]:three?['EQE','Integrated current','Spectral current'][i]:'';
+  const panelTitle=split?['Top cell','Bottom cell'][i]:three?['EQE','Integrated current density','Spectral current'][i]:'';
   const prefs={c:s,analysis:cross?.analysis,common:cross?.meta.ranges,target,group,base,lookup,panelTitle,index:i,labels:c.labels,compact:group==='both'&&!c.values};
   const chart=renderChart(devices,prefs);
   if(c.inherit&&axisKeys.some(k=>s[k]!==''&&!k.endsWith('step'))){
@@ -3906,7 +3921,7 @@ function tdPublication(r,initial,back,prefs){
    else if(f==='zip'){
     const zip=new JSZip(),rows=[['Cell','Signal','Unit','Segment','Wavelength (nm)','Value']];
     zip.file('figure.svg',svg);zip.file('figure.pdf',toPDF(picture));
-    const names={parts:['EQE','%'],cum:['Integrated J','mA/cm^2'],density:['dJ/dlambda','mA/cm^2/nm']};
+    const names={parts:['EQE','%'],cum:['Integrated current density','mA/cm^2'],density:['dJ/dlambda','mA/cm^2/nm']};
     const keys=conf.view==='abc'?Object.keys(names):conf.view==='dual'?['parts','cum']:[conf.view];
     for(const [label,m] of [['Top',r.a],['Bottom',r.b]])for(const k of keys)m[k].forEach((s,i)=>{for(const [x,y] of s)rows.push([label,...names[k],i+1,x,y])});
     if(conf.sum&&['parts','abc'].includes(conf.view))r.joint.pieces.forEach((s,i)=>{for(const [x,,,y] of s)rows.push(['Sum','EQE','%',i+1,x,y])});
